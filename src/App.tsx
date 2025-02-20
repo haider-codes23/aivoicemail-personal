@@ -8,6 +8,8 @@ import Index from "./pages/Index";
 import Auth from "./pages/Auth";
 import Dashboard from "./pages/Dashboard";
 import Account from "./pages/Account";
+import AIConfig from "./pages/AIConfig";
+import Help from "./pages/Help";
 import NotFound from "./pages/NotFound";
 import Footer from "./components/Footer";
 import RestaurantSolution from "./pages/RestaurantSolution";
@@ -39,6 +41,16 @@ const App = () => (
                 <Route path="/dashboard/account" element={
                   <ProtectedRoute>
                     <Account />
+                  </ProtectedRoute>
+                } />
+                <Route path="/dashboard/ai-config" element={
+                  <ProtectedRoute>
+                    <AIConfig />
+                  </ProtectedRoute>
+                } />
+                <Route path="/dashboard/help" element={
+                  <ProtectedRoute>
+                    <Help />
                   </ProtectedRoute>
                 } />
                 <Route path="/solutions/restaurants" element={<RestaurantSolution />} />
