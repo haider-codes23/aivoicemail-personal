@@ -67,13 +67,12 @@ const Navbar = () => {
       <div className="container">
         <nav className="hidden justify-between lg:flex">
           <div className="flex items-center gap-6">
-            <a href="/" className="flex items-center gap-2">
+            <a href="/" className="flex items-center">
               <img 
                 src="/lovable-uploads/f8169f81-5efb-4871-b9d8-de2aef806a20.png" 
                 alt="Cheslin Logo" 
-                className="h-8 w-auto" 
+                className="h-6 w-auto" 
               />
-              <span className="text-lg font-semibold">Cheslin</span>
             </a>
             <div className="flex items-center">
               <NavigationMenu>
@@ -94,13 +93,12 @@ const Navbar = () => {
         </nav>
         <div className="block lg:hidden">
           <div className="flex items-center justify-between">
-            <a href="/" className="flex items-center gap-2">
+            <a href="/" className="flex items-center">
               <img 
                 src="/lovable-uploads/f8169f81-5efb-4871-b9d8-de2aef806a20.png" 
                 alt="Cheslin Logo" 
-                className="h-8 w-auto" 
+                className="h-6 w-auto" 
               />
-              <span className="text-lg font-semibold">Cheslin</span>
             </a>
             <Sheet>
               <SheetTrigger asChild>
