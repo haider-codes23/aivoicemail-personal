@@ -7,6 +7,13 @@ import { useState } from "react";
 import { useToast } from "@/components/ui/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 
+interface Secret {
+  id: string;
+  name: string;
+  value: string;
+  created_at: string;
+}
+
 export default function ContactForm() {
   const [phone, setPhone] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -17,13 +24,13 @@ export default function ContactForm() {
     setIsLoading(true);
 
     try {
-      const { data: secrets, error } = await supabase
+      const { data, error } = await supabase
         .from('secrets')
         .select('*')
         .eq('name', 'BLAND_AI_API_KEY')
-        .maybeSingle();
+        .maybeSingle<Secret>();
 
-      if (error || !secrets?.value) {
+      if (error || !data?.value) {
         throw new Error('API key not found');
       }
 
@@ -31,7 +38,7 @@ export default function ContactForm() {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': secrets.value
+          'Authorization': data.value
         },
         body: JSON.stringify({
           phone_number: phone,
