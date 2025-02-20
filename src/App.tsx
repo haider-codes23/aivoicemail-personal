@@ -7,6 +7,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Index from "./pages/Index";
 import Auth from "./pages/Auth";
 import Dashboard from "./pages/Dashboard";
+import Account from "./pages/Account";
 import NotFound from "./pages/NotFound";
 import Footer from "./components/Footer";
 import RestaurantSolution from "./pages/RestaurantSolution";
@@ -33,6 +34,11 @@ const App = () => (
                 <Route path="/dashboard" element={
                   <ProtectedRoute>
                     <Dashboard />
+                  </ProtectedRoute>
+                } />
+                <Route path="/dashboard/account" element={
+                  <ProtectedRoute>
+                    <Account />
                   </ProtectedRoute>
                 } />
                 <Route path="/solutions/restaurants" element={<RestaurantSolution />} />
