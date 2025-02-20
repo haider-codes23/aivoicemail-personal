@@ -1,8 +1,10 @@
+
 import Hero from "@/components/Hero";
 import { LampContainer } from "@/components/ui/lamp";
 import ContactForm from "@/components/ContactForm";
-import Pricing from "@/components/Pricing";
+import Integration from "@/components/Integration";
 import { motion } from "framer-motion";
+
 const Index = () => {
   return <main className="min-h-screen">
       <Hero />
@@ -24,7 +26,8 @@ const Index = () => {
         </motion.div>
       </LampContainer>
 
-      <Pricing />
+      <Integration />
     </main>;
 };
+
 export default Index;
