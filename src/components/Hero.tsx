@@ -22,8 +22,8 @@ export default function Hero() {
         <div className="flex flex-col items-center space-y-12">
           <div className="space-y-6 animate-fade-in [--animation-delay:200ms]">
             <h1 className="text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl lg:text-6xl/none">
-              Don't Send Your Customers To <span className="text-transparent bg-clip-text bg-gradient-to-r from-violet-500 to-fuchsia-500">Voicemail</span>.<br />
-              Send Them To Your <span className="text-transparent bg-clip-text bg-gradient-to-r from-violet-500 to-fuchsia-500">AI Booking Agent</span> Instead.
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-violet-500 to-fuchsia-500">Stop Losing Customers</span> to Missed Calls.<br />
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-violet-500 to-fuchsia-500">Take Bookings 24/7</span> with an AI Voicemail Replacement.
             </h1>
             <p className="mx-auto max-w-[700px] text-slate-900 md:text-xl">
               Turn missed calls into <span className="text-violet-600 font-medium">more bookings</span> with an AI Voicemail system that speaks to the caller, takes bookings and handles the call just like you would.
