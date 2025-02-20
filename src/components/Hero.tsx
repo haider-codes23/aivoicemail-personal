@@ -1,11 +1,16 @@
 
 import React from "react";
 import { Button } from "@/components/ui/button";
-import { ArrowRightIcon, MessageSquare, Phone, Globe } from "lucide-react";
+import { ArrowRightIcon, MessageSquare, Phone, Globe, ChevronDown } from "lucide-react";
 import { Mockup, MockupFrame } from "@/components/ui/mockup";
 import { Glow } from "@/components/ui/glow";
 
 export default function Hero() {
+  const scrollToInterview = () => {
+    const interviewSection = document.querySelector('#interview-section');
+    interviewSection?.scrollIntoView({ behavior: 'smooth' });
+  };
+
   return (
     <div className="relative min-h-screen flex items-center justify-center overflow-hidden">
       <div className="absolute inset-0 bg-gradient-to-br from-white via-white to-slate-50 pointer-events-none" />
@@ -59,6 +64,14 @@ export default function Hero() {
             </MockupFrame>
             <Glow variant="top" className="animate-appear-zoom opacity-0 delay-1000" />
           </div>
+
+          <button
+            onClick={scrollToInterview}
+            className="group flex flex-col items-center space-y-2 text-slate-600 hover:text-violet-600 transition-colors duration-200 animate-fade-in [--animation-delay:800ms] cursor-pointer"
+          >
+            <span className="text-sm font-medium">Learn More</span>
+            <ChevronDown className="w-5 h-5 animate-bounce" />
+          </button>
         </div>
       </div>
     </div>

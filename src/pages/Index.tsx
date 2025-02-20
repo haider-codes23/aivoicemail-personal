@@ -19,6 +19,7 @@ const Index = () => {
       
       <LampContainer>
         <motion.div 
+          id="interview-section"
           initial={{
             opacity: 0.5,
             y: 100
