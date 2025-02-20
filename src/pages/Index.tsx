@@ -35,7 +35,7 @@ const Index = () => {
           }} 
           className="flex flex-col items-center space-y-8"
         >
-          <h2 className="bg-gradient-to-br from-slate-300 to-slate-500 py-4 bg-clip-text text-center text-4xl font-medium tracking-tight text-transparent md:text-7xl">
+          <h2 className="text-white text-center text-4xl font-medium tracking-tight md:text-7xl">
             Interview Cheslin Yourself:
           </h2>
           <ContactForm />
