@@ -23,6 +23,7 @@ const Index = () => {
       }} className="flex flex-col items-center space-y-8">
           <h2 className="bg-gradient-to-br from-slate-300 to-slate-500 py-4 bg-clip-text text-center text-4xl font-medium tracking-tight text-transparent md:text-7xl">Interview Cheslin Yourself:</h2>
           <ContactForm />
+          <p className="text-slate-300 text-lg italic">Don't send your customers to voicemail. Send them to your AI receptionist instead.</p>
         </motion.div>
       </LampContainer>
 
