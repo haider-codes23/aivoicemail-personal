@@ -45,7 +45,7 @@ const Index = () => {
 
           <div className="w-full max-w-4xl space-y-8">
             <h2 className="text-2xl font-semibold text-slate-300 text-center">
-              Hear Our AI Assistant in Action
+              Recordings of Your New AI Assistant in Action
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <Button 
