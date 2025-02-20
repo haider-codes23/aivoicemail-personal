@@ -43,6 +43,8 @@ serve(async (req) => {
       .eq('name', 'BLAND_AI_API_KEY')
       .single()
 
+    console.log('Secret data response:', { data: !!secretData, error: secretError })
+
     if (secretError || !secretData?.value) {
       console.error('Error fetching API key:', secretError)
       return new Response(
@@ -50,9 +52,6 @@ serve(async (req) => {
         { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 500 }
       )
     }
-
-    // Log that we found the API key (without revealing it)
-    console.log('API key found:', secretData.value ? 'Yes' : 'No')
 
     const requestPayload = {
       phone_number: phoneNumber,
@@ -68,22 +67,20 @@ serve(async (req) => {
     }
 
     console.log('Request payload:', JSON.stringify(requestPayload))
+    console.log('API Key length:', secretData.value.length) // Log length of API key to verify it exists
 
-    // Make the API call with Bearer token
+    // Make the API call
     const response = await fetch('https://api.bland.ai/v1/calls', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': `Bearer ${secretData.value}` // Added Bearer prefix
+        'Authorization': secretData.value // Removed Bearer prefix
       },
       body: JSON.stringify(requestPayload)
     })
 
-    // Log response status and headers
+    // Log response details for debugging
     console.log('Response status:', response.status)
-    console.log('Response headers:', Object.fromEntries(response.headers.entries()))
-
-    // Get response text
     const responseText = await response.text()
     console.log('Raw response:', responseText)
 
@@ -91,6 +88,7 @@ serve(async (req) => {
     let responseData
     try {
       responseData = JSON.parse(responseText)
+      console.log('Parsed response:', responseData)
     } catch (error) {
       console.error('Failed to parse response:', error)
       return new Response(
