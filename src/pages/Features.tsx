@@ -67,7 +67,16 @@ export default function Features() {
         "Instant lead qualification",
         "Multiple language support",
         "Seamless handoff to human agents when needed"
-      ]
+      ],
+      customContent: (
+        <div className="overflow-hidden rounded-xl">
+          <img
+            src="/lovable-uploads/15379b12-f6c9-40b7-bc9e-18b0869453b8.png"
+            alt="Professional handling multiple calls"
+            className="w-full h-full object-cover"
+          />
+        </div>
+      )
     },
     {
       id: "configuration",
