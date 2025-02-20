@@ -1,12 +1,16 @@
 
-import { ReactElement } from "react";
+import { ReactNode } from "react";
 
 export interface MenuItem {
   title: string;
   url: string;
-  description?: string;
-  icon?: ReactElement;
-  items?: MenuItem[];
+  target?: string;
+  items?: {
+    title: string;
+    description?: string;
+    url: string;
+    icon?: ReactNode;
+  }[];
 }
 
 export interface MenuItemProps {

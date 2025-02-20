@@ -37,7 +37,13 @@ const MobileMenuItem = ({ item }: MenuItemProps) => {
   }
 
   return (
-    <a key={item.title} href={item.url} className="font-semibold py-2 block">
+    <a 
+      key={item.title} 
+      href={item.url} 
+      className="font-semibold py-2 block"
+      target={item.target}
+      rel={item.target === "_blank" ? "noopener noreferrer" : undefined}
+    >
       {item.title}
     </a>
   );

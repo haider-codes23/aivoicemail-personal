@@ -26,5 +26,6 @@ export const menuItems: MenuItem[] = [{
   url: "#pricing"
 }, {
   title: "Contact",
-  url: "https://cal.com/tom-bizzell/15min"
+  url: "https://cal.com/tom-bizzell/15min",
+  target: "_blank"
 }];
