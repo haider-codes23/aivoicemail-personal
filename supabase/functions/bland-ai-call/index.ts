@@ -16,23 +16,16 @@ serve(async (req) => {
   try {
     console.log('Starting bland-ai-call function')
     
-    // Check if required environment variables are set
-    const supabaseUrl = Deno.env.get('SUPABASE_URL')
-    const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
-    
-    if (!supabaseUrl || !serviceRoleKey) {
-      console.error('Missing required environment variables')
-      throw new Error('Server configuration error')
-    }
-
     // Create Supabase client
-    const supabase = createClient(supabaseUrl, serviceRoleKey)
+    const supabase = createClient(
+      Deno.env.get('SUPABASE_URL') ?? '',
+      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
+    )
 
     // Parse request body
-    const requestBody = await req.json()
-    console.log('Request body:', JSON.stringify(requestBody))
-    
-    const { phoneNumber } = requestBody
+    const { phoneNumber } = await req.json()
+    console.log('Phone number received:', phoneNumber)
+
     if (!phoneNumber) {
       console.error('No phone number provided')
       return new Response(
@@ -49,18 +42,10 @@ serve(async (req) => {
       .eq('name', 'BLAND_AI_API_KEY')
       .single()
 
-    if (secretError) {
+    if (secretError || !secretData?.value) {
       console.error('Error fetching API key:', secretError)
       return new Response(
         JSON.stringify({ error: 'Failed to retrieve API key', details: secretError }),
-        { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 500 }
-      )
-    }
-
-    if (!secretData?.value) {
-      console.error('No API key found in secrets')
-      return new Response(
-        JSON.stringify({ error: 'API key not configured' }),
         { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 500 }
       )
     }
@@ -70,16 +55,41 @@ serve(async (req) => {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': `Bearer ${secretData.value}`
+        'Authorization': secretData.value // Removed Bearer prefix
       },
       body: JSON.stringify({
         phone_number: phoneNumber,
-        task: "Take a message and let them know we'll get back to them soon",
-        model: "gpt-4",
-        voice: "nova",
-        temperature: 0.7,
+        from: null,
+        task: "",
+        model: "base",
+        language: "en",
+        voice: "nat",
+        voice_settings: {},
+        pathway_id: "b3c7c66d-7888-4882-8889-7b842eaa2aaf",
+        local_dialing: false,
+        max_duration: 12,
+        answered_by_enabled: false,
         wait_for_greeting: true,
-        record: true
+        noise_cancellation: true,
+        record: false,
+        amd: false,
+        interruption_threshold: 100,
+        voicemail_message: "Hey, Cheslin here. Just making the call you requested. Feel free to dispatch it again.",
+        temperature: null,
+        transfer_phone_number: null,
+        transfer_list: {},
+        metadata: null,
+        pronunciation_guide: [],
+        start_time: null,
+        background_track: "cafe",
+        request_data: {},
+        tools: null,
+        dynamic_data: [],
+        analysis_preset: null,
+        analysis_schema: {},
+        webhook: null,
+        calendly: {},
+        timezone: "Europe/London"
       })
     })
 
@@ -92,10 +102,7 @@ serve(async (req) => {
           status: blandAIResponse.status,
           details: errorText 
         }),
-        { 
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' }, 
-          status: blandAIResponse.status 
-        }
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: blandAIResponse.status }
       )
     }
 
@@ -109,11 +116,7 @@ serve(async (req) => {
   } catch (error) {
     console.error('Unexpected error in bland-ai-call function:', error)
     return new Response(
-      JSON.stringify({ 
-        error: 'An unexpected error occurred', 
-        details: error.message,
-        stack: error.stack 
-      }),
+      JSON.stringify({ error: 'An unexpected error occurred', details: error.message }),
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 500 }
     )
   }
