@@ -14,20 +14,20 @@ export default function Hero() {
       <div className="container px-4 md:px-6 relative z-10">
         <div className="flex flex-col items-center space-y-4 text-center">
           <div className="space-y-2 animate-fade-in [--animation-delay:200ms]">
-            <h1 className="text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl lg:text-6xl/none bg-gradient-to-br from-slate-200 to-slate-400 bg-clip-text text-transparent">
+            <h1 className="text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl lg:text-6xl/none text-white">
               Never Miss Another Call
             </h1>
-            <p className="mx-auto max-w-[700px] text-slate-400 md:text-xl">
+            <p className="mx-auto max-w-[700px] text-slate-200 md:text-xl">
               Transform your message bank into an intelligent AI assistant that handles calls, books appointments, and answers questions 24/7.
             </p>
           </div>
           
           <div className="space-x-4 animate-fade-in [--animation-delay:400ms]">
-            <Button size="lg" className="bg-slate-200 hover:bg-slate-300 text-slate-900">
+            <Button size="lg" className="bg-white hover:bg-slate-100 text-slate-900">
               Get Started
               <ArrowRightIcon className="ml-2 h-4 w-4" />
             </Button>
-            <Button variant="outline" size="lg" className="border-slate-700 text-slate-300 hover:bg-slate-800/50">
+            <Button variant="outline" size="lg" className="border-white/20 text-white hover:bg-white/10">
               <Icons.gitHub className="mr-2 h-4 w-4" />
               View Demo
             </Button>
@@ -40,12 +40,12 @@ export default function Hero() {
                 className="relative group"
               >
                 <div className="absolute inset-0 bg-gradient-to-b from-slate-800/50 to-slate-900/50 rounded-xl blur-xl transition-all group-hover:scale-105" />
-                <div className="glass relative p-6 rounded-xl bg-slate-900/40 backdrop-blur-xl border border-slate-700/50 flex flex-col items-center text-center space-y-4 transition-transform group-hover:scale-105">
-                  <div className="p-3 rounded-full bg-slate-800">
-                    <feature.icon className="w-6 h-6 text-slate-200" />
+                <div className="glass relative p-6 rounded-xl bg-slate-900/40 backdrop-blur-xl border border-white/10 flex flex-col items-center text-center space-y-4 transition-transform group-hover:scale-105">
+                  <div className="p-3 rounded-full bg-white/10">
+                    <feature.icon className="w-6 h-6 text-white" />
                   </div>
-                  <h3 className="font-semibold text-slate-200">{feature.title}</h3>
-                  <p className="text-sm text-slate-400">{feature.description}</p>
+                  <h3 className="font-semibold text-white">{feature.title}</h3>
+                  <p className="text-sm text-slate-200">{feature.description}</p>
                 </div>
               </div>
             ))}
