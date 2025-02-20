@@ -59,7 +59,7 @@ export default function Features() {
     },
     {
       id: "availability",
-      icon: <PhoneCall className="size-8" />,
+      icon: <PhoneCall className="size-24" />,
       title: "Never Miss a Call",
       description: "Ensure 24/7 availability for your customers with our AI assistant. Every inquiry is handled promptly, qualifying leads and capturing opportunities around the clock.",
       details: [
@@ -80,7 +80,7 @@ export default function Features() {
     },
     {
       id: "configuration",
-      icon: <Settings className="size-8" />,
+      icon: <Settings className="size-24" />,
       title: "Configured To Your Business",
       description: "Your AI assistant is meticulously configured to match your business needs. From voice and language selection to custom conversation pathways, we ensure your virtual agent represents your brand perfectly.",
       details: [
@@ -92,7 +92,7 @@ export default function Features() {
     },
     {
       id: "implementation",
-      icon: <UserCheck className="size-8" />,
+      icon: <UserCheck className="size-24" />,
       title: "Expert Managed Implementation",
       description: "Work directly with our implementation experts who guide you through the entire setup process. From initial configuration to ongoing optimization, we ensure your AI assistant performs at its best.",
       details: [
@@ -162,8 +162,8 @@ export default function Features() {
                     {feature.customContent ? (
                       feature.customContent
                     ) : (
-                      <div className="aspect-square rounded-xl bg-gradient-to-br from-violet-50 to-violet-100 flex items-center justify-center">
-                        <div className="text-violet-600 size-24">
+                      <div className="aspect-square rounded-xl bg-white flex items-center justify-center">
+                        <div className="text-violet-600">
                           {feature.icon}
                         </div>
                       </div>
