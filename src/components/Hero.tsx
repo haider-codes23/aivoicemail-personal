@@ -1,9 +1,9 @@
-
 import React from "react";
 import { Button } from "@/components/ui/button";
 import { ArrowRightIcon, MessageSquare, Phone, Globe, ChevronDown } from "lucide-react";
 import { Mockup, MockupFrame } from "@/components/ui/mockup";
 import { Glow } from "@/components/ui/glow";
+import Navbar from "./Navbar";
 
 export default function Hero() {
   const scrollToInterview = () => {
@@ -15,16 +15,9 @@ export default function Hero() {
     <div className="relative min-h-screen flex items-center justify-center overflow-hidden">
       <div className="absolute inset-0 bg-gradient-to-br from-white via-white to-slate-50 pointer-events-none" />
       
-      {/* Logo */}
-      <div className="absolute top-4 left-8 z-50">
-        <img 
-          src="/lovable-uploads/f8169f81-5efb-4871-b9d8-de2aef806a20.png" 
-          alt="Cheslin Logo" 
-          className="h-8 w-auto" // Reduced from h-16 to h-8
-        />
-      </div>
+      <Navbar />
       
-      <div className="container px-4 md:px-6 relative z-10">
+      <div className="container px-4 md:px-6 relative z-10 mt-16">
         <div className="flex flex-col items-center space-y-12">
           <div className="space-y-6 animate-fade-in [--animation-delay:200ms]">
             <h1 className="text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl lg:text-6xl/none">
