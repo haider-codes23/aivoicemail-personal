@@ -9,25 +9,25 @@ import { Glow } from "@/components/ui/glow";
 export default function Hero() {
   return (
     <div className="relative min-h-screen flex items-center justify-center overflow-hidden">
-      <div className="absolute inset-0 bg-gradient-to-br from-slate-900/10 via-slate-800/10 to-slate-900/5 pointer-events-none" />
+      <div className="absolute inset-0 bg-gradient-to-br from-white via-white to-slate-50 pointer-events-none" />
       
       <div className="container px-4 md:px-6 relative z-10">
         <div className="flex flex-col items-center space-y-4 text-center">
           <div className="space-y-2 animate-fade-in [--animation-delay:200ms]">
-            <h1 className="text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl lg:text-6xl/none text-white">
-              Never Miss Another Call
+            <h1 className="text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl lg:text-6xl/none">
+              Never Miss <span className="text-transparent bg-clip-text bg-gradient-to-r from-violet-500 to-fuchsia-500 shadow-lg">Another Call</span>
             </h1>
-            <p className="mx-auto max-w-[700px] text-slate-200 md:text-xl">
-              Transform your message bank into an intelligent AI assistant that handles calls, books appointments, and answers questions 24/7.
+            <p className="mx-auto max-w-[700px] text-slate-900 md:text-xl">
+              Transform your message bank into an <span className="text-violet-600 font-medium">intelligent AI assistant</span> that handles calls, books appointments, and answers questions 24/7.
             </p>
           </div>
           
           <div className="space-x-4 animate-fade-in [--animation-delay:400ms]">
-            <Button size="lg" className="bg-white hover:bg-slate-100 text-slate-900">
+            <Button size="lg" className="bg-violet-600 hover:bg-violet-700 text-white">
               Get Started
               <ArrowRightIcon className="ml-2 h-4 w-4" />
             </Button>
-            <Button variant="outline" size="lg" className="border-white/20 text-white hover:bg-white/10">
+            <Button variant="outline" size="lg" className="border-violet-200 text-violet-600 hover:bg-violet-50">
               <Icons.gitHub className="mr-2 h-4 w-4" />
               View Demo
             </Button>
@@ -39,13 +39,13 @@ export default function Hero() {
                 key={index}
                 className="relative group"
               >
-                <div className="absolute inset-0 bg-gradient-to-b from-slate-800/50 to-slate-900/50 rounded-xl blur-xl transition-all group-hover:scale-105" />
-                <div className="glass relative p-6 rounded-xl bg-slate-900/40 backdrop-blur-xl border border-white/10 flex flex-col items-center text-center space-y-4 transition-transform group-hover:scale-105">
-                  <div className="p-3 rounded-full bg-white/10">
-                    <feature.icon className="w-6 h-6 text-white" />
+                <div className="absolute inset-0 bg-gradient-to-b from-violet-500/5 to-fuchsia-500/5 rounded-xl blur-xl transition-all group-hover:scale-105" />
+                <div className="glass relative p-6 rounded-xl bg-white/80 backdrop-blur-xl border border-violet-100 flex flex-col items-center text-center space-y-4 transition-transform group-hover:scale-105">
+                  <div className="p-3 rounded-full bg-violet-50">
+                    <feature.icon className="w-6 h-6 text-violet-600" />
                   </div>
-                  <h3 className="font-semibold text-white">{feature.title}</h3>
-                  <p className="text-sm text-slate-200">{feature.description}</p>
+                  <h3 className="font-semibold text-slate-900">{feature.title}</h3>
+                  <p className="text-sm text-slate-700">{feature.description}</p>
                 </div>
               </div>
             ))}
@@ -54,7 +54,7 @@ export default function Hero() {
           <div className="relative w-full max-w-5xl mt-16">
             <MockupFrame className="animate-appear opacity-0 delay-700">
               <Mockup type="responsive">
-                <div className="aspect-video bg-gradient-to-br from-slate-800/30 to-slate-900/30 rounded-md" />
+                <div className="aspect-video bg-gradient-to-br from-violet-50 to-fuchsia-50 rounded-md" />
               </Mockup>
             </MockupFrame>
             <Glow variant="top" className="animate-appear-zoom opacity-0 delay-1000" />
