@@ -17,14 +17,13 @@ export default function ContactForm() {
     setIsLoading(true);
 
     try {
-      const { data: { session } } = await supabase.auth.getSession();
-      const { data: secrets } = await supabase
+      const { data: secrets, error } = await supabase
         .from('secrets')
-        .select('value')
+        .select('*')
         .eq('name', 'BLAND_AI_API_KEY')
-        .single();
+        .maybeSingle();
 
-      if (!secrets?.value) {
+      if (error || !secrets?.value) {
         throw new Error('API key not found');
       }
 
