@@ -103,7 +103,7 @@ export default function Integration() {
                 <motion.div whileHover={{
                 scale: 1.05
               }} className="glass flex items-center justify-center p-6 rounded-xl bg-slate-50">
-                  <span className="text-sm text-slate-600">More coming soon...</span>
+                  <span className="text-sm text-slate-600">and many more...</span>
                 </motion.div>
               </div>
 
