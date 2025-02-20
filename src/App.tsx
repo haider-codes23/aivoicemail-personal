@@ -10,6 +10,7 @@ import Footer from "./components/Footer";
 import RestaurantSolution from "./pages/RestaurantSolution";
 import FreightSolution from "./pages/FreightSolution";
 import RealEstateSolution from "./pages/RealEstateSolution";
+import Features from "./pages/Features";
 
 const queryClient = new QueryClient();
 
@@ -26,6 +27,7 @@ const App = () => (
               <Route path="/solutions/restaurants" element={<RestaurantSolution />} />
               <Route path="/solutions/freight" element={<FreightSolution />} />
               <Route path="/solutions/real-estate" element={<RealEstateSolution />} />
+              <Route path="/features" element={<Features />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </div>

@@ -1,6 +1,6 @@
 
 import { MenuItem } from "./types";
-import { MessageSquare, Phone, Globe } from "lucide-react";
+import { MessageSquare, Phone, Globe, Plug, PhoneCall, Settings, UserCheck } from "lucide-react";
 
 export const menuItems: MenuItem[] = [{
   title: "Solutions",
@@ -22,8 +22,29 @@ export const menuItems: MenuItem[] = [{
     url: "/solutions/real-estate"
   }]
 }, {
-  title: "Pricing",
-  url: "#pricing"
+  title: "Features",
+  url: "#",
+  items: [{
+    title: "Integrates with Booking Systems",
+    description: "Seamlessly connect with your existing booking and CRM systems",
+    icon: <Plug className="size-5 shrink-0" />,
+    url: "/features#integrations"
+  }, {
+    title: "Never Miss a Call",
+    description: "24/7 availability ensures every opportunity is captured",
+    icon: <PhoneCall className="size-5 shrink-0" />,
+    url: "/features#availability"
+  }, {
+    title: "Configured To Your Business",
+    description: "Customized voice, language, and conversation pathways",
+    icon: <Settings className="size-5 shrink-0" />,
+    url: "/features#configuration"
+  }, {
+    title: "Expert Managed Implementation",
+    description: "Personal guidance through setup and optimization",
+    icon: <UserCheck className="size-5 shrink-0" />,
+    url: "/features#implementation"
+  }]
 }, {
   title: "Contact",
   url: "https://cal.com/tom-bizzell/15min",
