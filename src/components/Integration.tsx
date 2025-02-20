@@ -86,9 +86,9 @@ export default function Integration() {
                   className="glass flex items-center justify-center p-6 rounded-xl"
                 >
                   <img
-                    src="https://images.unsplash.com/photo-1487058792275-0ad4aaf24ca7"
+                    src="/lovable-uploads/3a5059f9-7718-4187-a506-dd90a21f8730.png"
                     alt="OpenTable Logo"
-                    className="h-12 w-auto object-contain grayscale hover:grayscale-0 transition-all"
+                    className="h-12 w-auto object-contain"
                   />
                 </motion.div>
                 <motion.div 
@@ -96,9 +96,9 @@ export default function Integration() {
                   className="glass flex items-center justify-center p-6 rounded-xl"
                 >
                   <img
-                    src="https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d"
+                    src="/lovable-uploads/015e66ef-02d5-4482-9f52-07936b88f0e6.png"
                     alt="HubSpot Logo"
-                    className="h-12 w-auto object-contain grayscale hover:grayscale-0 transition-all"
+                    className="h-12 w-auto object-contain"
                   />
                 </motion.div>
                 <motion.div 
@@ -106,20 +106,16 @@ export default function Integration() {
                   className="glass flex items-center justify-center p-6 rounded-xl"
                 >
                   <img
-                    src="https://images.unsplash.com/photo-1519389950473-47ba0277781c"
+                    src="/lovable-uploads/cae02891-984b-4cb9-b369-63f2fd26cadf.png"
                     alt="CargoWise Logo"
-                    className="h-12 w-auto object-contain grayscale hover:grayscale-0 transition-all"
+                    className="h-12 w-auto object-contain"
                   />
                 </motion.div>
                 <motion.div 
                   whileHover={{ scale: 1.05 }}
-                  className="glass flex items-center justify-center p-6 rounded-xl"
+                  className="glass flex items-center justify-center p-6 rounded-xl bg-slate-50"
                 >
-                  <img
-                    src="https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d"
-                    alt="Uber Freight Logo"
-                    className="h-12 w-auto object-contain grayscale hover:grayscale-0 transition-all"
-                  />
+                  <span className="text-sm text-slate-600">More coming soon...</span>
                 </motion.div>
               </div>
 
