@@ -20,7 +20,7 @@ export default function Hero() {
         <img 
           src="/lovable-uploads/5406db72-11fb-46dd-9eea-d1d6393d1ddf.png" 
           alt="Cheslin Logo" 
-          className="h-12 w-auto"
+          className="h-24 w-auto" // Increased height from h-12 to h-24
         />
       </div>
       
