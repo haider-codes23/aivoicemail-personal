@@ -46,7 +46,7 @@ const Navbar = () => {
           <div className="flex items-center gap-6">
             <a href="/" className="flex items-center gap-2">
               
-              <span className="text-lg font-semibold">Cheslin</span>
+              
             </a>
             <div className="flex items-center">
               <NavigationMenu>
