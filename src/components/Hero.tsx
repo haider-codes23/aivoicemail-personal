@@ -23,7 +23,7 @@ export default function Hero() {
               Never Miss <span className="text-transparent bg-clip-text bg-gradient-to-r from-violet-500 to-fuchsia-500 shadow-lg">Another Call</span>
             </h1>
             <p className="mx-auto max-w-[700px] text-slate-900 md:text-xl">
-              Transform your message bank into an <span className="text-violet-600 font-medium">intelligent AI assistant</span> that handles calls, books appointments, and answers questions 24/7.
+              Transform your voicemail system into an <span className="text-violet-600 font-medium">intelligent AI assistant</span> that speaks to the caller, makes bookings, takes messages and answers questions 24/7.
             </p>
           </div>
           
