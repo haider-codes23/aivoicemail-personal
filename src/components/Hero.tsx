@@ -27,10 +27,10 @@ export default function Hero() {
             </p>
           </div>
           
-          <div className="animate-fade-in [--animation-delay:400ms]">
+          <div className="animate-fade-in [--animation-delay:400ms] relative z-20">
             <Button 
               size="lg" 
-              className="bg-violet-600 hover:bg-violet-700 text-white"
+              className="bg-violet-600 hover:bg-violet-700 text-white relative z-20 cursor-pointer"
               onClick={() => window.open('https://calendar.app.google/PXnpADTRpv79sxG59', '_blank')}
             >
               Get Started
