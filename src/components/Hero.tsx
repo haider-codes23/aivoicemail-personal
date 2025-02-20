@@ -18,9 +18,9 @@ export default function Hero() {
       {/* Logo */}
       <div className="absolute top-4 left-8 z-50">
         <img 
-          src="/lovable-uploads/5406db72-11fb-46dd-9eea-d1d6393d1ddf.png" 
+          src="/lovable-uploads/f8169f81-5efb-4871-b9d8-de2aef806a20.png" 
           alt="Cheslin Logo" 
-          className="h-32 w-auto" // Increased height from h-24 to h-32
+          className="h-32 w-auto"
         />
       </div>
       
