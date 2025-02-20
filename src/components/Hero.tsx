@@ -1,7 +1,7 @@
 
 import React from "react";
 import { Button } from "@/components/ui/button";
-import { ArrowRightIcon, MessageSquare, Phone, Globe, ChevronDown } from "lucide-react";
+import { ArrowRightIcon, Calendar, Briefcase, Shield, ChevronDown } from "lucide-react";
 import { Mockup, MockupFrame } from "@/components/ui/mockup";
 import { Glow } from "@/components/ui/glow";
 import Navbar from "@/components/navbar/Navbar";
@@ -69,18 +69,18 @@ export default function Hero() {
 
 const features = [
   {
-    icon: MessageSquare,
-    title: "Smart Message Taking",
-    description: "AI-powered system that understands context and captures every detail accurately."
+    icon: Calendar,
+    title: "Integrates with Bookings Systems",
+    description: "Seamlessly connects with your existing scheduling software to manage appointments efficiently."
   },
   {
-    icon: Phone,
-    title: "Intelligent Call Routing",
-    description: "Seamlessly forward calls to the right person based on context and availability."
+    icon: Briefcase,
+    title: "Expert Managed Implementation",
+    description: "Professional setup and configuration ensuring your system works perfectly from day one."
   },
   {
-    icon: Globe,
-    title: "24/7 Availability",
-    description: "Never miss a business opportunity with round-the-clock call handling."
+    icon: Shield,
+    title: "Anti-Hallucination Conversation Guardrails",
+    description: "Advanced AI safety measures ensuring accurate and reliable communication with your customers."
   }
 ];
