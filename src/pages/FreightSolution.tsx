@@ -1,7 +1,6 @@
-
 import { LampContainer } from "@/components/ui/lamp";
 import { motion } from "framer-motion";
-import Navbar from "@/components/Navbar";
+import Navbar from "@/components/navbar/Navbar";
 
 const FreightSolution = () => {
   return (
