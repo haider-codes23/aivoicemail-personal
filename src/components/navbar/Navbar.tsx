@@ -14,8 +14,11 @@ import {
 import { menuItems } from "./menuItems";
 import DesktopMenuItem from "./DesktopMenuItem";
 import MobileMenuItem from "./MobileMenuItem";
+import { useNavigate } from "react-router-dom";
 
 const Navbar = () => {
+  const navigate = useNavigate();
+
   return (
     <section className="py-4 fixed top-0 left-0 right-0 bg-white z-50 border-b">
       <div className="container">
@@ -39,11 +42,18 @@ const Navbar = () => {
             </div>
           </div>
           <div className="flex gap-2">
-            <Button asChild variant="outline" size="sm">
-              <a href="#demo">Try Demo</a>
+            <Button 
+              variant="outline" 
+              size="sm" 
+              onClick={() => navigate('/auth')}
+            >
+              Log in
             </Button>
-            <Button asChild size="sm">
-              <a href="https://cal.com/tom-bizzell/15min" target="_blank" rel="noopener noreferrer">Get Started</a>
+            <Button 
+              size="sm"
+              onClick={() => window.open('https://cal.com/tom-bizzell/15min', '_blank')}
+            >
+              Book an Onboarding Call
             </Button>
           </div>
         </nav>
@@ -74,11 +84,16 @@ const Navbar = () => {
                     ))}
                   </Accordion>
                   <div className="flex flex-col gap-3">
-                    <Button asChild variant="outline">
-                      <a href="#demo">Try Demo</a>
+                    <Button 
+                      variant="outline"
+                      onClick={() => navigate('/auth')}
+                    >
+                      Log in
                     </Button>
-                    <Button asChild>
-                      <a href="https://cal.com/tom-bizzell/15min" target="_blank" rel="noopener noreferrer">Get Started</a>
+                    <Button
+                      onClick={() => window.open('https://cal.com/tom-bizzell/15min', '_blank')}
+                    >
+                      Book an Onboarding Call
                     </Button>
                   </div>
                 </div>
