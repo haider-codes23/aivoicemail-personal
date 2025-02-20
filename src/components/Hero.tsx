@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { ArrowRightIcon, MessageSquare, Phone, Globe, ChevronDown } from "lucide-react";
 import { Mockup, MockupFrame } from "@/components/ui/mockup";
 import { Glow } from "@/components/ui/glow";
-import Navbar from "./Navbar";
+import Navbar from "@/components/navbar/Navbar";
 
 export default function Hero() {
   const scrollToInterview = () => {
