@@ -15,6 +15,15 @@ export default function Hero() {
     <div className="relative min-h-screen flex items-center justify-center overflow-hidden">
       <div className="absolute inset-0 bg-gradient-to-br from-white via-white to-slate-50 pointer-events-none" />
       
+      {/* Logo */}
+      <div className="absolute top-8 left-8 z-50">
+        <img 
+          src="/lovable-uploads/5406db72-11fb-46dd-9eea-d1d6393d1ddf.png" 
+          alt="Cheslin Logo" 
+          className="h-12 w-auto"
+        />
+      </div>
+      
       <div className="container px-4 md:px-6 relative z-10">
         <div className="flex flex-col items-center space-y-12">
           <div className="space-y-6 animate-fade-in [--animation-delay:200ms]">
