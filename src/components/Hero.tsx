@@ -1,6 +1,9 @@
 
 import { Button } from "@/components/ui/button";
-import { MessageSquare, Phone, Globe } from "lucide-react";
+import { ArrowRightIcon, MessageSquare, Phone, Globe } from "lucide-react";
+import { Icons } from "@/components/ui/icons";
+import { Mockup, MockupFrame } from "@/components/ui/mockup";
+import { Glow } from "@/components/ui/glow";
 
 export default function Hero() {
   return (
@@ -10,10 +13,10 @@ export default function Hero() {
       <div className="container px-4 md:px-6 relative z-10">
         <div className="flex flex-col items-center space-y-4 text-center">
           <div className="space-y-2 animate-fade-in [--animation-delay:200ms]">
-            <h1 className="text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl lg:text-6xl/none">
+            <h1 className="text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl lg:text-6xl/none bg-gradient-to-r from-primary to-primary-light bg-clip-text text-transparent">
               Never Miss Another Call
             </h1>
-            <p className="mx-auto max-w-[700px] text-gray-500 md:text-xl dark:text-gray-400">
+            <p className="mx-auto max-w-[700px] text-gray-500 md:text-xl">
               Transform your message bank into an intelligent AI assistant that handles calls, books appointments, and answers questions 24/7.
             </p>
           </div>
@@ -21,9 +24,11 @@ export default function Hero() {
           <div className="space-x-4 animate-fade-in [--animation-delay:400ms]">
             <Button size="lg" className="bg-primary hover:bg-primary/90">
               Get Started
+              <ArrowRightIcon className="ml-2 h-4 w-4" />
             </Button>
             <Button variant="outline" size="lg">
-              Book a Demo
+              <Icons.gitHub className="mr-2 h-4 w-4" />
+              View Demo
             </Button>
           </div>
 
@@ -40,6 +45,15 @@ export default function Hero() {
                 <p className="text-sm text-gray-500">{feature.description}</p>
               </div>
             ))}
+          </div>
+
+          <div className="relative w-full max-w-5xl mt-16">
+            <MockupFrame className="animate-appear opacity-0 delay-700">
+              <Mockup type="responsive">
+                <div className="aspect-video bg-gradient-to-br from-primary/30 to-primary-light/30 rounded-md" />
+              </Mockup>
+            </MockupFrame>
+            <Glow variant="top" className="animate-appear-zoom opacity-0 delay-1000" />
           </div>
         </div>
       </div>
