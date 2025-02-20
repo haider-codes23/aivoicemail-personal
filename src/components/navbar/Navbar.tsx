@@ -43,7 +43,7 @@ const Navbar = () => {
               <a href="#demo">Try Demo</a>
             </Button>
             <Button asChild size="sm">
-              <a href="https://calendar.app.google/PXnpADTRpv79sxG59" target="_blank">Get Started</a>
+              <a href="https://cal.com/tom-bizzell/15min" target="_blank">Get Started</a>
             </Button>
           </div>
         </nav>
@@ -78,7 +78,7 @@ const Navbar = () => {
                       <a href="#demo">Try Demo</a>
                     </Button>
                     <Button asChild>
-                      <a href="https://calendar.app.google/PXnpADTRpv79sxG59" target="_blank">Get Started</a>
+                      <a href="https://cal.com/tom-bizzell/15min" target="_blank">Get Started</a>
                     </Button>
                   </div>
                 </div>
