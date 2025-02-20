@@ -107,7 +107,7 @@ export default function Features() {
             className="max-w-3xl mx-auto text-center mb-16"
           >
             <h1 className="text-4xl font-bold tracking-tight text-gray-900 sm:text-5xl">
-              Powerful Features for Your Business
+              Drive Revenue By Turning Missed Calls into Bookings
             </h1>
             <p className="mt-6 text-lg leading-8 text-gray-600">
               Discover how our AI assistant transforms your business operations with these powerful features
