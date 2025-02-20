@@ -1,12 +1,17 @@
 
 import React from "react";
 import { Button } from "@/components/ui/button";
-import { ArrowRightIcon, MessageSquare, Phone, Globe } from "lucide-react";
+import { ArrowRightIcon, MessageSquare, Phone, Globe, Hotel, Truck, Home } from "lucide-react";
 import { Icons } from "@/components/ui/icons";
 import { Mockup, MockupFrame } from "@/components/ui/mockup";
 import { Glow } from "@/components/ui/glow";
 
 export default function Hero() {
+  const playDemoAudio = (businessType: string) => {
+    // This will be implemented when the MP4 files are uploaded
+    console.log(`Playing demo for ${businessType}`);
+  };
+
   return (
     <div className="relative min-h-screen flex items-center justify-center overflow-hidden">
       <div className="absolute inset-0 bg-gradient-to-br from-white via-white to-slate-50 pointer-events-none" />
@@ -49,6 +54,46 @@ export default function Hero() {
                 </div>
               </div>
             ))}
+          </div>
+
+          <div className="w-full max-w-4xl mt-16 space-y-8 animate-fade-in [--animation-delay:800ms]">
+            <h2 className="text-2xl font-semibold text-slate-900">
+              Hear Our AI Assistant in Action
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <Button 
+                variant="outline" 
+                size="lg"
+                onClick={() => playDemoAudio('hospitality')}
+                className="w-full h-auto py-6 flex flex-col items-center gap-3 border-violet-200 hover:bg-violet-50"
+              >
+                <Hotel className="w-8 h-8 text-violet-600" />
+                <span className="text-slate-900 font-medium">Hospitality Demo</span>
+                <span className="text-sm text-slate-600">Listen to hotel booking demo</span>
+              </Button>
+              
+              <Button 
+                variant="outline" 
+                size="lg"
+                onClick={() => playDemoAudio('freight')}
+                className="w-full h-auto py-6 flex flex-col items-center gap-3 border-violet-200 hover:bg-violet-50"
+              >
+                <Truck className="w-8 h-8 text-violet-600" />
+                <span className="text-slate-900 font-medium">Freight Broker Demo</span>
+                <span className="text-sm text-slate-600">Hear load booking demo</span>
+              </Button>
+              
+              <Button 
+                variant="outline" 
+                size="lg"
+                onClick={() => playDemoAudio('realestate')}
+                className="w-full h-auto py-6 flex flex-col items-center gap-3 border-violet-200 hover:bg-violet-50"
+              >
+                <Home className="w-8 h-8 text-violet-600" />
+                <span className="text-slate-900 font-medium">Real Estate Demo</span>
+                <span className="text-sm text-slate-600">Listen to property inquiry demo</span>
+              </Button>
+            </div>
           </div>
 
           <div className="relative w-full max-w-5xl mt-16">
