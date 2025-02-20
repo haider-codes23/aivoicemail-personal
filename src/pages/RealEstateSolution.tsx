@@ -1,3 +1,4 @@
+
 import { LampContainer } from "@/components/ui/lamp";
 import { motion } from "framer-motion";
 import Navbar from "@/components/navbar/Navbar";
@@ -6,7 +7,7 @@ const RealEstateSolution = () => {
   return (
     <main className="min-h-screen">
       <Navbar />
-      <LampContainer className="pt-20">
+      <LampContainer className="pt-32">
         <motion.div 
           initial={{ opacity: 0.5, y: 100 }}
           animate={{ opacity: 1, y: 0 }}
@@ -40,7 +41,7 @@ const RealEstateSolution = () => {
           </div>
 
           <div className="bg-white/10 backdrop-blur-sm rounded-lg p-6 w-full">
-            <h2 className="text-2xl font-semibold mb-4 text-white">Key Business Outcome</h2>
+            <h2 className="text-2xl font-semibold mb-4 text-white">Increase revenue:</h2>
             <p className="text-xl text-slate-300">
               More Property Viewings, Better Lead Conversion
             </p>
