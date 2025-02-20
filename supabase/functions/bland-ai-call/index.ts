@@ -51,45 +51,26 @@ serve(async (req) => {
       )
     }
 
-    console.log('Making request to Bland AI API')
+    // Log that we found the API key (without revealing it)
+    console.log('API key found:', secretData.value ? 'Yes' : 'No')
+
     const requestPayload = {
       phone_number: phoneNumber,
-      from: null,
-      task: "",
+      task: "Make a demo call",
       model: "base",
       language: "en",
       voice: "nat",
-      voice_settings: {},
       pathway_id: "b3c7c66d-7888-4882-8889-7b842eaa2aaf",
-      local_dialing: false,
-      max_duration: 12,
-      answered_by_enabled: false,
       wait_for_greeting: true,
       noise_cancellation: true,
       record: false,
-      amd: false,
-      interruption_threshold: 100,
-      voicemail_message: "Hey, Cheslin here. Just making the call you requested. Feel free to dispatch it again.",
-      temperature: null,
-      transfer_phone_number: null,
-      transfer_list: {},
-      metadata: null,
-      pronunciation_guide: [],
-      start_time: null,
-      background_track: "cafe",
-      request_data: {},
-      tools: null,
-      dynamic_data: [],
-      analysis_preset: null,
-      analysis_schema: {},
-      webhook: null,
-      calendly: {},
-      timezone: "Europe/London"
+      voicemail_message: "Hey, Cheslin here. Just making the call you requested. Feel free to dispatch it again."
     }
 
     console.log('Request payload:', JSON.stringify(requestPayload))
 
-    const blandAIResponse = await fetch('https://api.bland.ai/v1/calls', {
+    // Make the API call
+    const response = await fetch('https://api.bland.ai/v1/calls', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -98,50 +79,65 @@ serve(async (req) => {
       body: JSON.stringify(requestPayload)
     })
 
-    // Log the raw response for debugging
-    const responseText = await blandAIResponse.text()
-    console.log('Raw Bland AI response:', responseText)
+    // Log response status and headers
+    console.log('Response status:', response.status)
+    console.log('Response headers:', Object.fromEntries(response.headers.entries()))
 
-    if (!blandAIResponse.ok) {
-      console.error('Bland AI API error:', {
-        status: blandAIResponse.status,
-        statusText: blandAIResponse.statusText,
-        response: responseText
-      })
-      
+    // Get response text
+    const responseText = await response.text()
+    console.log('Raw response:', responseText)
+
+    // Try to parse the response
+    let responseData
+    try {
+      responseData = JSON.parse(responseText)
+    } catch (error) {
+      console.error('Failed to parse response:', error)
       return new Response(
         JSON.stringify({ 
-          error: 'Failed to initiate call', 
-          status: blandAIResponse.status,
+          error: 'Invalid response from API',
           details: responseText
         }),
-        { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: blandAIResponse.status }
+        { 
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          status: 500
+        }
       )
     }
 
-    // Parse the response text as JSON
-    let result
-    try {
-      result = JSON.parse(responseText)
-    } catch (error) {
-      console.error('Failed to parse Bland AI response:', error)
+    if (!response.ok) {
+      console.error('API error:', responseData)
       return new Response(
-        JSON.stringify({ error: 'Invalid response from Bland AI API', details: responseText }),
-        { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 500 }
+        JSON.stringify({ 
+          error: 'Failed to initiate call',
+          details: responseData
+        }),
+        { 
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          status: response.status
+        }
       )
     }
-
-    console.log('Bland AI API success response:', result)
 
     return new Response(
-      JSON.stringify({ success: true, data: result }),
+      JSON.stringify({ 
+        success: true,
+        data: responseData
+      }),
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     )
   } catch (error) {
-    console.error('Unexpected error in bland-ai-call function:', error)
+    console.error('Unexpected error:', error)
     return new Response(
-      JSON.stringify({ error: 'An unexpected error occurred', details: error.message }),
-      { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 500 }
+      JSON.stringify({ 
+        error: 'An unexpected error occurred',
+        details: error.message,
+        stack: error.stack
+      }),
+      { 
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        status: 500
+      }
     )
   }
 })
