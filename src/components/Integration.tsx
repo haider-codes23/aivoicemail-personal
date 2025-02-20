@@ -108,7 +108,7 @@ export default function Integration() {
                   <img
                     src="/lovable-uploads/cae02891-984b-4cb9-b369-63f2fd26cadf.png"
                     alt="CargoWise Logo"
-                    className="h-16 w-auto object-contain"
+                    className="h-20 w-auto object-contain"
                   />
                 </motion.div>
                 <motion.div 
