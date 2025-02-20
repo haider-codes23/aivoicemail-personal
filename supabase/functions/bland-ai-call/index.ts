@@ -1,6 +1,5 @@
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.7.1'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -15,12 +14,6 @@ serve(async (req) => {
 
   try {
     console.log('Starting bland-ai-call function')
-    
-    // Create Supabase client
-    const supabase = createClient(
-      Deno.env.get('SUPABASE_URL') ?? '',
-      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
-    )
 
     // Parse request body and log it
     const body = await req.json()
@@ -35,48 +28,17 @@ serve(async (req) => {
       )
     }
 
-    // Get the API key from secrets table
-    console.log('Fetching API key from secrets table')
-    
-    // First, let's check what secrets are available
-    const { data: allSecrets, error: listError } = await supabase
-      .from('secrets')
-      .select('name')
-    
-    console.log('Available secrets:', allSecrets)
-    
-    if (listError) {
-      console.error('Error listing secrets:', listError)
+    // Get API key directly from environment variables
+    const apiKey = Deno.env.get('BLAND_AI_API_KEY')
+    if (!apiKey) {
+      console.error('API key not found in environment variables')
       return new Response(
-        JSON.stringify({ error: 'Failed to list secrets', details: listError }),
+        JSON.stringify({ error: 'API key not configured' }),
         { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 500 }
       )
     }
 
-    // Now try to get our specific secret
-    const { data: secretData, error: secretError } = await supabase
-      .from('secrets')
-      .select('value')
-      .eq('name', 'BLAND_AI_API_KEY')
-      .maybeSingle()
-
-    console.log('Secret fetch result:', {
-      hasData: !!secretData,
-      hasError: !!secretError,
-      error: secretError
-    })
-
-    if (secretError || !secretData?.value) {
-      console.error('Error fetching API key:', secretError)
-      return new Response(
-        JSON.stringify({ 
-          error: 'Failed to retrieve API key', 
-          details: secretError,
-          availableSecrets: allSecrets 
-        }),
-        { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 500 }
-      )
-    }
+    console.log('API key found in environment variables')
 
     const requestPayload = {
       phone_number: phoneNumber,
@@ -91,16 +53,14 @@ serve(async (req) => {
       voicemail_message: "Hey, Cheslin here. Just making the call you requested. Feel free to dispatch it again."
     }
 
-    console.log('Request payload:', JSON.stringify(requestPayload))
-    console.log('API Key length:', secretData.value.length)
-    console.log('First 4 chars of API key:', secretData.value.substring(0, 4))
+    console.log('Making request to Bland AI with payload:', JSON.stringify(requestPayload))
 
     // Make the API call
     const response = await fetch('https://api.bland.ai/v1/calls', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': secretData.value
+        'Authorization': apiKey
       },
       body: JSON.stringify(requestPayload)
     })
