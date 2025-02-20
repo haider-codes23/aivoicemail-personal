@@ -1,3 +1,4 @@
+
 import React from "react";
 import { Button } from "@/components/ui/button";
 import { ArrowRightIcon, MessageSquare, Phone, Globe, Hotel, Truck, Home } from "lucide-react";
@@ -19,7 +20,7 @@ export default function Hero() {
         <div className="flex flex-col items-center space-y-4 text-center">
           <div className="space-y-2 animate-fade-in [--animation-delay:200ms]">
             <h1 className="text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl lg:text-6xl/none">
-              Don't Send Your Customers To <span className="text-transparent bg-clip-text bg-gradient-to-r from-violet-500 to-fuchsia-500 shadow-lg">Voicemail</span>. Send Them To Your <span className="text-transparent bg-clip-text bg-gradient-to-r from-violet-500 to-fuchsia-500 shadow-lg">AI Receptionist</span> Instead.
+              Don't Send Your Customers To <span className="text-transparent bg-clip-text bg-gradient-to-r from-violet-500 to-fuchsia-500">Voicemail</span>. Send Them To Your <span className="text-transparent bg-clip-text bg-gradient-to-r from-violet-500 to-fuchsia-500">AI Receptionist</span> Instead.
             </h1>
             <p className="mx-auto max-w-[700px] text-slate-900 md:text-xl">
               Transform your voicemail system into an <span className="text-violet-600 font-medium">intelligent AI assistant</span> that speaks to the caller, makes bookings, takes messages and answers questions 24/7.
