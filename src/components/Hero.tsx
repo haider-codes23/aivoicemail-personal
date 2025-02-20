@@ -1,7 +1,7 @@
 
 import React from "react";
 import { Button } from "@/components/ui/button";
-import { ArrowRightIcon, Calendar, Briefcase, Shield, ChevronDown } from "lucide-react";
+import { ArrowRightIcon, Briefcase, Shield, ChevronDown } from "lucide-react";
 import { Mockup, MockupFrame } from "@/components/ui/mockup";
 import { Glow } from "@/components/ui/glow";
 import Navbar from "@/components/navbar/Navbar";
@@ -40,9 +40,17 @@ export default function Hero() {
             {features.map((feature, index) => <div key={index} className="relative group">
                 <div className="absolute inset-0 bg-gradient-to-b from-violet-500/5 to-fuchsia-500/5 rounded-xl blur-xl transition-all group-hover:scale-105" />
                 <div className="relative p-6 rounded-xl bg-white shadow-lg border border-violet-100 flex flex-col items-center text-center space-y-4 transition-transform group-hover:scale-105">
-                  <div className="p-3 rounded-full bg-violet-50">
-                    <feature.icon className="w-6 h-6 text-violet-600" />
-                  </div>
+                  {feature.isIntegration ? (
+                    <div className="flex items-center justify-center space-x-4 mb-2">
+                      <img src="/lovable-uploads/015e66ef-02d5-4482-9f52-07936b88f0e6.png" alt="OpenTable" className="h-6 w-auto object-contain" />
+                      <img src="/lovable-uploads/3a5059f9-7718-4187-a506-dd90a21f8730.png" alt="Cargowise" className="h-6 w-auto object-contain" />
+                      <img src="/lovable-uploads/f8169f81-5efb-4871-b9d8-de2aef806a20.png" alt="Hubspot" className="h-6 w-auto object-contain" />
+                    </div>
+                  ) : (
+                    <div className="p-3 rounded-full bg-violet-50">
+                      <feature.icon className="w-6 h-6 text-violet-600" />
+                    </div>
+                  )}
                   <h3 className="font-semibold text-slate-900">{feature.title}</h3>
                   <p className="text-sm text-slate-700">{feature.description}</p>
                 </div>
@@ -69,14 +77,14 @@ export default function Hero() {
 
 const features = [
   {
-    icon: Calendar,
-    title: "Integrates with Bookings Systems",
-    description: "Seamlessly connects with your existing scheduling software to manage appointments efficiently."
-  },
-  {
     icon: Briefcase,
     title: "Expert Managed Implementation",
     description: "Professional setup and configuration ensuring your system works perfectly from day one."
+  },
+  {
+    isIntegration: true,
+    title: "Integrates with Bookings Systems",
+    description: "Seamlessly connects with your existing scheduling software to manage appointments efficiently."
   },
   {
     icon: Shield,
