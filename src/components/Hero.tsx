@@ -28,7 +28,11 @@ export default function Hero() {
           </div>
           
           <div className="animate-fade-in [--animation-delay:400ms]">
-            <Button size="lg" className="bg-violet-600 hover:bg-violet-700 text-white">
+            <Button 
+              size="lg" 
+              className="bg-violet-600 hover:bg-violet-700 text-white"
+              onClick={() => window.open('https://calendar.app.google/PXnpADTRpv79sxG59', '_blank')}
+            >
               Get Started
               <ArrowRightIcon className="ml-2 h-4 w-4" />
             </Button>
