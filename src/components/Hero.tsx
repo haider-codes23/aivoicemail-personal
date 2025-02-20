@@ -38,14 +38,14 @@ export default function Hero() {
             </Button>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mt-16 animate-fade-in [--animation-delay:600ms]">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mt-16 animate-fade-in [--animation-delay:600ms] relative z-30">
             {features.map((feature, index) => (
               <div
                 key={index}
                 className="relative group"
               >
                 <div className="absolute inset-0 bg-gradient-to-b from-violet-500/5 to-fuchsia-500/5 rounded-xl blur-xl transition-all group-hover:scale-105" />
-                <div className="glass relative p-6 rounded-xl bg-white/80 backdrop-blur-xl border border-violet-100 flex flex-col items-center text-center space-y-4 transition-transform group-hover:scale-105">
+                <div className="relative p-6 rounded-xl bg-white shadow-lg border border-violet-100 flex flex-col items-center text-center space-y-4 transition-transform group-hover:scale-105">
                   <div className="p-3 rounded-full bg-violet-50">
                     <feature.icon className="w-6 h-6 text-violet-600" />
                   </div>
@@ -56,7 +56,7 @@ export default function Hero() {
             ))}
           </div>
 
-          <div className="relative w-full max-w-5xl mt-16">
+          <div className="relative w-full max-w-5xl mt-16 z-10">
             <MockupFrame className="animate-appear opacity-0 delay-700">
               <Mockup type="responsive">
                 <div className="aspect-video bg-gradient-to-br from-violet-50 to-fuchsia-50 rounded-md" />
