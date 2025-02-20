@@ -69,12 +69,12 @@ serve(async (req) => {
 
     console.log('Request payload:', JSON.stringify(requestPayload))
 
-    // Make the API call
+    // Make the API call with Bearer token
     const response = await fetch('https://api.bland.ai/v1/calls', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': secretData.value
+        'Authorization': `Bearer ${secretData.value}` // Added Bearer prefix
       },
       body: JSON.stringify(requestPayload)
     })
