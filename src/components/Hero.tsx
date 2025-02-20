@@ -1,3 +1,4 @@
+
 import React from "react";
 import { Button } from "@/components/ui/button";
 import { ArrowRightIcon, MessageSquare, Phone, Globe, ChevronDown } from "lucide-react";
@@ -25,7 +26,7 @@ export default function Hero() {
               Send Them To Your <span className="text-transparent bg-clip-text bg-gradient-to-r from-violet-500 to-fuchsia-500">AI Booking Agent</span> Instead.
             </h1>
             <p className="mx-auto max-w-[700px] text-slate-900 md:text-xl">
-              Transform your voicemail system into an <span className="text-violet-600 font-medium">intelligent AI assistant</span> that speaks to the caller, makes bookings, takes messages and answers questions 24/7.
+              Turn missed calls into <span className="text-violet-600 font-medium">more bookings</span> with an AI Voicemail system that speaks to the caller, takes bookings and handles the call just like you would.
             </p>
           </div>
           
