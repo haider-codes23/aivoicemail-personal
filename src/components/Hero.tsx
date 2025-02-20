@@ -1,4 +1,5 @@
 
+import React from "react";
 import { Button } from "@/components/ui/button";
 import { ArrowRightIcon, MessageSquare, Phone, Globe } from "lucide-react";
 import { Icons } from "@/components/ui/icons";
@@ -41,7 +42,7 @@ export default function Hero() {
                 <div className="absolute inset-0 bg-gradient-to-b from-slate-800/50 to-slate-900/50 rounded-xl blur-xl transition-all group-hover:scale-105" />
                 <div className="glass relative p-6 rounded-xl bg-slate-900/40 backdrop-blur-xl border border-slate-700/50 flex flex-col items-center text-center space-y-4 transition-transform group-hover:scale-105">
                   <div className="p-3 rounded-full bg-slate-800">
-                    {React.cloneElement(feature.icon, { className: "w-6 h-6 text-slate-200" })}
+                    <feature.icon className="w-6 h-6 text-slate-200" />
                   </div>
                   <h3 className="font-semibold text-slate-200">{feature.title}</h3>
                   <p className="text-sm text-slate-400">{feature.description}</p>
@@ -66,17 +67,17 @@ export default function Hero() {
 
 const features = [
   {
-    icon: <MessageSquare className="w-6 h-6" />,
+    icon: MessageSquare,
     title: "Smart Message Taking",
     description: "AI-powered system that understands context and captures every detail accurately.",
   },
   {
-    icon: <Phone className="w-6 h-6" />,
+    icon: Phone,
     title: "Intelligent Call Routing",
     description: "Seamlessly forward calls to the right person based on context and availability.",
   },
   {
-    icon: <Globe className="w-6 h-6" />,
+    icon: Globe,
     title: "24/7 Availability",
     description: "Never miss a business opportunity with round-the-clock call handling.",
   },
