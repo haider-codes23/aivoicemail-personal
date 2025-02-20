@@ -55,7 +55,7 @@ const Index = () => {
                 className="w-full h-auto py-6 flex flex-col items-center gap-3 border-violet-200 hover:bg-violet-50/10 bg-transparent text-slate-300"
               >
                 <Hotel className="w-8 h-8 text-violet-400" />
-                <span className="font-medium">Hospitality Demo</span>
+                <span className="font-medium">For Restaurants</span>
                 <span className="text-sm opacity-80">Listen to hotel booking demo</span>
               </Button>
               
@@ -66,7 +66,7 @@ const Index = () => {
                 className="w-full h-auto py-6 flex flex-col items-center gap-3 border-violet-200 hover:bg-violet-50/10 bg-transparent text-slate-300"
               >
                 <Truck className="w-8 h-8 text-violet-400" />
-                <span className="font-medium">Freight Broker Demo</span>
+                <span className="font-medium">For Freight Brokers</span>
                 <span className="text-sm opacity-80">Hear load booking demo</span>
               </Button>
               
@@ -77,7 +77,7 @@ const Index = () => {
                 className="w-full h-auto py-6 flex flex-col items-center gap-3 border-violet-200 hover:bg-violet-50/10 bg-transparent text-slate-300"
               >
                 <Home className="w-8 h-8 text-violet-400" />
-                <span className="font-medium">Real Estate Demo</span>
+                <span className="font-medium">For Real Estate Agencies</span>
                 <span className="text-sm opacity-80">Listen to property inquiry demo</span>
               </Button>
             </div>
