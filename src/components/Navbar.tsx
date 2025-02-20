@@ -1,3 +1,4 @@
+
 import { Book, Menu, MessageSquare, Phone, Globe } from "lucide-react";
 import {
   Accordion,
@@ -59,7 +60,7 @@ const menuItems: MenuItem[] = [{
 
 const Navbar = () => {
   return (
-    <section className="py-4 fixed top-0 left-0 right-0 bg-white/80 backdrop-blur-md z-50 border-b">
+    <section className="py-4 fixed top-0 left-0 right-0 bg-white z-50 border-b">
       <div className="container">
         <nav className="hidden justify-between lg:flex">
           <div className="flex items-center gap-6">
