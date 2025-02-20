@@ -1,13 +1,13 @@
 
 import Navbar from "@/components/navbar/Navbar";
 import { motion } from "framer-motion";
-import { Plug, PhoneCall, Settings, UserCheck } from "lucide-react";
+import { PhoneCall, Settings, UserCheck } from "lucide-react";
 
 export default function Features() {
   const features = [
     {
       id: "integrations",
-      icon: <Plug className="size-8" />,
+      icon: null,
       title: "Integrates with Booking Systems",
       description: "Seamlessly connect your AI assistant with your existing booking systems and CRM platforms. We support integration with major platforms like OpenTable, HubSpot, and CargoWise, ensuring your business processes remain streamlined.",
       details: [
@@ -15,7 +15,47 @@ export default function Features() {
         "Real-time synchronization with your CRM",
         "Automated appointment scheduling",
         "Secure data handling and transfer"
-      ]
+      ],
+      customContent: (
+        <div className="grid grid-cols-2 gap-4">
+          <motion.div 
+            whileHover={{ scale: 1.05 }}
+            className="glass flex items-center justify-center p-4 rounded-xl"
+          >
+            <img
+              src="/lovable-uploads/3a5059f9-7718-4187-a506-dd90a21f8730.png"
+              alt="OpenTable Logo"
+              className="h-10 w-auto object-contain"
+            />
+          </motion.div>
+          <motion.div 
+            whileHover={{ scale: 1.05 }}
+            className="glass flex items-center justify-center p-4 rounded-xl"
+          >
+            <img
+              src="/lovable-uploads/015e66ef-02d5-4482-9f52-07936b88f0e6.png"
+              alt="HubSpot Logo"
+              className="h-10 w-auto object-contain"
+            />
+          </motion.div>
+          <motion.div 
+            whileHover={{ scale: 1.05 }}
+            className="glass flex items-center justify-center p-4 rounded-xl"
+          >
+            <img
+              src="/lovable-uploads/cae02891-984b-4cb9-b369-63f2fd26cadf.png"
+              alt="CargoWise Logo"
+              className="h-16 w-auto object-contain"
+            />
+          </motion.div>
+          <motion.div 
+            whileHover={{ scale: 1.05 }}
+            className="glass flex items-center justify-center p-4 rounded-xl bg-slate-50"
+          >
+            <span className="text-sm text-slate-600">and many more...</span>
+          </motion.div>
+        </div>
+      )
     },
     {
       id: "availability",
@@ -110,11 +150,15 @@ export default function Features() {
                     </ul>
                   </div>
                   <div className={`glass rounded-2xl p-8 ${index % 2 === 0 ? 'order-2' : 'order-2 lg:order-1'}`}>
-                    <div className="aspect-square rounded-xl bg-gradient-to-br from-violet-50 to-violet-100 flex items-center justify-center">
-                      <div className="text-violet-600 size-24">
-                        {feature.icon}
+                    {feature.customContent ? (
+                      feature.customContent
+                    ) : (
+                      <div className="aspect-square rounded-xl bg-gradient-to-br from-violet-50 to-violet-100 flex items-center justify-center">
+                        <div className="text-violet-600 size-24">
+                          {feature.icon}
+                        </div>
                       </div>
-                    </div>
+                    )}
                   </div>
                 </div>
               </motion.section>
