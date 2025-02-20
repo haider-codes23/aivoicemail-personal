@@ -1,0 +1,66 @@
+
+import { Button } from "@/components/ui/button";
+import { MessageSquare, Phone, Globe } from "lucide-react";
+
+export default function Hero() {
+  return (
+    <div className="relative min-h-screen flex items-center justify-center overflow-hidden">
+      <div className="absolute inset-0 bg-gradient-to-br from-primary-light/10 to-white pointer-events-none" />
+      
+      <div className="container px-4 md:px-6 relative z-10">
+        <div className="flex flex-col items-center space-y-4 text-center">
+          <div className="space-y-2 animate-fade-in [--animation-delay:200ms]">
+            <h1 className="text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl lg:text-6xl/none">
+              Never Miss Another Call
+            </h1>
+            <p className="mx-auto max-w-[700px] text-gray-500 md:text-xl dark:text-gray-400">
+              Transform your message bank into an intelligent AI assistant that handles calls, books appointments, and answers questions 24/7.
+            </p>
+          </div>
+          
+          <div className="space-x-4 animate-fade-in [--animation-delay:400ms]">
+            <Button size="lg" className="bg-primary hover:bg-primary/90">
+              Get Started
+            </Button>
+            <Button variant="outline" size="lg">
+              Book a Demo
+            </Button>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mt-16 animate-fade-in [--animation-delay:600ms]">
+            {features.map((feature, index) => (
+              <div
+                key={index}
+                className="glass p-6 rounded-xl flex flex-col items-center text-center space-y-4 transition-transform hover:scale-105"
+              >
+                <div className="p-3 rounded-full bg-primary/10">
+                  {feature.icon}
+                </div>
+                <h3 className="font-semibold">{feature.title}</h3>
+                <p className="text-sm text-gray-500">{feature.description}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const features = [
+  {
+    icon: <MessageSquare className="w-6 h-6 text-primary" />,
+    title: "Smart Message Taking",
+    description: "AI-powered system that understands context and captures every detail accurately.",
+  },
+  {
+    icon: <Phone className="w-6 h-6 text-primary" />,
+    title: "Intelligent Call Routing",
+    description: "Seamlessly forward calls to the right person based on context and availability.",
+  },
+  {
+    icon: <Globe className="w-6 h-6 text-primary" />,
+    title: "24/7 Availability",
+    description: "Never miss a business opportunity with round-the-clock call handling.",
+  },
+];
