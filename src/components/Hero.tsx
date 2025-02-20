@@ -2,7 +2,6 @@
 import React from "react";
 import { Button } from "@/components/ui/button";
 import { ArrowRightIcon, MessageSquare, Phone, Globe, Hotel, Truck, Home } from "lucide-react";
-import { Icons } from "@/components/ui/icons";
 import { Mockup, MockupFrame } from "@/components/ui/mockup";
 import { Glow } from "@/components/ui/glow";
 
@@ -17,8 +16,8 @@ export default function Hero() {
       <div className="absolute inset-0 bg-gradient-to-br from-white via-white to-slate-50 pointer-events-none" />
       
       <div className="container px-4 md:px-6 relative z-10">
-        <div className="flex flex-col items-center space-y-4 text-center">
-          <div className="space-y-2 animate-fade-in [--animation-delay:200ms]">
+        <div className="flex flex-col items-center space-y-12">
+          <div className="space-y-6 animate-fade-in [--animation-delay:200ms]">
             <h1 className="text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl lg:text-6xl/none">
               Don't Send Your Customers To <span className="text-transparent bg-clip-text bg-gradient-to-r from-violet-500 to-fuchsia-500">Voicemail</span>.<br />
               Send Them To Your <span className="text-transparent bg-clip-text bg-gradient-to-r from-violet-500 to-fuchsia-500">AI Booking Agent</span> Instead.
@@ -28,14 +27,10 @@ export default function Hero() {
             </p>
           </div>
           
-          <div className="space-x-4 animate-fade-in [--animation-delay:400ms]">
+          <div className="animate-fade-in [--animation-delay:400ms]">
             <Button size="lg" className="bg-violet-600 hover:bg-violet-700 text-white">
               Get Started
               <ArrowRightIcon className="ml-2 h-4 w-4" />
-            </Button>
-            <Button variant="outline" size="lg" className="border-violet-200 text-violet-600 hover:bg-violet-50">
-              <Icons.gitHub className="mr-2 h-4 w-4" />
-              View Demo
             </Button>
           </div>
 
