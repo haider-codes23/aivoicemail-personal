@@ -1,4 +1,3 @@
-
 import type { Config } from "tailwindcss";
 
 export default {
@@ -73,6 +72,12 @@ export default {
         "slide-in": "slideIn 0.6s ease-out forwards",
         appear: "appear 0.5s ease-out forwards",
         "appear-zoom": "appear-zoom 0.5s ease-out forwards"
+      },
+      backgroundImage: {
+        "gradient-conic": "conic-gradient(var(--tw-gradient-stops))",
+      },
+      maskImage: {
+        "linear-gradient": "linear-gradient(var(--tw-gradient-stops))",
       },
     },
   },
