@@ -4,13 +4,13 @@ import { ArrowRightIcon, MessageSquare, Phone, Globe, ChevronDown } from "lucide
 import { Mockup, MockupFrame } from "@/components/ui/mockup";
 import { Glow } from "@/components/ui/glow";
 import Navbar from "@/components/navbar/Navbar";
+
 export default function Hero() {
   const scrollToInterview = () => {
     const interviewSection = document.querySelector('#interview-section');
-    interviewSection?.scrollIntoView({
-      behavior: 'smooth'
-    });
+    interviewSection?.scrollIntoView({ behavior: 'smooth' });
   };
+
   return <div className="relative min-h-screen flex items-center justify-center overflow-hidden">
       <div className="absolute inset-0 bg-gradient-to-br from-white via-white to-slate-50 pointer-events-none" />
       
@@ -65,16 +65,21 @@ export default function Hero() {
       </div>
     </div>;
 }
-const features = [{
-  icon: MessageSquare,
-  title: "Smart Message Taking",
-  description: "AI-powered system that understands context and captures every detail accurately."
-}, {
-  icon: Phone,
-  title: "Intelligent Call Routing",
-  description: "Seamlessly forward calls to the right person based on context and availability."
-}, {
-  icon: Globe,
-  title: "24/7 Availability",
-  description: "Never miss a business opportunity with round-the-clock call handling."
-}];
+
+const features = [
+  {
+    icon: MessageSquare,
+    title: "Smart Message Taking",
+    description: "AI-powered system that understands context and captures every detail accurately."
+  },
+  {
+    icon: Phone,
+    title: "Intelligent Call Routing",
+    description: "Seamlessly forward calls to the right person based on context and availability."
+  },
+  {
+    icon: Globe,
+    title: "24/7 Availability",
+    description: "Never miss a business opportunity with round-the-clock call handling."
+  }
+];
