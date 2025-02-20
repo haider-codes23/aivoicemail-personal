@@ -32,23 +32,23 @@ interface MenuItem {
 }
 
 const menuItems: MenuItem[] = [{
-  title: "Features",
+  title: "Solutions",
   url: "#",
   items: [{
-    title: "Smart Message Taking",
-    description: "AI-powered system that understands context and captures every detail accurately",
+    title: "For Restaurants",
+    description: "Never miss a booking opportunity with AI-powered restaurant booking management",
     icon: <MessageSquare className="size-5 shrink-0" />,
-    url: "#"
+    url: "/solutions/restaurants"
   }, {
-    title: "Call Routing",
-    description: "Seamlessly forward calls based on context and availability",
+    title: "For Freight Brokers",
+    description: "Capture and qualify freight quote requests 24/7",
     icon: <Phone className="size-5 shrink-0" />,
-    url: "#"
+    url: "/solutions/freight"
   }, {
-    title: "24/7 Availability",
-    description: "Never miss a business opportunity with round-the-clock call handling",
+    title: "For Real Estate Agencies",
+    description: "Schedule property viewings automatically and never miss a lead",
     icon: <Globe className="size-5 shrink-0" />,
-    url: "#"
+    url: "/solutions/real-estate"
   }]
 }, {
   title: "Pricing",

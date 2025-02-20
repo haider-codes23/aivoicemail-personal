@@ -7,6 +7,9 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import Footer from "./components/Footer";
+import RestaurantSolution from "./pages/RestaurantSolution";
+import FreightSolution from "./pages/FreightSolution";
+import RealEstateSolution from "./pages/RealEstateSolution";
 
 const queryClient = new QueryClient();
 
@@ -20,7 +23,9 @@ const App = () => (
           <div className="flex-1">
             <Routes>
               <Route path="/" element={<Index />} />
-              {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+              <Route path="/solutions/restaurants" element={<RestaurantSolution />} />
+              <Route path="/solutions/freight" element={<FreightSolution />} />
+              <Route path="/solutions/real-estate" element={<RealEstateSolution />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </div>
