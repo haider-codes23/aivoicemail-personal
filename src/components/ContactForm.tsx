@@ -7,13 +7,6 @@ import { useState } from "react";
 import { useToast } from "@/components/ui/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 
-interface Secret {
-  id: string;
-  name: string;
-  value: string;
-  created_at: string;
-}
-
 export default function ContactForm() {
   const [phone, setPhone] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -24,60 +17,12 @@ export default function ContactForm() {
     setIsLoading(true);
 
     try {
-      const { data, error } = await supabase
-        .from('secrets')
-        .select('*')
-        .eq('name', 'BLAND_AI_API_KEY')
-        .maybeSingle<Secret>();
-
-      if (error || !data?.value) {
-        throw new Error('API key not found');
-      }
-
-      const response = await fetch('https://api.bland.ai/v1/calls', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': data.value
-        },
-        body: JSON.stringify({
-          phone_number: phone,
-          from: null,
-          task: "",
-          model: "base",
-          language: "en",
-          voice: "nat",
-          voice_settings: {},
-          pathway_id: "b3c7c66d-7888-4882-8889-7b842eaa2aaf",
-          local_dialing: false,
-          max_duration: 12,
-          answered_by_enabled: false,
-          wait_for_greeting: true,
-          noise_cancellation: true,
-          record: false,
-          amd: false,
-          interruption_threshold: 100,
-          voicemail_message: "Hey, Cheslin here. Just making the call you requested. Feel free to dispatch it again.",
-          temperature: null,
-          transfer_phone_number: null,
-          transfer_list: {},
-          metadata: null,
-          pronunciation_guide: [],
-          start_time: null,
-          background_track: "cafe",
-          request_data: {},
-          tools: null,
-          dynamic_data: [],
-          analysis_preset: null,
-          analysis_schema: {},
-          webhook: null,
-          calendly: {},
-          timezone: "Europe/London"
-        })
+      const { data, error } = await supabase.functions.invoke('bland-ai-call', {
+        body: { phoneNumber: phone }
       });
 
-      if (!response.ok) {
-        throw new Error('Failed to initiate call');
+      if (error) {
+        throw error;
       }
 
       toast({

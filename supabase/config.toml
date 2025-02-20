@@ -1,1 +1,3 @@
-project_id = "nbilomktthuilfrrvokw"
+
+[functions.bland-ai-call]
+verify_jwt = false
