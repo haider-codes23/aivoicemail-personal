@@ -16,11 +16,11 @@ export default function Hero() {
       <div className="absolute inset-0 bg-gradient-to-br from-white via-white to-slate-50 pointer-events-none" />
       
       {/* Logo */}
-      <div className="absolute top-8 left-8 z-50">
+      <div className="absolute top-4 left-8 z-50">
         <img 
           src="/lovable-uploads/5406db72-11fb-46dd-9eea-d1d6393d1ddf.png" 
           alt="Cheslin Logo" 
-          className="h-24 w-auto" // Increased height from h-12 to h-24
+          className="h-32 w-auto" // Increased height from h-24 to h-32
         />
       </div>
       
