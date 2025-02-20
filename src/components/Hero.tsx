@@ -1,3 +1,4 @@
+
 import React from "react";
 import { Button } from "@/components/ui/button";
 import { ArrowRightIcon, MessageSquare, Phone, Globe, ChevronDown } from "lucide-react";
@@ -19,7 +20,7 @@ export default function Hero() {
       <div className="container px-4 md:px-6 relative z-10 mt-16">
         <div className="flex flex-col items-center space-y-12">
           <div className="space-y-6 animate-fade-in [--animation-delay:200ms]">
-            <h1 className="text-3xl font-bold tracking-tighter sm:text-4xl lg:text-6xl/none py-0 md:text-5xl">
+            <h1 className="text-3xl font-bold tracking-tighter sm:text-4xl lg:text-6xl/none leading-relaxed md:text-5xl">
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-violet-500 to-fuchsia-500">Stop Losing Customers</span> to Missed Calls.<br />
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-violet-500 to-fuchsia-500">Take Bookings 24/7</span> with an AI Voicemail Replacement.
             </h1>
