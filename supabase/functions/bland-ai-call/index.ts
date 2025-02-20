@@ -16,15 +16,23 @@ serve(async (req) => {
   try {
     console.log('Starting bland-ai-call function')
     
+    // Check if required environment variables are set
+    const supabaseUrl = Deno.env.get('SUPABASE_URL')
+    const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
+    
+    if (!supabaseUrl || !serviceRoleKey) {
+      console.error('Missing required environment variables')
+      throw new Error('Server configuration error')
+    }
+
     // Create Supabase client
-    const supabase = createClient(
-      Deno.env.get('SUPABASE_URL') ?? '',
-      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
-    )
+    const supabase = createClient(supabaseUrl, serviceRoleKey)
 
-    const { phoneNumber } = await req.json()
-    console.log('Phone number received:', phoneNumber)
-
+    // Parse request body
+    const requestBody = await req.json()
+    console.log('Request body:', JSON.stringify(requestBody))
+    
+    const { phoneNumber } = requestBody
     if (!phoneNumber) {
       console.error('No phone number provided')
       return new Response(
@@ -41,7 +49,7 @@ serve(async (req) => {
       .eq('name', 'BLAND_AI_API_KEY')
       .single()
 
-    if (secretError || !secretData) {
+    if (secretError) {
       console.error('Error fetching API key:', secretError)
       return new Response(
         JSON.stringify({ error: 'Failed to retrieve API key', details: secretError }),
@@ -49,12 +57,20 @@ serve(async (req) => {
       )
     }
 
+    if (!secretData?.value) {
+      console.error('No API key found in secrets')
+      return new Response(
+        JSON.stringify({ error: 'API key not configured' }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 500 }
+      )
+    }
+
     console.log('Making request to Bland AI API')
-    const response = await fetch('https://api.bland.ai/v1/calls', {
+    const blandAIResponse = await fetch('https://api.bland.ai/v1/calls', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': secretData.value
+        'Authorization': `Bearer ${secretData.value}`
       },
       body: JSON.stringify({
         phone_number: phoneNumber,
@@ -67,16 +83,24 @@ serve(async (req) => {
       })
     })
 
-    const result = await response.json()
-    console.log('Bland AI API response:', result)
-
-    if (!response.ok) {
-      console.error('Bland AI API error:', result)
+    if (!blandAIResponse.ok) {
+      const errorText = await blandAIResponse.text()
+      console.error('Bland AI API error response:', errorText)
       return new Response(
-        JSON.stringify({ error: 'Failed to initiate call', details: result }),
-        { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: response.status }
+        JSON.stringify({ 
+          error: 'Failed to initiate call', 
+          status: blandAIResponse.status,
+          details: errorText 
+        }),
+        { 
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' }, 
+          status: blandAIResponse.status 
+        }
       )
     }
+
+    const result = await blandAIResponse.json()
+    console.log('Bland AI API success response:', result)
 
     return new Response(
       JSON.stringify({ success: true, data: result }),
@@ -85,7 +109,11 @@ serve(async (req) => {
   } catch (error) {
     console.error('Unexpected error in bland-ai-call function:', error)
     return new Response(
-      JSON.stringify({ error: 'An unexpected error occurred', details: error.message }),
+      JSON.stringify({ 
+        error: 'An unexpected error occurred', 
+        details: error.message,
+        stack: error.stack 
+      }),
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 500 }
     )
   }
