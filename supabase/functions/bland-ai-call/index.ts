@@ -37,18 +37,43 @@ serve(async (req) => {
 
     // Get the API key from secrets table
     console.log('Fetching API key from secrets table')
+    
+    // First, let's check what secrets are available
+    const { data: allSecrets, error: listError } = await supabase
+      .from('secrets')
+      .select('name')
+    
+    console.log('Available secrets:', allSecrets)
+    
+    if (listError) {
+      console.error('Error listing secrets:', listError)
+      return new Response(
+        JSON.stringify({ error: 'Failed to list secrets', details: listError }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 500 }
+      )
+    }
+
+    // Now try to get our specific secret
     const { data: secretData, error: secretError } = await supabase
       .from('secrets')
       .select('value')
       .eq('name', 'BLAND_AI_API_KEY')
-      .single()
+      .maybeSingle()
 
-    console.log('Secret data response:', { data: !!secretData, error: secretError })
+    console.log('Secret fetch result:', {
+      hasData: !!secretData,
+      hasError: !!secretError,
+      error: secretError
+    })
 
     if (secretError || !secretData?.value) {
       console.error('Error fetching API key:', secretError)
       return new Response(
-        JSON.stringify({ error: 'Failed to retrieve API key', details: secretError }),
+        JSON.stringify({ 
+          error: 'Failed to retrieve API key', 
+          details: secretError,
+          availableSecrets: allSecrets 
+        }),
         { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 500 }
       )
     }
@@ -67,14 +92,15 @@ serve(async (req) => {
     }
 
     console.log('Request payload:', JSON.stringify(requestPayload))
-    console.log('API Key length:', secretData.value.length) // Log length of API key to verify it exists
+    console.log('API Key length:', secretData.value.length)
+    console.log('First 4 chars of API key:', secretData.value.substring(0, 4))
 
     // Make the API call
     const response = await fetch('https://api.bland.ai/v1/calls', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': secretData.value // Removed Bearer prefix
+        'Authorization': secretData.value
       },
       body: JSON.stringify(requestPayload)
     })
