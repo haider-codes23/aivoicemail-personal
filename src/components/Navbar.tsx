@@ -1,4 +1,3 @@
-
 import { Book, Menu, MessageSquare, Phone, Globe } from "lucide-react";
 import {
   Accordion,
@@ -32,9 +31,6 @@ interface MenuItem {
 }
 
 const menuItems: MenuItem[] = [{
-  title: "Home",
-  url: "/"
-}, {
   title: "Features",
   url: "#",
   items: [{
@@ -71,7 +67,7 @@ const Navbar = () => {
               <img 
                 src="/lovable-uploads/f8169f81-5efb-4871-b9d8-de2aef806a20.png" 
                 alt="Cheslin Logo" 
-                className="h-6 w-auto" 
+                className="h-5 w-auto" 
               />
             </a>
             <div className="flex items-center">
@@ -97,7 +93,7 @@ const Navbar = () => {
               <img 
                 src="/lovable-uploads/f8169f81-5efb-4871-b9d8-de2aef806a20.png" 
                 alt="Cheslin Logo" 
-                className="h-6 w-auto" 
+                className="h-5 w-auto" 
               />
             </a>
             <Sheet>
