@@ -109,18 +109,6 @@ const Navbar = () => {
                 </Button>
               </SheetTrigger>
               <SheetContent>
-                <SheetHeader>
-                  <SheetTitle>
-                    <a href="/" className="flex items-center gap-2">
-                      <img 
-                        src="/lovable-uploads/f8169f81-5efb-4871-b9d8-de2aef806a20.png" 
-                        alt="Cheslin Logo" 
-                        className="h-8 w-auto" 
-                      />
-                      <span className="text-lg font-semibold">Cheslin</span>
-                    </a>
-                  </SheetTitle>
-                </SheetHeader>
                 <div className="my-6 flex flex-col gap-6">
                   <Accordion
                     type="single"
@@ -134,9 +122,7 @@ const Navbar = () => {
                       <a href="#demo">Try Demo</a>
                     </Button>
                     <Button asChild>
-                      <a href="https://calendar.app.google/PXnpADTRpv79sxG59" target="_blank">
-                        Get Started
-                      </a>
+                      <a href="https://calendar.app.google/PXnpADTRpv79sxG59" target="_blank">Get Started</a>
                     </Button>
                   </div>
                 </div>
@@ -155,7 +141,7 @@ const renderMenuItem = (item: MenuItem) => {
       <NavigationMenuItem key={item.title} className="text-muted-foreground">
         <NavigationMenuTrigger>{item.title}</NavigationMenuTrigger>
         <NavigationMenuContent>
-          <ul className="w-80 p-3">
+          <ul className="w-80 p-3 bg-white shadow-lg rounded-md border">
             <NavigationMenuLink asChild>
               <div>
                 {item.items.map((subItem) => (
@@ -236,3 +222,4 @@ const renderMobileMenuItem = (item: MenuItem) => {
 };
 
 export default Navbar;
+
