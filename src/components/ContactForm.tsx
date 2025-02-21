@@ -47,16 +47,18 @@ export default function ContactForm() {
     <div className="w-full max-w-md mx-auto">
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="space-y-2">
-          <label htmlFor="phone" className="text-sm font-medium text-gray-200">
+          <label htmlFor="phone" className="block text-sm font-medium text-gray-200">
             Phone Number (with country code)
           </label>
           <Input
+            type="tel"
             id="phone"
             placeholder="+1 234 567 8900"
-            className="bg-white/10 text-white placeholder:text-gray-400"
+            className="bg-white/10 text-white placeholder:text-gray-400 focus:bg-white/20"
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
             disabled={isLoading}
+            required
           />
         </div>
         <Button 
