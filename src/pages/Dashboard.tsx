@@ -1,3 +1,4 @@
+
 import { useAuth } from "@/contexts/AuthContext";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -106,10 +107,10 @@ function CallRow({
 }
 
 export default function Dashboard() {
-  const {
-    user
-  } = useAuth();
-  return <div className="flex min-h-screen bg-slate-50">
+  const { user } = useAuth();
+
+  return (
+    <div className="flex min-h-screen bg-slate-50">
       <Sidebar />
       
       <main className="flex-1 ml-64 p-8">
@@ -128,18 +129,18 @@ export default function Dashboard() {
             </CardHeader>
             <CardContent>
               <div className="flex items-center gap-2">
-                
+                <DollarSign className="h-5 w-5 text-green-600" />
                 <span className="text-2xl font-bold text-green-600">
                   {totalRevenue.toLocaleString('en-US', {
-                  style: 'currency',
-                  currency: 'USD',
-                  minimumFractionDigits: 0,
-                  maximumFractionDigits: 0
-                })}
+                    style: 'currency',
+                    currency: 'USD',
+                    minimumFractionDigits: 0,
+                    maximumFractionDigits: 0,
+                  })}
                 </span>
               </div>
               <p className="text-sm text-slate-600 mt-2">
-                From {totalBookings} successful {totalBookings === 1 ? 'booking' : 'bookings'} × ${AVERAGE_BOOKING_VALUE} average value
+                From 350 successful bookings × $50 average booking value
               </p>
             </CardContent>
           </Card>
@@ -187,5 +188,6 @@ export default function Dashboard() {
           </Card>
         </div>
       </main>
-    </div>;
+    </div>
+  );
 }
