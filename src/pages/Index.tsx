@@ -15,9 +15,11 @@ const Index = () => {
 
   return (
     <main className="min-h-screen">
-      <Hero />
+      <div className="relative z-10 bg-white">
+        <Hero />
+      </div>
       
-      <div className="mt-8">
+      <div className="relative z-0">
         <LampContainer>
           <motion.div 
             id="interview-section"
@@ -34,7 +36,7 @@ const Index = () => {
               duration: 0.8,
               ease: "easeInOut"
             }} 
-            className="flex flex-col items-center space-y-8 pt-24"
+            className="flex flex-col items-center space-y-8 py-24"
           >
             <h2 className="text-white text-center text-4xl font-medium tracking-tight md:text-7xl">
               Interview Cheslin Yourself:
