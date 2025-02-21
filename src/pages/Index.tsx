@@ -36,7 +36,7 @@ const Index = () => {
               duration: 0.8,
               ease: "easeInOut"
             }} 
-            className="flex flex-col items-center space-y-8 py-12 md:py-16"
+            className="flex flex-col items-center space-y-8 py-4 md:py-8"
           >
             <h2 className="text-white text-center text-4xl font-medium tracking-tight md:text-7xl">
               Interview Cheslin Yourself:
