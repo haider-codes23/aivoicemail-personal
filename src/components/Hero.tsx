@@ -18,14 +18,14 @@ export default function Hero() {
       
       <Navbar />
       
-      <div className="container px-4 md:px-6 relative z-10 py-12 lg:py-20">
-        <div className="flex flex-col items-center space-y-8 max-w-6xl mx-auto">
+      <div className="container px-4 md:px-6 relative z-10 py-8 md:py-12 lg:py-20">
+        <div className="flex flex-col items-center space-y-8 max-w-6xl mx-auto mt-16 md:mt-0">
           <div className="space-y-6 text-center animate-fade-in [--animation-delay:200ms]">
-            <h1 className="text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl lg:text-6xl/none leading-tight">
+            <h1 className="text-2xl font-bold tracking-tighter sm:text-3xl md:text-5xl lg:text-6xl/none leading-tight">
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-violet-500 to-fuchsia-500">Stop Losing Customers</span> to Missed Calls.<br />
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-violet-500 to-fuchsia-500">Take Bookings 24/7</span> with an AI Voicemail Replacement.
             </h1>
-            <p className="mx-auto max-w-[700px] text-slate-900 text-lg md:text-xl">
+            <p className="mx-auto max-w-[700px] text-slate-900 text-base md:text-lg lg:text-xl">
               Turn missed calls into <span className="text-violet-600 font-medium">more bookings</span> with an AI Voicemail system that speaks to the caller, takes bookings and handles the call just like you would.
             </p>
           </div>
