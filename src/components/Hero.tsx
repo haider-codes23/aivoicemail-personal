@@ -19,7 +19,7 @@ export default function Hero() {
       <Navbar />
       
       <div className="container px-4 md:px-6 relative z-10 py-8 md:py-12 lg:py-20">
-        <div className="flex flex-col items-center space-y-8 max-w-6xl mx-auto mt-16 md:mt-0">
+        <div className="flex flex-col items-center space-y-8 max-w-6xl mx-auto mt-24 md:mt-8">
           <div className="space-y-6 text-center animate-fade-in [--animation-delay:200ms]">
             <h1 className="text-2xl font-bold tracking-tighter sm:text-3xl md:text-5xl lg:text-6xl/none leading-tight">
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-violet-500 to-fuchsia-500">Stop Losing Customers</span> to Missed Calls.<br />
