@@ -13,13 +13,13 @@ export default function Hero() {
   };
 
   return (
-    <div className="relative w-full overflow-hidden">
+    <div className="relative w-full">
       <div className="absolute inset-0 bg-gradient-to-br from-white via-white to-slate-50 pointer-events-none" />
       
       <Navbar />
       
-      <div className="container px-4 md:px-6 relative z-10 py-24 lg:py-32">
-        <div className="flex flex-col items-center space-y-12 max-w-6xl mx-auto">
+      <div className="container px-4 md:px-6 relative z-10 py-12 lg:py-20">
+        <div className="flex flex-col items-center space-y-8 max-w-6xl mx-auto">
           <div className="space-y-6 text-center animate-fade-in [--animation-delay:200ms]">
             <h1 className="text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl lg:text-6xl/none leading-tight">
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-violet-500 to-fuchsia-500">Stop Losing Customers</span> to Missed Calls.<br />
@@ -63,13 +63,15 @@ export default function Hero() {
             <Glow variant="top" className="animate-appear-zoom opacity-0 delay-1000" />
           </div>
 
-          <button 
-            onClick={scrollToInterview} 
-            className="group flex flex-col items-center space-y-2 text-slate-600 hover:text-violet-600 transition-colors duration-200 animate-fade-in [--animation-delay:800ms] cursor-pointer py-4"
-          >
-            <span className="text-sm font-medium">Learn More</span>
-            <ChevronDown className="w-5 h-5 animate-bounce" />
-          </button>
+          <div className="pb-12">
+            <button 
+              onClick={scrollToInterview} 
+              className="group flex flex-col items-center space-y-2 text-slate-600 hover:text-violet-600 transition-colors duration-200 animate-fade-in [--animation-delay:800ms] cursor-pointer py-4"
+            >
+              <span className="text-sm font-medium">Learn More</span>
+              <ChevronDown className="w-5 h-5 animate-bounce" />
+            </button>
+          </div>
         </div>
       </div>
     </div>
