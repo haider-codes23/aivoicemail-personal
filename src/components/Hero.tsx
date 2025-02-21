@@ -12,12 +12,13 @@ export default function Hero() {
     interviewSection?.scrollIntoView({ behavior: 'smooth' });
   };
 
-  return <div className="relative min-h-[calc(100vh-4rem)] flex items-center justify-center overflow-hidden">
+  return (
+    <div className="relative w-full overflow-hidden">
       <div className="absolute inset-0 bg-gradient-to-br from-white via-white to-slate-50 pointer-events-none" />
       
       <Navbar />
       
-      <div className="container px-4 md:px-6 relative z-10 mt-24 lg:mt-32">
+      <div className="container px-4 md:px-6 relative z-10 py-24 lg:py-32">
         <div className="flex flex-col items-center space-y-12 max-w-6xl mx-auto">
           <div className="space-y-6 text-center animate-fade-in [--animation-delay:200ms]">
             <h1 className="text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl lg:text-6xl/none leading-tight">
@@ -40,7 +41,7 @@ export default function Hero() {
             </Button>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 mt-16 w-full animate-fade-in [--animation-delay:600ms] relative z-30">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 w-full animate-fade-in [--animation-delay:600ms] relative z-30">
             {features.map((feature, index) => <div key={index} className="relative group">
                 <div className="absolute inset-0 bg-gradient-to-b from-violet-500/5 to-fuchsia-500/5 rounded-xl blur-xl transition-all group-hover:scale-105" />
                 <div className="relative p-6 rounded-xl bg-white shadow-lg border border-violet-100 flex flex-col items-center text-center space-y-4 transition-transform group-hover:scale-105 h-full">
@@ -53,7 +54,7 @@ export default function Hero() {
               </div>)}
           </div>
 
-          <div className="relative w-full max-w-5xl mt-8 lg:mt-16 z-10">
+          <div className="relative w-full max-w-5xl z-10">
             <MockupFrame className="animate-appear opacity-0 delay-700">
               <Mockup type="responsive">
                 <div className="aspect-video bg-gradient-to-br from-violet-50 to-fuchsia-50 rounded-md" />
@@ -71,7 +72,8 @@ export default function Hero() {
           </button>
         </div>
       </div>
-    </div>;
+    </div>
+  );
 }
 
 const features = [
