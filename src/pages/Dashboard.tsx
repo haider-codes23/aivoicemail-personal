@@ -1,6 +1,6 @@
 
 import { useAuth } from "@/contexts/AuthContext";
-import { cn } from "@/lib/utils";  // Add this import at the top
+import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import Sidebar from "@/components/dashboard/Sidebar";
 import {
@@ -32,7 +32,7 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
-import { ChevronDown, ChevronUp, Phone } from "lucide-react";
+import { ChevronDown, ChevronUp, Phone, DollarSign } from "lucide-react";
 import { useState } from "react";
 
 // Temporary mock data - will be replaced with real data from Supabase
@@ -61,6 +61,11 @@ const mockCalls = [
     transcript: 'Hi, I was calling to ask about your opening hours...',
   },
 ];
+
+// Mock revenue calculation data
+const AVERAGE_BOOKING_VALUE = 150; // Average spend per booking in dollars
+const totalBookings = mockCalls.filter(call => call.outcome === 'Booking').length;
+const totalRevenue = totalBookings * AVERAGE_BOOKING_VALUE;
 
 interface CallRowProps {
   call: typeof mockCalls[0];
@@ -118,6 +123,31 @@ export default function Dashboard() {
             <h1 className="text-2xl font-bold text-slate-900">Main Dashboard</h1>
             <p className="text-slate-600">Welcome back, {user?.email}</p>
           </div>
+
+          <Card className="mb-6">
+            <CardHeader className="pb-4">
+              <CardTitle className="text-lg">Revenue Added</CardTitle>
+              <CardDescription>
+                Based on successful bookings and average customer spend
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="flex items-center gap-2">
+                <DollarSign className="h-5 w-5 text-green-600" />
+                <span className="text-2xl font-bold text-green-600">
+                  {totalRevenue.toLocaleString('en-US', {
+                    style: 'currency',
+                    currency: 'USD',
+                    minimumFractionDigits: 0,
+                    maximumFractionDigits: 0,
+                  })}
+                </span>
+              </div>
+              <p className="text-sm text-slate-600 mt-2">
+                From {totalBookings} successful {totalBookings === 1 ? 'booking' : 'bookings'} × ${AVERAGE_BOOKING_VALUE} average value
+              </p>
+            </CardContent>
+          </Card>
 
           <Card className="mb-8">
             <CardHeader>
