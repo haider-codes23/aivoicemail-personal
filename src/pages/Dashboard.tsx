@@ -2,51 +2,73 @@ import { useAuth } from "@/contexts/AuthContext";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import Sidebar from "@/components/dashboard/Sidebar";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  AreaChart,
+  Area,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+} from "recharts";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
 import { ChevronDown, ChevronUp, Phone, DollarSign } from "lucide-react";
 import { useState } from "react";
 
 // Temporary mock data - will be replaced with real data from Supabase
-const mockData = [{
-  month: 'Jan',
-  calls: 30
-}, {
-  month: 'Feb',
-  calls: 45
-}, {
-  month: 'Mar',
-  calls: 35
-}, {
-  month: 'Apr',
-  calls: 60
-}, {
-  month: 'May',
-  calls: 55
-}, {
-  month: 'Jun',
-  calls: 80
-}];
-const mockCalls = [{
-  id: 1,
-  phoneNumber: '+1 (555) 123-4567',
-  outcome: 'Booking',
-  duration: '5:23',
-  transcript: 'Hello, I would like to make a reservation for tonight...'
-}, {
-  id: 2,
-  phoneNumber: '+1 (555) 987-6543',
-  outcome: 'No Booking',
-  duration: '3:45',
-  transcript: 'Hi, I was calling to ask about your opening hours...'
-}];
+const mockData = [
+  { month: 'Jan', calls: 30 },
+  { month: 'Feb', calls: 45 },
+  { month: 'Mar', calls: 35 },
+  { month: 'Apr', calls: 60 },
+  { month: 'May', calls: 55 },
+  { month: 'Jun', calls: 80 },
+];
 
-// Mock revenue calculation data
-const AVERAGE_BOOKING_VALUE = 150; // Average spend per booking in dollars
+// Updated mock calls to include 350 successful bookings
+const mockCalls = Array(351).fill(null).map((_, index) => {
+  if (index === 0) {
+    return {
+      id: 1,
+      phoneNumber: '+1 (555) 987-6543',
+      outcome: 'No Booking',
+      duration: '3:45',
+      transcript: 'Hi, I was calling to ask about your opening hours...',
+    };
+  }
+  return {
+    id: index + 1,
+    phoneNumber: '+1 (555) 123-4567',
+    outcome: 'Booking',
+    duration: '5:23',
+    transcript: 'Hello, I would like to make a reservation for tonight...',
+  };
+});
+
+// Updated mock revenue calculation data
+const AVERAGE_BOOKING_VALUE = 50; // Changed from 150 to 50
 const totalBookings = mockCalls.filter(call => call.outcome === 'Booking').length;
 const totalRevenue = totalBookings * AVERAGE_BOOKING_VALUE;
+
 interface CallRowProps {
   call: typeof mockCalls[0];
 }
@@ -82,6 +104,7 @@ function CallRow({
       </CollapsibleContent>
     </Collapsible>;
 }
+
 export default function Dashboard() {
   const {
     user
