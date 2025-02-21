@@ -2,7 +2,7 @@
 import { LayoutDashboard, Settings, HelpCircle, User } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 
 interface SidebarItemProps {
   icon: React.ComponentType<{ className?: string }>;
@@ -28,6 +28,8 @@ const SidebarItem = ({ icon: Icon, label, isActive, onClick }: SidebarItemProps)
 
 export default function Sidebar() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const currentPath = location.pathname;
 
   return (
     <div className="w-64 h-screen bg-white border-r flex flex-col fixed left-0 top-0">
@@ -43,17 +45,19 @@ export default function Sidebar() {
         <SidebarItem 
           icon={LayoutDashboard} 
           label="Main Dashboard" 
-          isActive={true}
+          isActive={currentPath === '/dashboard'}
           onClick={() => navigate('/dashboard')}
         />
         <SidebarItem 
           icon={Settings} 
           label="AI Configuration" 
+          isActive={currentPath === '/dashboard/ai-config'}
           onClick={() => navigate('/dashboard/ai-config')}
         />
         <SidebarItem 
           icon={HelpCircle} 
           label="Help" 
+          isActive={currentPath === '/dashboard/help'}
           onClick={() => navigate('/dashboard/help')}
         />
       </nav>
@@ -61,7 +65,10 @@ export default function Sidebar() {
       <div className="p-4 border-t">
         <Button
           variant="ghost"
-          className="w-full justify-start gap-2"
+          className={cn(
+            "w-full justify-start gap-2",
+            currentPath === '/dashboard/account' && "bg-violet-100 text-violet-900"
+          )}
           onClick={() => navigate('/dashboard/account')}
         >
           <User className="h-5 w-5" />
