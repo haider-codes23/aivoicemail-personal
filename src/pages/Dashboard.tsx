@@ -1,81 +1,60 @@
-
 import { useAuth } from "@/contexts/AuthContext";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import Sidebar from "@/components/dashboard/Sidebar";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import {
-  AreaChart,
-  Area,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-} from "recharts";
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/components/ui/collapsible";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { ChevronDown, ChevronUp, Phone, DollarSign } from "lucide-react";
 import { useState } from "react";
 
 // Temporary mock data - will be replaced with real data from Supabase
-const mockData = [
-  { month: 'Jan', calls: 30 },
-  { month: 'Feb', calls: 45 },
-  { month: 'Mar', calls: 35 },
-  { month: 'Apr', calls: 60 },
-  { month: 'May', calls: 55 },
-  { month: 'Jun', calls: 80 },
-];
-
-const mockCalls = [
-  {
-    id: 1,
-    phoneNumber: '+1 (555) 123-4567',
-    outcome: 'Booking',
-    duration: '5:23',
-    transcript: 'Hello, I would like to make a reservation for tonight...',
-  },
-  {
-    id: 2,
-    phoneNumber: '+1 (555) 987-6543',
-    outcome: 'No Booking',
-    duration: '3:45',
-    transcript: 'Hi, I was calling to ask about your opening hours...',
-  },
-];
+const mockData = [{
+  month: 'Jan',
+  calls: 30
+}, {
+  month: 'Feb',
+  calls: 45
+}, {
+  month: 'Mar',
+  calls: 35
+}, {
+  month: 'Apr',
+  calls: 60
+}, {
+  month: 'May',
+  calls: 55
+}, {
+  month: 'Jun',
+  calls: 80
+}];
+const mockCalls = [{
+  id: 1,
+  phoneNumber: '+1 (555) 123-4567',
+  outcome: 'Booking',
+  duration: '5:23',
+  transcript: 'Hello, I would like to make a reservation for tonight...'
+}, {
+  id: 2,
+  phoneNumber: '+1 (555) 987-6543',
+  outcome: 'No Booking',
+  duration: '3:45',
+  transcript: 'Hi, I was calling to ask about your opening hours...'
+}];
 
 // Mock revenue calculation data
 const AVERAGE_BOOKING_VALUE = 150; // Average spend per booking in dollars
 const totalBookings = mockCalls.filter(call => call.outcome === 'Booking').length;
 const totalRevenue = totalBookings * AVERAGE_BOOKING_VALUE;
-
 interface CallRowProps {
   call: typeof mockCalls[0];
 }
-
-function CallRow({ call }: CallRowProps) {
+function CallRow({
+  call
+}: CallRowProps) {
   const [isOpen, setIsOpen] = useState(false);
-
-  return (
-    <Collapsible open={isOpen} onOpenChange={setIsOpen}>
+  return <Collapsible open={isOpen} onOpenChange={setIsOpen}>
       <CollapsibleTrigger className="w-full">
         <div className="border rounded-lg p-4 hover:bg-slate-50">
           <div className="flex items-center justify-between">
@@ -87,12 +66,7 @@ function CallRow({ call }: CallRowProps) {
               </div>
             </div>
             <div className="flex items-center gap-4">
-              <span className={cn(
-                "px-2 py-1 rounded-full text-sm",
-                call.outcome === 'Booking' 
-                  ? "bg-green-100 text-green-800" 
-                  : "bg-slate-100 text-slate-800"
-              )}>
+              <span className={cn("px-2 py-1 rounded-full text-sm", call.outcome === 'Booking' ? "bg-green-100 text-green-800" : "bg-slate-100 text-slate-800")}>
                 {call.outcome}
               </span>
               {isOpen ? <ChevronUp className="h-5 w-5" /> : <ChevronDown className="h-5 w-5" />}
@@ -106,15 +80,13 @@ function CallRow({ call }: CallRowProps) {
           <p className="text-sm text-slate-600">{call.transcript}</p>
         </div>
       </CollapsibleContent>
-    </Collapsible>
-  );
+    </Collapsible>;
 }
-
 export default function Dashboard() {
-  const { user } = useAuth();
-
-  return (
-    <div className="flex min-h-screen bg-slate-50">
+  const {
+    user
+  } = useAuth();
+  return <div className="flex min-h-screen bg-slate-50">
       <Sidebar />
       
       <main className="flex-1 ml-64 p-8">
@@ -133,14 +105,14 @@ export default function Dashboard() {
             </CardHeader>
             <CardContent>
               <div className="flex items-center gap-2">
-                <DollarSign className="h-5 w-5 text-green-600" />
+                
                 <span className="text-2xl font-bold text-green-600">
                   {totalRevenue.toLocaleString('en-US', {
-                    style: 'currency',
-                    currency: 'USD',
-                    minimumFractionDigits: 0,
-                    maximumFractionDigits: 0,
-                  })}
+                  style: 'currency',
+                  currency: 'USD',
+                  minimumFractionDigits: 0,
+                  maximumFractionDigits: 0
+                })}
                 </span>
               </div>
               <p className="text-sm text-slate-600 mt-2">
@@ -162,21 +134,15 @@ export default function Dashboard() {
                   <AreaChart data={mockData}>
                     <defs>
                       <linearGradient id="colorCalls" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#8b5cf6" stopOpacity={0.3}/>
-                        <stop offset="95%" stopColor="#8b5cf6" stopOpacity={0}/>
+                        <stop offset="5%" stopColor="#8b5cf6" stopOpacity={0.3} />
+                        <stop offset="95%" stopColor="#8b5cf6" stopOpacity={0} />
                       </linearGradient>
                     </defs>
                     <CartesianGrid strokeDasharray="3 3" vertical={false} />
                     <XAxis dataKey="month" />
                     <YAxis />
                     <Tooltip />
-                    <Area 
-                      type="monotone" 
-                      dataKey="calls" 
-                      stroke="#8b5cf6" 
-                      fillOpacity={1} 
-                      fill="url(#colorCalls)" 
-                    />
+                    <Area type="monotone" dataKey="calls" stroke="#8b5cf6" fillOpacity={1} fill="url(#colorCalls)" />
                   </AreaChart>
                 </ResponsiveContainer>
               </div>
@@ -192,14 +158,11 @@ export default function Dashboard() {
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                {mockCalls.map((call) => (
-                  <CallRow key={call.id} call={call} />
-                ))}
+                {mockCalls.map(call => <CallRow key={call.id} call={call} />)}
               </div>
             </CardContent>
           </Card>
         </div>
       </main>
-    </div>
-  );
+    </div>;
 }
