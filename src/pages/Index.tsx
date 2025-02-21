@@ -15,7 +15,9 @@ const Index = () => {
 
   return (
     <main className="min-h-screen">
-      <Hero />
+      <div className="mb-32">
+        <Hero />
+      </div>
       
       <LampContainer>
         <motion.div 
