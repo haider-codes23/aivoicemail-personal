@@ -51,7 +51,7 @@ const Navbar = () => {
             </Button>
             <Button 
               size="sm"
-              onClick={() => window.open('https://cal.com/tom-bizzell/15min', '_blank')}
+              onClick={() => navigate('/booking')}
             >
               Book an Onboarding Call
             </Button>
@@ -91,7 +91,7 @@ const Navbar = () => {
                       Log in
                     </Button>
                     <Button
-                      onClick={() => window.open('https://cal.com/tom-bizzell/15min', '_blank')}
+                      onClick={() => navigate('/booking')}
                     >
                       Book an Onboarding Call
                     </Button>
