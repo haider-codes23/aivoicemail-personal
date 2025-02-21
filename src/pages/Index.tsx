@@ -36,20 +36,19 @@ const Index = () => {
               duration: 0.8,
               ease: "easeInOut"
             }} 
-            className="flex flex-col items-center space-y-8 py-4 md:py-8"
-            style={{ pointerEvents: 'none' }}
+            className="flex flex-col items-center space-y-8 py-4 md:py-8 relative"
           >
-            <h2 className="text-white text-center text-4xl font-medium tracking-tight md:text-7xl">
+            <h2 className="text-white text-center text-4xl font-medium tracking-tight md:text-7xl relative z-10">
               Interview Cheslin Yourself:
             </h2>
-            <div style={{ pointerEvents: 'auto' }}>
+            <div className="relative z-50">
               <ContactForm />
             </div>
-            <p className="text-slate-300 text-lg italic">
+            <p className="text-slate-300 text-lg italic relative z-10">
               Don't send your customers to voicemail. Send them to your AI booking agent instead.
             </p>
 
-            <div className="w-full max-w-4xl space-y-8" style={{ pointerEvents: 'auto' }}>
+            <div className="w-full max-w-4xl space-y-8 relative z-10">
               <h2 className="text-2xl font-semibold text-slate-300 text-center">
                 Recordings of Your New AI Assistant in Action
               </h2>
