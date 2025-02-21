@@ -15,7 +15,7 @@ export default function BookingPage() {
           </p>
         </div>
         
-        <div className="w-full aspect-[4/5] max-w-5xl mx-auto rounded-xl overflow-hidden shadow-lg border">
+        <div className="w-full aspect-[3/4] max-w-5xl mx-auto rounded-xl overflow-hidden shadow-lg border">
           <iframe
             src="https://cal.com/tom-bizzell/15min"
             width="100%"
