@@ -5,9 +5,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useState } from "react";
+import { LogOut } from "lucide-react";
 
 export default function Account() {
-  const { user } = useAuth();
+  const { user, signOut } = useAuth();
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   
@@ -64,9 +65,21 @@ export default function Account() {
                   />
                 </div>
 
-                <Button type="submit">
-                  Save Changes
-                </Button>
+                <div className="flex justify-between items-center gap-4">
+                  <Button type="submit">
+                    Save Changes
+                  </Button>
+                  
+                  <Button 
+                    variant="outline" 
+                    type="button"
+                    onClick={signOut}
+                    className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                  >
+                    <LogOut className="mr-2 h-4 w-4" />
+                    Sign Out
+                  </Button>
+                </div>
               </form>
             </CardContent>
           </Card>
