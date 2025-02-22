@@ -8,10 +8,19 @@ export default function ProtectedRoute({ children }: { children: React.ReactNode
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (!session) {
-      navigate('/auth');
-    }
+    // Add a small delay to allow session to be restored
+    const checkSession = setTimeout(() => {
+      if (!session) {
+        console.log("No session found, redirecting to auth");
+        navigate('/auth');
+      }
+    }, 100);
+
+    return () => clearTimeout(checkSession);
   }, [session, navigate]);
 
-  return session ? <>{children}</> : null;
+  // Show nothing while checking session
+  if (!session) return null;
+
+  return <>{children}</>;
 }
