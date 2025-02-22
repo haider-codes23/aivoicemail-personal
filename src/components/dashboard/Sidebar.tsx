@@ -1,8 +1,10 @@
 
-import { LayoutDashboard, Settings, HelpCircle, User } from "lucide-react";
+import { LayoutDashboard, Settings, HelpCircle, User, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { useNavigate, useLocation } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 
 interface SidebarItemProps {
   icon: React.ComponentType<{ className?: string }>;
@@ -31,6 +33,23 @@ export default function Sidebar() {
   const location = useLocation();
   const currentPath = location.pathname;
 
+  const { data: isAdmin } = useQuery({
+    queryKey: ['isAdmin'],
+    queryFn: async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return false;
+      
+      const { data, error } = await supabase
+        .from('user_roles')
+        .select('role')
+        .eq('user_id', user.id)
+        .single();
+      
+      if (error) return false;
+      return data.role === 'admin';
+    }
+  });
+
   return (
     <div className="w-64 h-screen bg-white border-r flex flex-col fixed left-0 top-0">
       <div className="p-4 border-b">
@@ -48,6 +67,14 @@ export default function Sidebar() {
           isActive={currentPath === '/dashboard'}
           onClick={() => navigate('/dashboard')}
         />
+        {isAdmin && (
+          <SidebarItem 
+            icon={Users} 
+            label="Admin" 
+            isActive={currentPath === '/dashboard/admin'}
+            onClick={() => navigate('/dashboard/admin')}
+          />
+        )}
         <SidebarItem 
           icon={Settings} 
           label="AI Configuration" 

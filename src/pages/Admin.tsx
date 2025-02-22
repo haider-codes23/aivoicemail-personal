@@ -1,0 +1,137 @@
+
+import { useState } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { UserData } from "@/types/admin";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { useToast } from "@/components/ui/use-toast";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
+import { ChevronDown, ChevronUp, User } from "lucide-react";
+
+export default function Admin() {
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const [expandedUser, setExpandedUser] = useState<string | null>(null);
+
+  const { data: users, isLoading } = useQuery({
+    queryKey: ['users'],
+    queryFn: async () => {
+      const { data: profiles, error: profilesError } = await supabase
+        .from('profiles')
+        .select('*, user_roles(role), user_settings(cheslin_phone_number)');
+
+      if (profilesError) throw profilesError;
+
+      const { data: users, error: usersError } = await supabase.auth.admin.listUsers();
+      if (usersError) throw usersError;
+
+      return profiles.map((profile: any) => ({
+        id: profile.id,
+        email: users.users.find(u => u.id === profile.id)?.email || '',
+        firstName: profile.first_name,
+        lastName: profile.last_name,
+        cheslinPhoneNumber: profile.user_settings?.cheslin_phone_number || null,
+        role: profile.user_roles?.role || 'user',
+        createdAt: profile.created_at
+      })) as UserData[];
+    }
+  });
+
+  const updateUserMutation = useMutation({
+    mutationFn: async ({ userId, phoneNumber }: { userId: string, phoneNumber: string }) => {
+      const { error } = await supabase
+        .from('user_settings')
+        .update({ cheslin_phone_number: phoneNumber })
+        .eq('user_id', userId);
+
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['users'] });
+      toast({
+        title: "Success",
+        description: "User information updated successfully",
+      });
+    },
+    onError: (error) => {
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: error.message,
+      });
+    }
+  });
+
+  const handleUpdatePhone = (userId: string, phoneNumber: string) => {
+    updateUserMutation.mutate({ userId, phoneNumber });
+  };
+
+  if (isLoading) {
+    return <div className="p-8">Loading...</div>;
+  }
+
+  return (
+    <div className="p-8 max-w-4xl mx-auto">
+      <h1 className="text-2xl font-bold mb-6">User Management</h1>
+      <div className="space-y-4">
+        {users?.map((user) => (
+          <Collapsible
+            key={user.id}
+            open={expandedUser === user.id}
+            onOpenChange={() => setExpandedUser(expandedUser === user.id ? null : user.id)}
+          >
+            <CollapsibleTrigger className="w-full">
+              <div className="flex items-center justify-between p-4 bg-white rounded-lg shadow hover:bg-slate-50">
+                <div className="flex items-center gap-4">
+                  <User className="h-5 w-5 text-slate-600" />
+                  <div className="text-left">
+                    <div className="font-medium">{user.email}</div>
+                    <div className="text-sm text-slate-500">
+                      {user.firstName} {user.lastName}
+                    </div>
+                  </div>
+                </div>
+                {expandedUser === user.id ? (
+                  <ChevronUp className="h-5 w-5" />
+                ) : (
+                  <ChevronDown className="h-5 w-5" />
+                )}
+              </div>
+            </CollapsibleTrigger>
+            <CollapsibleContent>
+              <div className="mt-2 p-4 bg-slate-50 rounded-lg">
+                <div className="space-y-4">
+                  <div>
+                    <label className="block text-sm font-medium text-slate-700 mb-1">
+                      Cheslin Phone Number
+                    </label>
+                    <div className="flex gap-2">
+                      <Input
+                        type="text"
+                        defaultValue={user.cheslinPhoneNumber || ''}
+                        onChange={(e) => {
+                          const newValue = e.target.value;
+                          handleUpdatePhone(user.id, newValue);
+                        }}
+                        placeholder="Enter phone number"
+                      />
+                    </div>
+                  </div>
+                  <div className="text-sm text-slate-500">
+                    <div>Role: {user.role}</div>
+                    <div>Created: {new Date(user.createdAt).toLocaleDateString()}</div>
+                  </div>
+                </div>
+              </div>
+            </CollapsibleContent>
+          </Collapsible>
+        ))}
+      </div>
+    </div>
+  );
+}
