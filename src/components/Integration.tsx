@@ -1,16 +1,16 @@
-
 import { motion } from "framer-motion";
-
 export default function Integration() {
-  return (
-    <section className="py-24 sm:py-32 overflow-hidden">
+  return <section className="py-24 sm:py-32 overflow-hidden">
       <div className="mx-auto max-w-7xl px-6 lg:px-8">
-        <motion.div 
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-          className="mx-auto max-w-2xl text-center"
-        >
+        <motion.div initial={{
+        opacity: 0,
+        y: 20
+      }} whileInView={{
+        opacity: 1,
+        y: 0
+      }} transition={{
+        duration: 0.8
+      }} className="mx-auto max-w-2xl text-center">
           <h2 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">Expert Setup & Integration</h2>
           <p className="mt-6 text-lg leading-8 text-slate-600">
             Our dedicated experts handle everything - from configuring your AI assistant to seamlessly integrating with your existing CRM systems.
@@ -18,12 +18,16 @@ export default function Integration() {
         </motion.div>
 
         <div className="mx-auto mt-16 max-w-5xl sm:mt-20">
-          <motion.div 
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.2 }}
-            className="grid grid-cols-1 gap-16 lg:grid-cols-2"
-          >
+          <motion.div initial={{
+          opacity: 0,
+          y: 20
+        }} whileInView={{
+          opacity: 1,
+          y: 0
+        }} transition={{
+          duration: 0.8,
+          delay: 0.2
+        }} className="grid grid-cols-1 gap-16 lg:grid-cols-2">
             <div className="flex flex-col gap-6">
               <div className="glass rounded-2xl p-8">
                 <h3 className="text-xl font-semibold text-slate-900 mb-4">Personalized Configuration</h3>
@@ -81,51 +85,32 @@ export default function Integration() {
               </p>
               
               <div className="grid grid-cols-2 gap-8">
-                <motion.div 
-                  whileHover={{ scale: 1.05 }}
-                  className="glass flex items-center justify-center p-6 rounded-xl"
-                >
-                  <img
-                    src="/lovable-uploads/3a5059f9-7718-4187-a506-dd90a21f8730.png"
-                    alt="OpenTable Logo"
-                    className="h-12 w-auto object-contain"
-                  />
+                <motion.div whileHover={{
+                scale: 1.05
+              }} className="glass flex items-center justify-center p-6 rounded-xl">
+                  <img src="/lovable-uploads/3a5059f9-7718-4187-a506-dd90a21f8730.png" alt="OpenTable Logo" className="h-12 w-auto object-contain" />
                 </motion.div>
-                <motion.div 
-                  whileHover={{ scale: 1.05 }}
-                  className="glass flex items-center justify-center p-6 rounded-xl"
-                >
-                  <img
-                    src="/lovable-uploads/015e66ef-02d5-4482-9f52-07936b88f0e6.png"
-                    alt="HubSpot Logo"
-                    className="h-12 w-auto object-contain"
-                  />
+                <motion.div whileHover={{
+                scale: 1.05
+              }} className="glass flex items-center justify-center p-6 rounded-xl">
+                  <img src="/lovable-uploads/015e66ef-02d5-4482-9f52-07936b88f0e6.png" alt="HubSpot Logo" className="h-12 w-auto object-contain" />
                 </motion.div>
-                <motion.div 
-                  whileHover={{ scale: 1.05 }}
-                  className="glass flex items-center justify-center p-6 rounded-xl"
-                >
-                  <img
-                    src="/lovable-uploads/cae02891-984b-4cb9-b369-63f2fd26cadf.png"
-                    alt="CargoWise Logo"
-                    className="h-20 w-auto object-contain"
-                  />
+                <motion.div whileHover={{
+                scale: 1.05
+              }} className="glass flex items-center justify-center p-6 rounded-xl">
+                  <img src="/lovable-uploads/cae02891-984b-4cb9-b369-63f2fd26cadf.png" alt="CargoWise Logo" className="h-20 w-auto object-contain" />
                 </motion.div>
-                <motion.div 
-                  whileHover={{ scale: 1.05 }}
-                  className="glass flex items-center justify-center p-6 rounded-xl bg-slate-50"
-                >
+                <motion.div whileHover={{
+                scale: 1.05
+              }} className="glass flex items-center justify-center p-6 rounded-xl bg-slate-50">
                   <span className="text-sm text-slate-600">and many more...</span>
                 </motion.div>
               </div>
 
-              <p className="text-sm text-slate-500 text-center mt-8">
-                And many more - we can integrate with virtually any CRM system
-              </p>
+              <p className="text-sm text-slate-500 text-center mt-8">Have an internal system? We'll build a custom integration.</p>
             </div>
           </motion.div>
         </div>
       </div>
-    </section>
-  );
+    </section>;
 }
