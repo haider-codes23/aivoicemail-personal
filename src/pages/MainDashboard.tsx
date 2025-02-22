@@ -8,6 +8,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Input } from "@/components/ui/input";
+
 interface DatabaseCall {
   id: string;
   call_id: string;
@@ -23,6 +24,7 @@ interface DatabaseCall {
   metadata: Record<string, any> | null;
   updated_at: string;
 }
+
 interface Call {
   id: string;
   from_number: string;
@@ -32,9 +34,11 @@ interface Call {
   summary: string;
   reservation_success: boolean;
 }
+
 interface CallRowProps {
   call: Call;
 }
+
 function formatDuration(seconds: number): string {
   if (!seconds) return '0s';
   const minutes = Math.floor(seconds / 60);
@@ -42,6 +46,7 @@ function formatDuration(seconds: number): string {
   if (minutes === 0) return `${remainingSeconds}s`;
   return `${minutes}m ${remainingSeconds}s`;
 }
+
 function CallRow({
   call
 }: CallRowProps) {
@@ -84,11 +89,13 @@ function CallRow({
       </CollapsibleContent>
     </Collapsible>;
 }
+
 export default function MainDashboard() {
   const {
     user
   } = useAuth();
   const [bookingValue, setBookingValue] = useState(50);
+
   const {
     data: calls
   } = useQuery({
@@ -112,8 +119,10 @@ export default function MainDashboard() {
       }));
     }
   });
+
   const totalBookings = calls?.filter(call => call.reservation_success).length || 0;
   const totalRevenue = totalBookings * bookingValue;
+
   const callsByMonth = calls?.reduce((acc: Record<string, number>, call) => {
     const month = new Date(call.created_at).toLocaleString('default', {
       month: 'short'
@@ -121,10 +130,12 @@ export default function MainDashboard() {
     acc[month] = (acc[month] || 0) + 1;
     return acc;
   }, {}) || {};
+
   const chartData = Object.entries(callsByMonth).map(([month, calls]) => ({
     month,
     calls
   }));
+
   return <div className="p-8">
       <div className="max-w-6xl">
         <div className="mb-8">
@@ -135,17 +146,16 @@ export default function MainDashboard() {
         <Card className="mb-6">
           <CardHeader className="pb-4">
             <CardTitle className="text-lg">Revenue Added</CardTitle>
-            
           </CardHeader>
           <CardContent>
-            <div className="flex items-center gap-2">
-              <span className="text-2xl font-bold text-green-600 text-center">
+            <div className="flex items-center justify-center w-full mb-4">
+              <span className="text-2xl font-bold text-green-600">
                 {totalRevenue.toLocaleString('en-US', {
-                style: 'currency',
-                currency: 'USD',
-                minimumFractionDigits: 0,
-                maximumFractionDigits: 0
-              })}
+                  style: 'currency',
+                  currency: 'USD',
+                  minimumFractionDigits: 0,
+                  maximumFractionDigits: 0
+                })}
               </span>
             </div>
             <p className="text-sm text-slate-600 mt-2">
