@@ -39,7 +39,7 @@ const Index = () => {
 
             <div className="w-full max-w-4xl space-y-8">
               <h2 className="text-2xl font-semibold text-slate-300 text-center">
-                Recordings of Your New AI Assistant in Action
+                Get an agent configured to your business
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <Button 
@@ -50,7 +50,7 @@ const Index = () => {
                 >
                   <Hotel className="w-8 h-8 text-violet-400" />
                   <span className="font-medium">For Restaurants</span>
-                  <span className="text-sm opacity-80">Listen to hotel booking demo</span>
+                  <span className="text-sm opacity-80">Never miss a booking opportunity</span>
                 </Button>
                 
                 <Button 
@@ -61,7 +61,7 @@ const Index = () => {
                 >
                   <Truck className="w-8 h-8 text-violet-400" />
                   <span className="font-medium">For Freight Brokers</span>
-                  <span className="text-sm opacity-80">Hear load booking demo</span>
+                  <span className="text-sm opacity-80">Receive more carrier quotes</span>
                 </Button>
                 
                 <Button 
@@ -72,7 +72,7 @@ const Index = () => {
                 >
                   <Home className="w-8 h-8 text-violet-400" />
                   <span className="font-medium">For Real Estate Agencies</span>
-                  <span className="text-sm opacity-80">Listen to property inquiry demo</span>
+                  <span className="text-sm opacity-80">Find more tenants</span>
                 </Button>
               </div>
             </div>
@@ -86,4 +86,3 @@ const Index = () => {
 };
 
 export default Index;
-
