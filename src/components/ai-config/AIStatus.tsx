@@ -30,7 +30,7 @@ export function AIStatus() {
   }
   return <Card className="mb-6">
       <CardHeader>
-        <CardTitle>AI Assistant Status</CardTitle>
+        <CardTitle>Return to a Normal Message Bank?</CardTitle>
         <CardDescription>When AI is disabled, you will return to a normal message bank.
 Message bank messages will be available in the dashboard.</CardDescription>
       </CardHeader>
