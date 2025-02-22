@@ -17,14 +17,6 @@ interface AuthUser {
   email: string;
 }
 
-interface Profile {
-  id: string;
-  first_name: string | null;
-  last_name: string | null;
-  user_roles: { role: 'admin' | 'user' } | null;
-  user_settings: { cheslin_phone_number: string | null } | null;
-}
-
 export default function Admin() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -33,12 +25,26 @@ export default function Admin() {
   const { data: users, isLoading } = useQuery({
     queryKey: ['users'],
     queryFn: async () => {
-      // Fetch profiles with their related data
+      // Fetch profiles
       const { data: profiles, error: profilesError } = await supabase
         .from('profiles')
-        .select('*, user_roles(role), user_settings(cheslin_phone_number)');
+        .select('*');
 
       if (profilesError) throw profilesError;
+
+      // Fetch user roles separately
+      const { data: userRoles, error: rolesError } = await supabase
+        .from('user_roles')
+        .select('*');
+
+      if (rolesError) throw rolesError;
+
+      // Fetch user settings separately
+      const { data: userSettings, error: settingsError } = await supabase
+        .from('user_settings')
+        .select('*');
+
+      if (settingsError) throw settingsError;
 
       // Fetch auth users to get emails
       const { data: { users }, error: usersError } = await supabase.auth.admin.listUsers();
@@ -46,15 +52,21 @@ export default function Admin() {
 
       const authUsers = users as AuthUser[];
 
-      return (profiles as Profile[]).map((profile) => ({
-        id: profile.id,
-        email: authUsers.find(u => u.id === profile.id)?.email || '',
-        firstName: profile.first_name,
-        lastName: profile.last_name,
-        cheslinPhoneNumber: profile.user_settings?.cheslin_phone_number || null,
-        role: profile.user_roles?.role || 'user',
-        createdAt: new Date().toISOString() // Since we don't have this in profiles
-      })) as UserData[];
+      // Combine the data
+      return profiles.map((profile) => {
+        const userRole = userRoles.find(r => r.user_id === profile.id);
+        const userSetting = userSettings.find(s => s.user_id === profile.id);
+        
+        return {
+          id: profile.id,
+          email: authUsers.find(u => u.id === profile.id)?.email || '',
+          firstName: profile.first_name,
+          lastName: profile.last_name,
+          cheslinPhoneNumber: userSetting?.cheslin_phone_number || null,
+          role: userRole?.role || 'user',
+          createdAt: profile.updated_at || new Date().toISOString()
+        };
+      }) as UserData[];
     }
   });
 

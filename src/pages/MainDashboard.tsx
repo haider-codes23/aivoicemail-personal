@@ -1,4 +1,3 @@
-
 import { useAuth } from "@/contexts/AuthContext";
 import { cn } from "@/lib/utils";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -98,23 +97,14 @@ export default function MainDashboard() {
   const { data: calls } = useQuery({
     queryKey: ['calls'],
     queryFn: async () => {
-      const response = await fetch(
-        `${supabase.supabaseUrl}/rest/v1/calls?select=*`,
-        {
-          headers: {
-            apikey: supabase.supabaseKey,
-            Authorization: `Bearer ${supabase.supabaseKey}`,
-          },
-        }
-      );
+      const { data: callsData, error } = await supabase
+        .from('calls')
+        .select('*')
+        .order('created_at', { ascending: false });
       
-      if (!response.ok) {
-        throw new Error('Failed to fetch calls');
-      }
+      if (error) throw error;
 
-      const data = (await response.json()) as DatabaseCall[];
-      
-      return data.map(call => ({
+      return (callsData as DatabaseCall[]).map(call => ({
         id: call.id,
         from_number: call.from_number,
         call_length: call.call_length,
