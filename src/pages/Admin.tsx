@@ -12,11 +12,6 @@ import {
 } from "@/components/ui/collapsible";
 import { ChevronDown, ChevronUp, User, Link } from "lucide-react";
 
-interface AuthUser {
-  id: string;
-  email: string;
-}
-
 export default function Admin() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -39,48 +34,31 @@ export default function Admin() {
   const { data: users, isLoading } = useQuery({
     queryKey: ['users'],
     queryFn: async () => {
-      // Fetch profiles
-      const { data: profiles, error: profilesError } = await supabase
+      // Fetch profiles with their associated roles and settings in a single query
+      const { data: profiles, error } = await supabase
         .from('profiles')
-        .select('*');
+        .select(`
+          *,
+          user_roles (
+            role
+          ),
+          user_settings (
+            cheslin_phone_number
+          )
+        `);
 
-      if (profilesError) throw profilesError;
+      if (error) throw error;
 
-      // Fetch user roles separately
-      const { data: userRoles, error: rolesError } = await supabase
-        .from('user_roles')
-        .select('*');
-
-      if (rolesError) throw rolesError;
-
-      // Fetch user settings separately
-      const { data: userSettings, error: settingsError } = await supabase
-        .from('user_settings')
-        .select('*');
-
-      if (settingsError) throw settingsError;
-
-      // Fetch auth users to get emails
-      const { data: { users }, error: usersError } = await supabase.auth.admin.listUsers();
-      if (usersError) throw usersError;
-
-      const authUsers = users as AuthUser[];
-
-      // Combine the data
-      return profiles.map((profile) => {
-        const userRole = userRoles.find(r => r.user_id === profile.id);
-        const userSetting = userSettings.find(s => s.user_id === profile.id);
-        
-        return {
-          id: profile.id,
-          email: authUsers.find(u => u.id === profile.id)?.email || '',
-          firstName: profile.first_name,
-          lastName: profile.last_name,
-          cheslinPhoneNumber: userSetting?.cheslin_phone_number || null,
-          role: userRole?.role || 'user',
-          createdAt: profile.updated_at || new Date().toISOString()
-        };
-      }) as UserData[];
+      // Transform the data to match our UserData type
+      return profiles.map((profile: any) => ({
+        id: profile.id,
+        email: '', // We can't get emails through the client SDK
+        firstName: profile.first_name,
+        lastName: profile.last_name,
+        cheslinPhoneNumber: profile.user_settings?.[0]?.cheslin_phone_number || null,
+        role: profile.user_roles?.[0]?.role || 'user',
+        createdAt: profile.updated_at || new Date().toISOString()
+      })) as UserData[];
     }
   });
 
@@ -148,7 +126,7 @@ export default function Admin() {
                 <div className="flex items-center gap-4">
                   <User className="h-5 w-5 text-slate-600" />
                   <div className="text-left">
-                    <div className="font-medium">{user.email}</div>
+                    <div className="font-medium">{user.id}</div>
                     <div className="text-sm text-slate-500">
                       {user.firstName} {user.lastName}
                     </div>
