@@ -70,21 +70,7 @@ export function useAISettings() {
     console.log('Starting toggle operation. Current state:', { isPaused, userSettings });
 
     try {
-      const { data: secrets, error: secretError } = await supabase
-        .from('secrets')
-        .select('value')
-        .eq('name', 'BLAND_AI_API_KEY')
-        .single();
-
-      if (secretError || !secrets?.value) {
-        console.error('Error fetching API key:', secretError);
-        toast.error("Could not retrieve API key");
-        return;
-      }
-
-      const apiKey = secrets.value;
       const newPathwayId = isPaused ? DEFAULT_PATHWAY_ID : null;
-
       console.log('Updating pathway_id to:', newPathwayId);
 
       // First update Supabase
@@ -99,27 +85,18 @@ export function useAISettings() {
         return;
       }
 
-      // Then update Bland AI
-      console.log('Updating Bland AI with new pathway_id');
-      const response = await fetch(`https://api.bland.ai/v1/inbound/${userSettings.cheslin_phone_number}`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'authorization': apiKey
-        },
-        body: JSON.stringify({
-          pathway_id: newPathwayId
-        })
+      // Then update Bland AI through edge function
+      const { error } = await supabase.functions.invoke('bland-ai-toggle', {
+        body: {
+          phoneNumber: userSettings.cheslin_phone_number,
+          pathwayId: newPathwayId
+        }
       });
 
-      if (!response.ok) {
-        const errorText = await response.text();
-        console.error('Bland AI API error:', errorText);
-        throw new Error('Failed to update AI status');
+      if (error) {
+        console.error('Error calling bland-ai-toggle:', error);
+        throw error;
       }
-
-      const responseData = await response.json();
-      console.log('Bland AI response:', responseData);
 
       setIsPaused(!isPaused);
       toast.success(!isPaused ? "AI Assistant paused" : "AI Assistant enabled");
