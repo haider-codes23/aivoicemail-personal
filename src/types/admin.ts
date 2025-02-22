@@ -5,6 +5,7 @@ export interface UserData {
   firstName: string | null;
   lastName: string | null;
   cheslinPhoneNumber: string | null;
+  webhookUrl: string | null;
   role: 'admin' | 'user';
   createdAt: string;
 }

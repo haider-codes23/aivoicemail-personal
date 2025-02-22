@@ -63,6 +63,7 @@ export default function Admin() {
           firstName: profile.first_name,
           lastName: profile.last_name,
           cheslinPhoneNumber: userSetting?.cheslin_phone_number || null,
+          webhookUrl: userSetting?.webhook_url || null,
           role: userRole?.role || 'user',
           createdAt: profile.updated_at || new Date().toISOString()
         };
@@ -71,10 +72,14 @@ export default function Admin() {
   });
 
   const updateUserMutation = useMutation({
-    mutationFn: async ({ userId, phoneNumber }: { userId: string, phoneNumber: string }) => {
+    mutationFn: async ({ userId, phoneNumber, webhookUrl }: { userId: string, phoneNumber?: string, webhookUrl?: string }) => {
+      const updateData: { cheslin_phone_number?: string, webhook_url?: string } = {};
+      if (phoneNumber !== undefined) updateData.cheslin_phone_number = phoneNumber;
+      if (webhookUrl !== undefined) updateData.webhook_url = webhookUrl;
+
       const { error } = await supabase
         .from('user_settings')
-        .update({ cheslin_phone_number: phoneNumber })
+        .update(updateData)
         .eq('user_id', userId);
 
       if (error) throw error;
@@ -97,6 +102,10 @@ export default function Admin() {
 
   const handleUpdatePhone = (userId: string, phoneNumber: string) => {
     updateUserMutation.mutate({ userId, phoneNumber });
+  };
+
+  const handleUpdateWebhook = (userId: string, webhookUrl: string) => {
+    updateUserMutation.mutate({ userId, webhookUrl });
   };
 
   if (isLoading) {
@@ -149,6 +158,25 @@ export default function Admin() {
                         placeholder="Enter phone number"
                       />
                     </div>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-slate-700 mb-1">
+                      Webhook URL
+                    </label>
+                    <div className="flex gap-2">
+                      <Input
+                        type="url"
+                        defaultValue={user.webhookUrl || ''}
+                        onChange={(e) => {
+                          const newValue = e.target.value;
+                          handleUpdateWebhook(user.id, newValue);
+                        }}
+                        placeholder="https://your-webhook-url.com/endpoint"
+                      />
+                    </div>
+                    <p className="mt-1 text-sm text-slate-500">
+                      Call information will be sent to this webhook URL in real-time.
+                    </p>
                   </div>
                   <div className="text-sm text-slate-500">
                     <div>Role: {user.role}</div>
