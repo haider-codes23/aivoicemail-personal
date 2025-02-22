@@ -8,7 +8,6 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Input } from "@/components/ui/input";
-
 interface DatabaseCall {
   id: string;
   call_id: string;
@@ -24,7 +23,6 @@ interface DatabaseCall {
   metadata: Record<string, any> | null;
   updated_at: string;
 }
-
 interface Call {
   id: string;
   from_number: string;
@@ -34,11 +32,9 @@ interface Call {
   summary: string;
   reservation_success: boolean;
 }
-
 interface CallRowProps {
   call: Call;
 }
-
 function formatDuration(seconds: number): string {
   if (!seconds) return '0s';
   const minutes = Math.floor(seconds / 60);
@@ -46,7 +42,6 @@ function formatDuration(seconds: number): string {
   if (minutes === 0) return `${remainingSeconds}s`;
   return `${minutes}m ${remainingSeconds}s`;
 }
-
 function CallRow({
   call
 }: CallRowProps) {
@@ -89,19 +84,22 @@ function CallRow({
       </CollapsibleContent>
     </Collapsible>;
 }
-
 export default function MainDashboard() {
-  const { user } = useAuth();
+  const {
+    user
+  } = useAuth();
   const [bookingValue, setBookingValue] = useState(50);
-  
-  const { data: calls } = useQuery({
+  const {
+    data: calls
+  } = useQuery({
     queryKey: ['calls'],
     queryFn: async () => {
-      const { data: callsData, error } = await supabase
-        .from('calls')
-        .select('*')
-        .order('created_at', { ascending: false });
-      
+      const {
+        data: callsData,
+        error
+      } = await supabase.from('calls').select('*').order('created_at', {
+        ascending: false
+      });
       if (error) throw error;
       return (callsData as DatabaseCall[]).map(call => ({
         id: call.id,
@@ -114,23 +112,20 @@ export default function MainDashboard() {
       }));
     }
   });
-
   const totalBookings = calls?.filter(call => call.reservation_success).length || 0;
   const totalRevenue = totalBookings * bookingValue;
-
   const callsByMonth = calls?.reduce((acc: Record<string, number>, call) => {
-    const month = new Date(call.created_at).toLocaleString('default', { month: 'short' });
+    const month = new Date(call.created_at).toLocaleString('default', {
+      month: 'short'
+    });
     acc[month] = (acc[month] || 0) + 1;
     return acc;
   }, {}) || {};
-  
   const chartData = Object.entries(callsByMonth).map(([month, calls]) => ({
     month,
     calls
   }));
-
-  return (
-    <div className="p-8">
+  return <div className="p-8">
       <div className="max-w-6xl">
         <div className="mb-8">
           <h1 className="text-2xl font-bold text-slate-900">Main Dashboard</h1>
@@ -140,30 +135,22 @@ export default function MainDashboard() {
         <Card className="mb-6">
           <CardHeader className="pb-4">
             <CardTitle className="text-lg">Revenue Added</CardTitle>
-            <CardDescription>
-              Based on successful bookings and average customer spend
-            </CardDescription>
+            
           </CardHeader>
           <CardContent>
             <div className="flex items-center gap-2">
-              <span className="text-2xl font-bold text-green-600">
+              <span className="text-2xl font-bold text-green-600 text-center">
                 {totalRevenue.toLocaleString('en-US', {
-                  style: 'currency',
-                  currency: 'USD',
-                  minimumFractionDigits: 0,
-                  maximumFractionDigits: 0
-                })}
+                style: 'currency',
+                currency: 'USD',
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 0
+              })}
               </span>
             </div>
             <p className="text-sm text-slate-600 mt-2">
               From {totalBookings} successful bookings × 
-              <Input
-                type="number"
-                value={bookingValue}
-                onChange={(e) => setBookingValue(Number(e.target.value))}
-                className="w-20 inline-flex mx-1 h-6 px-2 py-0"
-                min={0}
-              />
+              <Input type="number" value={bookingValue} onChange={e => setBookingValue(Number(e.target.value))} className="w-20 inline-flex mx-1 h-6 px-2 py-0" min={0} />
               average booking value
             </p>
           </CardContent>
@@ -211,6 +198,5 @@ export default function MainDashboard() {
           </CardContent>
         </Card>
       </div>
-    </div>
-  );
+    </div>;
 }
