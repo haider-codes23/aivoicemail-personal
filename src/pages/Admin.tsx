@@ -4,7 +4,6 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { UserData } from "@/types/admin";
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/use-toast";
 import {
   Collapsible,
@@ -12,6 +11,19 @@ import {
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
 import { ChevronDown, ChevronUp, User } from "lucide-react";
+
+interface AuthUser {
+  id: string;
+  email: string;
+}
+
+interface Profile {
+  id: string;
+  first_name: string | null;
+  last_name: string | null;
+  user_roles: { role: 'admin' | 'user' } | null;
+  user_settings: { cheslin_phone_number: string | null } | null;
+}
 
 export default function Admin() {
   const { toast } = useToast();
@@ -21,23 +33,27 @@ export default function Admin() {
   const { data: users, isLoading } = useQuery({
     queryKey: ['users'],
     queryFn: async () => {
+      // Fetch profiles with their related data
       const { data: profiles, error: profilesError } = await supabase
         .from('profiles')
         .select('*, user_roles(role), user_settings(cheslin_phone_number)');
 
       if (profilesError) throw profilesError;
 
-      const { data: users, error: usersError } = await supabase.auth.admin.listUsers();
+      // Fetch auth users to get emails
+      const { data: { users }, error: usersError } = await supabase.auth.admin.listUsers();
       if (usersError) throw usersError;
 
-      return profiles.map((profile: any) => ({
+      const authUsers = users as AuthUser[];
+
+      return (profiles as Profile[]).map((profile) => ({
         id: profile.id,
-        email: users.users.find(u => u.id === profile.id)?.email || '',
+        email: authUsers.find(u => u.id === profile.id)?.email || '',
         firstName: profile.first_name,
         lastName: profile.last_name,
         cheslinPhoneNumber: profile.user_settings?.cheslin_phone_number || null,
         role: profile.user_roles?.role || 'user',
-        createdAt: profile.created_at
+        createdAt: new Date().toISOString() // Since we don't have this in profiles
       })) as UserData[];
     }
   });

@@ -9,6 +9,54 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      calls: {
+        Row: {
+          call_id: string
+          call_length: number | null
+          cheslin_phone_number: string
+          created_at: string
+          from_number: string
+          id: string
+          metadata: Json | null
+          reservation_success: boolean | null
+          summary: string | null
+          transcript: string | null
+          updated_at: string | null
+          user_id: string | null
+          variables: Json | null
+        }
+        Insert: {
+          call_id: string
+          call_length?: number | null
+          cheslin_phone_number: string
+          created_at: string
+          from_number: string
+          id?: string
+          metadata?: Json | null
+          reservation_success?: boolean | null
+          summary?: string | null
+          transcript?: string | null
+          updated_at?: string | null
+          user_id?: string | null
+          variables?: Json | null
+        }
+        Update: {
+          call_id?: string
+          call_length?: number | null
+          cheslin_phone_number?: string
+          created_at?: string
+          from_number?: string
+          id?: string
+          metadata?: Json | null
+          reservation_success?: boolean | null
+          summary?: string | null
+          transcript?: string | null
+          updated_at?: string | null
+          user_id?: string | null
+          variables?: Json | null
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           first_name: string | null

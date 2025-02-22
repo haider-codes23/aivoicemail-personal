@@ -1,8 +1,6 @@
 
 import { useAuth } from "@/contexts/AuthContext";
 import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
@@ -10,6 +8,22 @@ import { ChevronDown, ChevronUp, Phone, DollarSign } from "lucide-react";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+
+interface DatabaseCall {
+  id: string;
+  call_id: string;
+  from_number: string;
+  call_length: number;
+  created_at: string;
+  transcript: string;
+  summary: string;
+  reservation_success: boolean;
+  cheslin_phone_number: string;
+  user_id: string | null;
+  variables: Record<string, any> | null;
+  metadata: Record<string, any> | null;
+  updated_at: string;
+}
 
 interface Call {
   id: string;
@@ -84,13 +98,31 @@ export default function MainDashboard() {
   const { data: calls } = useQuery({
     queryKey: ['calls'],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('calls')
-        .select('*')
-        .order('created_at', { ascending: false });
+      const response = await fetch(
+        `${supabase.supabaseUrl}/rest/v1/calls?select=*`,
+        {
+          headers: {
+            apikey: supabase.supabaseKey,
+            Authorization: `Bearer ${supabase.supabaseKey}`,
+          },
+        }
+      );
+      
+      if (!response.ok) {
+        throw new Error('Failed to fetch calls');
+      }
 
-      if (error) throw error;
-      return data as Call[];
+      const data = (await response.json()) as DatabaseCall[];
+      
+      return data.map(call => ({
+        id: call.id,
+        from_number: call.from_number,
+        call_length: call.call_length,
+        created_at: call.created_at,
+        transcript: call.transcript || '',
+        summary: call.summary || '',
+        reservation_success: call.reservation_success
+      }));
     }
   });
 
@@ -99,7 +131,7 @@ export default function MainDashboard() {
   const totalRevenue = totalBookings * 50; // Average booking value of $50
 
   // Calculate calls per month for the chart
-  const callsByMonth = calls?.reduce((acc: any, call) => {
+  const callsByMonth = calls?.reduce((acc: Record<string, number>, call) => {
     const month = new Date(call.created_at).toLocaleString('default', { month: 'short' });
     acc[month] = (acc[month] || 0) + 1;
     return acc;
