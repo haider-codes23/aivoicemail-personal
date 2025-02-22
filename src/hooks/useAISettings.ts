@@ -71,28 +71,16 @@ export function useAISettings() {
     console.log('Starting toggle operation. Current state:', { isPaused, userSettings });
 
     try {
-      // If currently paused (pathway_id is DEFAULT_PATHWAY_ID), we want to unpause by setting to null
-      // If currently not paused (pathway_id is null), we want to pause by setting to DEFAULT_PATHWAY_ID
-      const newPathwayId = isPaused ? null : DEFAULT_PATHWAY_ID;
-      console.log('Updating pathway_id to:', newPathwayId);
+      // If currently paused, we'll send the user's saved pathway_id to Bland AI
+      // If not paused, we'll send the DEFAULT_PATHWAY_ID to Bland AI
+      const pathwayIdForBland = isPaused ? userSettings.pathway_id : DEFAULT_PATHWAY_ID;
+      console.log('Sending pathway_id to Bland AI:', pathwayIdForBland);
 
-      // First update Supabase
-      const { error: updateError } = await supabase
-        .from('user_settings')
-        .update({ pathway_id: newPathwayId })
-        .eq('user_id', user.id);
-
-      if (updateError) {
-        console.error('Error updating settings:', updateError);
-        toast.error("Failed to update settings");
-        return;
-      }
-
-      // Then update Bland AI through edge function
+      // Update Bland AI through edge function
       const { error } = await supabase.functions.invoke('bland-ai-toggle', {
         body: {
           phoneNumber: userSettings.cheslin_phone_number,
-          pathwayId: newPathwayId
+          pathwayId: pathwayIdForBland
         }
       });
 
