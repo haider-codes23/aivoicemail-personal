@@ -7,7 +7,6 @@ import { ChevronDown, ChevronUp, Phone, DollarSign } from "lucide-react";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-
 interface DatabaseCall {
   id: string;
   call_id: string;
@@ -23,7 +22,6 @@ interface DatabaseCall {
   metadata: Record<string, any> | null;
   updated_at: string;
 }
-
 interface Call {
   id: string;
   from_number: string;
@@ -33,16 +31,14 @@ interface Call {
   summary: string;
   reservation_success: boolean;
 }
-
 interface CallRowProps {
   call: Call;
 }
-
-function CallRow({ call }: CallRowProps) {
+function CallRow({
+  call
+}: CallRowProps) {
   const [isOpen, setIsOpen] = useState(false);
-
-  return (
-    <Collapsible open={isOpen} onOpenChange={setIsOpen}>
+  return <Collapsible open={isOpen} onOpenChange={setIsOpen}>
       <CollapsibleTrigger className="w-full">
         <div className="border rounded-lg p-4 hover:bg-slate-50">
           <div className="flex items-center justify-between">
@@ -56,19 +52,10 @@ function CallRow({ call }: CallRowProps) {
               </div>
             </div>
             <div className="flex items-center gap-4">
-              <span className={cn(
-                "px-2 py-1 rounded-full text-sm",
-                call.reservation_success 
-                  ? "bg-green-100 text-green-800" 
-                  : "bg-slate-100 text-slate-800"
-              )}>
+              <span className={cn("px-2 py-1 rounded-full text-sm", call.reservation_success ? "bg-green-100 text-green-800" : "bg-slate-100 text-slate-800")}>
                 {call.reservation_success ? 'Booking' : 'No Booking'}
               </span>
-              {isOpen ? (
-                <ChevronUp className="h-5 w-5" />
-              ) : (
-                <ChevronDown className="h-5 w-5" />
-              )}
+              {isOpen ? <ChevronUp className="h-5 w-5" /> : <ChevronDown className="h-5 w-5" />}
             </div>
           </div>
         </div>
@@ -87,23 +74,24 @@ function CallRow({ call }: CallRowProps) {
           </div>
         </div>
       </CollapsibleContent>
-    </Collapsible>
-  );
+    </Collapsible>;
 }
-
 export default function MainDashboard() {
-  const { user } = useAuth();
-
-  const { data: calls } = useQuery({
+  const {
+    user
+  } = useAuth();
+  const {
+    data: calls
+  } = useQuery({
     queryKey: ['calls'],
     queryFn: async () => {
-      const { data: callsData, error } = await supabase
-        .from('calls')
-        .select('*')
-        .order('created_at', { ascending: false });
-      
+      const {
+        data: callsData,
+        error
+      } = await supabase.from('calls').select('*').order('created_at', {
+        ascending: false
+      });
       if (error) throw error;
-
       return (callsData as DatabaseCall[]).map(call => ({
         id: call.id,
         from_number: call.from_number,
@@ -122,18 +110,17 @@ export default function MainDashboard() {
 
   // Calculate calls per month for the chart
   const callsByMonth = calls?.reduce((acc: Record<string, number>, call) => {
-    const month = new Date(call.created_at).toLocaleString('default', { month: 'short' });
+    const month = new Date(call.created_at).toLocaleString('default', {
+      month: 'short'
+    });
     acc[month] = (acc[month] || 0) + 1;
     return acc;
   }, {}) || {};
-
   const chartData = Object.entries(callsByMonth).map(([month, calls]) => ({
     month,
-    calls,
+    calls
   }));
-
-  return (
-    <div className="p-8">
+  return <div className="p-8">
       <div className="max-w-6xl">
         <div className="mb-8">
           <h1 className="text-2xl font-bold text-slate-900">Main Dashboard</h1>
@@ -149,14 +136,14 @@ export default function MainDashboard() {
           </CardHeader>
           <CardContent>
             <div className="flex items-center gap-2">
-              <DollarSign className="h-5 w-5 text-green-600" />
+              
               <span className="text-2xl font-bold text-green-600">
                 {totalRevenue.toLocaleString('en-US', {
-                  style: 'currency',
-                  currency: 'USD',
-                  minimumFractionDigits: 0,
-                  maximumFractionDigits: 0
-                })}
+                style: 'currency',
+                currency: 'USD',
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 0
+              })}
               </span>
             </div>
             <p className="text-sm text-slate-600 mt-2">
@@ -186,13 +173,7 @@ export default function MainDashboard() {
                   <XAxis dataKey="month" />
                   <YAxis />
                   <Tooltip />
-                  <Area
-                    type="monotone"
-                    dataKey="calls"
-                    stroke="#8b5cf6"
-                    fillOpacity={1}
-                    fill="url(#colorCalls)"
-                  />
+                  <Area type="monotone" dataKey="calls" stroke="#8b5cf6" fillOpacity={1} fill="url(#colorCalls)" />
                 </AreaChart>
               </ResponsiveContainer>
             </div>
@@ -208,13 +189,10 @@ export default function MainDashboard() {
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
-              {calls?.map(call => (
-                <CallRow key={call.id} call={call} />
-              ))}
+              {calls?.map(call => <CallRow key={call.id} call={call} />)}
             </div>
           </CardContent>
         </Card>
       </div>
-    </div>
-  );
+    </div>;
 }
