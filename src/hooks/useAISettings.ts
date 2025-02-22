@@ -46,7 +46,8 @@ export function useAISettings() {
       console.log('Loaded user settings:', data);
       if (data) {
         setUserSettings(data);
-        setIsPaused(data.pathway_id === null);
+        // The AI is paused when pathway_id is DEFAULT_PATHWAY_ID
+        setIsPaused(data.pathway_id === DEFAULT_PATHWAY_ID);
       }
     } catch (error) {
       console.error('Unexpected error loading settings:', error);
@@ -70,7 +71,9 @@ export function useAISettings() {
     console.log('Starting toggle operation. Current state:', { isPaused, userSettings });
 
     try {
-      const newPathwayId = isPaused ? DEFAULT_PATHWAY_ID : null;
+      // If currently paused (pathway_id is DEFAULT_PATHWAY_ID), we want to unpause by setting to null
+      // If currently not paused (pathway_id is null), we want to pause by setting to DEFAULT_PATHWAY_ID
+      const newPathwayId = isPaused ? null : DEFAULT_PATHWAY_ID;
       console.log('Updating pathway_id to:', newPathwayId);
 
       // First update Supabase
@@ -99,7 +102,7 @@ export function useAISettings() {
       }
 
       setIsPaused(!isPaused);
-      toast.success(!isPaused ? "AI Assistant paused" : "AI Assistant enabled");
+      toast.success(isPaused ? "AI Assistant enabled" : "AI Assistant paused");
     } catch (error) {
       console.error('Error:', error);
       toast.error("Failed to update AI status");
