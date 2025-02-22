@@ -32,7 +32,7 @@ export const LampContainer = ({
               style={{
                 backgroundImage: `conic-gradient(var(--conic-position), var(--tw-gradient-stops))`,
               }}
-              className="absolute top-[12rem] right-1/2 h-28 overflow-visible w-[16rem] bg-gradient-conic from-primary via-transparent to-transparent text-white [--conic-position:from_70deg_at_center_top]"
+              className="absolute top-0 right-1/2 h-28 overflow-visible w-[16rem] bg-gradient-conic from-primary via-transparent to-transparent text-white [--conic-position:from_70deg_at_center_top]"
             >
               <div className="absolute w-[100%] left-0 bg-slate-950 h-20 bottom-0 [mask-image:linear-gradient(to_top,white,transparent)]" />
               <div className="absolute w-20 h-[100%] left-0 bg-slate-950 bottom-0 [mask-image:linear-gradient(to_right,white,transparent)]" />
@@ -48,7 +48,7 @@ export const LampContainer = ({
               style={{
                 backgroundImage: `conic-gradient(var(--conic-position), var(--tw-gradient-stops))`,
               }}
-              className="absolute top-[12rem] left-1/2 h-28 w-[16rem] bg-gradient-conic from-transparent via-transparent to-primary text-white [--conic-position:from_290deg_at_center_top]"
+              className="absolute top-0 left-1/2 h-28 w-[16rem] bg-gradient-conic from-transparent via-transparent to-primary text-white [--conic-position:from_290deg_at_center_top]"
             >
               <div className="absolute w-20 h-[100%] right-0 bg-slate-950 bottom-0 [mask-image:linear-gradient(to_left,white,transparent)]" />
               <div className="absolute w-[100%] right-0 bg-slate-950 h-20 bottom-0 [mask-image:linear-gradient(to_top,white,transparent)]" />
