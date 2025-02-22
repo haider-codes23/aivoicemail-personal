@@ -8,7 +8,7 @@ export default function BookingPage() {
       <main className="container mx-auto px-4 pt-32 pb-16">
         <div className="max-w-4xl mx-auto text-center mb-8">
           <h1 className="text-3xl md:text-4xl font-bold text-slate-900 mb-4">
-            Book a Call with a Team Member
+            Book your free discovery and implementation call
           </h1>
           <p className="text-lg text-slate-600">
             See how Cheslin drives additional revenue for businesses like yours
