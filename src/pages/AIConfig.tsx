@@ -17,19 +17,108 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Plus, X } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { Switch } from "@/components/ui/switch";
+import { useAuth } from "@/contexts/AuthContext";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 
 interface CustomVariable {
   key: string;
   value: string;
 }
 
+const DEFAULT_PATHWAY_ID = "c066af12-e958-4d9d-b12b-449e421577fe";
+
 export default function AIConfig() {
+  const { user } = useAuth();
   const [voice, setVoice] = useState("Sarah");
   const [language, setLanguage] = useState("English");
   const [greeting, setGreeting] = useState("Hello, thank you for calling %COMPANY_NAME%. How can I help you today?");
   const [companyName, setCompanyName] = useState("");
   const [customVariables, setCustomVariables] = useState<CustomVariable[]>([]);
+  const [isPaused, setIsPaused] = useState(false);
+  const [userSettings, setUserSettings] = useState<{
+    cheslin_phone_number: string | null;
+    pathway_id: string | null;
+  } | null>(null);
+
+  useEffect(() => {
+    if (user) {
+      loadUserSettings();
+    }
+  }, [user]);
+
+  const loadUserSettings = async () => {
+    const { data, error } = await supabase
+      .from('user_settings')
+      .select('cheslin_phone_number, pathway_id')
+      .eq('user_id', user?.id)
+      .single();
+
+    if (error) {
+      console.error('Error loading user settings:', error);
+      return;
+    }
+
+    setUserSettings(data);
+    setIsPaused(data.pathway_id === null);
+  };
+
+  const handleToggleAI = async () => {
+    if (!userSettings?.cheslin_phone_number) {
+      toast.error("No phone number configured");
+      return;
+    }
+
+    try {
+      // Get the Bland AI API key from Supabase secrets
+      const { data: secrets, error: secretError } = await supabase
+        .from('secrets')
+        .select('value')
+        .eq('name', 'BLAND_AI_API_KEY')
+        .single();
+
+      if (secretError || !secrets) {
+        throw new Error('Could not retrieve API key');
+      }
+
+      const apiKey = secrets.value;
+      const newPathwayId = !isPaused ? null : (userSettings.pathway_id || DEFAULT_PATHWAY_ID);
+
+      // Make the Bland AI API call
+      const response = await fetch(`https://api.bland.ai/v1/inbound/${userSettings.cheslin_phone_number}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'authorization': apiKey
+        },
+        body: JSON.stringify({
+          pathway_id: newPathwayId
+        })
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to update AI status');
+      }
+
+      // Update the user settings in Supabase
+      const { error: updateError } = await supabase
+        .from('user_settings')
+        .update({ pathway_id: newPathwayId })
+        .eq('user_id', user?.id);
+
+      if (updateError) {
+        throw new Error('Failed to update user settings');
+      }
+
+      setIsPaused(!isPaused);
+      toast.success(isPaused ? "AI Assistant enabled" : "AI Assistant paused");
+    } catch (error) {
+      console.error('Error:', error);
+      toast.error("Failed to update AI status");
+    }
+  };
 
   const handleAddVariable = () => {
     setCustomVariables([...customVariables, { key: "", value: "" }]);
@@ -55,6 +144,33 @@ export default function AIConfig() {
             <h1 className="text-2xl font-bold text-slate-900">AI Configuration</h1>
             <p className="text-slate-600">Customize your AI assistant's behavior</p>
           </div>
+
+          <Card className="mb-6">
+            <CardHeader>
+              <CardTitle>AI Assistant Status</CardTitle>
+              <CardDescription>
+                Message bank message transcriptions can be found in your dashboard
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="flex items-center space-x-4">
+                <Switch
+                  checked={!isPaused}
+                  onCheckedChange={() => handleToggleAI()}
+                />
+                <div>
+                  <p className="font-medium">
+                    {isPaused ? 'AI Assistant Paused' : 'AI Assistant Active'}
+                  </p>
+                  <p className="text-sm text-slate-500">
+                    {isPaused 
+                      ? 'Using normal message bank system' 
+                      : 'AI is handling your calls'}
+                  </p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
 
           <div className="space-y-6">
             <Card>
