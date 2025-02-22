@@ -127,6 +127,7 @@ export type Database = {
           id: string
           updated_at: string | null
           user_id: string
+          webhook_url: string | null
         }
         Insert: {
           cheslin_phone_number?: string | null
@@ -134,6 +135,7 @@ export type Database = {
           id?: string
           updated_at?: string | null
           user_id: string
+          webhook_url?: string | null
         }
         Update: {
           cheslin_phone_number?: string | null
@@ -141,6 +143,7 @@ export type Database = {
           id?: string
           updated_at?: string | null
           user_id?: string
+          webhook_url?: string | null
         }
         Relationships: []
       }
