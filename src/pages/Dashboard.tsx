@@ -11,7 +11,7 @@ export default function Dashboard() {
   return (
     <div className="flex flex-col md:flex-row min-h-screen bg-slate-50">
       <Sidebar />
-      <main className="flex-1 w-full md:ml-64 min-h-screen">
+      <main className="flex-1 w-full md:ml-64 min-h-screen pt-[60px] md:pt-0">
         <Routes>
           <Route index element={<MainDashboard />} />
           <Route path="admin" element={<Admin />} />
