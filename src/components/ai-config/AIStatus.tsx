@@ -59,7 +59,7 @@ export function AIStatus() {
                 ? 'Updating status...'
                 : isPaused 
                   ? 'Using normal message bank system' 
-                  : 'AI is handling your calls'}
+                  : 'AI is handling all calls that go to voicemail'}
             </p>
           </div>
         </div>
