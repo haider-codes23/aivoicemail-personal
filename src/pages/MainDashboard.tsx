@@ -91,9 +91,7 @@ function CallRow({
 }
 
 export default function MainDashboard() {
-  const {
-    user
-  } = useAuth();
+  const { user } = useAuth();
   const [bookingValue, setBookingValue] = useState(50);
 
   const {
@@ -136,20 +134,21 @@ export default function MainDashboard() {
     calls
   }));
 
-  return <div className="p-8">
-      <div className="max-w-6xl">
-        <div className="mb-8">
-          <h1 className="text-2xl font-bold text-slate-900">Main Dashboard</h1>
+  return (
+    <div className="p-4 md:p-8">
+      <div className="max-w-6xl mx-auto">
+        <div className="mb-6 md:mb-8">
+          <h1 className="text-xl md:text-2xl font-bold text-slate-900">Main Dashboard</h1>
           <p className="text-slate-600">Welcome back, {user?.email}</p>
         </div>
 
-        <Card className="mb-6">
+        <Card className="mb-4 md:mb-6">
           <CardHeader className="pb-4">
             <CardTitle className="text-lg">Revenue Added</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="flex items-center justify-center w-full mb-4">
-              <span className="text-2xl font-bold text-green-600">
+              <span className="text-xl md:text-2xl font-bold text-green-600">
                 {totalRevenue.toLocaleString('en-US', {
                   style: 'currency',
                   currency: 'USD',
@@ -158,15 +157,21 @@ export default function MainDashboard() {
                 })}
               </span>
             </div>
-            <p className="text-sm text-slate-600 mt-2">
-              From {totalBookings} successful bookings × 
-              <Input type="number" value={bookingValue} onChange={e => setBookingValue(Number(e.target.value))} className="w-20 inline-flex mx-1 h-6 px-2 py-0" min={0} />
-              average booking value
+            <p className="text-sm text-slate-600 mt-2 flex flex-wrap items-center gap-2">
+              <span>From {totalBookings} successful bookings ×</span>
+              <Input
+                type="number"
+                value={bookingValue}
+                onChange={e => setBookingValue(Number(e.target.value))}
+                className="w-20 inline-flex h-6 px-2 py-0"
+                min={0}
+              />
+              <span>average booking value</span>
             </p>
           </CardContent>
         </Card>
 
-        <Card className="mb-8">
+        <Card className="mb-6 md:mb-8">
           <CardHeader>
             <CardTitle>Calls Over Time</CardTitle>
             <CardDescription>
@@ -174,7 +179,7 @@ export default function MainDashboard() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="h-[300px] w-full">
+            <div className="h-[200px] md:h-[300px] w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={chartData}>
                   <defs>
@@ -208,5 +213,6 @@ export default function MainDashboard() {
           </CardContent>
         </Card>
       </div>
-    </div>;
+    </div>
+  );
 }

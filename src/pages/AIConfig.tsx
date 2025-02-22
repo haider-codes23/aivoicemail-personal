@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import Sidebar from "@/components/dashboard/Sidebar";
 import { Button } from "@/components/ui/button";
@@ -20,19 +19,18 @@ export default function AIConfig() {
   const [customVariables, setCustomVariables] = useState<CustomVariable[]>([]);
 
   return (
-    <div className="flex min-h-screen bg-slate-50">
+    <div className="flex flex-col md:flex-row min-h-screen bg-slate-50">
       <Sidebar />
-      
-      <main className="flex-1 ml-64 p-8">
-        <div className="max-w-4xl">
-          <div className="mb-8">
-            <h1 className="text-2xl font-bold text-slate-900">AI Configuration</h1>
+      <main className="flex-1 w-full md:ml-64 p-4 md:p-8">
+        <div className="max-w-4xl mx-auto">
+          <div className="mb-6 md:mb-8">
+            <h1 className="text-xl md:text-2xl font-bold text-slate-900">AI Configuration</h1>
             <p className="text-slate-600">Customize your AI assistant's behavior</p>
           </div>
 
           <AIStatus />
 
-          <div className="space-y-6">
+          <div className="space-y-4 md:space-y-6">
             <VoiceLanguageSettings
               voice={voice}
               setVoice={setVoice}
