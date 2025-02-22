@@ -1,4 +1,4 @@
 
 project_id = "nbilomktthuilfrrvokw"
-[functions.bland-ai-call]
+[functions.webhook-receiver]
 verify_jwt = false
