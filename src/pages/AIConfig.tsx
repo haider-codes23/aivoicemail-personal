@@ -28,6 +28,11 @@ interface CustomVariable {
   value: string;
 }
 
+interface UserSettings {
+  cheslin_phone_number: string | null;
+  pathway_id: string | null;
+}
+
 const DEFAULT_PATHWAY_ID = "c066af12-e958-4d9d-b12b-449e421577fe";
 
 export default function AIConfig() {
@@ -38,10 +43,7 @@ export default function AIConfig() {
   const [companyName, setCompanyName] = useState("");
   const [customVariables, setCustomVariables] = useState<CustomVariable[]>([]);
   const [isPaused, setIsPaused] = useState(false);
-  const [userSettings, setUserSettings] = useState<{
-    cheslin_phone_number: string | null;
-    pathway_id: string | null;
-  } | null>(null);
+  const [userSettings, setUserSettings] = useState<UserSettings | null>(null);
 
   useEffect(() => {
     if (user) {
@@ -61,7 +63,7 @@ export default function AIConfig() {
       return;
     }
 
-    setUserSettings(data);
+    setUserSettings(data as UserSettings);
     setIsPaused(data.pathway_id === null);
   };
 

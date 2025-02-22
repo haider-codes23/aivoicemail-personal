@@ -125,6 +125,7 @@ export type Database = {
           cheslin_phone_number: string | null
           created_at: string | null
           id: string
+          pathway_id: string | null
           updated_at: string | null
           user_id: string
         }
@@ -132,6 +133,7 @@ export type Database = {
           cheslin_phone_number?: string | null
           created_at?: string | null
           id?: string
+          pathway_id?: string | null
           updated_at?: string | null
           user_id: string
         }
@@ -139,6 +141,7 @@ export type Database = {
           cheslin_phone_number?: string | null
           created_at?: string | null
           id?: string
+          pathway_id?: string | null
           updated_at?: string | null
           user_id?: string
         }
