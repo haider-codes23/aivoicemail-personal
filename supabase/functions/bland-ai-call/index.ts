@@ -1,127 +1,72 @@
 
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-}
+};
 
 serve(async (req) => {
   // Handle CORS preflight requests
   if (req.method === 'OPTIONS') {
-    return new Response(null, { headers: corsHeaders })
+    return new Response(null, { headers: corsHeaders });
   }
 
   try {
-    console.log('Starting bland-ai-call function')
+    // Initialize Supabase client with service role
+    const supabaseClient = createClient(
+      Deno.env.get('SUPABASE_URL') ?? '',
+      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
+    );
 
-    // Parse request body and log it
-    const body = await req.json()
-    console.log('Request body:', JSON.stringify(body))
-    const { phoneNumber } = body
+    // Parse the webhook payload
+    const payload = await req.json();
+    
+    // Extract relevant data from the payload
+    const {
+      call_id,
+      call_length,
+      to,
+      from,
+      created_at,
+      variables,
+      metadata,
+      summary,
+      concatenated_transcript,
+    } = payload;
 
-    if (!phoneNumber) {
-      console.error('No phone number provided')
-      return new Response(
-        JSON.stringify({ error: 'Phone number is required' }),
-        { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 400 }
-      )
-    }
+    // Insert the call data into the database
+    const { data, error } = await supabaseClient
+      .from('calls')
+      .insert({
+        call_id,
+        cheslin_phone_number: to,
+        from_number: from,
+        call_length,
+        created_at,
+        transcript: concatenated_transcript,
+        summary,
+        reservation_success: variables?.reservation_success === "true",
+        variables,
+        metadata
+      });
 
-    // Get API key directly from environment variables
-    const apiKey = Deno.env.get('BLAND_AI_API_KEY')
-    if (!apiKey) {
-      console.error('API key not found in environment variables')
-      return new Response(
-        JSON.stringify({ error: 'API key not configured' }),
-        { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 500 }
-      )
-    }
+    if (error) throw error;
 
-    console.log('API key found in environment variables')
+    return new Response(JSON.stringify({ success: true }), {
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      status: 200,
+    });
 
-    const requestPayload = {
-      phone_number: phoneNumber,
-      task: "Make a demo call",
-      model: "base",
-      language: "en",
-      voice: "nat",
-      pathway_id: "b3c7c66d-7888-4882-8889-7b842eaa2aaf",
-      wait_for_greeting: true,
-      noise_cancellation: true,
-      record: false,
-      voicemail_message: "Hey, Cheslin here. Just making the call you requested. Feel free to dispatch it again."
-    }
-
-    console.log('Making request to Bland AI with payload:', JSON.stringify(requestPayload))
-
-    // Make the API call
-    const response = await fetch('https://api.bland.ai/v1/calls', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': apiKey
-      },
-      body: JSON.stringify(requestPayload)
-    })
-
-    // Log response details for debugging
-    console.log('Response status:', response.status)
-    const responseText = await response.text()
-    console.log('Raw response:', responseText)
-
-    // Try to parse the response
-    let responseData
-    try {
-      responseData = JSON.parse(responseText)
-      console.log('Parsed response:', responseData)
-    } catch (error) {
-      console.error('Failed to parse response:', error)
-      return new Response(
-        JSON.stringify({ 
-          error: 'Invalid response from API',
-          details: responseText
-        }),
-        { 
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-          status: 500
-        }
-      )
-    }
-
-    if (!response.ok) {
-      console.error('API error:', responseData)
-      return new Response(
-        JSON.stringify({ 
-          error: 'Failed to initiate call',
-          details: responseData
-        }),
-        { 
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-          status: response.status
-        }
-      )
-    }
-
-    return new Response(
-      JSON.stringify({ 
-        success: true,
-        data: responseData
-      }),
-      { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-    )
   } catch (error) {
-    console.error('Unexpected error:', error)
+    console.error('Error processing webhook:', error);
     return new Response(
-      JSON.stringify({ 
-        error: 'An unexpected error occurred',
-        details: error.message,
-        stack: error.stack
-      }),
-      { 
+      JSON.stringify({ error: error.message }),
+      {
+        status: 400,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        status: 500
       }
-    )
+    );
   }
-})
+});
