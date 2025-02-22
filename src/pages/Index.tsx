@@ -5,7 +5,7 @@ import ContactForm from "@/components/ContactForm";
 import Integration from "@/components/Integration";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import { Hotel, Truck, Home } from "lucide-react";
+import { Hotel, Truck, Home, Car, Wrench, Building } from "lucide-react";
 
 const Index = () => {
   const playDemoAudio = (businessType: string) => {
@@ -37,15 +37,15 @@ const Index = () => {
               Don't send your customers to voicemail. Send them to your AI booking agent instead.
             </p>
 
-            <div className="w-full max-w-4xl space-y-8">
+            <div className="w-full max-w-6xl space-y-8">
               <h2 className="text-2xl font-semibold text-slate-300 text-center">
                 Get an agent configured to your business
               </h2>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 <Button 
                   variant="outline" 
                   size="lg"
-                  onClick={() => playDemoAudio('hospitality')}
+                  onClick={() => playDemoAudio('restaurants')}
                   className="w-full h-auto py-6 flex flex-col items-center gap-3 border-violet-200 hover:bg-violet-50/10 bg-transparent text-slate-300"
                 >
                   <Hotel className="w-8 h-8 text-violet-400" />
@@ -73,6 +73,39 @@ const Index = () => {
                   <Home className="w-8 h-8 text-violet-400" />
                   <span className="font-medium">For Real Estate Agencies</span>
                   <span className="text-sm opacity-80">Find more tenants</span>
+                </Button>
+
+                <Button 
+                  variant="outline" 
+                  size="lg"
+                  onClick={() => playDemoAudio('hotels')}
+                  className="w-full h-auto py-6 flex flex-col items-center gap-3 border-violet-200 hover:bg-violet-50/10 bg-transparent text-slate-300"
+                >
+                  <Hotel className="w-8 h-8 text-violet-400" />
+                  <span className="font-medium">For Hotels</span>
+                  <span className="text-sm opacity-80">Maximize occupancy rates</span>
+                </Button>
+
+                <Button 
+                  variant="outline" 
+                  size="lg"
+                  onClick={() => playDemoAudio('carrepair')}
+                  className="w-full h-auto py-6 flex flex-col items-center gap-3 border-violet-200 hover:bg-violet-50/10 bg-transparent text-slate-300"
+                >
+                  <Car className="w-8 h-8 text-violet-400" />
+                  <span className="font-medium">For Car Repair Shops</span>
+                  <span className="text-sm opacity-80">Book more service appointments</span>
+                </Button>
+
+                <Button 
+                  variant="outline" 
+                  size="lg"
+                  onClick={() => playDemoAudio('trades')}
+                  className="w-full h-auto py-6 flex flex-col items-center gap-3 border-violet-200 hover:bg-violet-50/10 bg-transparent text-slate-300"
+                >
+                  <Wrench className="w-8 h-8 text-violet-400" />
+                  <span className="font-medium">For Tradespeople</span>
+                  <span className="text-sm opacity-80">Book more jobs</span>
                 </Button>
               </div>
             </div>
