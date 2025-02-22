@@ -8,9 +8,20 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { useAISettings } from "@/hooks/useAISettings";
+import { useState } from "react";
 
 export function AIStatus() {
   const { isPaused, handleToggleAI } = useAISettings();
+  const [isUpdating, setIsUpdating] = useState(false);
+
+  const handleToggle = async () => {
+    setIsUpdating(true);
+    try {
+      await handleToggleAI();
+    } finally {
+      setIsUpdating(false);
+    }
+  };
 
   return (
     <Card className="mb-6">
@@ -24,16 +35,19 @@ export function AIStatus() {
         <div className="flex items-center space-x-4">
           <Switch
             checked={!isPaused}
-            onCheckedChange={() => handleToggleAI()}
+            onCheckedChange={handleToggle}
+            disabled={isUpdating}
           />
           <div>
             <p className="font-medium">
               {isPaused ? 'AI Assistant Paused' : 'AI Assistant Active'}
             </p>
             <p className="text-sm text-slate-500">
-              {isPaused 
-                ? 'Using normal message bank system' 
-                : 'AI is handling your calls'}
+              {isUpdating 
+                ? 'Updating status...'
+                : isPaused 
+                  ? 'Using normal message bank system' 
+                  : 'AI is handling your calls'}
             </p>
           </div>
         </div>
