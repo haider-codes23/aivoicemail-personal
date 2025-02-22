@@ -127,7 +127,6 @@ export type Database = {
           id: string
           updated_at: string | null
           user_id: string
-          webhook_url: string | null
         }
         Insert: {
           cheslin_phone_number?: string | null
@@ -135,7 +134,6 @@ export type Database = {
           id?: string
           updated_at?: string | null
           user_id: string
-          webhook_url?: string | null
         }
         Update: {
           cheslin_phone_number?: string | null
@@ -143,7 +141,27 @@ export type Database = {
           id?: string
           updated_at?: string | null
           user_id?: string
-          webhook_url?: string | null
+        }
+        Relationships: []
+      }
+      webhook_calls: {
+        Row: {
+          call_data: Json
+          id: string
+          processed: boolean | null
+          received_at: string
+        }
+        Insert: {
+          call_data: Json
+          id?: string
+          processed?: boolean | null
+          received_at?: string
+        }
+        Update: {
+          call_data?: Json
+          id?: string
+          processed?: boolean | null
+          received_at?: string
         }
         Relationships: []
       }
