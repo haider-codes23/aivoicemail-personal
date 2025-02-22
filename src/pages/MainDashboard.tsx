@@ -7,6 +7,7 @@ import { ChevronDown, ChevronUp, Phone, DollarSign } from "lucide-react";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+
 interface DatabaseCall {
   id: string;
   call_id: string;
@@ -22,6 +23,7 @@ interface DatabaseCall {
   metadata: Record<string, any> | null;
   updated_at: string;
 }
+
 interface Call {
   id: string;
   from_number: string;
@@ -31,9 +33,19 @@ interface Call {
   summary: string;
   reservation_success: boolean;
 }
+
 interface CallRowProps {
   call: Call;
 }
+
+function formatDuration(seconds: number): string {
+  if (!seconds) return '0s';
+  const minutes = Math.floor(seconds / 60);
+  const remainingSeconds = Math.round(seconds % 60);
+  if (minutes === 0) return `${remainingSeconds}s`;
+  return `${minutes}m ${remainingSeconds}s`;
+}
+
 function CallRow({
   call
 }: CallRowProps) {
@@ -47,7 +59,7 @@ function CallRow({
               <div className="text-left">
                 <div className="font-medium">{call.from_number}</div>
                 <div className="text-sm text-slate-500">
-                  Duration: {Math.round(call.call_length)}s
+                  Duration: {formatDuration(call.call_length)}
                 </div>
               </div>
             </div>
@@ -76,6 +88,7 @@ function CallRow({
       </CollapsibleContent>
     </Collapsible>;
 }
+
 export default function MainDashboard() {
   const {
     user
@@ -104,11 +117,9 @@ export default function MainDashboard() {
     }
   });
 
-  // Calculate statistics from real data
   const totalBookings = calls?.filter(call => call.reservation_success).length || 0;
   const totalRevenue = totalBookings * 50; // Average booking value of $50
 
-  // Calculate calls per month for the chart
   const callsByMonth = calls?.reduce((acc: Record<string, number>, call) => {
     const month = new Date(call.created_at).toLocaleString('default', {
       month: 'short'
@@ -120,6 +131,7 @@ export default function MainDashboard() {
     month,
     calls
   }));
+
   return <div className="p-8">
       <div className="max-w-6xl">
         <div className="mb-8">
