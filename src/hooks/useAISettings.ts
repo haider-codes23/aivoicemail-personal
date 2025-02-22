@@ -7,6 +7,7 @@ import { toast } from "sonner";
 export interface UserSettings {
   cheslin_phone_number: string | null;
   pathway_id: string | null;
+  is_paused: boolean;
 }
 
 const DEFAULT_PATHWAY_ID = "c066af12-e958-4d9d-b12b-449e421577fe";
@@ -33,7 +34,7 @@ export function useAISettings() {
       console.log('Loading user settings for user:', user.id);
       const { data, error } = await supabase
         .from('user_settings')
-        .select('cheslin_phone_number, pathway_id')
+        .select('cheslin_phone_number, pathway_id, is_paused')
         .eq('user_id', user.id)
         .single();
 
@@ -46,8 +47,7 @@ export function useAISettings() {
       console.log('Loaded user settings:', data);
       if (data) {
         setUserSettings(data);
-        // The AI is paused when pathway_id is DEFAULT_PATHWAY_ID
-        setIsPaused(data.pathway_id === DEFAULT_PATHWAY_ID);
+        setIsPaused(data.is_paused);
       }
     } catch (error) {
       console.error('Unexpected error loading settings:', error);
@@ -76,7 +76,19 @@ export function useAISettings() {
       const pathwayIdForBland = isPaused ? userSettings.pathway_id : DEFAULT_PATHWAY_ID;
       console.log('Sending pathway_id to Bland AI:', pathwayIdForBland);
 
-      // Update Bland AI through edge function
+      // First update the is_paused state in the database
+      const { error: updateError } = await supabase
+        .from('user_settings')
+        .update({ is_paused: !isPaused })
+        .eq('user_id', user.id);
+
+      if (updateError) {
+        console.error('Error updating pause state:', updateError);
+        toast.error("Failed to update settings");
+        return;
+      }
+
+      // Then update Bland AI through edge function
       const { error } = await supabase.functions.invoke('bland-ai-toggle', {
         body: {
           phoneNumber: userSettings.cheslin_phone_number,
