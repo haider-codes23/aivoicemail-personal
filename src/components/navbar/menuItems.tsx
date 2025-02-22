@@ -9,17 +9,17 @@ export const menuItems: MenuItem[] = [{
     title: "For Restaurants",
     description: "Never miss a booking opportunity with AI-powered restaurant booking management",
     icon: <MessageSquare className="size-5 shrink-0" />,
-    url: "/solutions/restaurants"
+    url: "/restaurant-solution"
   }, {
     title: "For Freight Brokers",
     description: "Capture and qualify freight quote requests 24/7",
     icon: <Phone className="size-5 shrink-0" />,
-    url: "/solutions/freight"
+    url: "/freight-solution"
   }, {
     title: "For Real Estate Agencies",
     description: "Schedule property viewings automatically and never miss a lead",
     icon: <Globe className="size-5 shrink-0" />,
-    url: "/solutions/real-estate"
+    url: "/real-estate-solution"
   }]
 }, {
   title: "Features",
