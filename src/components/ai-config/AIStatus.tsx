@@ -11,10 +11,11 @@ import { useAISettings } from "@/hooks/useAISettings";
 import { useState } from "react";
 
 export function AIStatus() {
-  const { isPaused, handleToggleAI } = useAISettings();
+  const { isPaused, handleToggleAI, isLoading } = useAISettings();
   const [isUpdating, setIsUpdating] = useState(false);
 
   const handleToggle = async () => {
+    console.log('Toggle clicked, current state:', { isPaused, isUpdating });
     setIsUpdating(true);
     try {
       await handleToggleAI();
@@ -22,6 +23,16 @@ export function AIStatus() {
       setIsUpdating(false);
     }
   };
+
+  if (isLoading) {
+    return (
+      <Card className="mb-6">
+        <CardContent className="p-6">
+          <p>Loading settings...</p>
+        </CardContent>
+      </Card>
+    );
+  }
 
   return (
     <Card className="mb-6">
@@ -37,6 +48,7 @@ export function AIStatus() {
             checked={!isPaused}
             onCheckedChange={handleToggle}
             disabled={isUpdating}
+            id="ai-toggle"
           />
           <div>
             <p className="font-medium">

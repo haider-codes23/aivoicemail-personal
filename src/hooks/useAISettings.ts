@@ -14,6 +14,7 @@ const DEFAULT_PATHWAY_ID = "c066af12-e958-4d9d-b12b-449e421577fe";
 export function useAISettings() {
   const { user } = useAuth();
   const [isPaused, setIsPaused] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const [userSettings, setUserSettings] = useState<UserSettings | null>(null);
 
   useEffect(() => {
@@ -23,23 +24,35 @@ export function useAISettings() {
   }, [user]);
 
   const loadUserSettings = async () => {
-    if (!user) return;
-
-    const { data, error } = await supabase
-      .from('user_settings')
-      .select('cheslin_phone_number, pathway_id')
-      .eq('user_id', user.id)
-      .single();
-
-    if (error) {
-      console.error('Error loading user settings:', error);
-      toast.error("Failed to load settings");
+    if (!user) {
+      setIsLoading(false);
       return;
     }
 
-    if (data) {
-      setUserSettings(data);
-      setIsPaused(data.pathway_id === null);
+    try {
+      console.log('Loading user settings for user:', user.id);
+      const { data, error } = await supabase
+        .from('user_settings')
+        .select('cheslin_phone_number, pathway_id')
+        .eq('user_id', user.id)
+        .single();
+
+      if (error) {
+        console.error('Error loading user settings:', error);
+        toast.error("Failed to load settings");
+        return;
+      }
+
+      console.log('Loaded user settings:', data);
+      if (data) {
+        setUserSettings(data);
+        setIsPaused(data.pathway_id === null);
+      }
+    } catch (error) {
+      console.error('Unexpected error loading settings:', error);
+      toast.error("Failed to load settings");
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -53,6 +66,8 @@ export function useAISettings() {
       toast.error("No phone number configured");
       return;
     }
+
+    console.log('Starting toggle operation. Current state:', { isPaused, userSettings });
 
     try {
       const { data: secrets, error: secretError } = await supabase
@@ -68,7 +83,9 @@ export function useAISettings() {
       }
 
       const apiKey = secrets.value;
-      const newPathwayId = !isPaused ? null : (userSettings.pathway_id || DEFAULT_PATHWAY_ID);
+      const newPathwayId = isPaused ? DEFAULT_PATHWAY_ID : null;
+
+      console.log('Updating pathway_id to:', newPathwayId);
 
       // First update Supabase
       const { error: updateError } = await supabase
@@ -83,6 +100,7 @@ export function useAISettings() {
       }
 
       // Then update Bland AI
+      console.log('Updating Bland AI with new pathway_id');
       const response = await fetch(`https://api.bland.ai/v1/inbound/${userSettings.cheslin_phone_number}`, {
         method: 'POST',
         headers: {
@@ -95,11 +113,16 @@ export function useAISettings() {
       });
 
       if (!response.ok) {
+        const errorText = await response.text();
+        console.error('Bland AI API error:', errorText);
         throw new Error('Failed to update AI status');
       }
 
+      const responseData = await response.json();
+      console.log('Bland AI response:', responseData);
+
       setIsPaused(!isPaused);
-      toast.success(isPaused ? "AI Assistant enabled" : "AI Assistant paused");
+      toast.success(!isPaused ? "AI Assistant paused" : "AI Assistant enabled");
     } catch (error) {
       console.error('Error:', error);
       toast.error("Failed to update AI status");
@@ -108,5 +131,5 @@ export function useAISettings() {
     }
   };
 
-  return { isPaused, handleToggleAI };
+  return { isPaused, handleToggleAI, isLoading };
 }
