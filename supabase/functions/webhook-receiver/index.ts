@@ -1,59 +1,88 @@
 
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-}
+};
 
 serve(async (req) => {
-  // Handle CORS preflight requests
   if (req.method === 'OPTIONS') {
-    return new Response(null, { headers: corsHeaders })
+    return new Response(null, { headers: corsHeaders });
   }
 
   try {
-    if (req.method !== 'POST') {
-      return new Response('Method not allowed', { 
-        status: 405,
-        headers: corsHeaders
-      })
-    }
+    const supabaseClient = createClient(
+      Deno.env.get('SUPABASE_URL') ?? '',
+      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
+    );
 
-    // Get the request body
-    const body = await req.json()
+    // Get the webhook payload
+    const webhookData = await req.json();
 
-    // Create Supabase client
-    const supabaseUrl = Deno.env.get('SUPABASE_URL')
-    const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
-    const supabase = createClient(supabaseUrl!, supabaseKey!)
-
-    // Store the webhook data
-    const { error } = await supabase
+    // Store raw webhook data first
+    const { data: webhookCall, error: webhookError } = await supabaseClient
       .from('webhook_calls')
       .insert({
-        call_data: body,
-        received_at: new Date().toISOString(),
+        call_data: webhookData,
+        processed: false
       })
+      .select()
+      .single();
 
-    if (error) {
-      console.error('Error storing webhook data:', error)
-      return new Response(JSON.stringify({ error: 'Internal server error' }), { 
-        status: 500,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
-      })
-    }
+    if (webhookError) throw webhookError;
 
-    return new Response(JSON.stringify({ success: true }), { 
+    // Process the webhook data to create a call record
+    const {
+      call_id,
+      call_length,
+      to: cheslin_phone_number,
+      from: from_number,
+      created_at,
+      variables,
+      metadata,
+      summary,
+      concatenated_transcript: transcript
+    } = webhookData;
+
+    // Create the call record
+    const { error: callError } = await supabaseClient
+      .from('calls')
+      .insert({
+        call_id,
+        cheslin_phone_number,
+        from_number,
+        call_length,
+        created_at,
+        transcript,
+        summary,
+        reservation_success: variables?.reservation_success === "true",
+        variables,
+        metadata
+      });
+
+    if (callError) throw callError;
+
+    // Mark webhook call as processed
+    await supabaseClient
+      .from('webhook_calls')
+      .update({ processed: true })
+      .eq('id', webhookCall.id);
+
+    return new Response(JSON.stringify({ success: true }), {
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       status: 200,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' }
-    })
-  } catch (err) {
-    console.error('Error processing webhook:', err)
-    return new Response(JSON.stringify({ error: 'Internal server error' }), { 
-      status: 500,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' }
-    })
+    });
+
+  } catch (error) {
+    console.error('Error processing webhook:', error);
+    return new Response(
+      JSON.stringify({ error: error.message }),
+      {
+        status: 400,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      }
+    );
   }
-})
+});
