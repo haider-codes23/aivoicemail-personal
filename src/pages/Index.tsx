@@ -9,7 +9,6 @@ import { Hotel, Truck, Home } from "lucide-react";
 
 const Index = () => {
   const playDemoAudio = (businessType: string) => {
-    // This will be implemented when the MP4 files are uploaded
     console.log(`Playing demo for ${businessType}`);
   };
 
@@ -19,36 +18,26 @@ const Index = () => {
         <Hero />
       </div>
       
-      <div className="relative z-0">
+      <div className="relative">
         <LampContainer>
           <motion.div 
             id="interview-section"
-            initial={{
-              opacity: 0.5,
-              y: 100
-            }} 
-            whileInView={{
-              opacity: 1,
-              y: 0
-            }} 
-            transition={{
-              delay: 0.3,
-              duration: 0.8,
-              ease: "easeInOut"
-            }} 
-            className="flex flex-col items-center space-y-8 py-4 md:py-8 relative"
+            initial={{ opacity: 0.5, y: 100 }} 
+            whileInView={{ opacity: 1, y: 0 }} 
+            transition={{ delay: 0.3, duration: 0.8, ease: "easeInOut" }} 
+            className="flex flex-col items-center space-y-8 py-4 md:py-8"
           >
-            <h2 className="text-white text-center text-4xl font-medium tracking-tight md:text-7xl relative z-10">
+            <h2 className="text-white text-center text-4xl font-medium tracking-tight md:text-7xl">
               Interview Cheslin Yourself:
             </h2>
-            <div className="relative z-50">
+            <div className="w-full max-w-md mx-auto">
               <ContactForm />
             </div>
-            <p className="text-slate-300 text-lg italic relative z-10">
+            <p className="text-slate-300 text-lg italic">
               Don't send your customers to voicemail. Send them to your AI booking agent instead.
             </p>
 
-            <div className="w-full max-w-4xl space-y-8 relative z-10">
+            <div className="w-full max-w-4xl space-y-8">
               <h2 className="text-2xl font-semibold text-slate-300 text-center">
                 Recordings of Your New AI Assistant in Action
               </h2>
@@ -97,3 +86,4 @@ const Index = () => {
 };
 
 export default Index;
+
