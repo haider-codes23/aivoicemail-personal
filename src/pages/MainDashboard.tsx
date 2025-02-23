@@ -7,6 +7,8 @@ import { RevenueCard } from "@/components/dashboard/RevenueCard";
 import { CallsChart } from "@/components/dashboard/CallsChart";
 import { CallsList } from "@/components/dashboard/CallsList";
 import { format, startOfDay, startOfMonth, startOfYear, isToday, isThisMonth, isThisYear, parse } from "date-fns";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Link } from "react-router-dom";
 
 interface DatabaseCall {
   id: string;
@@ -26,10 +28,46 @@ interface DatabaseCall {
 
 type TimeRange = 'day' | 'month' | 'year';
 
+// Mock data for new users
+const mockCalls = [
+  {
+    id: "mock1",
+    from_number: "+1 (555) 123-4567",
+    call_length: 3.5,
+    created_at: new Date().toISOString(),
+    transcript: "This is an example of how your call transcripts will appear.",
+    summary: "Example summary of an AI call interaction.",
+    reservation_success: true
+  },
+  {
+    id: "mock2",
+    from_number: "+1 (555) 987-6543",
+    call_length: 2.8,
+    created_at: new Date(Date.now() - 3600000).toISOString(), // 1 hour ago
+    transcript: "Another example of a call transcript with your AI assistant.",
+    summary: "Sample summary showing how calls will be documented.",
+    reservation_success: false
+  }
+];
+
 export default function MainDashboard() {
   const { user } = useAuth();
   const [bookingValue, setBookingValue] = useState(50);
   const [timeRange, setTimeRange] = useState<TimeRange>('month');
+
+  const { data: userSettings } = useQuery({
+    queryKey: ['userSettings'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('user_settings')
+        .select('cheslin_phone_number')
+        .eq('user_id', user?.id)
+        .single();
+
+      if (error) throw error;
+      return data;
+    }
+  });
 
   const { data: calls } = useQuery({
     queryKey: ['calls'],
@@ -49,13 +87,16 @@ export default function MainDashboard() {
         summary: call.summary || '',
         reservation_success: call.reservation_success
       }));
-    }
+    },
+    enabled: !!userSettings?.cheslin_phone_number // Only fetch real calls if phone number is set
   });
 
-  const totalBookings = calls?.filter(call => call.reservation_success).length || 0;
+  // Use mock data if no phone number is set, otherwise use real data
+  const displayCalls = userSettings?.cheslin_phone_number ? (calls || []) : mockCalls;
+  const totalBookings = displayCalls.filter(call => call.reservation_success).length || 0;
 
   const getFilteredAndGroupedCalls = () => {
-    if (!calls) return [];
+    if (!displayCalls.length) return [];
 
     const now = new Date();
     let startDate;
@@ -84,7 +125,7 @@ export default function MainDashboard() {
         break;
     }
 
-    const groupedCalls = calls
+    const groupedCalls = displayCalls
       .filter(call => {
         const callDate = new Date(call.created_at);
         return filterFn(callDate);
@@ -99,10 +140,10 @@ export default function MainDashboard() {
       .map(([label, calls]) => ({
         label,
         calls,
-        date: parse(label, parseFormat, new Date()) // Parse the label back to a date for sorting
+        date: parse(label, parseFormat, new Date())
       }))
-      .sort((a, b) => a.date.getTime() - b.date.getTime()) // Sort chronologically
-      .map(({ label, calls }) => ({ label, calls })); // Remove the date after sorting
+      .sort((a, b) => a.date.getTime() - b.date.getTime())
+      .map(({ label, calls }) => ({ label, calls }));
   };
 
   const chartData = getFilteredAndGroupedCalls();
@@ -114,6 +155,18 @@ export default function MainDashboard() {
           <h1 className="text-xl md:text-2xl font-bold text-slate-900">Main Dashboard</h1>
           <p className="text-slate-600">Welcome back, {user?.email}</p>
         </div>
+
+        {!userSettings?.cheslin_phone_number && (
+          <Alert className="mb-6 bg-violet-50 border-violet-200">
+            <AlertDescription className="text-violet-800">
+              This is example data. To start receiving real calls,{" "}
+              <Link to="/dashboard/account" className="font-medium underline hover:text-violet-900">
+                set up your Cheslin voicemail number
+              </Link>
+              .
+            </AlertDescription>
+          </Alert>
+        )}
 
         <RevenueCard
           totalBookings={totalBookings}
@@ -127,7 +180,7 @@ export default function MainDashboard() {
           onTimeRangeChange={setTimeRange}
         />
 
-        <CallsList calls={calls || []} />
+        <CallsList calls={displayCalls} />
       </div>
     </div>
   );
