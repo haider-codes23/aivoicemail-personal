@@ -22,8 +22,13 @@ serve(async (req) => {
 
     const { phoneNumber, pathwayId } = await req.json();
     
-    // Format phone number: remove '+' and any spaces or special characters
-    const formattedPhone = phoneNumber.replace(/\D/g, '');
+    if (!phoneNumber) {
+      console.error('No phone number provided in request');
+      throw new Error('Phone number is required');
+    }
+
+    // Ensure phone number starts with + if it doesn't already
+    const formattedPhone = phoneNumber.startsWith('+') ? phoneNumber : `+${phoneNumber}`;
     
     console.log('Making request to Bland AI:', {
       originalPhone: phoneNumber,
@@ -31,10 +36,6 @@ serve(async (req) => {
       pathwayId,
       hasApiKey: !!apiKey
     });
-
-    if (!formattedPhone) {
-      throw new Error('Invalid phone number format');
-    }
 
     // Make request to Bland AI
     const url = `https://api.bland.ai/v1/inbound/${formattedPhone}`;
