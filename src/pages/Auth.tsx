@@ -43,7 +43,7 @@ export default function Auth() {
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-violet-50 to-fuchsia-50">
       <div className="w-full max-w-md p-8 space-y-6 bg-white rounded-xl shadow-lg">
         <h2 className="text-3xl font-bold text-center text-slate-900">
-          {isLogin ? 'Welcome Back' : 'Create Account'}
+          {isLogin ? 'Welcome to Cheslin' : 'Create Account'}
         </h2>
         
         <form onSubmit={handleSubmit} className="space-y-4">
