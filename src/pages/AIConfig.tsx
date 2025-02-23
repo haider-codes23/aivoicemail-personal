@@ -6,6 +6,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import Sidebar from "@/components/dashboard/Sidebar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AIStatus } from "@/components/ai-config/AIStatus";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Link } from "react-router-dom";
@@ -49,26 +50,64 @@ export default function AIConfig() {
                 . This will activate your AI assistant and enable these settings.
               </AlertDescription>
             </Alert>
-          ) : <AIStatus />}
+          ) : (
+            <div className="px-2">
+              <Tabs defaultValue="normal" className="w-full">
+                <TabsList className="grid w-full grid-cols-3">
+                  <TabsTrigger value="normal">Normal Voicemail System</TabsTrigger>
+                  <TabsTrigger value="standard">Standard AI Agent</TabsTrigger>
+                  <TabsTrigger value="advanced">Advanced AI Agent</TabsTrigger>
+                </TabsList>
+                
+                <TabsContent value="normal">
+                  <Card>
+                    <CardHeader>
+                      <CardTitle>Normal Voicemail System</CardTitle>
+                      <CardDescription>
+                        Configure your standard voicemail settings
+                      </CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <AIStatus />
+                    </CardContent>
+                  </Card>
+                </TabsContent>
 
-          <div className={hasPhoneNumber ? "" : "opacity-50 pointer-events-none"}>
-            <div className="grid gap-3 md:gap-6 px-2">
-              <Card className="md:shadow-lg">
-                <CardHeader className="p-3 md:p-6">
-                  <CardTitle className="text-base md:text-xl">Expert Configuration Help</CardTitle>
-                  <CardDescription className="text-xs md:text-sm">Get personalized help setting up your AI</CardDescription>
-                </CardHeader>
-                <CardContent className="p-3 md:p-6">
-                  <Button
-                    className="w-full text-xs md:text-sm"
-                    onClick={() => window.open("https://cal.com/cheslin/15min", "_blank")}
-                  >
-                    Book a Guided Reconfiguration
-                  </Button>
-                </CardContent>
-              </Card>
+                <TabsContent value="standard">
+                  <Card>
+                    <CardHeader>
+                      <CardTitle>Standard AI Agent</CardTitle>
+                      <CardDescription>
+                        Configure your standard AI agent settings
+                      </CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      {/* Content for Standard AI Agent will be added later */}
+                    </CardContent>
+                  </Card>
+                </TabsContent>
+
+                <TabsContent value="advanced">
+                  <Card>
+                    <CardHeader>
+                      <CardTitle>Advanced AI Agent</CardTitle>
+                      <CardDescription>
+                        Get expert help with advanced AI configuration
+                      </CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <Button
+                        className="w-full text-xs md:text-sm"
+                        onClick={() => window.open("https://cal.com/cheslin/15min", "_blank")}
+                      >
+                        Book a Guided Reconfiguration
+                      </Button>
+                    </CardContent>
+                  </Card>
+                </TabsContent>
+              </Tabs>
             </div>
-          </div>
+          )}
         </div>
       </main>
     </div>
