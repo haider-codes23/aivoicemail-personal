@@ -131,7 +131,7 @@ const Index = () => {
             </p>
           </motion.div>
           
-          <div className="w-full md:aspect-[4/3] aspect-[3/4] max-w-3xl mx-auto rounded-xl overflow-hidden shadow-lg border">
+          <div className="w-full md:aspect-[4/3] aspect-[3/4] max-w-5xl mx-auto rounded-xl overflow-hidden shadow-lg border">
             <iframe
               src="https://cal.com/cheslin/15min"
               width="100%"
