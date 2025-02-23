@@ -20,7 +20,7 @@ serve(async (req) => {
       throw new Error('Missing required parameters')
     }
 
-    console.log('Creating pathway for phone number:', phone_number)
+    console.log('Creating pathway for phone number:', phone_number, 'user_id:', user_id)
 
     // Create Bland AI pathway
     const blandResponse = await fetch('https://api.bland.ai/v1/pathway/create', {
@@ -48,20 +48,46 @@ serve(async (req) => {
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
     )
 
-    // Update user settings with the new pathway_id
-    const { error: updateError } = await supabaseClient
+    // First check if the user exists and get their current settings
+    const { data: currentSettings, error: fetchError } = await supabaseClient
       .from('user_settings')
-      .update({ pathway_id: blandData.pathway_id })
+      .select('id')
       .eq('user_id', user_id)
+      .single()
 
-    if (updateError) {
-      throw updateError
+    if (fetchError) {
+      console.error('Error fetching user settings:', fetchError)
+      throw new Error('Failed to fetch user settings')
     }
 
-    console.log('Successfully updated user settings with pathway_id:', blandData.pathway_id)
+    if (!currentSettings) {
+      console.error('No user settings found for user_id:', user_id)
+      throw new Error('User settings not found')
+    }
+
+    // Update user settings with the new pathway_id
+    const { data: updateData, error: updateError } = await supabaseClient
+      .from('user_settings')
+      .update({ 
+        pathway_id: blandData.pathway_id,
+        updated_at: new Date().toISOString()
+      })
+      .eq('user_id', user_id)
+      .select()
+
+    if (updateError) {
+      console.error('Error updating user settings:', updateError)
+      throw new Error('Failed to update user settings')
+    }
+
+    console.log('Successfully updated user settings:', updateData)
 
     return new Response(
-      JSON.stringify({ success: true, pathway_id: blandData.pathway_id }),
+      JSON.stringify({ 
+        success: true, 
+        pathway_id: blandData.pathway_id,
+        updated_settings: updateData 
+      }),
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     )
 
