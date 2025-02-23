@@ -6,7 +6,7 @@ import { useState } from "react";
 import { RevenueCard } from "@/components/dashboard/RevenueCard";
 import { CallsChart } from "@/components/dashboard/CallsChart";
 import { CallsList } from "@/components/dashboard/CallsList";
-import { format, startOfDay, startOfMonth, startOfYear, isToday, isThisMonth, isThisYear } from "date-fns";
+import { format, startOfDay, startOfMonth, startOfYear, isToday, isThisMonth, isThisYear, parse } from "date-fns";
 
 interface DatabaseCall {
   id: string;
@@ -61,26 +61,30 @@ export default function MainDashboard() {
     let startDate;
     let formatString;
     let filterFn;
+    let parseFormat;
 
     switch (timeRange) {
       case 'day':
         startDate = startOfDay(now);
         formatString = 'HH:00';
+        parseFormat = 'HH:00';
         filterFn = (date: Date) => isToday(date);
         break;
       case 'month':
         startDate = startOfMonth(now);
         formatString = 'dd MMM';
+        parseFormat = 'dd MMM';
         filterFn = (date: Date) => isThisMonth(date);
         break;
       case 'year':
         startDate = startOfYear(now);
         formatString = 'MMM';
+        parseFormat = 'MMM';
         filterFn = (date: Date) => isThisYear(date);
         break;
     }
 
-    return calls
+    const groupedCalls = calls
       .filter(call => {
         const callDate = new Date(call.created_at);
         return filterFn(callDate);
@@ -90,12 +94,18 @@ export default function MainDashboard() {
         acc[label] = (acc[label] || 0) + 1;
         return acc;
       }, {});
+
+    return Object.entries(groupedCalls)
+      .map(([label, calls]) => ({
+        label,
+        calls,
+        date: parse(label, parseFormat, new Date()) // Parse the label back to a date for sorting
+      }))
+      .sort((a, b) => a.date.getTime() - b.date.getTime()) // Sort chronologically
+      .map(({ label, calls }) => ({ label, calls })); // Remove the date after sorting
   };
 
-  const chartData = Object.entries(getFilteredAndGroupedCalls()).map(([label, calls]) => ({
-    label,
-    calls
-  }));
+  const chartData = getFilteredAndGroupedCalls();
 
   return (
     <div className="p-4 md:p-8">
