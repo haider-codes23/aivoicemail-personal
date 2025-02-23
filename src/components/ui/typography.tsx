@@ -1,4 +1,5 @@
 
+import * as React from "react"
 import { cn } from "@/lib/utils"
 
 export interface TypographyProps extends React.HTMLAttributes<HTMLElement> {
@@ -55,10 +56,10 @@ export function Typography({
           "leading-7": variant === "p",
           "mt-6 border-l-2 pl-6 italic": variant === "blockquote",
           "my-6 ml-6 list-disc [&>li]:mt-2": variant === "list",
-          "text-sm font-medium leading-none": variant === "inline",
+          "text-sm font-medium": variant === "inline",
           "text-xl text-muted-foreground": variant === "lead",
           "text-lg font-semibold": variant === "large",
-          "text-sm font-medium leading-none": variant === "small",
+          "text-sm font-medium": variant === "small",
           "text-sm text-muted-foreground": variant === "muted"
         },
         className
