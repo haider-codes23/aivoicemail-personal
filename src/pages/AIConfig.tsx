@@ -21,7 +21,8 @@ import {
 
 export default function AIConfig() {
   const { user } = useAuth();
-  const [selectedTab, setSelectedTab] = useState("normal");
+  const [selectedTab, setSelectedTab] = useState("standard"); // Changed default to "standard"
+  const [isStandardActive, setIsStandardActive] = useState(false);
 
   const { data: userSettings } = useQuery({
     queryKey: ['userSettings'],
@@ -41,6 +42,10 @@ export default function AIConfig() {
   
   const handleTabChange = (value: string) => {
     setSelectedTab(value);
+  };
+
+  const handleStandardActivation = () => {
+    setIsStandardActive(!isStandardActive);
   };
 
   return (
@@ -85,7 +90,10 @@ export default function AIConfig() {
                   <TabsTrigger value="normal" className="text-sm whitespace-nowrap px-3">
                     Normal Voicemail System
                   </TabsTrigger>
-                  <TabsTrigger value="standard" className="text-sm whitespace-nowrap px-3">
+                  <TabsTrigger 
+                    value="standard" 
+                    className={`text-sm whitespace-nowrap px-3 ${isStandardActive ? "!bg-primary !text-white" : ""}`}
+                  >
                     Standard AI Agent
                   </TabsTrigger>
                   <TabsTrigger value="advanced" className="text-sm whitespace-nowrap px-3">
@@ -118,7 +126,16 @@ export default function AIConfig() {
                     </CardDescription>
                   </CardHeader>
                   <CardContent className="p-4 md:p-6 pt-0">
-                    {/* Content for Standard AI Agent will be added later */}
+                    <Button 
+                      onClick={handleStandardActivation}
+                      className={`w-full transition-all duration-200 ${
+                        isStandardActive 
+                          ? "bg-primary text-white translate-x-2" 
+                          : "bg-secondary text-secondary-foreground"
+                      }`}
+                    >
+                      {isStandardActive ? "Standard AI Agent Active" : "Switch to Standard AI Agent"}
+                    </Button>
                   </CardContent>
                 </Card>
               </div>
