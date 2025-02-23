@@ -5,12 +5,20 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { QueryObserverResult, RefetchOptions } from "@tanstack/react-query";
+
+interface UserSettings {
+  cheslin_phone_number: string;
+  is_paused: boolean;
+  basic_capabilities_greeting: string;
+  basic_capabilities_prompt: string;
+}
 
 interface BasicCapabilitiesFormProps {
   greeting: string;
   prompt: string;
   userId: string;
-  onUpdate: () => Promise<void>;
+  onUpdate: (options?: RefetchOptions | undefined) => Promise<QueryObserverResult<UserSettings, Error>>;
 }
 
 export function BasicCapabilitiesForm({ greeting: initialGreeting, prompt: initialPrompt, userId, onUpdate }: BasicCapabilitiesFormProps) {

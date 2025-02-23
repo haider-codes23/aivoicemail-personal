@@ -4,6 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
+import { QueryObserverResult, RefetchOptions } from "@tanstack/react-query";
 import {
   Accordion,
   AccordionContent,
@@ -12,12 +13,19 @@ import {
 } from "@/components/ui/accordion";
 import { BasicCapabilitiesForm } from "./BasicCapabilitiesForm";
 
+interface UserSettings {
+  cheslin_phone_number: string;
+  is_paused: boolean;
+  basic_capabilities_greeting: string;
+  basic_capabilities_prompt: string;
+}
+
 interface StandardAICardProps {
   isActive: boolean;
-  userSettings: any;
+  userSettings: UserSettings | null;
   userId: string;
   onActivate: () => Promise<void>;
-  onUpdateSettings: () => Promise<void>;
+  onUpdateSettings: (options?: RefetchOptions | undefined) => Promise<QueryObserverResult<UserSettings, Error>>;
 }
 
 export function StandardAICard({ isActive, userSettings, userId, onActivate, onUpdateSettings }: StandardAICardProps) {
