@@ -73,9 +73,8 @@ export function useAISettings() {
     try {
       // If currently paused, we'll send the user's saved pathway_id to Bland AI
       // If not paused, we'll send the DEFAULT_PATHWAY_ID to Bland AI
-      const pathwayIdForBland = isPaused ? userSettings.pathway_id : DEFAULT_PATHWAY_ID;
-      console.log('Sending pathway_id to Bland AI:', pathwayIdForBland);
-
+      const pathwayId = !isPaused ? userSettings.pathway_id : DEFAULT_PATHWAY_ID;
+      
       // First update the is_paused state in the database
       const { error: updateError } = await supabase
         .from('user_settings')
@@ -88,11 +87,14 @@ export function useAISettings() {
         return;
       }
 
+      // Format the phone number correctly for the API
+      const phoneNumber = userSettings.cheslin_phone_number.replace('+', '');
+
       // Then update Bland AI through edge function
       const { error } = await supabase.functions.invoke('bland-ai-toggle', {
         body: {
-          phoneNumber: userSettings.cheslin_phone_number,
-          pathwayId: pathwayIdForBland
+          phoneNumber: phoneNumber,
+          pathwayId: pathwayId
         }
       });
 
@@ -102,7 +104,7 @@ export function useAISettings() {
       }
 
       setIsPaused(!isPaused);
-      toast.success(isPaused ? "AI Assistant enabled" : "AI Assistant paused");
+      toast.success(!isPaused ? "AI Assistant paused" : "AI Assistant enabled");
     } catch (error) {
       console.error('Error:', error);
       toast.error("Failed to update AI status");
