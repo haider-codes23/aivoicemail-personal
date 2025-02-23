@@ -53,7 +53,7 @@ export default function AIConfig() {
           ) : (
             <div className="px-2">
               <Tabs defaultValue="normal" className="w-full">
-                <TabsList className="grid w-full grid-cols-1 md:grid-cols-3 gap-2 md:gap-0">
+                <TabsList className="grid w-full grid-cols-1 md:grid-cols-3 gap-2 md:gap-0 mb-4">
                   <TabsTrigger value="normal" className="text-xs md:text-sm whitespace-normal md:whitespace-nowrap px-2 py-1.5 md:px-3">
                     Normal Voicemail System
                   </TabsTrigger>
@@ -65,7 +65,7 @@ export default function AIConfig() {
                   </TabsTrigger>
                 </TabsList>
                 
-                <TabsContent value="normal">
+                <TabsContent value="normal" className="mt-0">
                   <Card>
                     <CardHeader className="p-4 md:p-6">
                       <CardTitle className="text-lg md:text-xl">Normal Voicemail System</CardTitle>
@@ -79,7 +79,7 @@ export default function AIConfig() {
                   </Card>
                 </TabsContent>
 
-                <TabsContent value="standard">
+                <TabsContent value="standard" className="mt-0">
                   <Card>
                     <CardHeader className="p-4 md:p-6">
                       <CardTitle className="text-lg md:text-xl">Standard AI Agent</CardTitle>
@@ -93,7 +93,7 @@ export default function AIConfig() {
                   </Card>
                 </TabsContent>
 
-                <TabsContent value="advanced">
+                <TabsContent value="advanced" className="mt-0">
                   <Card>
                     <CardHeader className="p-4 md:p-6">
                       <CardTitle className="text-lg md:text-xl">Advanced AI Agent</CardTitle>
