@@ -1,5 +1,4 @@
 
-import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 
@@ -13,13 +12,13 @@ export function RevenueCard({ totalBookings, bookingValue, setBookingValue }: Re
   const totalRevenue = totalBookings * bookingValue;
 
   return (
-    <Card className="mb-4 md:mb-6">
-      <CardHeader className="pb-4">
-        <CardTitle className="text-lg">Revenue Added</CardTitle>
+    <div className="p-6">
+      <CardHeader className="px-0 pb-4">
+        <CardTitle className="text-xl font-semibold tracking-tight">Revenue Added</CardTitle>
       </CardHeader>
-      <CardContent>
-        <div className="flex items-center justify-center w-full mb-4">
-          <span className="text-xl md:text-2xl font-bold text-green-600">
+      <CardContent className="px-0">
+        <div className="flex flex-col items-center space-y-4">
+          <span className="text-3xl font-bold text-green-600">
             {totalRevenue.toLocaleString('en-US', {
               style: 'currency',
               currency: 'USD',
@@ -27,19 +26,19 @@ export function RevenueCard({ totalBookings, bookingValue, setBookingValue }: Re
               maximumFractionDigits: 0
             })}
           </span>
+          <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+            <span>From {totalBookings} successful bookings ×</span>
+            <Input
+              type="number"
+              value={bookingValue}
+              onChange={e => setBookingValue(Number(e.target.value))}
+              className="w-24 h-8 px-2 text-sm"
+              min={0}
+            />
+            <span>average booking value</span>
+          </div>
         </div>
-        <p className="text-sm text-slate-600 mt-2 flex flex-wrap items-center gap-2">
-          <span>From {totalBookings} successful bookings ×</span>
-          <Input
-            type="number"
-            value={bookingValue}
-            onChange={e => setBookingValue(Number(e.target.value))}
-            className="w-20 inline-flex h-6 px-2 py-0"
-            min={0}
-          />
-          <span>average booking value</span>
-        </p>
       </CardContent>
-    </Card>
+    </div>
   );
 }
