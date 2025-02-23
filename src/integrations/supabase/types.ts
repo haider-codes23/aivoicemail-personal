@@ -57,6 +57,36 @@ export type Database = {
         }
         Relationships: []
       }
+      mock_calls: {
+        Row: {
+          call_length: number | null
+          created_at: string
+          from_number: string
+          id: string
+          reservation_success: boolean | null
+          summary: string | null
+          transcript: string | null
+        }
+        Insert: {
+          call_length?: number | null
+          created_at?: string
+          from_number: string
+          id?: string
+          reservation_success?: boolean | null
+          summary?: string | null
+          transcript?: string | null
+        }
+        Update: {
+          call_length?: number | null
+          created_at?: string
+          from_number?: string
+          id?: string
+          reservation_success?: boolean | null
+          summary?: string | null
+          transcript?: string | null
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           first_name: string | null
