@@ -21,7 +21,7 @@ export default function Account() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('user_settings')
-        .select('cheslin_phone_number')
+        .select('cheslin_phone_number, pathway_id')
         .eq('user_id', user?.id)
         .single();
 
@@ -154,13 +154,15 @@ export default function Account() {
                         className="text-xs md:text-sm h-8 md:h-10"
                       />
                     </div>
-                    <Button
-                      onClick={handleBookCall}
-                      disabled={isUpdating}
-                      className="w-full md:w-auto text-xs md:text-sm h-8 md:h-10"
-                    >
-                      {isUpdating ? "Setting up..." : "Complete Setup"}
-                    </Button>
+                    {!userSettings.pathway_id && (
+                      <Button
+                        onClick={handleBookCall}
+                        disabled={isUpdating}
+                        className="w-full md:w-auto text-xs md:text-sm h-8 md:h-10"
+                      >
+                        {isUpdating ? "Setting up..." : "Complete Setup"}
+                      </Button>
+                    )}
                   </div>
                 ) : (
                   <div className="space-y-3">
