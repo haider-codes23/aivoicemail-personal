@@ -1,3 +1,4 @@
+
 import { useAuth } from "@/contexts/AuthContext";
 import Sidebar from "@/components/dashboard/Sidebar";
 import { Button } from "@/components/ui/button";
@@ -7,13 +8,15 @@ import { useState } from "react";
 import { LogOut, ExternalLink } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 
 export default function Account() {
   const { user, signOut } = useAuth();
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
+  const [isUpdating, setIsUpdating] = useState(false);
 
-  const { data: userSettings } = useQuery({
+  const { data: userSettings, refetch: refetchSettings } = useQuery({
     queryKey: ['userSettings'],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -26,6 +29,34 @@ export default function Account() {
       return data;
     }
   });
+
+  const handleBookCall = async () => {
+    if (!userSettings?.cheslin_phone_number) {
+      window.open('https://cal.com/cheslin/30min', '_blank');
+      return;
+    }
+
+    setIsUpdating(true);
+    try {
+      // Create pathway for the phone number
+      const { error } = await supabase.functions.invoke('create-pathway', {
+        body: {
+          phone_number: userSettings.cheslin_phone_number,
+          user_id: user?.id
+        }
+      });
+
+      if (error) throw error;
+
+      await refetchSettings();
+      toast.success("Phone number setup completed successfully");
+    } catch (error) {
+      console.error('Error setting up phone number:', error);
+      toast.error("Failed to complete phone number setup");
+    } finally {
+      setIsUpdating(false);
+    }
+  };
   
   return (
     <div className="flex min-h-screen bg-white">
@@ -112,15 +143,24 @@ export default function Account() {
               </CardHeader>
               <CardContent className="p-3 md:p-6">
                 {userSettings?.cheslin_phone_number ? (
-                  <div className="space-y-2">
-                    <label className="text-xs md:text-sm font-medium">
-                      Your Cheslin Number
-                    </label>
-                    <Input
-                      value={userSettings.cheslin_phone_number}
-                      disabled
-                      className="text-xs md:text-sm h-8 md:h-10"
-                    />
+                  <div className="space-y-4">
+                    <div className="space-y-2">
+                      <label className="text-xs md:text-sm font-medium">
+                        Your Cheslin Number
+                      </label>
+                      <Input
+                        value={userSettings.cheslin_phone_number}
+                        disabled
+                        className="text-xs md:text-sm h-8 md:h-10"
+                      />
+                    </div>
+                    <Button
+                      onClick={handleBookCall}
+                      disabled={isUpdating}
+                      className="w-full md:w-auto text-xs md:text-sm h-8 md:h-10"
+                    >
+                      {isUpdating ? "Setting up..." : "Complete Setup"}
+                    </Button>
                   </div>
                 ) : (
                   <div className="space-y-3">
