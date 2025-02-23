@@ -43,9 +43,9 @@ export default function AIConfig() {
   return (
     <div className="flex flex-col md:flex-row min-h-screen bg-white">
       <Sidebar />
-      <main className="flex-1 w-full md:ml-64 p-2 md:p-8 mt-14 md:mt-0 bg-white">
-        <div className="max-w-4xl mx-auto space-y-3 md:space-y-8">
-          <div className="md:mb-8 px-2">
+      <main className="flex-1 w-full md:ml-64 p-2 md:p-6 mt-14 md:mt-0 bg-white">
+        <div className="max-w-3xl mx-auto space-y-3 md:space-y-6">
+          <div className="md:mb-6 px-2">
             <h1 className="text-lg md:text-2xl font-bold text-slate-900">AI Configuration</h1>
             <p className="text-sm md:text-base text-slate-600">Customize your AI assistant's behavior</p>
           </div>
@@ -63,7 +63,7 @@ export default function AIConfig() {
           ) : <AIStatus />}
 
           <div className={hasPhoneNumber ? "" : "opacity-50 pointer-events-none"}>
-            <div className="grid gap-3 md:gap-6 px-2">
+            <div className="grid gap-3 md:gap-4 px-2">
               <Card className="md:shadow-lg">
                 <CardHeader className="p-3 md:p-6">
                   <CardTitle className="text-base md:text-xl">Voice & Language</CardTitle>
