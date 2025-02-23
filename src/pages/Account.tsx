@@ -1,4 +1,3 @@
-
 import { useAuth } from "@/contexts/AuthContext";
 import Sidebar from "@/components/dashboard/Sidebar";
 import { Button } from "@/components/ui/button";
@@ -122,7 +121,7 @@ export default function Account() {
                       You haven't set up your Cheslin voicemail number yet. Get help from an expert to set it up.
                     </p>
                     <Button 
-                      onClick={() => window.open('https://cal.com/tom-bizzell/30min', '_blank')}
+                      onClick={() => window.open('https://cal.com/cheslin/30min', '_blank')}
                       className="w-full sm:w-auto"
                     >
                       Get your number set up by an expert

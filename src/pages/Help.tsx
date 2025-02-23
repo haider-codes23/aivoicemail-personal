@@ -76,7 +76,7 @@ export default function Help() {
               <CardContent>
                 <Button
                   className="w-full"
-                  onClick={() => window.open("https://cal.com/tom-bizzell/15min", "_blank")}
+                  onClick={() => window.open("https://cal.com/cheslin/15min", "_blank")}
                 >
                   Book a Call with an Expert
                 </Button>

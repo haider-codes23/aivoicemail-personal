@@ -1,4 +1,3 @@
-
 import { MenuItem } from "./types";
 import { MessageSquare, Phone, Globe, Plug, PhoneCall, Settings, UserCheck, Hotel, Car, Wrench } from "lucide-react";
 
@@ -62,6 +61,6 @@ export const menuItems: MenuItem[] = [{
   }]
 }, {
   title: "Contact",
-  url: "https://cal.com/tom-bizzell/15min",
+  url: "https://cal.com/cheslin/15min",
   target: "_blank"
 }];
