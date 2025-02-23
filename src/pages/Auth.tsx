@@ -29,11 +29,27 @@ export default function Auth() {
       }
       navigate('/dashboard');
     } catch (error) {
-      toast({
-        variant: "destructive",
-        title: "Error",
-        description: error instanceof Error ? error.message : "An error occurred",
-      });
+      const errorMessage = error instanceof Error ? error.message : "An error occurred";
+      
+      // Show a more user-friendly message for login errors
+      if (isLogin && errorMessage.toLowerCase().includes('invalid login credentials')) {
+        toast({
+          variant: "destructive",
+          title: "Invalid Login",
+          description: (
+            <div className="space-y-2">
+              <p>The email or password you entered is incorrect.</p>
+              <p className="text-sm">Don't have an account yet? Click below to create one!</p>
+            </div>
+          ),
+        });
+      } else {
+        toast({
+          variant: "destructive",
+          title: "Error",
+          description: errorMessage,
+        });
+      }
     } finally {
       setLoading(false);
     }
