@@ -152,7 +152,10 @@ export default function Sidebar() {
               <Menu className="h-6 w-6" />
             </Button>
           </SheetTrigger>
-          <SheetContent side="left" className="w-64 p-0 bg-sidebar-background">
+          <SheetContent 
+            side="left" 
+            className="w-64 p-0 bg-white border-r shadow-lg"
+          >
             <SidebarContent
               isAdmin={isAdmin}
               currentPath={currentPath}
