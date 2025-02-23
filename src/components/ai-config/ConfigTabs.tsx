@@ -16,6 +16,11 @@ interface ConfigTabsProps {
 }
 
 export function ConfigTabs({ selectedTab, activeSystem, onTabChange, disabled }: ConfigTabsProps) {
+  // Helper function to determine if a tab should be highlighted
+  const isHighlighted = (tabValue: string) => {
+    return activeSystem === tabValue || selectedTab === tabValue;
+  };
+
   return (
     <>
       {/* Mobile Select Dropdown */}
@@ -25,10 +30,10 @@ export function ConfigTabs({ selectedTab, activeSystem, onTabChange, disabled }:
             <SelectValue placeholder="Select configuration" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="normal" className={activeSystem === "normal" ? "font-semibold" : ""}>
+            <SelectItem value="normal" className={isHighlighted("normal") ? "font-semibold" : ""}>
               Voicemail System
             </SelectItem>
-            <SelectItem value="standard" className={activeSystem === "standard" ? "font-semibold" : ""}>
+            <SelectItem value="standard" className={isHighlighted("standard") ? "font-semibold" : ""}>
               Standard AI
             </SelectItem>
             <SelectItem value="advanced" className="text-slate-400">
@@ -45,14 +50,14 @@ export function ConfigTabs({ selectedTab, activeSystem, onTabChange, disabled }:
             <TabsTrigger 
               value="normal" 
               disabled={disabled}
-              className={`${activeSystem === "normal" ? "bg-primary text-primary-foreground" : ""}`}
+              className={`${isHighlighted("normal") ? "bg-primary text-primary-foreground" : ""}`}
             >
               Voicemail System
             </TabsTrigger>
             <TabsTrigger 
               value="standard" 
               disabled={disabled}
-              className={`${activeSystem === "standard" ? "bg-primary text-primary-foreground" : ""}`}
+              className={`${isHighlighted("standard") ? "bg-primary text-primary-foreground" : ""}`}
             >
               Standard AI
             </TabsTrigger>
