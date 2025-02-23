@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -10,9 +11,17 @@ import { AIStatus } from "@/components/ai-config/AIStatus";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 export default function AIConfig() {
   const { user } = useAuth();
+  const [selectedTab, setSelectedTab] = useState("normal");
 
   const { data: userSettings } = useQuery({
     queryKey: ['userSettings'],
@@ -29,6 +38,10 @@ export default function AIConfig() {
   });
 
   const hasPhoneNumber = !!userSettings?.cheslin_phone_number;
+  
+  const handleTabChange = (value: string) => {
+    setSelectedTab(value);
+  };
 
   return (
     <div className="flex flex-col md:flex-row min-h-screen bg-white">
@@ -52,82 +65,98 @@ export default function AIConfig() {
             </Alert>
           ) : (
             <div className="px-2">
-              <Tabs defaultValue="normal" className="w-full">
-                <TabsList className="grid w-full grid-cols-1 md:grid-cols-3 gap-2 md:gap-0 mb-4">
-                  <TabsTrigger value="normal" className="text-xs md:text-sm whitespace-normal md:whitespace-nowrap px-2 py-1.5 md:px-3">
+              {/* Mobile Select Dropdown */}
+              <div className="md:hidden mb-4">
+                <Select value={selectedTab} onValueChange={handleTabChange}>
+                  <SelectTrigger className="w-full">
+                    <SelectValue placeholder="Select configuration type" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="normal">Normal Voicemail System</SelectItem>
+                    <SelectItem value="standard">Standard AI Agent</SelectItem>
+                    <SelectItem value="advanced">Advanced AI Agent</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {/* Desktop Tabs */}
+              <Tabs value={selectedTab} onValueChange={handleTabChange} className="w-full hidden md:block">
+                <TabsList className="grid w-full grid-cols-3 gap-0 mb-4">
+                  <TabsTrigger value="normal" className="text-sm whitespace-nowrap px-3">
                     Normal Voicemail System
                   </TabsTrigger>
-                  <TabsTrigger value="standard" className="text-xs md:text-sm whitespace-normal md:whitespace-nowrap px-2 py-1.5 md:px-3">
+                  <TabsTrigger value="standard" className="text-sm whitespace-nowrap px-3">
                     Standard AI Agent
                   </TabsTrigger>
-                  <TabsTrigger value="advanced" className="text-xs md:text-sm whitespace-normal md:whitespace-nowrap px-2 py-1.5 md:px-3">
+                  <TabsTrigger value="advanced" className="text-sm whitespace-nowrap px-3">
                     Advanced AI Agent
                   </TabsTrigger>
                 </TabsList>
-                
-                <TabsContent value="normal" className="mt-0">
-                  <Card>
-                    <CardHeader className="p-4 md:p-6">
-                      <CardTitle className="text-lg md:text-xl">Normal Voicemail System</CardTitle>
-                      <CardDescription className="text-xs md:text-sm">
-                        Configure your standard voicemail settings
-                      </CardDescription>
-                    </CardHeader>
-                    <CardContent className="p-4 md:p-6 pt-0">
-                      <AIStatus />
-                    </CardContent>
-                  </Card>
-                </TabsContent>
-
-                <TabsContent value="standard" className="mt-0">
-                  <Card>
-                    <CardHeader className="p-4 md:p-6">
-                      <CardTitle className="text-lg md:text-xl">Standard AI Agent</CardTitle>
-                      <CardDescription className="text-xs md:text-sm">
-                        Configure your standard AI agent settings
-                      </CardDescription>
-                    </CardHeader>
-                    <CardContent className="p-4 md:p-6 pt-0">
-                      {/* Content for Standard AI Agent will be added later */}
-                    </CardContent>
-                  </Card>
-                </TabsContent>
-
-                <TabsContent value="advanced" className="mt-0">
-                  <Card>
-                    <CardHeader className="p-4 md:p-6">
-                      <CardTitle className="text-lg md:text-xl">Advanced AI Agent</CardTitle>
-                      <CardDescription className="text-xs md:text-sm">
-                        Get expert help with advanced AI configuration
-                      </CardDescription>
-                    </CardHeader>
-                    <CardContent className="p-4 md:p-6 pt-0 space-y-6">
-                      <div className="space-y-4">
-                        <p className="text-sm text-slate-600">
-                          Our AI assistant can integrate directly with your booking systems, automatically adding reservations and updating your CRM in real-time. We support major platforms including:
-                        </p>
-                        <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                          <motion.div whileHover={{ scale: 1.05 }} className="glass flex items-center justify-center p-4 rounded-xl">
-                            <img src="/lovable-uploads/3a5059f9-7718-4187-a506-dd90a21f8730.png" alt="OpenTable Logo" className="h-8 w-auto object-contain" />
-                          </motion.div>
-                          <motion.div whileHover={{ scale: 1.05 }} className="glass flex items-center justify-center p-4 rounded-xl">
-                            <img src="/lovable-uploads/015e66ef-02d5-4482-9f52-07936b88f0e6.png" alt="HubSpot Logo" className="h-8 w-auto object-contain" />
-                          </motion.div>
-                          <motion.div whileHover={{ scale: 1.05 }} className="glass flex items-center justify-center p-4 rounded-xl col-span-2 md:col-span-1">
-                            <img src="/lovable-uploads/cae02891-984b-4cb9-b369-63f2fd26cadf.png" alt="CargoWise Logo" className="h-12 w-auto object-contain" />
-                          </motion.div>
-                        </div>
-                      </div>
-                      <Button
-                        className="w-full text-xs md:text-sm"
-                        onClick={() => window.open("https://cal.com/cheslin/15min", "_blank")}
-                      >
-                        Book a Guided Configuration
-                      </Button>
-                    </CardContent>
-                  </Card>
-                </TabsContent>
               </Tabs>
+
+              {/* Content for both mobile and desktop */}
+              <div className={`${selectedTab === "normal" ? "block" : "hidden"}`}>
+                <Card>
+                  <CardHeader className="p-4 md:p-6">
+                    <CardTitle className="text-lg md:text-xl">Normal Voicemail System</CardTitle>
+                    <CardDescription className="text-xs md:text-sm">
+                      Configure your standard voicemail settings
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent className="p-4 md:p-6 pt-0">
+                    <AIStatus />
+                  </CardContent>
+                </Card>
+              </div>
+
+              <div className={`${selectedTab === "standard" ? "block" : "hidden"}`}>
+                <Card>
+                  <CardHeader className="p-4 md:p-6">
+                    <CardTitle className="text-lg md:text-xl">Standard AI Agent</CardTitle>
+                    <CardDescription className="text-xs md:text-sm">
+                      Configure your standard AI agent settings
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent className="p-4 md:p-6 pt-0">
+                    {/* Content for Standard AI Agent will be added later */}
+                  </CardContent>
+                </Card>
+              </div>
+
+              <div className={`${selectedTab === "advanced" ? "block" : "hidden"}`}>
+                <Card>
+                  <CardHeader className="p-4 md:p-6">
+                    <CardTitle className="text-lg md:text-xl">Advanced AI Agent</CardTitle>
+                    <CardDescription className="text-xs md:text-sm">
+                      Get expert help with advanced AI configuration
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent className="p-4 md:p-6 pt-0 space-y-6">
+                    <div className="space-y-4">
+                      <p className="text-sm text-slate-600">
+                        Our AI assistant can integrate directly with your booking systems, automatically adding reservations and updating your CRM in real-time. We support major platforms including:
+                      </p>
+                      <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                        <motion.div whileHover={{ scale: 1.05 }} className="glass flex items-center justify-center p-4 rounded-xl">
+                          <img src="/lovable-uploads/3a5059f9-7718-4187-a506-dd90a21f8730.png" alt="OpenTable Logo" className="h-8 w-auto object-contain" />
+                        </motion.div>
+                        <motion.div whileHover={{ scale: 1.05 }} className="glass flex items-center justify-center p-4 rounded-xl">
+                          <img src="/lovable-uploads/015e66ef-02d5-4482-9f52-07936b88f0e6.png" alt="HubSpot Logo" className="h-8 w-auto object-contain" />
+                        </motion.div>
+                        <motion.div whileHover={{ scale: 1.05 }} className="glass flex items-center justify-center p-4 rounded-xl col-span-2 md:col-span-1">
+                          <img src="/lovable-uploads/cae02891-984b-4cb9-b369-63f2fd26cadf.png" alt="CargoWise Logo" className="h-12 w-auto object-contain" />
+                        </motion.div>
+                      </div>
+                    </div>
+                    <Button
+                      className="w-full text-xs md:text-sm"
+                      onClick={() => window.open("https://cal.com/cheslin/15min", "_blank")}
+                    >
+                      Book a Guided Configuration
+                    </Button>
+                  </CardContent>
+                </Card>
+              </div>
             </div>
           )}
         </div>
