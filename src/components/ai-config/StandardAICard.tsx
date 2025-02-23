@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -14,6 +13,11 @@ import {
 import { BasicCapabilitiesForm } from "./BasicCapabilitiesForm";
 import { BookingSettingsForm } from "./BookingSettingsForm";
 
+interface KeyValuePair {
+  key: string;
+  value: string;
+}
+
 interface UserSettings {
   cheslin_phone_number: string;
   is_paused: boolean;
@@ -22,6 +26,8 @@ interface UserSettings {
   booking_service_description: string;
   booking_required_info: string;
   booking_opening_hours: string;
+  support_key_value_pairs: KeyValuePair[] | null;
+  support_files_paths: string[] | null;
 }
 
 interface StandardAICardProps {
@@ -100,7 +106,12 @@ export function StandardAICard({ isActive, userSettings, userId, onActivate, onU
                 </div>
               </AccordionTrigger>
               <AccordionContent>
-                
+                <CustomerSupportForm
+                  keyValuePairs={userSettings?.support_key_value_pairs || null}
+                  filesPaths={userSettings?.support_files_paths || null}
+                  userId={userId}
+                  onUpdate={onUpdateSettings}
+                />
               </AccordionContent>
             </AccordionItem>
           </Accordion>

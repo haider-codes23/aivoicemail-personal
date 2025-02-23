@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -21,6 +20,11 @@ import {
 } from "@/components/ui/select";
 import { StandardAICard } from "@/components/ai-config/StandardAICard";
 
+interface KeyValuePair {
+  key: string;
+  value: string;
+}
+
 interface UserSettings {
   cheslin_phone_number: string;
   is_paused: boolean;
@@ -29,6 +33,8 @@ interface UserSettings {
   booking_service_description: string;
   booking_required_info: string;
   booking_opening_hours: string;
+  support_key_value_pairs: KeyValuePair[] | null;
+  support_files_paths: string[] | null;
 }
 
 export default function AIConfig() {
@@ -49,7 +55,9 @@ export default function AIConfig() {
           basic_capabilities_prompt,
           booking_service_description,
           booking_required_info,
-          booking_opening_hours
+          booking_opening_hours,
+          support_key_value_pairs,
+          support_files_paths
         `)
         .eq('user_id', user?.id)
         .single();
