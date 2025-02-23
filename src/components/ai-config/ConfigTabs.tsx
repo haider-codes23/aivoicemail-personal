@@ -45,14 +45,14 @@ export function ConfigTabs({ selectedTab, activeSystem, onTabChange, disabled }:
             <TabsTrigger 
               value="normal" 
               disabled={disabled}
-              className={`${activeSystem === "normal" ? "font-semibold" : ""}`}
+              className={`${activeSystem === "normal" ? "bg-primary text-primary-foreground" : ""}`}
             >
               Voicemail System
             </TabsTrigger>
             <TabsTrigger 
               value="standard" 
               disabled={disabled}
-              className={`${activeSystem === "standard" ? "font-semibold" : ""}`}
+              className={`${activeSystem === "standard" ? "bg-primary text-primary-foreground" : ""}`}
             >
               Standard AI
             </TabsTrigger>

@@ -3,7 +3,6 @@ import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-import type { Json } from "@/integrations/supabase/types";
 import { Link } from "react-router-dom";
 import { useAISettings } from "@/hooks/useAISettings";
 import { StandardAICard } from "@/components/ai-config/StandardAICard";
@@ -11,23 +10,6 @@ import { NormalVoicemailCard } from "@/components/ai-config/NormalVoicemailCard"
 import { AdvancedAICard } from "@/components/ai-config/AdvancedAICard";
 import { ConfigTabs } from "@/components/ai-config/ConfigTabs";
 import { toast } from "sonner";
-
-interface KeyValuePair {
-  key: string;
-  value: string;
-}
-
-interface UserSettings {
-  cheslin_phone_number: string;
-  is_paused: boolean;
-  basic_capabilities_greeting: string;
-  basic_capabilities_prompt: string;
-  booking_service_description: string;
-  booking_required_info: string;
-  booking_opening_hours: string;
-  support_key_value_pairs: KeyValuePair[] | null;
-  support_files_paths: string[] | null;
-}
 
 export default function AIConfig() {
   const { user } = useAuth();
@@ -66,17 +48,17 @@ export default function AIConfig() {
         ...data,
         support_key_value_pairs: keyValuePairs,
         support_files_paths: data.support_files_paths as string[] | null
-      } as UserSettings;
-    }
+      };
+    },
+    enabled: !!user?.id
   });
 
+  // Update active system and selected tab based on isPaused
   useEffect(() => {
-    if (userSettings?.is_paused !== undefined) {
-      const initialSystem = userSettings.is_paused ? "normal" : "standard";
-      setActiveSystem(initialSystem);
-      setSelectedTab(initialSystem);
-    }
-  }, [userSettings?.is_paused]);
+    const system = isPaused ? "normal" : "standard";
+    setActiveSystem(system);
+    setSelectedTab(system);
+  }, [isPaused]);
 
   const hasPhoneNumber = !!userSettings?.cheslin_phone_number;
   
@@ -94,8 +76,6 @@ export default function AIConfig() {
       return;
     }
     await handleToggleAI();
-    setActiveSystem("standard");
-    setSelectedTab("standard");
   };
 
   const handleNormalActivation = () => {
