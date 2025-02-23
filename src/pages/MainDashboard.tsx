@@ -11,6 +11,7 @@ import { getFilteredAndGroupedCalls } from "@/utils/chartDataUtils";
 import { TimeRange } from "@/types/calls";
 import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
+import { Typography } from "@/components/ui/typography";
 
 export default function MainDashboard() {
   const { user } = useAuth();
@@ -24,10 +25,10 @@ export default function MainDashboard() {
     <div className="p-4 md:p-8 space-y-6">
       <div className="max-w-6xl mx-auto space-y-6">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Dashboard</h1>
-          <p className="text-muted-foreground">
+          <Typography variant="h2" className="text-slate-900">Dashboard</Typography>
+          <Typography variant="muted">
             Welcome back, {user?.email}
-          </p>
+          </Typography>
         </div>
 
         <Separator className="my-6" />
@@ -35,14 +36,16 @@ export default function MainDashboard() {
         {!hasPhoneNumber && (
           <Alert className="bg-violet-50 border-violet-200 text-violet-900">
             <AlertDescription>
-              This is example data. To start receiving real calls,{" "}
-              <Link 
-                to="/dashboard/account" 
-                className="font-medium underline decoration-violet-500 underline-offset-4 hover:text-violet-800"
-              >
-                set up your Cheslin voicemail number
-              </Link>
-              .
+              <Typography variant="p">
+                This is example data. To start receiving real calls,{" "}
+                <Link 
+                  to="/dashboard/account" 
+                  className="font-medium underline decoration-violet-500 underline-offset-4 hover:text-violet-800"
+                >
+                  set up your Cheslin voicemail number
+                </Link>
+                .
+              </Typography>
             </AlertDescription>
           </Alert>
         )}
