@@ -30,6 +30,7 @@ type TimeRange = 'day' | 'month' | 'year';
 
 // Mock data for new users
 const mockCalls = [
+  // Today's calls
   {
     id: "mock1",
     from_number: "+1 (555) 123-4567",
@@ -57,11 +58,12 @@ const mockCalls = [
     summary: "Customer had questions about parking and accessibility. AI provided detailed information.",
     reservation_success: false
   },
+  // Yesterday's calls
   {
     id: "mock4",
     from_number: "+1 (555) 876-5432",
     call_length: 2.5,
-    created_at: new Date(Date.now() - 10800000).toISOString(), // 3 hours ago
+    created_at: new Date(Date.now() - 86400000).toISOString(), // 1 day ago
     transcript: "This call shows how the AI handles scheduling and availability checks efficiently.",
     summary: "Customer wanted to book a large party. AI collected details and confirmed availability.",
     reservation_success: true
@@ -70,11 +72,87 @@ const mockCalls = [
     id: "mock5",
     from_number: "+1 (555) 345-6789",
     call_length: 3.1,
-    created_at: new Date(Date.now() - 14400000).toISOString(), // 4 hours ago
+    created_at: new Date(Date.now() - 90000000).toISOString(), // ~1 day ago
     transcript: "Demonstration of how the AI handles modification requests for existing bookings.",
     summary: "Customer needed to modify their reservation time. AI helped adjust the booking.",
     reservation_success: true
-  }
+  },
+  // Last week's calls
+  {
+    id: "mock6",
+    from_number: "+1 (555) 456-7890",
+    call_length: 2.7,
+    created_at: new Date(Date.now() - 604800000).toISOString(), // 7 days ago
+    transcript: "Example of handling special event booking requests.",
+    summary: "Customer inquired about hosting a private event. AI provided details and collected information.",
+    reservation_success: true
+  },
+  {
+    id: "mock7",
+    from_number: "+1 (555) 567-8901",
+    call_length: 3.3,
+    created_at: new Date(Date.now() - 518400000).toISOString(), // 6 days ago
+    transcript: "Showing how the AI handles cancellation requests.",
+    summary: "Customer needed to cancel their reservation. AI processed the cancellation.",
+    reservation_success: false
+  },
+  // Earlier this month
+  {
+    id: "mock8",
+    from_number: "+1 (555) 678-9012",
+    call_length: 4.0,
+    created_at: new Date(Date.now() - 1209600000).toISOString(), // 14 days ago
+    transcript: "Example of handling multiple requests in one call.",
+    summary: "Customer had questions about menu and made a reservation.",
+    reservation_success: true
+  },
+  {
+    id: "mock9",
+    from_number: "+1 (555) 789-0123",
+    call_length: 2.9,
+    created_at: new Date(Date.now() - 1728000000).toISOString(), // 20 days ago
+    transcript: "Demonstration of handling complex dietary requirements.",
+    summary: "Customer with allergies made a reservation with specific requirements.",
+    reservation_success: true
+  },
+  // Last month's calls
+  {
+    id: "mock10",
+    from_number: "+1 (555) 890-1234",
+    call_length: 3.8,
+    created_at: new Date(Date.now() - 2592000000).toISOString(), // 30 days ago
+    transcript: "Example of handling large group bookings.",
+    summary: "Customer booked for a corporate event.",
+    reservation_success: true
+  },
+  {
+    id: "mock11",
+    from_number: "+1 (555) 901-2345",
+    call_length: 3.2,
+    created_at: new Date(Date.now() - 2505600000).toISOString(), // 29 days ago
+    transcript: "Showing how the AI handles holiday reservations.",
+    summary: "Customer made a holiday dinner reservation.",
+    reservation_success: true
+  },
+  {
+    id: "mock12",
+    from_number: "+1 (555) 012-3456",
+    call_length: 2.6,
+    created_at: new Date(Date.now() - 2419200000).toISOString(), // 28 days ago
+    transcript: "Example of handling specific seating requests.",
+    summary: "Customer requested outdoor seating and made a reservation.",
+    reservation_success: true
+  },
+  // More calls distributed throughout the month
+  ...[...Array(15)].map((_, index) => ({
+    id: `mock${13 + index}`,
+    from_number: `+1 (555) ${String(Math.floor(Math.random() * 900 + 100)}-${String(Math.floor(Math.random() * 9000 + 1000)}`,
+    call_length: Math.random() * 3 + 2,
+    created_at: new Date(Date.now() - (Math.random() * 2592000000)).toISOString(), // Random time within last 30 days
+    transcript: "Standard reservation call handled by AI assistant.",
+    summary: "Customer made a standard dining reservation.",
+    reservation_success: Math.random() > 0.3 // 70% success rate
+  }))
 ];
 
 export default function MainDashboard() {
