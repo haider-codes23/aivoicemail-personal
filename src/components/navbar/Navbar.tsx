@@ -1,3 +1,4 @@
+
 import { Menu } from "lucide-react";
 import { Accordion } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
@@ -7,9 +8,12 @@ import { menuItems } from "./menuItems";
 import DesktopMenuItem from "./DesktopMenuItem";
 import MobileMenuItem from "./MobileMenuItem";
 import { useNavigate } from "react-router-dom";
+
 const Navbar = () => {
   const navigate = useNavigate();
-  return <section className="py-4 fixed top-0 left-0 right-0 bg-white z-50 border-b">
+
+  return (
+    <section className="py-4 fixed top-0 left-0 right-0 bg-white z-50 border-b">
       <div className="container">
         <nav className="hidden justify-between lg:flex">
           <div className="flex items-center gap-6">
@@ -28,7 +32,7 @@ const Navbar = () => {
             <Button variant="outline" size="sm" onClick={() => navigate('/auth')}>
               Log in
             </Button>
-            <Button size="sm" onClick={() => navigate('/booking')}>Book a Demo</Button>
+            <Button size="sm" onClick={() => navigate('/auth')}>Create an Account</Button>
           </div>
         </nav>
         <div className="block lg:hidden">
@@ -51,8 +55,8 @@ const Navbar = () => {
                     <Button variant="outline" onClick={() => navigate('/auth')}>
                       Log in
                     </Button>
-                    <Button onClick={() => navigate('/booking')}>
-                      Book an Onboarding Call
+                    <Button onClick={() => navigate('/auth')}>
+                      Create an Account
                     </Button>
                   </div>
                 </div>
@@ -61,6 +65,8 @@ const Navbar = () => {
           </div>
         </div>
       </div>
-    </section>;
+    </section>
+  );
 };
+
 export default Navbar;
