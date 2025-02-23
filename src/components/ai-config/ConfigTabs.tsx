@@ -18,7 +18,7 @@ interface ConfigTabsProps {
 export function ConfigTabs({ selectedTab, activeSystem, onTabChange, disabled }: ConfigTabsProps) {
   // Helper function to determine if a tab should be highlighted
   const isHighlighted = (tabValue: string) => {
-    return activeSystem === tabValue || selectedTab === tabValue;
+    return activeSystem === tabValue;
   };
 
   return (
