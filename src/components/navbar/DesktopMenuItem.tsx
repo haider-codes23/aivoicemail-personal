@@ -6,8 +6,11 @@ import {
   NavigationMenuLink,
 } from "@/components/ui/navigation-menu";
 import { MenuItemProps } from "./types";
+import { useNavigate } from "react-router-dom";
 
 const DesktopMenuItem = ({ item }: MenuItemProps) => {
+  const navigate = useNavigate();
+
   if (item.items) {
     return (
       <NavigationMenuItem key={item.title} className="text-muted-foreground">
@@ -46,14 +49,12 @@ const DesktopMenuItem = ({ item }: MenuItemProps) => {
 
   return (
     <NavigationMenuItem key={item.title}>
-      <a
+      <button
+        onClick={() => navigate('/booking')}
         className="group inline-flex h-10 w-max items-center justify-center rounded-md bg-background px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-accent-foreground"
-        href={item.url}
-        target={item.target}
-        rel={item.target === "_blank" ? "noopener noreferrer" : undefined}
       >
         {item.title}
-      </a>
+      </button>
     </NavigationMenuItem>
   );
 };
