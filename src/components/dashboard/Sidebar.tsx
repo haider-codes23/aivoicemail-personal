@@ -21,11 +21,11 @@ const SidebarItem = ({ icon: Icon, label, isActive, onClick }: SidebarItemProps)
     className={cn(
       "flex items-center gap-3 w-full px-4 py-2 text-sm font-medium rounded-lg transition-colors",
       isActive 
-        ? "bg-sidebar-accent text-sidebar-accent-foreground" 
+        ? "bg-sidebar-accent text-sidebar-accent-foreground font-semibold border-l-4 border-sidebar-accent-foreground" 
         : "text-sidebar-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground"
     )}
   >
-    <Icon className="h-5 w-5" />
+    <Icon className={cn("h-5 w-5", isActive && "text-sidebar-accent-foreground")} />
     <span>{label}</span>
   </button>
 );
