@@ -125,10 +125,11 @@ export function StandardAICard({ isActive, userSettings, userId, onActivate, onU
         <Button 
           onClick={handleActivation}
           disabled={isUpdating || disabled}
+          variant={isActive ? "secondary" : "default"}
           className={`w-full transition-all duration-200 ${
             isActive
-              ? "bg-primary text-white translate-x-2" 
-              : "bg-secondary text-secondary-foreground"
+              ? "translate-x-2" 
+              : ""
           }`}
         >
           {isActive ? "Standard AI Agent Active" : "Switch to Standard AI Agent"}

@@ -45,10 +45,11 @@ export function AIStatus({ isActive, onActivate, disabled }: AIStatusProps) {
       <Button 
         onClick={handleClick}
         disabled={isUpdating || disabled}
+        variant={isActive ? "default" : "secondary"}
         className={`w-full transition-all duration-200 ${
           isActive 
-            ? "bg-primary text-white translate-x-2" 
-            : "bg-secondary text-secondary-foreground"
+            ? "translate-x-2" 
+            : ""
         }`}
       >
         {isActive ? "Voicemail System Active" : "Switch to Voicemail System"}
