@@ -152,6 +152,8 @@ export type Database = {
       }
       user_settings: {
         Row: {
+          basic_capabilities_greeting: string | null
+          basic_capabilities_prompt: string | null
           cheslin_phone_number: string | null
           created_at: string | null
           id: string
@@ -161,6 +163,8 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          basic_capabilities_greeting?: string | null
+          basic_capabilities_prompt?: string | null
           cheslin_phone_number?: string | null
           created_at?: string | null
           id?: string
@@ -170,6 +174,8 @@ export type Database = {
           user_id: string
         }
         Update: {
+          basic_capabilities_greeting?: string | null
+          basic_capabilities_prompt?: string | null
           cheslin_phone_number?: string | null
           created_at?: string | null
           id?: string
