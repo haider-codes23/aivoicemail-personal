@@ -22,9 +22,10 @@ interface BasicCapabilitiesFormProps {
   prompt: string;
   userId: string;
   onUpdate: (options?: RefetchOptions | undefined) => Promise<QueryObserverResult<UserSettings, Error>>;
+  disabled?: boolean;
 }
 
-export function BasicCapabilitiesForm({ greeting: initialGreeting, prompt: initialPrompt, userId, onUpdate }: BasicCapabilitiesFormProps) {
+export function BasicCapabilitiesForm({ greeting: initialGreeting, prompt: initialPrompt, userId, onUpdate, disabled }: BasicCapabilitiesFormProps) {
   const [greeting, setGreeting] = useState(initialGreeting);
   const [prompt, setPrompt] = useState(initialPrompt);
   const [isUpdating, setIsUpdating] = useState(false);
@@ -69,6 +70,7 @@ export function BasicCapabilitiesForm({ greeting: initialGreeting, prompt: initi
             placeholder="Enter a custom greeting"
             value={greeting}
             onChange={(e) => setGreeting(e.target.value)}
+            disabled={disabled}
           />
         </div>
         <div className="space-y-2">
@@ -80,11 +82,12 @@ export function BasicCapabilitiesForm({ greeting: initialGreeting, prompt: initi
             placeholder="Enter a simple prompt"
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
+            disabled={disabled}
           />
         </div>
         <Button
           onClick={handleUpdate}
-          disabled={isUpdating}
+          disabled={isUpdating || disabled}
           className="w-full"
         >
           {isUpdating ? "Updating..." : "Update details"}

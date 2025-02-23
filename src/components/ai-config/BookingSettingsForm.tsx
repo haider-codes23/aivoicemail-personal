@@ -23,6 +23,7 @@ interface BookingSettingsFormProps {
   openingHours: string;
   userId: string;
   onUpdate: (options?: RefetchOptions | undefined) => Promise<QueryObserverResult<UserSettings, Error>>;
+  disabled?: boolean;
 }
 
 export function BookingSettingsForm({ 
@@ -30,7 +31,8 @@ export function BookingSettingsForm({
   requiredInfo: initialRequiredInfo,
   openingHours: initialOpeningHours,
   userId, 
-  onUpdate 
+  onUpdate,
+  disabled 
 }: BookingSettingsFormProps) {
   const [serviceDescription, setServiceDescription] = useState(initialServiceDescription);
   const [requiredInfo, setRequiredInfo] = useState(initialRequiredInfo);
@@ -79,6 +81,7 @@ export function BookingSettingsForm({
             placeholder="Enter your service description"
             value={serviceDescription}
             onChange={(e) => setServiceDescription(e.target.value)}
+            disabled={disabled}
           />
         </div>
         <div className="space-y-2">
@@ -90,6 +93,7 @@ export function BookingSettingsForm({
             placeholder="Enter required information"
             value={requiredInfo}
             onChange={(e) => setRequiredInfo(e.target.value)}
+            disabled={disabled}
           />
         </div>
         <div className="space-y-2">
@@ -101,11 +105,12 @@ export function BookingSettingsForm({
             placeholder="Enter your opening hours"
             value={openingHours}
             onChange={(e) => setOpeningHours(e.target.value)}
+            disabled={disabled}
           />
         </div>
         <Button
           onClick={handleUpdate}
-          disabled={isUpdating}
+          disabled={isUpdating || disabled}
           className="w-full"
         >
           {isUpdating ? "Updating..." : "Update details"}

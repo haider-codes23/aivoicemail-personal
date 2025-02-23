@@ -30,13 +30,15 @@ interface CustomerSupportFormProps {
   filesPaths: string[] | null;
   userId: string;
   onUpdate: (options?: RefetchOptions | undefined) => Promise<QueryObserverResult<UserSettings, Error>>;
+  disabled?: boolean;
 }
 
 export function CustomerSupportForm({ 
   keyValuePairs: initialKeyValuePairs,
   filesPaths: initialFilesPaths,
   userId, 
-  onUpdate 
+  onUpdate,
+  disabled
 }: CustomerSupportFormProps) {
   const [keyValuePairs, setKeyValuePairs] = useState<KeyValuePair[]>(initialKeyValuePairs || []);
   const [files, setFiles] = useState<File[]>([]);
@@ -125,6 +127,7 @@ export function CustomerSupportForm({
               size="sm"
               onClick={addKeyValuePair}
               className="ml-2"
+              disabled={disabled}
             >
               <Plus className="h-4 w-4" />
               Add Pair
@@ -139,12 +142,14 @@ export function CustomerSupportForm({
                   value={pair.key}
                   onChange={(e) => updateKeyValuePair(index, 'key', e.target.value)}
                   className="flex-1"
+                  disabled={disabled}
                 />
                 <Input
                   placeholder="Value"
                   value={pair.value}
                   onChange={(e) => updateKeyValuePair(index, 'value', e.target.value)}
                   className="flex-1"
+                  disabled={disabled}
                 />
                 <Button
                   type="button"
@@ -152,6 +157,7 @@ export function CustomerSupportForm({
                   size="sm"
                   onClick={() => removeKeyValuePair(index)}
                   className="flex-shrink-0"
+                  disabled={disabled}
                 >
                   <Minus className="h-4 w-4" />
                 </Button>
@@ -168,7 +174,7 @@ export function CustomerSupportForm({
             <div className="space-y-1 text-center">
               <Upload className="mx-auto h-12 w-12 text-gray-400" />
               <div className="flex text-sm text-gray-600">
-                <label htmlFor="file-upload" className="relative cursor-pointer bg-white rounded-md font-medium text-primary hover:text-primary/90 focus-within:outline-none focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-primary">
+                <label htmlFor="file-upload" className={`relative cursor-pointer bg-white rounded-md font-medium text-primary hover:text-primary/90 focus-within:outline-none focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-primary ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`}>
                   <span>Upload files</span>
                   <input
                     id="file-upload"
@@ -178,6 +184,7 @@ export function CustomerSupportForm({
                     multiple
                     onChange={handleFileChange}
                     accept=".pdf,.txt,.docx,.csv"
+                    disabled={disabled}
                   />
                 </label>
                 <p className="pl-1">or drag and drop</p>
@@ -211,7 +218,7 @@ export function CustomerSupportForm({
 
         <Button
           onClick={handleUpdate}
-          disabled={isUpdating}
+          disabled={isUpdating || disabled}
           className="w-full"
         >
           {isUpdating ? "Updating..." : "Update Details"}
