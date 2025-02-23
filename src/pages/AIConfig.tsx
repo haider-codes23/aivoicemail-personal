@@ -7,23 +7,11 @@ import Sidebar from "@/components/dashboard/Sidebar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { AIStatus } from "@/components/ai-config/AIStatus";
-import { VoiceLanguageSettings } from "@/components/ai-config/VoiceLanguageSettings";
-import { GreetingVariables } from "@/components/ai-config/GreetingVariables";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Link } from "react-router-dom";
 
-interface CustomVariable {
-  key: string;
-  value: string;
-}
-
 export default function AIConfig() {
   const { user } = useAuth();
-  const [voice, setVoice] = useState("Sarah");
-  const [language, setLanguage] = useState("English");
-  const [greeting, setGreeting] = useState("Hello, thank you for calling %COMPANY_NAME%. How can I help you today?");
-  const [companyName, setCompanyName] = useState("");
-  const [customVariables, setCustomVariables] = useState<CustomVariable[]>([]);
 
   const { data: userSettings } = useQuery({
     queryKey: ['userSettings'],
@@ -65,38 +53,6 @@ export default function AIConfig() {
 
           <div className={hasPhoneNumber ? "" : "opacity-50 pointer-events-none"}>
             <div className="grid gap-3 md:gap-6 px-2">
-              <Card className="md:shadow-lg">
-                <CardHeader className="p-3 md:p-6">
-                  <CardTitle className="text-base md:text-xl">Voice & Language</CardTitle>
-                  <CardDescription className="text-xs md:text-sm">Configure how your AI assistant speaks</CardDescription>
-                </CardHeader>
-                <CardContent className="p-3 md:p-6">
-                  <VoiceLanguageSettings
-                    voice={voice}
-                    setVoice={setVoice}
-                    language={language}
-                    setLanguage={setLanguage}
-                  />
-                </CardContent>
-              </Card>
-
-              <Card className="md:shadow-lg">
-                <CardHeader className="p-3 md:p-6">
-                  <CardTitle className="text-base md:text-xl">Greeting & Variables</CardTitle>
-                  <CardDescription className="text-xs md:text-sm">Customize the AI's greeting message</CardDescription>
-                </CardHeader>
-                <CardContent className="p-3 md:p-6">
-                  <GreetingVariables
-                    greeting={greeting}
-                    setGreeting={setGreeting}
-                    companyName={companyName}
-                    setCompanyName={setCompanyName}
-                    customVariables={customVariables}
-                    setCustomVariables={setCustomVariables}
-                  />
-                </CardContent>
-              </Card>
-
               <Card className="md:shadow-lg">
                 <CardHeader className="p-3 md:p-6">
                   <CardTitle className="text-base md:text-xl">Expert Configuration Help</CardTitle>
