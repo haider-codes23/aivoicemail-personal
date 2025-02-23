@@ -22,6 +22,7 @@ import {
   SidebarMenu,
   SidebarMenuItem,
   SidebarMenuButton,
+  SidebarProvider,
 } from "@/components/ui/sidebar";
 
 export default function Dashboard() {
@@ -54,7 +55,7 @@ export default function Dashboard() {
     { title: "Account", path: "/dashboard/account", icon: "User" },
   ];
 
-  const SidebarContent = ({ onItemClick }: { onItemClick?: () => void }) => (
+  const NavigationContent = ({ onItemClick }: { onItemClick?: () => void }) => (
     <Sidebar>
       <div className="p-4 border-b">
         <img 
@@ -92,41 +93,43 @@ export default function Dashboard() {
   );
 
   return (
-    <div className="flex min-h-screen bg-slate-50">
-      {/* Desktop Sidebar */}
-      <div className="hidden md:block">
-        <SidebarContent />
-      </div>
+    <SidebarProvider defaultOpen>
+      <div className="flex min-h-screen bg-slate-50 w-full">
+        {/* Desktop Sidebar */}
+        <div className="hidden md:block">
+          <NavigationContent />
+        </div>
 
-      {/* Mobile Sidebar */}
-      <div className="md:hidden fixed top-0 left-0 right-0 z-50 bg-white border-b px-4 py-3 flex items-center">
-        <Sheet open={open} onOpenChange={setOpen}>
-          <SheetTrigger asChild>
-            <Button variant="ghost" size="icon">
-              <Menu className="h-6 w-6" />
-            </Button>
-          </SheetTrigger>
-          <SheetContent side="left" className="w-64 p-0">
-            <SidebarContent onItemClick={() => setOpen(false)} />
-          </SheetContent>
-        </Sheet>
-        <img 
-          src="/lovable-uploads/f8169f81-5efb-4871-b9d8-de2aef806a20.png" 
-          alt="Logo" 
-          className="h-6 w-auto ml-4"
-        />
-      </div>
+        {/* Mobile Sidebar */}
+        <div className="md:hidden fixed top-0 left-0 right-0 z-50 bg-white border-b px-4 py-3 flex items-center">
+          <Sheet open={open} onOpenChange={setOpen}>
+            <SheetTrigger asChild>
+              <Button variant="ghost" size="icon">
+                <Menu className="h-6 w-6" />
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="left" className="w-64 p-0">
+              <NavigationContent onItemClick={() => setOpen(false)} />
+            </SheetContent>
+          </Sheet>
+          <img 
+            src="/lovable-uploads/f8169f81-5efb-4871-b9d8-de2aef806a20.png" 
+            alt="Logo" 
+            className="h-6 w-auto ml-4"
+          />
+        </div>
 
-      {/* Main Content */}
-      <main className="flex-1 w-full md:ml-64 min-h-screen pt-[60px] md:pt-0">
-        <Routes>
-          <Route index element={<MainDashboard />} />
-          <Route path="admin" element={<Admin />} />
-          <Route path="ai-config" element={<AIConfig />} />
-          <Route path="help" element={<Help />} />
-          <Route path="account" element={<Account />} />
-        </Routes>
-      </main>
-    </div>
+        {/* Main Content */}
+        <main className="flex-1 w-full md:ml-64 min-h-screen pt-[60px] md:pt-0">
+          <Routes>
+            <Route index element={<MainDashboard />} />
+            <Route path="admin" element={<Admin />} />
+            <Route path="ai-config" element={<AIConfig />} />
+            <Route path="help" element={<Help />} />
+            <Route path="account" element={<Account />} />
+          </Routes>
+        </main>
+      </div>
+    </SidebarProvider>
   );
 }
