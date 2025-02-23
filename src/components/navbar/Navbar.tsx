@@ -32,7 +32,7 @@ const Navbar = () => {
             <Button variant="outline" size="sm" onClick={() => navigate('/auth')}>
               Log in
             </Button>
-            <Button size="sm" onClick={() => navigate('/auth?signup=true')}>Create an Account</Button>
+            <Button size="sm" onClick={() => navigate('/auth')}>Create an Account</Button>
           </div>
         </nav>
         <div className="block lg:hidden">
@@ -55,7 +55,7 @@ const Navbar = () => {
                     <Button variant="outline" onClick={() => navigate('/auth')}>
                       Log in
                     </Button>
-                    <Button onClick={() => navigate('/auth?signup=true')}>
+                    <Button onClick={() => navigate('/auth')}>
                       Create an Account
                     </Button>
                   </div>
