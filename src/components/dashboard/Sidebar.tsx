@@ -1,5 +1,5 @@
 
-import { LayoutDashboard, Settings, HelpCircle, User, Users, Menu, X } from "lucide-react";
+import { LayoutDashboard, Settings, HelpCircle, User, Users, Menu } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { useNavigate, useLocation } from "react-router-dom";
@@ -19,10 +19,10 @@ const SidebarItem = ({ icon: Icon, label, isActive, onClick }: SidebarItemProps)
   <button
     onClick={onClick}
     className={cn(
-      "flex items-center gap-3 w-full px-4 py-2 text-sm font-medium rounded-lg",
+      "flex items-center gap-3 w-full px-4 py-2 text-sm font-medium rounded-lg transition-colors",
       isActive 
-        ? "bg-violet-100 text-violet-900" 
-        : "text-slate-600 hover:bg-violet-50 hover:text-violet-900"
+        ? "bg-sidebar-accent text-sidebar-accent-foreground" 
+        : "text-sidebar-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground"
     )}
   >
     <Icon className="h-5 w-5" />
@@ -37,7 +37,7 @@ const SidebarContent = ({ isAdmin, currentPath, navigate, onItemClick }: {
   onItemClick?: () => void;
 }) => (
   <>
-    <div className="p-4 border-b">
+    <div className="p-4 border-b border-sidebar-border">
       <img 
         src="/lovable-uploads/f8169f81-5efb-4871-b9d8-de2aef806a20.png" 
         alt="Logo" 
@@ -86,12 +86,12 @@ const SidebarContent = ({ isAdmin, currentPath, navigate, onItemClick }: {
       />
     </nav>
 
-    <div className="p-4 border-t">
+    <div className="p-4 border-t border-sidebar-border">
       <Button
         variant="ghost"
         className={cn(
-          "w-full justify-start gap-2",
-          currentPath === '/dashboard/account' && "bg-violet-100 text-violet-900"
+          "w-full justify-start gap-2 text-sidebar-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground",
+          currentPath === '/dashboard/account' && "bg-sidebar-accent text-sidebar-accent-foreground"
         )}
         onClick={() => {
           navigate('/dashboard/account');
@@ -136,7 +136,7 @@ export default function Sidebar() {
   return (
     <>
       {/* Desktop Sidebar */}
-      <div className="hidden md:flex w-64 h-screen bg-white border-r fixed left-0 top-0 flex-col">
+      <div className="hidden md:flex w-64 h-screen bg-sidebar-background border-r border-sidebar-border fixed left-0 top-0 flex-col">
         <SidebarContent
           isAdmin={isAdmin}
           currentPath={currentPath}
@@ -145,14 +145,14 @@ export default function Sidebar() {
       </div>
 
       {/* Mobile Sidebar */}
-      <div className="md:hidden fixed top-0 left-0 right-0 z-50 bg-white border-b px-4 py-3 flex items-center">
+      <div className="md:hidden fixed top-0 left-0 right-0 z-50 bg-sidebar-background border-b border-sidebar-border px-4 py-3 flex items-center">
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger asChild>
             <Button variant="ghost" size="icon">
               <Menu className="h-6 w-6" />
             </Button>
           </SheetTrigger>
-          <SheetContent side="left" className="w-64 p-0">
+          <SheetContent side="left" className="w-64 p-0 bg-sidebar-background">
             <SidebarContent
               isAdmin={isAdmin}
               currentPath={currentPath}
