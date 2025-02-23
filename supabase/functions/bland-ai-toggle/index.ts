@@ -13,48 +13,52 @@ serve(async (req) => {
   }
 
   try {
-    const supabaseClient = createClient(
-      Deno.env.get('SUPABASE_URL') ?? '',
-      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
-    );
-
-    const { phoneNumber, pathwayId } = await req.json();
-
-    // Get Bland AI API key from secrets
-    const { data: secrets, error: secretError } = await supabaseClient
-      .from('secrets')
-      .select('value')
-      .eq('name', 'BLAND_AI_API_KEY')
-      .single();
-
-    if (secretError || !secrets?.value) {
-      console.error('Error fetching API key:', secretError);
-      throw new Error('Could not retrieve API key');
+    // Get the API key directly from environment variables
+    const apiKey = Deno.env.get('BLAND_AI_API_KEY');
+    if (!apiKey) {
+      console.error('BLAND_AI_API_KEY not found in environment variables');
+      throw new Error('API key not configured');
     }
 
+    const { phoneNumber, pathwayId } = await req.json();
+    
+    console.log('Making request to Bland AI:', {
+      phoneNumber,
+      pathwayId,
+      hasApiKey: !!apiKey
+    });
+
     // Make request to Bland AI
-    console.log(`Updating Bland AI for phone ${phoneNumber} with pathway ${pathwayId}`);
     const response = await fetch(`https://api.bland.ai/v1/inbound/${phoneNumber}`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'authorization': secrets.value
+        'authorization': apiKey
       },
       body: JSON.stringify({
         pathway_id: pathwayId
       })
     });
 
+    const responseText = await response.text();
+    console.log('Bland AI raw response:', responseText);
+
     if (!response.ok) {
-      const errorText = await response.text();
-      console.error('Bland AI API error:', errorText);
-      throw new Error('Failed to update AI status');
+      console.error('Bland AI API error:', responseText);
+      throw new Error(`Failed to update AI status: ${responseText}`);
     }
 
-    const blandResponse = await response.json();
-    console.log('Bland AI response:', blandResponse);
+    let parsedResponse;
+    try {
+      parsedResponse = JSON.parse(responseText);
+    } catch (e) {
+      console.error('Failed to parse response:', e);
+      throw new Error('Invalid response from Bland AI');
+    }
 
-    return new Response(JSON.stringify(blandResponse), {
+    console.log('Parsed response:', parsedResponse);
+
+    return new Response(JSON.stringify(parsedResponse), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       status: 200,
     });
