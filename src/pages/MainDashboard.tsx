@@ -35,8 +35,8 @@ const mockCalls = [
     from_number: "+1 (555) 123-4567",
     call_length: 3.5,
     created_at: new Date().toISOString(),
-    transcript: "This is an example of how your call transcripts will appear.",
-    summary: "Example summary of an AI call interaction.",
+    transcript: "This is an example of how your call transcripts will appear. The AI assistant handled the call professionally and collected the necessary information.",
+    summary: "Customer inquired about availability for dinner reservation. AI collected party size and timing details.",
     reservation_success: true
   },
   {
@@ -44,9 +44,36 @@ const mockCalls = [
     from_number: "+1 (555) 987-6543",
     call_length: 2.8,
     created_at: new Date(Date.now() - 3600000).toISOString(), // 1 hour ago
-    transcript: "Another example of a call transcript with your AI assistant.",
-    summary: "Sample summary showing how calls will be documented.",
+    transcript: "Another example of a call transcript with your AI assistant. The conversation demonstrates how the AI handles complex scenarios.",
+    summary: "Customer asked about special dietary accommodations. AI provided information about menu options.",
+    reservation_success: true
+  },
+  {
+    id: "mock3",
+    from_number: "+1 (555) 234-5678",
+    call_length: 4.2,
+    created_at: new Date(Date.now() - 7200000).toISOString(), // 2 hours ago
+    transcript: "Example showing how the AI handles specific requests and questions about your business.",
+    summary: "Customer had questions about parking and accessibility. AI provided detailed information.",
     reservation_success: false
+  },
+  {
+    id: "mock4",
+    from_number: "+1 (555) 876-5432",
+    call_length: 2.5,
+    created_at: new Date(Date.now() - 10800000).toISOString(), // 3 hours ago
+    transcript: "This call shows how the AI handles scheduling and availability checks efficiently.",
+    summary: "Customer wanted to book a large party. AI collected details and confirmed availability.",
+    reservation_success: true
+  },
+  {
+    id: "mock5",
+    from_number: "+1 (555) 345-6789",
+    call_length: 3.1,
+    created_at: new Date(Date.now() - 14400000).toISOString(), // 4 hours ago
+    transcript: "Demonstration of how the AI handles modification requests for existing bookings.",
+    summary: "Customer needed to modify their reservation time. AI helped adjust the booking.",
+    reservation_success: true
   }
 ];
 
