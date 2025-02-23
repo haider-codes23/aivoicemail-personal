@@ -53,21 +53,27 @@ export default function AIConfig() {
           ) : (
             <div className="px-2">
               <Tabs defaultValue="normal" className="w-full">
-                <TabsList className="grid w-full grid-cols-3">
-                  <TabsTrigger value="normal">Normal Voicemail System</TabsTrigger>
-                  <TabsTrigger value="standard">Standard AI Agent</TabsTrigger>
-                  <TabsTrigger value="advanced">Advanced AI Agent</TabsTrigger>
+                <TabsList className="grid w-full grid-cols-1 md:grid-cols-3 gap-2 md:gap-0">
+                  <TabsTrigger value="normal" className="text-xs md:text-sm whitespace-normal md:whitespace-nowrap px-2 py-1.5 md:px-3">
+                    Normal Voicemail System
+                  </TabsTrigger>
+                  <TabsTrigger value="standard" className="text-xs md:text-sm whitespace-normal md:whitespace-nowrap px-2 py-1.5 md:px-3">
+                    Standard AI Agent
+                  </TabsTrigger>
+                  <TabsTrigger value="advanced" className="text-xs md:text-sm whitespace-normal md:whitespace-nowrap px-2 py-1.5 md:px-3">
+                    Advanced AI Agent
+                  </TabsTrigger>
                 </TabsList>
                 
                 <TabsContent value="normal">
                   <Card>
-                    <CardHeader>
-                      <CardTitle>Normal Voicemail System</CardTitle>
-                      <CardDescription>
+                    <CardHeader className="p-4 md:p-6">
+                      <CardTitle className="text-lg md:text-xl">Normal Voicemail System</CardTitle>
+                      <CardDescription className="text-xs md:text-sm">
                         Configure your standard voicemail settings
                       </CardDescription>
                     </CardHeader>
-                    <CardContent>
+                    <CardContent className="p-4 md:p-6 pt-0">
                       <AIStatus />
                     </CardContent>
                   </Card>
@@ -75,13 +81,13 @@ export default function AIConfig() {
 
                 <TabsContent value="standard">
                   <Card>
-                    <CardHeader>
-                      <CardTitle>Standard AI Agent</CardTitle>
-                      <CardDescription>
+                    <CardHeader className="p-4 md:p-6">
+                      <CardTitle className="text-lg md:text-xl">Standard AI Agent</CardTitle>
+                      <CardDescription className="text-xs md:text-sm">
                         Configure your standard AI agent settings
                       </CardDescription>
                     </CardHeader>
-                    <CardContent>
+                    <CardContent className="p-4 md:p-6 pt-0">
                       {/* Content for Standard AI Agent will be added later */}
                     </CardContent>
                   </Card>
@@ -89,13 +95,13 @@ export default function AIConfig() {
 
                 <TabsContent value="advanced">
                   <Card>
-                    <CardHeader>
-                      <CardTitle>Advanced AI Agent</CardTitle>
-                      <CardDescription>
+                    <CardHeader className="p-4 md:p-6">
+                      <CardTitle className="text-lg md:text-xl">Advanced AI Agent</CardTitle>
+                      <CardDescription className="text-xs md:text-sm">
                         Get expert help with advanced AI configuration
                       </CardDescription>
                     </CardHeader>
-                    <CardContent>
+                    <CardContent className="p-4 md:p-6 pt-0">
                       <Button
                         className="w-full text-xs md:text-sm"
                         onClick={() => window.open("https://cal.com/cheslin/15min", "_blank")}
