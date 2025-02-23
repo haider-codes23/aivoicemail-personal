@@ -5,7 +5,8 @@ import ContactForm from "@/components/ContactForm";
 import Integration from "@/components/Integration";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import { Hotel, Truck, Home, Car, Wrench, Building } from "lucide-react";
+import { Hotel, Truck, Home, Car, Wrench } from "lucide-react";
+import { Footer } from "@/components/ui/footer";
 
 const Index = () => {
   const playDemoAudio = (businessType: string) => {
@@ -142,6 +143,8 @@ const Index = () => {
           </div>
         </div>
       </section>
+
+      <Footer />
     </main>
   );
 };
