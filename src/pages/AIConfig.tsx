@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -25,7 +25,7 @@ export default function AIConfig() {
   const { user } = useAuth();
   const [selectedTab, setSelectedTab] = useState("standard");
   const [activeSystem, setActiveSystem] = useState<"standard" | "normal" | null>(null);
-  const { handleToggleAI, isLoading } = useAISettings();
+  const { handleToggleAI, isLoading, isPaused } = useAISettings();
   const [isUpdating, setIsUpdating] = useState(false);
 
   const { data: userSettings } = useQuery({
@@ -33,7 +33,7 @@ export default function AIConfig() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('user_settings')
-        .select('cheslin_phone_number')
+        .select('cheslin_phone_number, is_paused')
         .eq('user_id', user?.id)
         .single();
 
@@ -41,6 +41,15 @@ export default function AIConfig() {
       return data;
     }
   });
+
+  // Initialize the active system based on the is_paused state
+  useEffect(() => {
+    if (userSettings?.is_paused !== undefined) {
+      const initialSystem = userSettings.is_paused ? "normal" : "standard";
+      setActiveSystem(initialSystem);
+      setSelectedTab(initialSystem);
+    }
+  }, [userSettings?.is_paused]);
 
   const hasPhoneNumber = !!userSettings?.cheslin_phone_number;
   
