@@ -1,4 +1,3 @@
-
 import { useAuth } from "@/contexts/AuthContext";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -146,7 +145,7 @@ const mockCalls = [
   // More calls distributed throughout the month
   ...[...Array(15)].map((_, index) => ({
     id: `mock${13 + index}`,
-    from_number: `+1 (555) ${String(Math.floor(Math.random() * 900 + 100)}-${String(Math.floor(Math.random() * 9000 + 1000)}`,
+    from_number: `+1 (555) ${String(Math.floor(Math.random() * 900 + 100))}-${String(Math.floor(Math.random() * 9000 + 1000))}`,
     call_length: Math.random() * 3 + 2,
     created_at: new Date(Date.now() - (Math.random() * 2592000000)).toISOString(), // Random time within last 30 days
     transcript: "Standard reservation call handled by AI assistant.",
