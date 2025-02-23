@@ -1,4 +1,3 @@
-
 import { useAuth } from "@/contexts/AuthContext";
 import Sidebar from "@/components/dashboard/Sidebar";
 import { Button } from "@/components/ui/button";
@@ -29,10 +28,10 @@ export default function Account() {
   });
   
   return (
-    <div className="flex min-h-screen bg-slate-50">
+    <div className="flex min-h-screen bg-white">
       <Sidebar />
       
-      <main className="flex-1 md:ml-64 p-2 md:p-8 mt-14 md:mt-0">
+      <main className="flex-1 md:ml-64 p-2 md:p-8 mt-14 md:mt-0 bg-white">
         <div className="max-w-2xl mx-auto">
           <div className="mb-4 md:mb-8 px-2">
             <h1 className="text-lg md:text-2xl font-bold text-slate-900">Account Settings</h1>
