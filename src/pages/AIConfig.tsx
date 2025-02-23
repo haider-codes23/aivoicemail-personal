@@ -1,19 +1,16 @@
+
 import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import Sidebar from "@/components/dashboard/Sidebar";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AIStatus } from "@/components/ai-config/AIStatus";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { useAISettings } from "@/hooks/useAISettings";
-import { toast } from "sonner";
-import { Input } from "@/components/ui/input";
-import { CheckCircle2 } from "lucide-react";
 import {
   Select,
   SelectContent,
@@ -21,22 +18,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
+import { StandardAICard } from "@/components/ai-config/StandardAICard";
 
 export default function AIConfig() {
   const { user } = useAuth();
   const [selectedTab, setSelectedTab] = useState("standard");
   const [activeSystem, setActiveSystem] = useState<"standard" | "normal" | null>(null);
   const { handleToggleAI, isLoading, isPaused } = useAISettings();
-  const [isUpdating, setIsUpdating] = useState(false);
-  const [greeting, setGreeting] = useState("");
-  const [prompt, setPrompt] = useState("");
-  const [isUpdatingBasicCapabilities, setIsUpdatingBasicCapabilities] = useState(false);
 
   const { data: userSettings, refetch: refetchSettings } = useQuery({
     queryKey: ['userSettings'],
@@ -53,13 +41,6 @@ export default function AIConfig() {
   });
 
   useEffect(() => {
-    if (userSettings) {
-      setGreeting(userSettings.basic_capabilities_greeting || "");
-      setPrompt(userSettings.basic_capabilities_prompt || "");
-    }
-  }, [userSettings]);
-
-  useEffect(() => {
     if (userSettings?.is_paused !== undefined) {
       const initialSystem = userSettings.is_paused ? "normal" : "standard";
       setActiveSystem(initialSystem);
@@ -74,49 +55,14 @@ export default function AIConfig() {
   };
 
   const handleStandardActivation = async () => {
-    console.log('Standard AI activation clicked');
-    setIsUpdating(true);
-    try {
-      await handleToggleAI();
-      setActiveSystem("standard");
-      setSelectedTab("standard");
-      toast.success("Standard AI Agent enabled");
-    } catch (error) {
-      console.error('Error activating Standard AI:', error);
-      toast.error("Failed to activate Standard AI Agent");
-    } finally {
-      setIsUpdating(false);
-    }
+    await handleToggleAI();
+    setActiveSystem("standard");
+    setSelectedTab("standard");
   };
 
   const handleNormalActivation = () => {
     setActiveSystem("normal");
     setSelectedTab("normal");
-  };
-
-  const handleUpdateBasicCapabilities = async () => {
-    if (!user) return;
-    
-    setIsUpdatingBasicCapabilities(true);
-    try {
-      const { error } = await supabase
-        .from('user_settings')
-        .update({
-          basic_capabilities_greeting: greeting,
-          basic_capabilities_prompt: prompt
-        })
-        .eq('user_id', user.id);
-
-      if (error) throw error;
-      
-      toast.success("Basic capabilities updated successfully");
-      await refetchSettings();
-    } catch (error) {
-      console.error('Error updating basic capabilities:', error);
-      toast.error("Failed to update basic capabilities");
-    } finally {
-      setIsUpdatingBasicCapabilities(false);
-    }
   };
 
   return (
@@ -192,99 +138,13 @@ export default function AIConfig() {
               </div>
 
               <div className={`${selectedTab === "standard" ? "block" : "hidden"}`}>
-                <Card>
-                  <CardHeader className="p-4 md:p-6">
-                    <CardTitle className="text-lg md:text-xl">Standard AI Agent</CardTitle>
-                    <CardDescription className="text-xs md:text-sm">
-                      Configure your standard AI agent settings
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent className="p-4 md:p-6 pt-0 space-y-6">
-                    <div className="mb-6">
-                      <Accordion type="single" collapsible className="w-full">
-                        <AccordionItem value="basic">
-                          <AccordionTrigger className="hover:no-underline">
-                            <div className="flex items-center space-x-2">
-                              <CheckCircle2 className="h-5 w-5 text-primary" />
-                              <span>Basic Capabilities</span>
-                            </div>
-                          </AccordionTrigger>
-                          <AccordionContent>
-                            <Card className="mt-4">
-                              <CardContent className="p-4 space-y-4">
-                                <div className="space-y-2">
-                                  <label htmlFor="greeting" className="text-sm font-medium text-gray-700">
-                                    Greeting
-                                  </label>
-                                  <Input
-                                    id="greeting"
-                                    placeholder="Enter a custom greeting"
-                                    value={greeting}
-                                    onChange={(e) => setGreeting(e.target.value)}
-                                  />
-                                </div>
-                                <div className="space-y-2">
-                                  <label htmlFor="prompt" className="text-sm font-medium text-gray-700">
-                                    Simple Prompt
-                                  </label>
-                                  <Input
-                                    id="prompt"
-                                    placeholder="Enter a simple prompt"
-                                    value={prompt}
-                                    onChange={(e) => setPrompt(e.target.value)}
-                                  />
-                                </div>
-                                <Button
-                                  onClick={handleUpdateBasicCapabilities}
-                                  disabled={isUpdatingBasicCapabilities}
-                                  className="w-full"
-                                >
-                                  {isUpdatingBasicCapabilities ? "Updating..." : "Update details"}
-                                </Button>
-                              </CardContent>
-                            </Card>
-                          </AccordionContent>
-                        </AccordionItem>
-                        <AccordionItem value="bookings">
-                          <AccordionTrigger className="hover:no-underline">
-                            <div className="flex items-center space-x-2">
-                              <CheckCircle2 className="h-5 w-5 text-primary" />
-                              <span>Receive Bookings</span>
-                            </div>
-                          </AccordionTrigger>
-                          <AccordionContent>
-                            
-                          </AccordionContent>
-                        </AccordionItem>
-                        <AccordionItem value="support">
-                          <AccordionTrigger className="hover:no-underline">
-                            <div className="flex items-center space-x-2">
-                              <CheckCircle2 className="h-5 w-5 text-primary" />
-                              <span>Give Customer Support</span>
-                            </div>
-                          </AccordionTrigger>
-                          <AccordionContent>
-                            
-                          </AccordionContent>
-                        </AccordionItem>
-                      </Accordion>
-                    </div>
-                    <Button 
-                      onClick={handleStandardActivation}
-                      disabled={isUpdating}
-                      className={`w-full transition-all duration-200 ${
-                        activeSystem === "standard"
-                          ? "bg-primary text-white translate-x-2" 
-                          : "bg-secondary text-secondary-foreground"
-                      }`}
-                    >
-                      {activeSystem === "standard" ? "Standard AI Agent Active" : "Switch to Standard AI Agent"}
-                    </Button>
-                    {isUpdating && (
-                      <p className="text-sm text-slate-500 mt-2 pl-1">Updating status...</p>
-                    )}
-                  </CardContent>
-                </Card>
+                <StandardAICard
+                  isActive={activeSystem === "standard"}
+                  userSettings={userSettings}
+                  userId={user?.id || ""}
+                  onActivate={handleStandardActivation}
+                  onUpdateSettings={refetchSettings}
+                />
               </div>
 
               <div className={`${selectedTab === "advanced" ? "block" : "hidden"}`}>

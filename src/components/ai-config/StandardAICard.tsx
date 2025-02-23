@@ -1,0 +1,107 @@
+
+import { useState } from "react";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { CheckCircle2 } from "lucide-react";
+import { toast } from "sonner";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
+import { BasicCapabilitiesForm } from "./BasicCapabilitiesForm";
+
+interface StandardAICardProps {
+  isActive: boolean;
+  userSettings: any;
+  userId: string;
+  onActivate: () => Promise<void>;
+  onUpdateSettings: () => Promise<void>;
+}
+
+export function StandardAICard({ isActive, userSettings, userId, onActivate, onUpdateSettings }: StandardAICardProps) {
+  const [isUpdating, setIsUpdating] = useState(false);
+
+  const handleActivation = async () => {
+    setIsUpdating(true);
+    try {
+      await onActivate();
+      toast.success("Standard AI Agent enabled");
+    } catch (error) {
+      console.error('Error activating Standard AI:', error);
+      toast.error("Failed to activate Standard AI Agent");
+    } finally {
+      setIsUpdating(false);
+    }
+  };
+
+  return (
+    <Card>
+      <CardHeader className="p-4 md:p-6">
+        <CardTitle className="text-lg md:text-xl">Standard AI Agent</CardTitle>
+        <CardDescription className="text-xs md:text-sm">
+          Configure your standard AI agent settings
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="p-4 md:p-6 pt-0 space-y-6">
+        <div className="mb-6">
+          <Accordion type="single" collapsible className="w-full">
+            <AccordionItem value="basic">
+              <AccordionTrigger className="hover:no-underline">
+                <div className="flex items-center space-x-2">
+                  <CheckCircle2 className="h-5 w-5 text-primary" />
+                  <span>Basic Capabilities</span>
+                </div>
+              </AccordionTrigger>
+              <AccordionContent>
+                <BasicCapabilitiesForm
+                  greeting={userSettings?.basic_capabilities_greeting || ""}
+                  prompt={userSettings?.basic_capabilities_prompt || ""}
+                  userId={userId}
+                  onUpdate={onUpdateSettings}
+                />
+              </AccordionContent>
+            </AccordionItem>
+            <AccordionItem value="bookings">
+              <AccordionTrigger className="hover:no-underline">
+                <div className="flex items-center space-x-2">
+                  <CheckCircle2 className="h-5 w-5 text-primary" />
+                  <span>Receive Bookings</span>
+                </div>
+              </AccordionTrigger>
+              <AccordionContent>
+                
+              </AccordionContent>
+            </AccordionItem>
+            <AccordionItem value="support">
+              <AccordionTrigger className="hover:no-underline">
+                <div className="flex items-center space-x-2">
+                  <CheckCircle2 className="h-5 w-5 text-primary" />
+                  <span>Give Customer Support</span>
+                </div>
+              </AccordionTrigger>
+              <AccordionContent>
+                
+              </AccordionContent>
+            </AccordionItem>
+          </Accordion>
+        </div>
+        <Button 
+          onClick={handleActivation}
+          disabled={isUpdating}
+          className={`w-full transition-all duration-200 ${
+            isActive
+              ? "bg-primary text-white translate-x-2" 
+              : "bg-secondary text-secondary-foreground"
+          }`}
+        >
+          {isActive ? "Standard AI Agent Active" : "Switch to Standard AI Agent"}
+        </Button>
+        {isUpdating && (
+          <p className="text-sm text-slate-500 mt-2 pl-1">Updating status...</p>
+        )}
+      </CardContent>
+    </Card>
+  );
+}

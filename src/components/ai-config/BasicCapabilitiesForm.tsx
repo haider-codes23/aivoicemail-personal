@@ -1,0 +1,84 @@
+
+import { useState, useEffect } from "react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
+
+interface BasicCapabilitiesFormProps {
+  greeting: string;
+  prompt: string;
+  userId: string;
+  onUpdate: () => Promise<void>;
+}
+
+export function BasicCapabilitiesForm({ greeting: initialGreeting, prompt: initialPrompt, userId, onUpdate }: BasicCapabilitiesFormProps) {
+  const [greeting, setGreeting] = useState(initialGreeting);
+  const [prompt, setPrompt] = useState(initialPrompt);
+  const [isUpdating, setIsUpdating] = useState(false);
+
+  useEffect(() => {
+    setGreeting(initialGreeting);
+    setPrompt(initialPrompt);
+  }, [initialGreeting, initialPrompt]);
+
+  const handleUpdate = async () => {
+    setIsUpdating(true);
+    try {
+      const { error } = await supabase
+        .from('user_settings')
+        .update({
+          basic_capabilities_greeting: greeting,
+          basic_capabilities_prompt: prompt
+        })
+        .eq('user_id', userId);
+
+      if (error) throw error;
+      
+      toast.success("Basic capabilities updated successfully");
+      await onUpdate();
+    } catch (error) {
+      console.error('Error updating basic capabilities:', error);
+      toast.error("Failed to update basic capabilities");
+    } finally {
+      setIsUpdating(false);
+    }
+  };
+
+  return (
+    <Card className="mt-4">
+      <CardContent className="p-4 space-y-4">
+        <div className="space-y-2">
+          <label htmlFor="greeting" className="text-sm font-medium text-gray-700">
+            Greeting
+          </label>
+          <Input
+            id="greeting"
+            placeholder="Enter a custom greeting"
+            value={greeting}
+            onChange={(e) => setGreeting(e.target.value)}
+          />
+        </div>
+        <div className="space-y-2">
+          <label htmlFor="prompt" className="text-sm font-medium text-gray-700">
+            Simple Prompt
+          </label>
+          <Input
+            id="prompt"
+            placeholder="Enter a simple prompt"
+            value={prompt}
+            onChange={(e) => setPrompt(e.target.value)}
+          />
+        </div>
+        <Button
+          onClick={handleUpdate}
+          disabled={isUpdating}
+          className="w-full"
+        >
+          {isUpdating ? "Updating..." : "Update details"}
+        </Button>
+      </CardContent>
+    </Card>
+  );
+}
