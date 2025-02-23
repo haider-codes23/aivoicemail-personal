@@ -63,14 +63,14 @@ export function Footer() {
             <h3 className="text-lg font-semibold text-white">Legal</h3>
             <ul className="space-y-2">
               <li>
-                <Link to="/privacy" className="hover:text-white transition-colors">
+                <a 
+                  href="https://docs.google.com/document/d/12XlGM9ng9kBxBNdKgcej1SRTYCIq9eg-78fADukQ4Cg/edit?usp=sharing" 
+                  target="_blank" 
+                  rel="noopener noreferrer" 
+                  className="hover:text-white transition-colors"
+                >
                   Privacy Policy
-                </Link>
-              </li>
-              <li>
-                <Link to="/terms" className="hover:text-white transition-colors">
-                  Terms of Service
-                </Link>
+                </a>
               </li>
             </ul>
           </div>
