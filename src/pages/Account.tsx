@@ -25,10 +25,16 @@ export default function Account() {
         .eq('user_id', user?.id)
         .single();
 
-      if (error) throw error;
+      if (error) {
+        console.error('Error fetching user settings:', error);
+        return null;
+      }
       return data;
-    }
+    },
+    enabled: !!user?.id // Only run query if we have a user ID
   });
+
+  console.log('Current user settings:', userSettings); // Added for debugging
 
   const handleBookCall = async () => {
     if (!userSettings?.cheslin_phone_number) {
@@ -154,7 +160,7 @@ export default function Account() {
                         className="text-xs md:text-sm h-8 md:h-10"
                       />
                     </div>
-                    {!userSettings.pathway_id && (
+                    {userSettings.cheslin_phone_number && !userSettings.pathway_id && (
                       <Button
                         onClick={handleBookCall}
                         disabled={isUpdating}
