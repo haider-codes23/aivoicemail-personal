@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -123,7 +122,7 @@ export default function AIConfig() {
                         className="w-full text-xs md:text-sm"
                         onClick={() => window.open("https://cal.com/cheslin/15min", "_blank")}
                       >
-                        Book a Guided Reconfiguration
+                        Book a Guided Configuration
                       </Button>
                     </CardContent>
                   </Card>
