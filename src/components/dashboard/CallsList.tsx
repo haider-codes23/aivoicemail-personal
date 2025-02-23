@@ -19,12 +19,20 @@ interface CallRowProps {
   call: Call;
 }
 
-function formatDuration(seconds: number): string {
-  if (!seconds) return '0s';
-  const minutes = Math.floor(seconds / 60);
-  const remainingSeconds = Math.round(seconds % 60);
-  if (minutes === 0) return `${remainingSeconds}s`;
-  return `${minutes}m ${remainingSeconds}s`;
+function formatDuration(minutes: number): string {
+  if (!minutes) return '0m';
+  
+  // Convert to whole minutes and remaining seconds
+  const wholeMinutes = Math.floor(minutes);
+  const remainingSeconds = Math.round((minutes - wholeMinutes) * 60);
+  
+  if (wholeMinutes === 0) {
+    return `${remainingSeconds}s`;
+  } else if (remainingSeconds === 0) {
+    return `${wholeMinutes}m`;
+  } else {
+    return `${wholeMinutes}m ${remainingSeconds}s`;
+  }
 }
 
 function CallRow({ call }: CallRowProps) {
