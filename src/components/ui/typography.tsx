@@ -12,14 +12,41 @@ export function Typography({
   className,
   ...props
 }: TypographyProps) {
-  const Component = as || variant;
+  // Map variants to HTML elements if no 'as' prop is provided
+  const getElement = () => {
+    if (as) return as;
+    
+    switch (variant) {
+      case "h1":
+        return "h1";
+      case "h2":
+        return "h2";
+      case "h3":
+        return "h3";
+      case "h4":
+        return "h4";
+      case "blockquote":
+        return "blockquote";
+      case "list":
+        return "ul";
+      case "inline":
+      case "lead":
+      case "large":
+      case "small":
+      case "muted":
+      case "p":
+      default:
+        return "p";
+    }
+  };
 
-  return (
-    <Component
-      className={cn(
-        // Base styles
+  const element = getElement();
+
+  return React.createElement(
+    element,
+    {
+      className: cn(
         "text-foreground",
-        // Variant styles
         {
           "scroll-m-20 text-4xl font-extrabold tracking-tight lg:text-5xl": variant === "h1",
           "scroll-m-20 border-b pb-2 text-3xl font-semibold tracking-tight first:mt-0": variant === "h2",
@@ -32,11 +59,11 @@ export function Typography({
           "text-xl text-muted-foreground": variant === "lead",
           "text-lg font-semibold": variant === "large",
           "text-sm font-medium leading-none": variant === "small",
-          "text-sm text-muted-foreground": variant === "muted",
+          "text-sm text-muted-foreground": variant === "muted"
         },
         className
-      )}
-      {...props}
-    />
-  )
+      ),
+      ...props
+    }
+  );
 }
