@@ -1,13 +1,6 @@
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Plus, X } from "lucide-react";
 
 interface CustomVariable {
@@ -47,71 +40,68 @@ export function GreetingVariables({
   };
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Greeting & Variables</CardTitle>
-        <CardDescription>Customize the AI's greeting and variables</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
+    <div className="space-y-4">
+      <div className="space-y-2">
+        <label className="text-sm font-medium">Opening Greeting</label>
+        <Input
+          value={greeting}
+          onChange={(e) => setGreeting(e.target.value)}
+          placeholder="Enter greeting message"
+          className="text-sm"
+        />
+        <p className="text-xs text-slate-500">Use %VARIABLE_NAME% to include variables</p>
+      </div>
+
+      <div className="space-y-2">
+        <label className="text-sm font-medium">Company Name</label>
+        <Input
+          value={companyName}
+          onChange={(e) => setCompanyName(e.target.value)}
+          placeholder="Enter company name"
+          className="text-sm"
+        />
+      </div>
+
+      <div className="space-y-3">
+        <div className="flex items-center justify-between">
+          <label className="text-sm font-medium">Custom Variables</label>
+          <Button variant="outline" size="sm" onClick={handleAddVariable} className="text-xs">
+            <Plus className="h-4 w-4 mr-1" />
+            Add Variable
+          </Button>
+        </div>
+        
         <div className="space-y-2">
-          <label className="text-sm font-medium">Opening Greeting</label>
-          <Input
-            value={greeting}
-            onChange={(e) => setGreeting(e.target.value)}
-            placeholder="Enter greeting message"
-          />
-          <p className="text-sm text-slate-500">Use %VARIABLE_NAME% to include variables</p>
+          {customVariables.map((variable, index) => (
+            <div key={index} className="flex gap-2">
+              <Input
+                value={variable.key}
+                onChange={(e) => handleVariableChange(index, "key", e.target.value)}
+                placeholder="Variable name"
+                className="flex-1 text-sm"
+              />
+              <Input
+                value={variable.value}
+                onChange={(e) => handleVariableChange(index, "value", e.target.value)}
+                placeholder="Value"
+                className="flex-1 text-sm"
+              />
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => handleRemoveVariable(index)}
+                className="shrink-0"
+              >
+                <X className="h-4 w-4" />
+              </Button>
+            </div>
+          ))}
         </div>
+      </div>
 
-        <div className="space-y-2">
-          <label className="text-sm font-medium">Company Name</label>
-          <Input
-            value={companyName}
-            onChange={(e) => setCompanyName(e.target.value)}
-            placeholder="Enter company name"
-          />
-        </div>
-
-        <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <label className="text-sm font-medium">Custom Variables</label>
-            <Button variant="outline" size="sm" onClick={handleAddVariable}>
-              <Plus className="h-4 w-4 mr-2" />
-              Add Variable
-            </Button>
-          </div>
-          
-          <div className="space-y-3">
-            {customVariables.map((variable, index) => (
-              <div key={index} className="flex gap-2">
-                <Input
-                  value={variable.key}
-                  onChange={(e) => handleVariableChange(index, "key", e.target.value)}
-                  placeholder="Variable name"
-                  className="flex-1"
-                />
-                <Input
-                  value={variable.value}
-                  onChange={(e) => handleVariableChange(index, "value", e.target.value)}
-                  placeholder="Value"
-                  className="flex-1"
-                />
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => handleRemoveVariable(index)}
-                >
-                  <X className="h-4 w-4" />
-                </Button>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <Button type="submit" className="w-full">
-          Save Changes
-        </Button>
-      </CardContent>
-    </Card>
+      <Button type="submit" className="w-full text-sm">
+        Save Changes
+      </Button>
+    </div>
   );
 }
