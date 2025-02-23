@@ -1,154 +1,22 @@
 
 import { useAuth } from "@/contexts/AuthContext";
-import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
 import { useState } from "react";
 import { RevenueCard } from "@/components/dashboard/RevenueCard";
 import { CallsChart } from "@/components/dashboard/CallsChart";
 import { CallsList } from "@/components/dashboard/CallsList";
-import { format, startOfDay, startOfMonth, startOfYear, isToday, isThisMonth, isThisYear, parse } from "date-fns";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Link } from "react-router-dom";
-
-interface DatabaseCall {
-  id: string;
-  call_id: string;
-  from_number: string;
-  call_length: number;
-  created_at: string;
-  transcript: string;
-  summary: string;
-  reservation_success: boolean;
-  cheslin_phone_number: string;
-  user_id: string | null;
-  variables: Record<string, any> | null;
-  metadata: Record<string, any> | null;
-  updated_at: string;
-}
-
-interface MockCall {
-  id: string;
-  from_number: string;
-  call_length: number;
-  created_at: string;
-  transcript: string;
-  summary: string;
-  reservation_success: boolean;
-}
-
-type TimeRange = 'day' | 'month' | 'year';
+import { useCallsData } from "@/hooks/useCallsData";
+import { getFilteredAndGroupedCalls } from "@/utils/chartDataUtils";
+import { TimeRange } from "@/types/calls";
 
 export default function MainDashboard() {
   const { user } = useAuth();
   const [bookingValue, setBookingValue] = useState(50);
   const [timeRange, setTimeRange] = useState<TimeRange>('month');
+  const { displayCalls, totalBookings, hasPhoneNumber } = useCallsData();
 
-  const { data: userSettings } = useQuery({
-    queryKey: ['userSettings'],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from('user_settings')
-        .select('cheslin_phone_number')
-        .eq('user_id', user?.id)
-        .single();
-
-      if (error) throw error;
-      return data;
-    }
-  });
-
-  const { data: calls } = useQuery({
-    queryKey: ['calls'],
-    queryFn: async () => {
-      const { data: callsData, error } = await supabase
-        .from('calls')
-        .select('*')
-        .order('created_at', { ascending: false });
-
-      if (error) throw error;
-      return (callsData as DatabaseCall[]).map(call => ({
-        id: call.id,
-        from_number: call.from_number,
-        call_length: call.call_length,
-        created_at: call.created_at,
-        transcript: call.transcript || '',
-        summary: call.summary || '',
-        reservation_success: call.reservation_success
-      }));
-    },
-    enabled: !!userSettings?.cheslin_phone_number
-  });
-
-  const { data: mockCalls } = useQuery({
-    queryKey: ['mockCalls'],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from('mock_calls')
-        .select('*')
-        .order('created_at', { ascending: false });
-
-      if (error) throw error;
-      return data as MockCall[];
-    },
-    enabled: !userSettings?.cheslin_phone_number
-  });
-
-  // Use real calls if phone number is set, otherwise use mock calls
-  const displayCalls = userSettings?.cheslin_phone_number ? (calls || []) : (mockCalls || []);
-  const totalBookings = displayCalls.filter(call => call.reservation_success).length || 0;
-
-  const getFilteredAndGroupedCalls = () => {
-    if (!displayCalls.length) return [];
-
-    const now = new Date();
-    let startDate;
-    let formatString;
-    let filterFn;
-    let parseFormat;
-
-    switch (timeRange) {
-      case 'day':
-        startDate = startOfDay(now);
-        formatString = 'HH:00';
-        parseFormat = 'HH:00';
-        filterFn = (date: Date) => isToday(date);
-        break;
-      case 'month':
-        startDate = startOfMonth(now);
-        formatString = 'dd MMM';
-        parseFormat = 'dd MMM';
-        filterFn = (date: Date) => isThisMonth(date);
-        break;
-      case 'year':
-        startDate = startOfYear(now);
-        formatString = 'MMM';
-        parseFormat = 'MMM';
-        filterFn = (date: Date) => isThisYear(date);
-        break;
-    }
-
-    const groupedCalls = displayCalls
-      .filter(call => {
-        const callDate = new Date(call.created_at);
-        return filterFn(callDate);
-      })
-      .reduce((acc: Record<string, number>, call) => {
-        const label = format(new Date(call.created_at), formatString);
-        acc[label] = (acc[label] || 0) + 1;
-        return acc;
-      }, {});
-
-    return Object.entries(groupedCalls)
-      .map(([label, calls]) => ({
-        label,
-        calls,
-        date: parse(label, parseFormat, new Date())
-      }))
-      .sort((a, b) => a.date.getTime() - b.date.getTime())
-      .map(({ label, calls }) => ({ label, calls }));
-  };
-
-  const chartData = getFilteredAndGroupedCalls();
+  const chartData = getFilteredAndGroupedCalls(displayCalls, timeRange);
 
   return (
     <div className="p-4 md:p-8">
@@ -158,7 +26,7 @@ export default function MainDashboard() {
           <p className="text-slate-600">Welcome back, {user?.email}</p>
         </div>
 
-        {!userSettings?.cheslin_phone_number && (
+        {!hasPhoneNumber && (
           <Alert className="mb-6 bg-violet-50 border-violet-200">
             <AlertDescription className="text-violet-800">
               This is example data. To start receiving real calls,{" "}
