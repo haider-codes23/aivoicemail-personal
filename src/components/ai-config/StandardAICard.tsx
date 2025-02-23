@@ -12,12 +12,16 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { BasicCapabilitiesForm } from "./BasicCapabilitiesForm";
+import { BookingSettingsForm } from "./BookingSettingsForm";
 
 interface UserSettings {
   cheslin_phone_number: string;
   is_paused: boolean;
   basic_capabilities_greeting: string;
   basic_capabilities_prompt: string;
+  booking_service_description: string;
+  booking_required_info: string;
+  booking_opening_hours: string;
 }
 
 interface StandardAICardProps {
@@ -79,7 +83,13 @@ export function StandardAICard({ isActive, userSettings, userId, onActivate, onU
                 </div>
               </AccordionTrigger>
               <AccordionContent>
-                
+                <BookingSettingsForm
+                  serviceDescription={userSettings?.booking_service_description || ""}
+                  requiredInfo={userSettings?.booking_required_info || ""}
+                  openingHours={userSettings?.booking_opening_hours || ""}
+                  userId={userId}
+                  onUpdate={onUpdateSettings}
+                />
               </AccordionContent>
             </AccordionItem>
             <AccordionItem value="support">

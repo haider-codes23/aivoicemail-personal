@@ -32,7 +32,15 @@ export default function AIConfig() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('user_settings')
-        .select('cheslin_phone_number, is_paused, basic_capabilities_greeting, basic_capabilities_prompt')
+        .select(`
+          cheslin_phone_number,
+          is_paused,
+          basic_capabilities_greeting,
+          basic_capabilities_prompt,
+          booking_service_description,
+          booking_required_info,
+          booking_opening_hours
+        `)
         .eq('user_id', user?.id)
         .single();
 
