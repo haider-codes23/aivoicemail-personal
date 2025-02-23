@@ -179,6 +179,7 @@ export default function Account() {
                         className="text-xs md:text-sm h-8 md:h-10"
                       />
                     </div>
+                    {/* Only show Complete Setup button if there's no pathway_id */}
                     {!userSettings.pathway_id && (
                       <Button
                         onClick={handleBookCall}
