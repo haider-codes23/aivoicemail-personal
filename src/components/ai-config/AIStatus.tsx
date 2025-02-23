@@ -1,15 +1,23 @@
-import { Switch } from "@/components/ui/switch";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { useAISettings } from "@/hooks/useAISettings";
 import { useState } from "react";
-export function AIStatus() {
+
+interface AIStatusProps {
+  isActive: boolean;
+  onActivate: () => void;
+}
+
+export function AIStatus({ isActive, onActivate }: AIStatusProps) {
   const {
     isPaused,
     handleToggleAI,
     isLoading
   } = useAISettings();
   const [isUpdating, setIsUpdating] = useState(false);
-  const handleToggle = async () => {
+
+  const handleClick = async () => {
     console.log('Toggle clicked, current state:', {
       isPaused,
       isUpdating
@@ -17,10 +25,12 @@ export function AIStatus() {
     setIsUpdating(true);
     try {
       await handleToggleAI();
+      onActivate(); // Notify parent component
     } finally {
       setIsUpdating(false);
     }
   };
+
   if (isLoading) {
     return <Card className="mb-6">
         <CardContent className="p-6">
@@ -28,24 +38,23 @@ export function AIStatus() {
         </CardContent>
       </Card>;
   }
-  return <Card className="mb-6">
-      <CardHeader>
-        <CardTitle>Return to a Normal Voicemail System?</CardTitle>
-        <CardDescription>When AI is disabled, you will return to a normal message bank.
-Message bank messages will be available in the dashboard.</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <div className="flex items-center space-x-4">
-          <Switch checked={!isPaused} onCheckedChange={handleToggle} disabled={isUpdating} id="ai-toggle" />
-          <div>
-            <p className="font-medium">
-              {isPaused ? 'AI Assistant Paused' : 'AI Assistant Active'}
-            </p>
-            <p className="text-sm text-slate-500">
-              {isUpdating ? 'Updating status...' : isPaused ? 'Using normal message bank system' : 'AI is handling all calls that go to voicemail'}
-            </p>
-          </div>
-        </div>
-      </CardContent>
-    </Card>;
+
+  return (
+    <div className="space-y-4">
+      <Button 
+        onClick={handleClick}
+        disabled={isUpdating}
+        className={`w-full transition-all duration-200 ${
+          isActive 
+            ? "bg-primary text-white translate-x-2" 
+            : "bg-secondary text-secondary-foreground"
+        }`}
+      >
+        {isActive ? "Voicemail System Active" : "Switch to Voicemail System"}
+      </Button>
+      <p className="text-sm text-slate-500 pl-1">
+        {isUpdating ? 'Updating status...' : isActive ? 'Using normal message bank system' : 'AI is handling all calls that go to voicemail'}
+      </p>
+    </div>
+  );
 }

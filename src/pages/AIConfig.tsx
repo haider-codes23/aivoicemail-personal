@@ -21,8 +21,8 @@ import {
 
 export default function AIConfig() {
   const { user } = useAuth();
-  const [selectedTab, setSelectedTab] = useState("standard"); // Changed default to "standard"
-  const [isStandardActive, setIsStandardActive] = useState(false);
+  const [selectedTab, setSelectedTab] = useState("standard");
+  const [activeSystem, setActiveSystem] = useState<"standard" | "normal" | null>(null);
 
   const { data: userSettings } = useQuery({
     queryKey: ['userSettings'],
@@ -45,7 +45,13 @@ export default function AIConfig() {
   };
 
   const handleStandardActivation = () => {
-    setIsStandardActive(!isStandardActive);
+    setActiveSystem("standard");
+    setSelectedTab("standard");
+  };
+
+  const handleNormalActivation = () => {
+    setActiveSystem("normal");
+    setSelectedTab("normal");
   };
 
   return (
@@ -87,12 +93,15 @@ export default function AIConfig() {
               {/* Desktop Tabs */}
               <Tabs value={selectedTab} onValueChange={handleTabChange} className="w-full hidden md:block">
                 <TabsList className="grid w-full grid-cols-3 gap-0 mb-4">
-                  <TabsTrigger value="normal" className="text-sm whitespace-nowrap px-3">
+                  <TabsTrigger 
+                    value="normal" 
+                    className={`text-sm whitespace-nowrap px-3 ${activeSystem === "normal" ? "!bg-primary !text-white" : ""}`}
+                  >
                     Normal Voicemail System
                   </TabsTrigger>
                   <TabsTrigger 
                     value="standard" 
-                    className={`text-sm whitespace-nowrap px-3 ${isStandardActive ? "!bg-primary !text-white" : ""}`}
+                    className={`text-sm whitespace-nowrap px-3 ${activeSystem === "standard" ? "!bg-primary !text-white" : ""}`}
                   >
                     Standard AI Agent
                   </TabsTrigger>
@@ -112,7 +121,10 @@ export default function AIConfig() {
                     </CardDescription>
                   </CardHeader>
                   <CardContent className="p-4 md:p-6 pt-0">
-                    <AIStatus />
+                    <AIStatus 
+                      isActive={activeSystem === "normal"}
+                      onActivate={handleNormalActivation}
+                    />
                   </CardContent>
                 </Card>
               </div>
@@ -129,12 +141,12 @@ export default function AIConfig() {
                     <Button 
                       onClick={handleStandardActivation}
                       className={`w-full transition-all duration-200 ${
-                        isStandardActive 
+                        activeSystem === "standard"
                           ? "bg-primary text-white translate-x-2" 
                           : "bg-secondary text-secondary-foreground"
                       }`}
                     >
-                      {isStandardActive ? "Standard AI Agent Active" : "Switch to Standard AI Agent"}
+                      {activeSystem === "standard" ? "Standard AI Agent Active" : "Switch to Standard AI Agent"}
                     </Button>
                   </CardContent>
                 </Card>
