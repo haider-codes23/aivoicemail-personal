@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -13,6 +12,7 @@ import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { useAISettings } from "@/hooks/useAISettings";
 import { toast } from "sonner";
+import { Input } from "@/components/ui/input";
 import { CheckCircle2 } from "lucide-react";
 import {
   Select,
@@ -34,13 +34,16 @@ export default function AIConfig() {
   const [activeSystem, setActiveSystem] = useState<"standard" | "normal" | null>(null);
   const { handleToggleAI, isLoading, isPaused } = useAISettings();
   const [isUpdating, setIsUpdating] = useState(false);
+  const [greeting, setGreeting] = useState("");
+  const [prompt, setPrompt] = useState("");
+  const [isUpdatingBasicCapabilities, setIsUpdatingBasicCapabilities] = useState(false);
 
-  const { data: userSettings } = useQuery({
+  const { data: userSettings, refetch: refetchSettings } = useQuery({
     queryKey: ['userSettings'],
     queryFn: async () => {
       const { data, error } = await supabase
         .from('user_settings')
-        .select('cheslin_phone_number, is_paused')
+        .select('cheslin_phone_number, is_paused, basic_capabilities_greeting, basic_capabilities_prompt')
         .eq('user_id', user?.id)
         .single();
 
@@ -49,7 +52,13 @@ export default function AIConfig() {
     }
   });
 
-  // Initialize the active system based on the is_paused state
+  useEffect(() => {
+    if (userSettings) {
+      setGreeting(userSettings.basic_capabilities_greeting || "");
+      setPrompt(userSettings.basic_capabilities_prompt || "");
+    }
+  }, [userSettings]);
+
   useEffect(() => {
     if (userSettings?.is_paused !== undefined) {
       const initialSystem = userSettings.is_paused ? "normal" : "standard";
@@ -85,6 +94,31 @@ export default function AIConfig() {
     setSelectedTab("normal");
   };
 
+  const handleUpdateBasicCapabilities = async () => {
+    if (!user) return;
+    
+    setIsUpdatingBasicCapabilities(true);
+    try {
+      const { error } = await supabase
+        .from('user_settings')
+        .update({
+          basic_capabilities_greeting: greeting,
+          basic_capabilities_prompt: prompt
+        })
+        .eq('user_id', user.id);
+
+      if (error) throw error;
+      
+      toast.success("Basic capabilities updated successfully");
+      await refetchSettings();
+    } catch (error) {
+      console.error('Error updating basic capabilities:', error);
+      toast.error("Failed to update basic capabilities");
+    } finally {
+      setIsUpdatingBasicCapabilities(false);
+    }
+  };
+
   return (
     <div className="flex flex-col md:flex-row min-h-screen bg-white">
       <Sidebar />
@@ -107,7 +141,6 @@ export default function AIConfig() {
             </Alert>
           ) : (
             <div className="px-2">
-              {/* Mobile Select Dropdown */}
               <div className="md:hidden mb-4">
                 <Select value={selectedTab} onValueChange={handleTabChange}>
                   <SelectTrigger className="w-full">
@@ -121,7 +154,6 @@ export default function AIConfig() {
                 </Select>
               </div>
 
-              {/* Desktop Tabs */}
               <Tabs value={selectedTab} onValueChange={handleTabChange} className="w-full hidden md:block">
                 <TabsList className="grid w-full grid-cols-3 gap-0 mb-4">
                   <TabsTrigger 
@@ -142,7 +174,6 @@ export default function AIConfig() {
                 </TabsList>
               </Tabs>
 
-              {/* Content for both mobile and desktop */}
               <div className={`${selectedTab === "normal" ? "block" : "hidden"}`}>
                 <Card>
                   <CardHeader className="p-4 md:p-6">
@@ -179,7 +210,39 @@ export default function AIConfig() {
                             </div>
                           </AccordionTrigger>
                           <AccordionContent>
-                            
+                            <Card className="mt-4">
+                              <CardContent className="p-4 space-y-4">
+                                <div className="space-y-2">
+                                  <label htmlFor="greeting" className="text-sm font-medium text-gray-700">
+                                    Greeting
+                                  </label>
+                                  <Input
+                                    id="greeting"
+                                    placeholder="Enter a custom greeting"
+                                    value={greeting}
+                                    onChange={(e) => setGreeting(e.target.value)}
+                                  />
+                                </div>
+                                <div className="space-y-2">
+                                  <label htmlFor="prompt" className="text-sm font-medium text-gray-700">
+                                    Simple Prompt
+                                  </label>
+                                  <Input
+                                    id="prompt"
+                                    placeholder="Enter a simple prompt"
+                                    value={prompt}
+                                    onChange={(e) => setPrompt(e.target.value)}
+                                  />
+                                </div>
+                                <Button
+                                  onClick={handleUpdateBasicCapabilities}
+                                  disabled={isUpdatingBasicCapabilities}
+                                  className="w-full"
+                                >
+                                  {isUpdatingBasicCapabilities ? "Updating..." : "Update details"}
+                                </Button>
+                              </CardContent>
+                            </Card>
                           </AccordionContent>
                         </AccordionItem>
                         <AccordionItem value="bookings">
