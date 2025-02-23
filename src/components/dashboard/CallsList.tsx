@@ -22,7 +22,6 @@ interface CallRowProps {
 function formatDuration(minutes: number): string {
   if (!minutes) return '0m';
   
-  // Convert to whole minutes and remaining seconds
   const wholeMinutes = Math.floor(minutes);
   const remainingSeconds = Math.round((minutes - wholeMinutes) * 60);
   
@@ -41,37 +40,40 @@ function CallRow({ call }: CallRowProps) {
   return (
     <Collapsible open={isOpen} onOpenChange={setIsOpen}>
       <CollapsibleTrigger className="w-full">
-        <div className="border rounded-lg p-4 hover:bg-slate-50">
+        <div className="border rounded-lg p-2 md:p-4 hover:bg-slate-50">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-4">
-              <Phone className="h-5 w-5 text-slate-600" />
+            <div className="flex items-center gap-2 md:gap-4">
+              <Phone className="h-4 w-4 md:h-5 md:w-5 text-slate-600" />
               <div className="text-left">
-                <div className="font-medium">{call.from_number}</div>
-                <div className="text-sm text-slate-500">
+                <div className="text-xs md:text-base font-medium">{call.from_number}</div>
+                <div className="text-[10px] md:text-sm text-slate-500">
                   Duration: {formatDuration(call.call_length)}
                 </div>
               </div>
             </div>
-            <div className="flex items-center gap-4">
-              <span className={cn("px-2 py-1 rounded-full text-sm", 
+            <div className="flex items-center gap-2 md:gap-4">
+              <span className={cn("px-1.5 md:px-2 py-0.5 md:py-1 rounded-full text-[10px] md:text-sm", 
                 call.reservation_success ? "bg-green-100 text-green-800" : "bg-slate-100 text-slate-800")}>
                 {call.reservation_success ? 'Booking' : 'No Booking'}
               </span>
-              {isOpen ? <ChevronUp className="h-5 w-5" /> : <ChevronDown className="h-5 w-5" />}
+              {isOpen ? 
+                <ChevronUp className="h-4 w-4 md:h-5 md:w-5" /> : 
+                <ChevronDown className="h-4 w-4 md:h-5 md:w-5" />
+              }
             </div>
           </div>
         </div>
       </CollapsibleTrigger>
       <CollapsibleContent>
-        <div className="p-4 border-x border-b rounded-b-lg bg-slate-50">
-          <div className="space-y-4">
+        <div className="p-2 md:p-4 border-x border-b rounded-b-lg bg-slate-50">
+          <div className="space-y-3 md:space-y-4">
             <div>
-              <h4 className="font-medium mb-2">Call Summary</h4>
-              <p className="text-sm text-slate-600">{call.summary}</p>
+              <h4 className="text-xs md:text-base font-medium mb-1 md:mb-2">Call Summary</h4>
+              <p className="text-[10px] md:text-sm text-slate-600">{call.summary}</p>
             </div>
             <div>
-              <h4 className="font-medium mb-2">Call Transcript</h4>
-              <p className="text-sm text-slate-600">{call.transcript}</p>
+              <h4 className="text-xs md:text-base font-medium mb-1 md:mb-2">Call Transcript</h4>
+              <p className="text-[10px] md:text-sm text-slate-600">{call.transcript}</p>
             </div>
           </div>
         </div>
@@ -87,14 +89,14 @@ interface CallsListProps {
 export function CallsList({ calls }: CallsListProps) {
   return (
     <Card>
-      <CardHeader>
-        <CardTitle>Recent Calls</CardTitle>
-        <CardDescription>
+      <CardHeader className="p-3 md:p-6">
+        <CardTitle className="text-base md:text-xl">Recent Calls</CardTitle>
+        <CardDescription className="text-xs md:text-sm">
           Your latest AI phone call interactions
         </CardDescription>
       </CardHeader>
-      <CardContent>
-        <div className="space-y-4">
+      <CardContent className="p-3 md:p-6">
+        <div className="space-y-2 md:space-y-4">
           {calls?.map(call => <CallRow key={call.id} call={call} />)}
         </div>
       </CardContent>
