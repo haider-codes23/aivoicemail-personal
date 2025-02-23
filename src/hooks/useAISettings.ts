@@ -71,10 +71,16 @@ export function useAISettings() {
     console.log('Starting toggle operation. Current state:', { isPaused, userSettings });
 
     try {
-      // If currently paused and turning ON, we'll send the user's saved pathway_id
-      // If currently NOT paused and turning OFF, we'll send the DEFAULT_PATHWAY_ID
-      const pathwayId = isPaused ? userSettings.pathway_id : DEFAULT_PATHWAY_ID;
+      // If turning ON (currently paused), use the user's pathway_id
+      // If turning OFF (currently active), use the DEFAULT_PATHWAY_ID
+      const newPathwayId = isPaused ? (userSettings.pathway_id || DEFAULT_PATHWAY_ID) : DEFAULT_PATHWAY_ID;
       
+      console.log('Using pathway ID:', {
+        isPaused,
+        newPathwayId,
+        userPathwayId: userSettings.pathway_id
+      });
+
       // First update the is_paused state in the database
       const { error: updateError } = await supabase
         .from('user_settings')
@@ -94,7 +100,7 @@ export function useAISettings() {
       const { error } = await supabase.functions.invoke('bland-ai-toggle', {
         body: {
           phoneNumber: phoneNumber,
-          pathwayId: pathwayId
+          pathwayId: newPathwayId
         }
       });
 
