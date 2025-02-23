@@ -31,10 +31,10 @@ export default function Account() {
       }
       return data;
     },
-    enabled: !!user?.id // Only run query if we have a user ID
+    enabled: !!user?.id
   });
 
-  console.log('Current user settings:', userSettings); // Added for debugging
+  console.log('Current user settings:', userSettings);
 
   const handleBookCall = async () => {
     if (!userSettings?.cheslin_phone_number) {
@@ -44,7 +44,6 @@ export default function Account() {
 
     setIsUpdating(true);
     try {
-      // Create pathway for the phone number
       const { error } = await supabase.functions.invoke('create-pathway', {
         body: {
           phone_number: userSettings.cheslin_phone_number,
@@ -148,41 +147,47 @@ export default function Account() {
                 <CardTitle className="text-base md:text-xl">Cheslin Voicemail Number</CardTitle>
               </CardHeader>
               <CardContent className="p-3 md:p-6">
-                {userSettings?.cheslin_phone_number ? (
+                {userSettings ? (
                   <div className="space-y-4">
-                    <div className="space-y-2">
-                      <label className="text-xs md:text-sm font-medium">
-                        Your Cheslin Number
-                      </label>
-                      <Input
-                        value={userSettings.cheslin_phone_number}
-                        disabled
-                        className="text-xs md:text-sm h-8 md:h-10"
-                      />
-                    </div>
-                    {userSettings.cheslin_phone_number && !userSettings.pathway_id && (
-                      <Button
-                        onClick={handleBookCall}
-                        disabled={isUpdating}
-                        className="w-full md:w-auto text-xs md:text-sm h-8 md:h-10"
-                      >
-                        {isUpdating ? "Setting up..." : "Complete Setup"}
-                      </Button>
+                    {userSettings.cheslin_phone_number ? (
+                      <>
+                        <div className="space-y-2">
+                          <label className="text-xs md:text-sm font-medium">
+                            Your Cheslin Number
+                          </label>
+                          <Input
+                            value={userSettings.cheslin_phone_number}
+                            disabled
+                            className="text-xs md:text-sm h-8 md:h-10"
+                          />
+                        </div>
+                        {!userSettings.pathway_id && (
+                          <Button
+                            onClick={handleBookCall}
+                            disabled={isUpdating}
+                            className="w-full md:w-auto text-xs md:text-sm h-8 md:h-10"
+                          >
+                            {isUpdating ? "Setting up..." : "Complete Setup"}
+                          </Button>
+                        )}
+                      </>
+                    ) : (
+                      <div className="space-y-3">
+                        <p className="text-xs md:text-sm text-slate-600">
+                          You haven't set up your Cheslin voicemail number yet. Get help from an expert to set it up.
+                        </p>
+                        <Button 
+                          onClick={() => window.open('https://cal.com/cheslin/30min', '_blank')}
+                          className="w-full md:w-auto text-xs md:text-sm h-8 md:h-10"
+                        >
+                          Get your number set up by an expert
+                          <ExternalLink className="ml-2 h-3 w-3 md:h-4 md:w-4" />
+                        </Button>
+                      </div>
                     )}
                   </div>
                 ) : (
-                  <div className="space-y-3">
-                    <p className="text-xs md:text-sm text-slate-600">
-                      You haven't set up your Cheslin voicemail number yet. Get help from an expert to set it up.
-                    </p>
-                    <Button 
-                      onClick={() => window.open('https://cal.com/cheslin/30min', '_blank')}
-                      className="w-full md:w-auto text-xs md:text-sm h-8 md:h-10"
-                    >
-                      Get your number set up by an expert
-                      <ExternalLink className="ml-2 h-3 w-3 md:h-4 md:w-4" />
-                    </Button>
-                  </div>
+                  <div className="text-sm text-slate-600">Loading settings...</div>
                 )}
               </CardContent>
             </Card>
