@@ -7,9 +7,10 @@ import { useState } from "react";
 interface AIStatusProps {
   isActive: boolean;
   onActivate: () => void;
+  disabled?: boolean;
 }
 
-export function AIStatus({ isActive, onActivate }: AIStatusProps) {
+export function AIStatus({ isActive, onActivate, disabled }: AIStatusProps) {
   const {
     isPaused,
     handleToggleAI,
@@ -43,7 +44,7 @@ export function AIStatus({ isActive, onActivate }: AIStatusProps) {
     <div className="space-y-4">
       <Button 
         onClick={handleClick}
-        disabled={isUpdating}
+        disabled={isUpdating || disabled}
         className={`w-full transition-all duration-200 ${
           isActive 
             ? "bg-primary text-white translate-x-2" 

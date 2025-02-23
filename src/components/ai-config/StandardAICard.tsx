@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -37,9 +38,10 @@ interface StandardAICardProps {
   userId: string;
   onActivate: () => Promise<void>;
   onUpdateSettings: (options?: RefetchOptions | undefined) => Promise<QueryObserverResult<UserSettings, Error>>;
+  disabled?: boolean;
 }
 
-export function StandardAICard({ isActive, userSettings, userId, onActivate, onUpdateSettings }: StandardAICardProps) {
+export function StandardAICard({ isActive, userSettings, userId, onActivate, onUpdateSettings, disabled }: StandardAICardProps) {
   const [isUpdating, setIsUpdating] = useState(false);
 
   const handleActivation = async () => {
@@ -79,6 +81,7 @@ export function StandardAICard({ isActive, userSettings, userId, onActivate, onU
                   prompt={userSettings?.basic_capabilities_prompt || ""}
                   userId={userId}
                   onUpdate={onUpdateSettings}
+                  disabled={disabled}
                 />
               </AccordionContent>
             </AccordionItem>
@@ -96,6 +99,7 @@ export function StandardAICard({ isActive, userSettings, userId, onActivate, onU
                   openingHours={userSettings?.booking_opening_hours || ""}
                   userId={userId}
                   onUpdate={onUpdateSettings}
+                  disabled={disabled}
                 />
               </AccordionContent>
             </AccordionItem>
@@ -112,6 +116,7 @@ export function StandardAICard({ isActive, userSettings, userId, onActivate, onU
                   filesPaths={userSettings?.support_files_paths || null}
                   userId={userId}
                   onUpdate={onUpdateSettings}
+                  disabled={disabled}
                 />
               </AccordionContent>
             </AccordionItem>
@@ -119,7 +124,7 @@ export function StandardAICard({ isActive, userSettings, userId, onActivate, onU
         </div>
         <Button 
           onClick={handleActivation}
-          disabled={isUpdating}
+          disabled={isUpdating || disabled}
           className={`w-full transition-all duration-200 ${
             isActive
               ? "bg-primary text-white translate-x-2" 
