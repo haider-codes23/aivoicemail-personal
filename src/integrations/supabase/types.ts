@@ -154,6 +154,9 @@ export type Database = {
         Row: {
           basic_capabilities_greeting: string | null
           basic_capabilities_prompt: string | null
+          booking_opening_hours: string | null
+          booking_required_info: string | null
+          booking_service_description: string | null
           cheslin_phone_number: string | null
           created_at: string | null
           id: string
@@ -165,6 +168,9 @@ export type Database = {
         Insert: {
           basic_capabilities_greeting?: string | null
           basic_capabilities_prompt?: string | null
+          booking_opening_hours?: string | null
+          booking_required_info?: string | null
+          booking_service_description?: string | null
           cheslin_phone_number?: string | null
           created_at?: string | null
           id?: string
@@ -176,6 +182,9 @@ export type Database = {
         Update: {
           basic_capabilities_greeting?: string | null
           basic_capabilities_prompt?: string | null
+          booking_opening_hours?: string | null
+          booking_required_info?: string | null
+          booking_service_description?: string | null
           cheslin_phone_number?: string | null
           created_at?: string | null
           id?: string

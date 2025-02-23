@@ -12,6 +12,9 @@ interface UserSettings {
   is_paused: boolean;
   basic_capabilities_greeting: string;
   basic_capabilities_prompt: string;
+  booking_service_description: string;
+  booking_required_info: string;
+  booking_opening_hours: string;
 }
 
 interface BasicCapabilitiesFormProps {
