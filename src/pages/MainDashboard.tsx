@@ -1,3 +1,4 @@
+
 import { useAuth } from "@/contexts/AuthContext";
 import { useState } from "react";
 import { RevenueCard } from "@/components/dashboard/RevenueCard";
@@ -10,19 +11,16 @@ import { getFilteredAndGroupedCalls } from "@/utils/chartDataUtils";
 import { TimeRange } from "@/types/calls";
 import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
+
 export default function MainDashboard() {
-  const {
-    user
-  } = useAuth();
+  const { user } = useAuth();
   const [bookingValue, setBookingValue] = useState(50);
   const [timeRange, setTimeRange] = useState<TimeRange>('month');
-  const {
-    displayCalls,
-    totalBookings,
-    hasPhoneNumber
-  } = useCallsData();
+  const { displayCalls, totalBookings, hasPhoneNumber } = useCallsData();
   const chartData = getFilteredAndGroupedCalls(displayCalls, timeRange);
-  return <div className="p-4 md:p-8 space-y-6 bg-white">
+
+  return (
+    <div className="p-4 md:p-6 space-y-6 bg-white">
       <div className="max-w-6xl mx-auto space-y-6">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">Dashboard</h1>
@@ -33,7 +31,8 @@ export default function MainDashboard() {
 
         <Separator className="my-6" />
 
-        {!hasPhoneNumber && <Alert className="bg-violet-50 border-violet-200 text-violet-900">
+        {!hasPhoneNumber && (
+          <Alert className="bg-violet-50 border-violet-200 text-violet-900">
             <AlertDescription>
               This is example data. To start receiving real calls,{" "}
               <Link to="/dashboard/account" className="font-medium underline decoration-violet-500 underline-offset-4 hover:text-violet-800">
@@ -41,18 +40,27 @@ export default function MainDashboard() {
               </Link>
               .
             </AlertDescription>
-          </Alert>}
+          </Alert>
+        )}
 
         <div className="grid gap-6">
           <Card className="overflow-hidden">
             <CardContent className="p-0">
-              <RevenueCard totalBookings={totalBookings} bookingValue={bookingValue} setBookingValue={setBookingValue} />
+              <RevenueCard 
+                totalBookings={totalBookings} 
+                bookingValue={bookingValue} 
+                setBookingValue={setBookingValue} 
+              />
             </CardContent>
           </Card>
 
           <Card className="overflow-hidden">
             <CardContent className="p-0">
-              <CallsChart chartData={chartData} timeRange={timeRange} onTimeRangeChange={setTimeRange} />
+              <CallsChart 
+                chartData={chartData} 
+                timeRange={timeRange} 
+                onTimeRangeChange={setTimeRange} 
+              />
             </CardContent>
           </Card>
 
@@ -63,5 +71,6 @@ export default function MainDashboard() {
           </Card>
         </div>
       </div>
-    </div>;
+    </div>
+  );
 }
