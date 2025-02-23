@@ -4,13 +4,13 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import type { Json } from "@/integrations/supabase/types";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Link } from "react-router-dom";
 import { useAISettings } from "@/hooks/useAISettings";
 import { StandardAICard } from "@/components/ai-config/StandardAICard";
 import { NormalVoicemailCard } from "@/components/ai-config/NormalVoicemailCard";
 import { AdvancedAICard } from "@/components/ai-config/AdvancedAICard";
 import { ConfigTabs } from "@/components/ai-config/ConfigTabs";
+import { toast } from "sonner";
 
 interface KeyValuePair {
   key: string;
@@ -81,16 +81,28 @@ export default function AIConfig() {
   const hasPhoneNumber = !!userSettings?.cheslin_phone_number;
   
   const handleTabChange = (value: string) => {
+    if (!hasPhoneNumber) {
+      toast.error("Please set up your Cheslin voicemail number first to access these settings");
+      return;
+    }
     setSelectedTab(value);
   };
 
   const handleStandardActivation = async () => {
+    if (!hasPhoneNumber) {
+      toast.error("Please set up your Cheslin voicemail number first to access these settings");
+      return;
+    }
     await handleToggleAI();
     setActiveSystem("standard");
     setSelectedTab("standard");
   };
 
   const handleNormalActivation = () => {
+    if (!hasPhoneNumber) {
+      toast.error("Please set up your Cheslin voicemail number first to access these settings");
+      return;
+    }
     setActiveSystem("normal");
     setSelectedTab("normal");
   };
@@ -103,46 +115,52 @@ export default function AIConfig() {
           <p className="text-sm md:text-base text-slate-600">Customize your AI assistant's behavior</p>
         </div>
 
-        {!hasPhoneNumber ? (
-          <Alert className="mb-3 md:mb-6 mx-2 bg-violet-50 border-violet-200">
-            <AlertDescription className="text-xs md:text-base text-violet-800">
-              To configure your AI assistant, first{" "}
-              <Link to="/dashboard/account" className="font-medium underline hover:text-violet-900">
+        {!hasPhoneNumber && (
+          <div className="px-2 mb-4">
+            <p className="text-sm text-slate-600 mb-2">
+              To use these settings, first{" "}
+              <Link to="/dashboard/account" className="font-medium text-primary hover:underline">
                 set up your Cheslin voicemail number
               </Link>
-              . This will activate your AI assistant and enable these settings.
-            </AlertDescription>
-          </Alert>
-        ) : (
-          <div className="px-2">
-            <ConfigTabs
-              selectedTab={selectedTab}
-              activeSystem={activeSystem}
-              onTabChange={handleTabChange}
-            />
-
-            <div className={`${selectedTab === "normal" ? "block" : "hidden"}`}>
-              <NormalVoicemailCard
-                isActive={activeSystem === "normal"}
-                onActivate={handleNormalActivation}
-              />
-            </div>
-
-            <div className={`${selectedTab === "standard" ? "block" : "hidden"}`}>
-              <StandardAICard
-                isActive={activeSystem === "standard"}
-                userSettings={userSettings}
-                userId={user?.id || ""}
-                onActivate={handleStandardActivation}
-                onUpdateSettings={refetchSettings}
-              />
-            </div>
-
-            <div className={`${selectedTab === "advanced" ? "block" : "hidden"}`}>
-              <AdvancedAICard />
-            </div>
+              .
+            </p>
+            <p className="text-sm text-slate-600">
+              Below you can preview the configuration options that will be available once your number is set up.
+            </p>
           </div>
         )}
+
+        <div className="px-2">
+          <ConfigTabs
+            selectedTab={selectedTab}
+            activeSystem={activeSystem}
+            onTabChange={handleTabChange}
+            disabled={!hasPhoneNumber}
+          />
+
+          <div className={`${selectedTab === "normal" ? "block" : "hidden"}`}>
+            <NormalVoicemailCard
+              isActive={activeSystem === "normal"}
+              onActivate={handleNormalActivation}
+              disabled={!hasPhoneNumber}
+            />
+          </div>
+
+          <div className={`${selectedTab === "standard" ? "block" : "hidden"}`}>
+            <StandardAICard
+              isActive={activeSystem === "standard"}
+              userSettings={userSettings}
+              userId={user?.id || ""}
+              onActivate={handleStandardActivation}
+              onUpdateSettings={refetchSettings}
+              disabled={!hasPhoneNumber}
+            />
+          </div>
+
+          <div className={`${selectedTab === "advanced" ? "block" : "hidden"}`}>
+            <AdvancedAICard disabled={!hasPhoneNumber} />
+          </div>
+        </div>
       </div>
     </main>
   );

@@ -5,9 +5,10 @@ import { AIStatus } from "./AIStatus";
 interface NormalVoicemailCardProps {
   isActive: boolean;
   onActivate: () => void;
+  disabled?: boolean;
 }
 
-export function NormalVoicemailCard({ isActive, onActivate }: NormalVoicemailCardProps) {
+export function NormalVoicemailCard({ isActive, onActivate, disabled }: NormalVoicemailCardProps) {
   return (
     <Card>
       <CardHeader className="p-4 md:p-6">
@@ -20,6 +21,7 @@ export function NormalVoicemailCard({ isActive, onActivate }: NormalVoicemailCar
         <AIStatus 
           isActive={isActive}
           onActivate={onActivate}
+          disabled={disabled}
         />
       </CardContent>
     </Card>
