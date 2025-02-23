@@ -11,6 +11,8 @@ import { AIStatus } from "@/components/ai-config/AIStatus";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
+import { useAISettings } from "@/hooks/useAISettings";
+import { toast } from "sonner";
 import {
   Select,
   SelectContent,
@@ -23,6 +25,8 @@ export default function AIConfig() {
   const { user } = useAuth();
   const [selectedTab, setSelectedTab] = useState("standard");
   const [activeSystem, setActiveSystem] = useState<"standard" | "normal" | null>(null);
+  const { handleToggleAI, isLoading } = useAISettings();
+  const [isUpdating, setIsUpdating] = useState(false);
 
   const { data: userSettings } = useQuery({
     queryKey: ['userSettings'],
@@ -44,9 +48,20 @@ export default function AIConfig() {
     setSelectedTab(value);
   };
 
-  const handleStandardActivation = () => {
-    setActiveSystem("standard");
-    setSelectedTab("standard");
+  const handleStandardActivation = async () => {
+    console.log('Standard AI activation clicked');
+    setIsUpdating(true);
+    try {
+      await handleToggleAI();
+      setActiveSystem("standard");
+      setSelectedTab("standard");
+      toast.success("Standard AI Agent enabled");
+    } catch (error) {
+      console.error('Error activating Standard AI:', error);
+      toast.error("Failed to activate Standard AI Agent");
+    } finally {
+      setIsUpdating(false);
+    }
   };
 
   const handleNormalActivation = () => {
@@ -140,6 +155,7 @@ export default function AIConfig() {
                   <CardContent className="p-4 md:p-6 pt-0">
                     <Button 
                       onClick={handleStandardActivation}
+                      disabled={isUpdating}
                       className={`w-full transition-all duration-200 ${
                         activeSystem === "standard"
                           ? "bg-primary text-white translate-x-2" 
@@ -148,6 +164,9 @@ export default function AIConfig() {
                     >
                       {activeSystem === "standard" ? "Standard AI Agent Active" : "Switch to Standard AI Agent"}
                     </Button>
+                    {isUpdating && (
+                      <p className="text-sm text-slate-500 mt-2 pl-1">Updating status...</p>
+                    )}
                   </CardContent>
                 </Card>
               </div>

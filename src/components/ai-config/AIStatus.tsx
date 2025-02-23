@@ -18,7 +18,7 @@ export function AIStatus({ isActive, onActivate }: AIStatusProps) {
   const [isUpdating, setIsUpdating] = useState(false);
 
   const handleClick = async () => {
-    console.log('Toggle clicked, current state:', {
+    console.log('Normal voicemail toggle clicked, current state:', {
       isPaused,
       isUpdating
     });
