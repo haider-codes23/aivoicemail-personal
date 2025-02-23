@@ -22,14 +22,25 @@ serve(async (req) => {
 
     const { phoneNumber, pathwayId } = await req.json();
     
+    // Format phone number: remove '+' and any spaces or special characters
+    const formattedPhone = phoneNumber.replace(/\D/g, '');
+    
     console.log('Making request to Bland AI:', {
-      phoneNumber,
+      originalPhone: phoneNumber,
+      formattedPhone,
       pathwayId,
       hasApiKey: !!apiKey
     });
 
+    if (!formattedPhone) {
+      throw new Error('Invalid phone number format');
+    }
+
     // Make request to Bland AI
-    const response = await fetch(`https://api.bland.ai/v1/inbound/${phoneNumber}`, {
+    const url = `https://api.bland.ai/v1/inbound/${formattedPhone}`;
+    console.log('Request URL:', url);
+
+    const response = await fetch(url, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
