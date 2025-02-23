@@ -50,14 +50,14 @@ export function ConfigTabs({ selectedTab, activeSystem, onTabChange, disabled }:
             <TabsTrigger 
               value="normal" 
               disabled={disabled}
-              className={`${isHighlighted("normal") ? "bg-primary text-primary-foreground" : ""}`}
+              className={`${isHighlighted("normal") ? "pulse-underline" : ""}`}
             >
               Voicemail System
             </TabsTrigger>
             <TabsTrigger 
               value="standard" 
               disabled={disabled}
-              className={`${isHighlighted("standard") ? "bg-primary text-primary-foreground" : ""}`}
+              className={`${isHighlighted("standard") ? "pulse-underline" : ""}`}
             >
               Standard AI
             </TabsTrigger>

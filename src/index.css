@@ -1,4 +1,3 @@
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -57,6 +56,21 @@
   body {
     @apply bg-white text-gray-900 antialiased;
   }
+
+  @keyframes pulse-border {
+    0% {
+      border-color: rgb(34 197 94);
+      opacity: 1;
+    }
+    50% {
+      border-color: rgb(34 197 94 / 0.5);
+      opacity: 0.5;
+    }
+    100% {
+      border-color: rgb(34 197 94);
+      opacity: 1;
+    }
+  }
 }
 
 @layer utilities {
@@ -79,5 +93,15 @@
   }
   .delay-1000 {
     animation-delay: 1000ms;
+  }
+
+  .pulse-underline {
+    @apply relative;
+  }
+  
+  .pulse-underline::after {
+    content: '';
+    @apply absolute bottom-0 left-0 w-full border-b-2 border-green-500;
+    animation: pulse-border 2s infinite;
   }
 }
