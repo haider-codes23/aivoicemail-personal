@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/accordion";
 import { BasicCapabilitiesForm } from "./BasicCapabilitiesForm";
 import { BookingSettingsForm } from "./BookingSettingsForm";
+import { CustomerSupportForm } from "./CustomerSupportForm";
 
 interface KeyValuePair {
   key: string;

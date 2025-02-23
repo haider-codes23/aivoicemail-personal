@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+import type { Json } from "@/integrations/supabase/types";
 import Sidebar from "@/components/dashboard/Sidebar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -63,7 +64,18 @@ export default function AIConfig() {
         .single();
 
       if (error) throw error;
-      return data as UserSettings;
+
+      const keyValuePairs = data.support_key_value_pairs
+        ? Object.entries(data.support_key_value_pairs as Record<string, string>).map(
+            ([key, value]) => ({ key, value })
+          )
+        : null;
+
+      return {
+        ...data,
+        support_key_value_pairs: keyValuePairs,
+        support_files_paths: data.support_files_paths as string[] | null
+      } as UserSettings;
     }
   });
 

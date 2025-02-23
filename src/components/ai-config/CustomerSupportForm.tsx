@@ -84,11 +84,16 @@ export function CustomerSupportForm({
         newFilesPaths.push(fileName);
       }
 
+      // Convert keyValuePairs to a format compatible with JSONB
+      const keyValuePairsObject = Object.fromEntries(
+        keyValuePairs.map(pair => [pair.key, pair.value])
+      );
+
       // Update user settings
       const { error } = await supabase
         .from('user_settings')
         .update({
-          support_key_value_pairs: keyValuePairs,
+          support_key_value_pairs: keyValuePairsObject,
           support_files_paths: newFilesPaths
         })
         .eq('user_id', userId);
