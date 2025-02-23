@@ -10,7 +10,7 @@ export function Footer() {
             <h3 className="text-lg font-semibold text-white">Company</h3>
             <ul className="space-y-2">
               <li>
-                <Link to="/contact" className="hover:text-white transition-colors">
+                <Link to="/booking" className="hover:text-white transition-colors">
                   Contact
                 </Link>
               </li>
