@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -46,7 +47,7 @@ export default function AIConfig() {
       <main className="flex-1 w-full md:ml-64 p-2 md:p-8 mt-14 md:mt-0 bg-white">
         <div className="max-w-4xl mx-auto space-y-3 md:space-y-8">
           <div className="md:mb-8 px-2">
-            <h1 className="text-lg md:text-2xl font-bold text-slate-900">AI Configuration</h1>
+            <h1 className="text-lg md:text-2xl font-bold text-slate-900">Settings</h1>
             <p className="text-sm md:text-base text-slate-600">Customize your AI assistant's behavior</p>
           </div>
 
