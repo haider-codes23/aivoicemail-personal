@@ -6,6 +6,7 @@ import { useState } from "react";
 import { RevenueCard } from "@/components/dashboard/RevenueCard";
 import { CallsChart } from "@/components/dashboard/CallsChart";
 import { CallsList } from "@/components/dashboard/CallsList";
+import { format, startOfDay, startOfMonth, startOfYear, isToday, isThisMonth, isThisYear } from "date-fns";
 
 interface DatabaseCall {
   id: string;
@@ -23,9 +24,12 @@ interface DatabaseCall {
   updated_at: string;
 }
 
+type TimeRange = 'day' | 'month' | 'year';
+
 export default function MainDashboard() {
   const { user } = useAuth();
   const [bookingValue, setBookingValue] = useState(50);
+  const [timeRange, setTimeRange] = useState<TimeRange>('month');
 
   const { data: calls } = useQuery({
     queryKey: ['calls'],
@@ -50,14 +54,46 @@ export default function MainDashboard() {
 
   const totalBookings = calls?.filter(call => call.reservation_success).length || 0;
 
-  const callsByMonth = calls?.reduce((acc: Record<string, number>, call) => {
-    const month = new Date(call.created_at).toLocaleString('default', { month: 'short' });
-    acc[month] = (acc[month] || 0) + 1;
-    return acc;
-  }, {}) || {};
+  const getFilteredAndGroupedCalls = () => {
+    if (!calls) return [];
 
-  const chartData = Object.entries(callsByMonth).map(([month, calls]) => ({
-    month,
+    const now = new Date();
+    let startDate;
+    let formatString;
+    let filterFn;
+
+    switch (timeRange) {
+      case 'day':
+        startDate = startOfDay(now);
+        formatString = 'HH:00';
+        filterFn = (date: Date) => isToday(date);
+        break;
+      case 'month':
+        startDate = startOfMonth(now);
+        formatString = 'dd MMM';
+        filterFn = (date: Date) => isThisMonth(date);
+        break;
+      case 'year':
+        startDate = startOfYear(now);
+        formatString = 'MMM';
+        filterFn = (date: Date) => isThisYear(date);
+        break;
+    }
+
+    return calls
+      .filter(call => {
+        const callDate = new Date(call.created_at);
+        return filterFn(callDate);
+      })
+      .reduce((acc: Record<string, number>, call) => {
+        const label = format(new Date(call.created_at), formatString);
+        acc[label] = (acc[label] || 0) + 1;
+        return acc;
+      }, {});
+  };
+
+  const chartData = Object.entries(getFilteredAndGroupedCalls()).map(([label, calls]) => ({
+    label,
     calls
   }));
 
@@ -75,7 +111,11 @@ export default function MainDashboard() {
           setBookingValue={setBookingValue}
         />
 
-        <CallsChart chartData={chartData} />
+        <CallsChart 
+          chartData={chartData}
+          timeRange={timeRange}
+          onTimeRangeChange={setTimeRange}
+        />
 
         <CallsList calls={calls || []} />
       </div>
