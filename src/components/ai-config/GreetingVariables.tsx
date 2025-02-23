@@ -40,66 +40,66 @@ export function GreetingVariables({
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3 md:space-y-4">
       <div className="space-y-2">
-        <label className="text-sm font-medium">Opening Greeting</label>
+        <label className="text-xs md:text-sm font-medium">Opening Greeting</label>
         <Input
           value={greeting}
           onChange={(e) => setGreeting(e.target.value)}
           placeholder="Enter greeting message"
-          className="text-sm"
+          className="text-xs md:text-sm"
         />
-        <p className="text-xs text-slate-500">Use %VARIABLE_NAME% to include variables</p>
+        <p className="text-[10px] md:text-xs text-slate-500">Use %VARIABLE_NAME% to include variables</p>
       </div>
 
       <div className="space-y-2">
-        <label className="text-sm font-medium">Company Name</label>
+        <label className="text-xs md:text-sm font-medium">Company Name</label>
         <Input
           value={companyName}
           onChange={(e) => setCompanyName(e.target.value)}
           placeholder="Enter company name"
-          className="text-sm"
+          className="text-xs md:text-sm"
         />
       </div>
 
-      <div className="space-y-3">
+      <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <label className="text-sm font-medium">Custom Variables</label>
-          <Button variant="outline" size="sm" onClick={handleAddVariable} className="text-xs">
-            <Plus className="h-4 w-4 mr-1" />
+          <label className="text-xs md:text-sm font-medium">Custom Variables</label>
+          <Button variant="outline" size="sm" onClick={handleAddVariable} className="text-[10px] md:text-xs h-7 md:h-9">
+            <Plus className="h-3 w-3 md:h-4 md:w-4 mr-1" />
             Add Variable
           </Button>
         </div>
         
         <div className="space-y-2">
           {customVariables.map((variable, index) => (
-            <div key={index} className="flex gap-2">
+            <div key={index} className="flex gap-1 md:gap-2">
               <Input
                 value={variable.key}
                 onChange={(e) => handleVariableChange(index, "key", e.target.value)}
                 placeholder="Variable name"
-                className="flex-1 text-sm"
+                className="flex-1 text-xs md:text-sm h-7 md:h-9"
               />
               <Input
                 value={variable.value}
                 onChange={(e) => handleVariableChange(index, "value", e.target.value)}
                 placeholder="Value"
-                className="flex-1 text-sm"
+                className="flex-1 text-xs md:text-sm h-7 md:h-9"
               />
               <Button
                 variant="ghost"
                 size="icon"
                 onClick={() => handleRemoveVariable(index)}
-                className="shrink-0"
+                className="shrink-0 h-7 w-7 md:h-9 md:w-9"
               >
-                <X className="h-4 w-4" />
+                <X className="h-3 w-3 md:h-4 md:w-4" />
               </Button>
             </div>
           ))}
         </div>
       </div>
 
-      <Button type="submit" className="w-full text-sm">
+      <Button type="submit" className="w-full text-xs md:text-sm h-8 md:h-10">
         Save Changes
       </Button>
     </div>
