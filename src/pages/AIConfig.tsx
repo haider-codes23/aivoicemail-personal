@@ -13,6 +13,7 @@ import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { useAISettings } from "@/hooks/useAISettings";
 import { toast } from "sonner";
+import { CheckCircle2 } from "lucide-react";
 import {
   Select,
   SelectContent,
@@ -20,6 +21,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 
 export default function AIConfig() {
   const { user } = useAuth();
@@ -161,7 +168,44 @@ export default function AIConfig() {
                       Configure your standard AI agent settings
                     </CardDescription>
                   </CardHeader>
-                  <CardContent className="p-4 md:p-6 pt-0">
+                  <CardContent className="p-4 md:p-6 pt-0 space-y-6">
+                    <div className="mb-6">
+                      <Accordion type="single" collapsible className="w-full">
+                        <AccordionItem value="basic">
+                          <AccordionTrigger className="hover:no-underline">
+                            <div className="flex items-center space-x-2">
+                              <CheckCircle2 className="h-5 w-5 text-primary" />
+                              <span>Basic Capabilities</span>
+                            </div>
+                          </AccordionTrigger>
+                          <AccordionContent>
+                            
+                          </AccordionContent>
+                        </AccordionItem>
+                        <AccordionItem value="bookings">
+                          <AccordionTrigger className="hover:no-underline">
+                            <div className="flex items-center space-x-2">
+                              <CheckCircle2 className="h-5 w-5 text-primary" />
+                              <span>Receive Bookings</span>
+                            </div>
+                          </AccordionTrigger>
+                          <AccordionContent>
+                            
+                          </AccordionContent>
+                        </AccordionItem>
+                        <AccordionItem value="support">
+                          <AccordionTrigger className="hover:no-underline">
+                            <div className="flex items-center space-x-2">
+                              <CheckCircle2 className="h-5 w-5 text-primary" />
+                              <span>Give Customer Support</span>
+                            </div>
+                          </AccordionTrigger>
+                          <AccordionContent>
+                            
+                          </AccordionContent>
+                        </AccordionItem>
+                      </Accordion>
+                    </div>
                     <Button 
                       onClick={handleStandardActivation}
                       disabled={isUpdating}
