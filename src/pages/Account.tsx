@@ -1,3 +1,4 @@
+
 import { useAuth } from "@/contexts/AuthContext";
 import Sidebar from "@/components/dashboard/Sidebar";
 import { Button } from "@/components/ui/button";
@@ -31,23 +32,23 @@ export default function Account() {
     <div className="flex min-h-screen bg-slate-50">
       <Sidebar />
       
-      <main className="flex-1 ml-64 p-8">
-        <div className="max-w-2xl">
-          <div className="mb-8">
-            <h1 className="text-2xl font-bold text-slate-900">Account Settings</h1>
-            <p className="text-slate-600">Manage your account details</p>
+      <main className="flex-1 md:ml-64 p-2 md:p-8 mt-14 md:mt-0">
+        <div className="max-w-2xl mx-auto">
+          <div className="mb-4 md:mb-8 px-2">
+            <h1 className="text-lg md:text-2xl font-bold text-slate-900">Account Settings</h1>
+            <p className="text-xs md:text-base text-slate-600">Manage your account details</p>
           </div>
 
-          <div className="space-y-6">
+          <div className="space-y-3 md:space-y-6 px-2">
             <Card>
-              <CardHeader>
-                <CardTitle>Personal Information</CardTitle>
+              <CardHeader className="p-3 md:p-6">
+                <CardTitle className="text-base md:text-xl">Personal Information</CardTitle>
               </CardHeader>
-              <CardContent>
-                <form className="space-y-4">
-                  <div className="grid grid-cols-2 gap-4">
+              <CardContent className="p-3 md:p-6">
+                <form className="space-y-3 md:space-y-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4">
                     <div className="space-y-2">
-                      <label className="text-sm font-medium" htmlFor="firstName">
+                      <label className="text-xs md:text-sm font-medium" htmlFor="firstName">
                         First Name
                       </label>
                       <Input
@@ -55,10 +56,11 @@ export default function Account() {
                         value={firstName}
                         onChange={(e) => setFirstName(e.target.value)}
                         placeholder="Enter your first name"
+                        className="text-xs md:text-sm h-8 md:h-10"
                       />
                     </div>
                     <div className="space-y-2">
-                      <label className="text-sm font-medium" htmlFor="lastName">
+                      <label className="text-xs md:text-sm font-medium" htmlFor="lastName">
                         Last Name
                       </label>
                       <Input
@@ -66,23 +68,28 @@ export default function Account() {
                         value={lastName}
                         onChange={(e) => setLastName(e.target.value)}
                         placeholder="Enter your last name"
+                        className="text-xs md:text-sm h-8 md:h-10"
                       />
                     </div>
                   </div>
                   
                   <div className="space-y-2">
-                    <label className="text-sm font-medium" htmlFor="email">
+                    <label className="text-xs md:text-sm font-medium" htmlFor="email">
                       Email
                     </label>
                     <Input
                       id="email"
                       value={user?.email || ""}
                       disabled
+                      className="text-xs md:text-sm h-8 md:h-10"
                     />
                   </div>
 
-                  <div className="flex justify-between items-center gap-4">
-                    <Button type="submit">
+                  <div className="flex flex-col md:flex-row justify-between items-stretch md:items-center gap-2 md:gap-4">
+                    <Button 
+                      type="submit"
+                      className="text-xs md:text-sm h-8 md:h-10 w-full md:w-auto"
+                    >
                       Save Changes
                     </Button>
                     
@@ -90,9 +97,9 @@ export default function Account() {
                       variant="outline" 
                       type="button"
                       onClick={signOut}
-                      className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                      className="text-xs md:text-sm h-8 md:h-10 w-full md:w-auto text-red-600 hover:text-red-700 hover:bg-red-50"
                     >
-                      <LogOut className="mr-2 h-4 w-4" />
+                      <LogOut className="mr-2 h-3 w-3 md:h-4 md:w-4" />
                       Sign Out
                     </Button>
                   </div>
@@ -101,31 +108,32 @@ export default function Account() {
             </Card>
 
             <Card>
-              <CardHeader>
-                <CardTitle>Cheslin Voicemail Number</CardTitle>
+              <CardHeader className="p-3 md:p-6">
+                <CardTitle className="text-base md:text-xl">Cheslin Voicemail Number</CardTitle>
               </CardHeader>
-              <CardContent>
+              <CardContent className="p-3 md:p-6">
                 {userSettings?.cheslin_phone_number ? (
                   <div className="space-y-2">
-                    <label className="text-sm font-medium">
+                    <label className="text-xs md:text-sm font-medium">
                       Your Cheslin Number
                     </label>
                     <Input
                       value={userSettings.cheslin_phone_number}
                       disabled
+                      className="text-xs md:text-sm h-8 md:h-10"
                     />
                   </div>
                 ) : (
-                  <div className="space-y-4">
-                    <p className="text-slate-600">
+                  <div className="space-y-3">
+                    <p className="text-xs md:text-sm text-slate-600">
                       You haven't set up your Cheslin voicemail number yet. Get help from an expert to set it up.
                     </p>
                     <Button 
                       onClick={() => window.open('https://cal.com/cheslin/30min', '_blank')}
-                      className="w-full sm:w-auto"
+                      className="w-full md:w-auto text-xs md:text-sm h-8 md:h-10"
                     >
                       Get your number set up by an expert
-                      <ExternalLink className="ml-2 h-4 w-4" />
+                      <ExternalLink className="ml-2 h-3 w-3 md:h-4 md:w-4" />
                     </Button>
                   </div>
                 )}

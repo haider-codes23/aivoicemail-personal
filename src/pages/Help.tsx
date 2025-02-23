@@ -43,25 +43,29 @@ export default function Help() {
     <div className="flex min-h-screen bg-slate-50">
       <Sidebar />
       
-      <main className="flex-1 ml-64 p-8">
-        <div className="max-w-4xl">
-          <div className="mb-8">
-            <h1 className="text-2xl font-bold text-slate-900">Help Center</h1>
-            <p className="text-slate-600">Find answers to common questions or get expert help</p>
+      <main className="flex-1 md:ml-64 p-2 md:p-8 mt-14 md:mt-0">
+        <div className="max-w-4xl mx-auto">
+          <div className="mb-4 md:mb-8 px-2">
+            <h1 className="text-lg md:text-2xl font-bold text-slate-900">Help Center</h1>
+            <p className="text-xs md:text-base text-slate-600">Find answers to common questions or get expert help</p>
           </div>
 
-          <div className="space-y-6">
+          <div className="space-y-3 md:space-y-6 px-2">
             <Card>
-              <CardHeader>
-                <CardTitle>Frequently Asked Questions</CardTitle>
-                <CardDescription>Find quick answers to common questions</CardDescription>
+              <CardHeader className="p-3 md:p-6">
+                <CardTitle className="text-base md:text-xl">Frequently Asked Questions</CardTitle>
+                <CardDescription className="text-xs md:text-sm">Find quick answers to common questions</CardDescription>
               </CardHeader>
-              <CardContent>
+              <CardContent className="p-3 md:p-6">
                 <Accordion type="single" collapsible className="w-full">
                   {faqs.map((faq, index) => (
                     <AccordionItem key={index} value={`item-${index}`}>
-                      <AccordionTrigger>{faq.question}</AccordionTrigger>
-                      <AccordionContent>{faq.answer}</AccordionContent>
+                      <AccordionTrigger className="text-sm md:text-base py-2 md:py-4">
+                        {faq.question}
+                      </AccordionTrigger>
+                      <AccordionContent className="text-xs md:text-sm">
+                        {faq.answer}
+                      </AccordionContent>
                     </AccordionItem>
                   ))}
                 </Accordion>
@@ -69,13 +73,13 @@ export default function Help() {
             </Card>
 
             <Card>
-              <CardHeader>
-                <CardTitle>Need More Help?</CardTitle>
-                <CardDescription>Schedule a call with one of our experts</CardDescription>
+              <CardHeader className="p-3 md:p-6">
+                <CardTitle className="text-base md:text-xl">Need More Help?</CardTitle>
+                <CardDescription className="text-xs md:text-sm">Schedule a call with one of our experts</CardDescription>
               </CardHeader>
-              <CardContent>
+              <CardContent className="p-3 md:p-6">
                 <Button
-                  className="w-full"
+                  className="w-full text-xs md:text-sm h-8 md:h-10"
                   onClick={() => window.open("https://cal.com/cheslin/15min", "_blank")}
                 >
                   Book a Call with an Expert
