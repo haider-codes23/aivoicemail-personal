@@ -14,7 +14,6 @@ serve(async (req) => {
   }
 
   try {
-    // Get request data
     const { phone_number, user_id } = await req.json()
     
     if (!phone_number || !user_id) {
