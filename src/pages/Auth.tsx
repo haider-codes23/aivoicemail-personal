@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { useNavigate } from 'react-router-dom';
+import { Toaster } from '@/components/ui/toaster';
 
 export default function Auth() {
   const [isLogin, setIsLogin] = useState(true);
@@ -57,6 +58,7 @@ export default function Auth() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-violet-50 to-fuchsia-50">
+      <Toaster />
       <div className="w-full max-w-md p-8 space-y-6 bg-white rounded-xl shadow-lg">
         <h2 className="text-3xl font-bold text-center text-slate-900">
           {isLogin ? 'Welcome to Cheslin' : 'Create Account'}
