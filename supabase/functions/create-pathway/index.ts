@@ -38,7 +38,10 @@ serve(async (req) => {
     const blandData = await blandResponse.json()
     console.log('Bland AI response:', blandData)
 
-    if (!blandData.pathway_id) {
+    // Check for pathway_id in the correct location of the response
+    const pathwayId = blandData.data?.pathway_id
+    if (!pathwayId) {
+      console.error('Invalid Bland AI response structure:', blandData)
       throw new Error('No pathway_id received from Bland AI')
     }
 
@@ -69,7 +72,7 @@ serve(async (req) => {
     const { data: updateData, error: updateError } = await supabaseClient
       .from('user_settings')
       .update({ 
-        pathway_id: blandData.pathway_id,
+        pathway_id: pathwayId,
         updated_at: new Date().toISOString()
       })
       .eq('user_id', user_id)
@@ -85,7 +88,7 @@ serve(async (req) => {
     return new Response(
       JSON.stringify({ 
         success: true, 
-        pathway_id: blandData.pathway_id,
+        pathway_id: pathwayId,
         updated_settings: updateData 
       }),
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
