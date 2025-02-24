@@ -12,19 +12,36 @@ export default function ContactForm() {
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
 
+  const formatPhoneNumber = (phoneNumber: string) => {
+    // Remove all non-digit characters except +
+    const cleaned = phoneNumber.replace(/[^\d+]/g, '');
+    
+    // Ensure number starts with +
+    if (!cleaned.startsWith('+')) {
+      return '+' + cleaned;
+    }
+    return cleaned;
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
 
     try {
+      const formattedPhone = formatPhoneNumber(phone);
+      console.log('Initiating call to:', formattedPhone);
+
       const { data, error } = await supabase.functions.invoke('bland-ai-call', {
-        body: { phoneNumber: phone }
+        body: { phoneNumber: formattedPhone }
       });
 
       if (error) {
+        console.error('Supabase function error:', error);
         throw error;
       }
 
+      console.log('Call initiated successfully:', data);
+      
       toast({
         title: "Success!",
         description: "We'll be calling you shortly.",
@@ -59,6 +76,8 @@ export default function ContactForm() {
             onChange={(e) => setPhone(e.target.value)}
             disabled={isLoading}
             required
+            pattern="^\+?[1-9]\d{1,14}$"
+            title="Please enter a valid phone number with country code (e.g., +12345678900)"
             style={{ pointerEvents: 'auto' }}
           />
         </div>
