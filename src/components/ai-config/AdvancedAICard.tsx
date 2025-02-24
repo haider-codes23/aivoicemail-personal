@@ -10,7 +10,7 @@ interface AdvancedAICardProps {
 
 export function AdvancedAICard({ disabled }: AdvancedAICardProps) {
   const handleBookExpert = () => {
-    window.location.href = "https://cal.com/cheslin/advanced-ai-configuration";
+    window.location.href = "https://cal.com/cheslin/15min";
   };
 
   return (
