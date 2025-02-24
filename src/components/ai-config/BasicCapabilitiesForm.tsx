@@ -73,18 +73,6 @@ export function BasicCapabilitiesForm({ greeting: initialGreeting, prompt: initi
             disabled={disabled}
           />
         </div>
-        <div className="space-y-2">
-          <label htmlFor="prompt" className="text-sm font-medium text-gray-700">
-            Simple Prompt
-          </label>
-          <Input
-            id="prompt"
-            placeholder="Enter a simple prompt"
-            value={prompt}
-            onChange={(e) => setPrompt(e.target.value)}
-            disabled={disabled}
-          />
-        </div>
         <Button
           onClick={handleUpdate}
           disabled={isUpdating || disabled}
