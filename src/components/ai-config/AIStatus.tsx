@@ -45,7 +45,7 @@ export function AIStatus({ isActive, onActivate, disabled }: AIStatusProps) {
       <Button 
         onClick={handleClick}
         disabled={isUpdating || disabled}
-        variant={isActive ? "default" : "secondary"}
+        variant={!isActive ? "default" : "secondary"}
         className={`w-full transition-all duration-200 ${
           isActive 
             ? "translate-x-2" 
