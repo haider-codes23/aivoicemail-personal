@@ -1,7 +1,6 @@
 
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { motion } from "framer-motion";
 import { Phone } from "lucide-react";
 import { useState } from "react";
 import { useToast } from "@/components/ui/use-toast";
@@ -40,6 +39,10 @@ export default function ContactForm() {
         throw error;
       }
 
+      if (!data?.success) {
+        throw new Error(data?.error || 'Failed to initiate call');
+      }
+
       console.log('Call initiated successfully:', data);
       
       toast({
@@ -53,7 +56,7 @@ export default function ContactForm() {
       toast({
         variant: "destructive",
         title: "Error",
-        description: "Failed to initiate call. Please try again later.",
+        description: error.message || "Failed to initiate call. Please try again later.",
       });
     } finally {
       setIsLoading(false);

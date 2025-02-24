@@ -1,6 +1,5 @@
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -14,58 +13,65 @@ serve(async (req) => {
   }
 
   try {
-    // Initialize Supabase client with service role
-    const supabaseClient = createClient(
-      Deno.env.get('SUPABASE_URL') ?? '',
-      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
-    );
+    const { phoneNumber } = await req.json();
+    console.log('Received request to call:', phoneNumber);
 
-    // Parse the webhook payload
-    const payload = await req.json();
-    
-    // Extract relevant data from the payload
-    const {
-      call_id,
-      call_length,
-      to,
-      from,
-      created_at,
-      variables,
-      metadata,
-      summary,
-      concatenated_transcript,
-    } = payload;
+    // Ensure phone number is in correct format
+    if (!phoneNumber || !phoneNumber.startsWith('+')) {
+      throw new Error('Invalid phone number format. Must start with +');
+    }
 
-    // Insert the call data into the database
-    const { data, error } = await supabaseClient
-      .from('calls')
-      .insert({
-        call_id,
-        cheslin_phone_number: to,
-        from_number: from,
-        call_length,
-        created_at,
-        transcript: concatenated_transcript,
-        summary,
-        reservation_success: variables?.reservation_success === "true",
-        variables,
-        metadata
-      });
+    const BLAND_AI_API_KEY = Deno.env.get('BLAND_AI_API_KEY');
+    if (!BLAND_AI_API_KEY) {
+      throw new Error('BLAND_AI_API_KEY is not set');
+    }
 
-    if (error) throw error;
-
-    return new Response(JSON.stringify({ success: true }), {
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      status: 200,
+    const response = await fetch('https://api.bland.ai/v1/calls', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${BLAND_AI_API_KEY}`,
+      },
+      body: JSON.stringify({
+        phone_number: phoneNumber,
+        task: "You are an AI sales representative for Cheslin. Explain that Cheslin is a AI phone system that can handle customer calls, take bookings, answer questions, and integrate with business software. Ask if they have any questions about how it works or pricing. Keep the conversation brief but informative.",
+        reduce_latency: true,
+        voice_id: "cooper",
+      }),
     });
 
-  } catch (error) {
-    console.error('Error processing webhook:', error);
+    if (!response.ok) {
+      const error = await response.text();
+      console.error('Bland AI API error:', error);
+      throw new Error(`Bland AI API error: ${error}`);
+    }
+
+    const data = await response.json();
+    console.log('Bland AI call initiated:', data);
+
     return new Response(
-      JSON.stringify({ error: error.message }),
-      {
+      JSON.stringify({ success: true, data }),
+      { 
+        headers: { 
+          ...corsHeaders,
+          'Content-Type': 'application/json'
+        }
+      }
+    );
+
+  } catch (error) {
+    console.error('Error:', error);
+    return new Response(
+      JSON.stringify({ 
+        success: false, 
+        error: error.message 
+      }),
+      { 
         status: 400,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        headers: { 
+          ...corsHeaders,
+          'Content-Type': 'application/json'
+        }
       }
     );
   }
