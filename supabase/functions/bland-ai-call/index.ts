@@ -34,17 +34,11 @@ serve(async (req) => {
       },
       body: JSON.stringify({
         phone_number: phoneNumber,
-        task: `You are an AI sales representative for Cheslin. Start by introducing yourself as Cheslin's AI assistant.
-        
-        Explain that Cheslin is an AI phone system that can handle all customer calls 24/7, take bookings, answer questions, collect info & send it to your CRM, etc.
-        
-        If they ask about pricing: Plans start at $299/month which includes unlimited calls & integrations.
-        
-        Ask if they would be interested in seeing a demo of how Cheslin works with their business phone line.`,
+        pathway_id: 'b3c7c66d-7888-4882-8889-7b842eaa2aaf',
+        voice_id: "Nat",
         reduce_latency: true,
-        voice_id: "chris", // Use a professional male voice
-        temperature: 0.7, // Balance between creativity and consistency
-        end_of_speech_timeout: 2, // Keep the conversation flowing naturally
+        temperature: 0.7,
+        end_of_speech_timeout: 2,
       }),
     });
 
