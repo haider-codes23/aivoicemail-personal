@@ -30,6 +30,19 @@ export default function ContactForm() {
       const formattedPhone = formatPhoneNumber(phone);
       console.log('Initiating call to:', formattedPhone);
 
+      // First, record the demo call attempt in the database
+      const { error: insertError } = await supabase
+        .from('demo_calls')
+        .insert({
+          phone_number: formattedPhone,
+          user_agent: navigator.userAgent,
+        });
+
+      if (insertError) {
+        console.error('Error recording demo call:', insertError);
+        // Continue with the call even if recording fails
+      }
+
       const { data, error } = await supabase.functions.invoke('bland-ai-call', {
         body: { phoneNumber: formattedPhone }
       });
@@ -42,6 +55,13 @@ export default function ContactForm() {
       if (!data?.success) {
         throw new Error(data?.error || 'Failed to initiate call');
       }
+
+      // Update the demo call record to mark it as successful
+      await supabase
+        .from('demo_calls')
+        .update({ successful: true })
+        .eq('phone_number', formattedPhone)
+        .is('successful', false);
 
       console.log('Call initiated successfully:', data);
       

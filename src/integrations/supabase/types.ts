@@ -57,6 +57,33 @@ export type Database = {
         }
         Relationships: []
       }
+      demo_calls: {
+        Row: {
+          created_at: string
+          id: string
+          ip_address: string | null
+          phone_number: string
+          successful: boolean | null
+          user_agent: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          ip_address?: string | null
+          phone_number: string
+          successful?: boolean | null
+          user_agent?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          ip_address?: string | null
+          phone_number?: string
+          successful?: boolean | null
+          user_agent?: string | null
+        }
+        Relationships: []
+      }
       mock_calls: {
         Row: {
           call_length: number | null
