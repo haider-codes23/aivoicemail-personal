@@ -27,6 +27,7 @@ export default function AIConfig() {
           is_paused,
           basic_capabilities_greeting,
           basic_capabilities_prompt,
+          simple_ai_prompt,
           booking_service_description,
           booking_required_info,
           booking_opening_hours,
@@ -51,7 +52,8 @@ export default function AIConfig() {
         support_key_value_pairs: keyValuePairs,
         support_files_paths: data.support_files_paths as string[] | null,
         booking_notification_phone: data.booking_notification_phone || "",
-        booking_notification_email: data.booking_notification_email || ""
+        booking_notification_email: data.booking_notification_email || "",
+        simple_ai_prompt: data.simple_ai_prompt || ""
       };
     },
     enabled: !!user?.id

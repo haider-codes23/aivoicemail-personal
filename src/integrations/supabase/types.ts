@@ -194,6 +194,7 @@ export type Database = {
           id: string
           is_paused: boolean | null
           pathway_id: string | null
+          simple_ai_prompt: string | null
           support_files_paths: Json | null
           support_key_value_pairs: Json | null
           updated_at: string | null
@@ -212,6 +213,7 @@ export type Database = {
           id?: string
           is_paused?: boolean | null
           pathway_id?: string | null
+          simple_ai_prompt?: string | null
           support_files_paths?: Json | null
           support_key_value_pairs?: Json | null
           updated_at?: string | null
@@ -230,6 +232,7 @@ export type Database = {
           id?: string
           is_paused?: boolean | null
           pathway_id?: string | null
+          simple_ai_prompt?: string | null
           support_files_paths?: Json | null
           support_key_value_pairs?: Json | null
           updated_at?: string | null

@@ -15,25 +15,36 @@ interface UserSettings {
   booking_service_description: string;
   booking_required_info: string;
   booking_opening_hours: string;
+  simple_ai_prompt: string;
 }
 
 interface BasicCapabilitiesFormProps {
   greeting: string;
   prompt: string;
+  simplePrompt: string;
   userId: string;
   onUpdate: (options?: RefetchOptions | undefined) => Promise<QueryObserverResult<UserSettings, Error>>;
   disabled?: boolean;
 }
 
-export function BasicCapabilitiesForm({ greeting: initialGreeting, prompt: initialPrompt, userId, onUpdate, disabled }: BasicCapabilitiesFormProps) {
+export function BasicCapabilitiesForm({ 
+  greeting: initialGreeting, 
+  prompt: initialPrompt,
+  simplePrompt: initialSimplePrompt,
+  userId, 
+  onUpdate, 
+  disabled 
+}: BasicCapabilitiesFormProps) {
   const [greeting, setGreeting] = useState(initialGreeting);
   const [prompt, setPrompt] = useState(initialPrompt);
+  const [simplePrompt, setSimplePrompt] = useState(initialSimplePrompt);
   const [isUpdating, setIsUpdating] = useState(false);
 
   useEffect(() => {
     setGreeting(initialGreeting);
     setPrompt(initialPrompt);
-  }, [initialGreeting, initialPrompt]);
+    setSimplePrompt(initialSimplePrompt);
+  }, [initialGreeting, initialPrompt, initialSimplePrompt]);
 
   const handleUpdate = async () => {
     setIsUpdating(true);
@@ -42,7 +53,8 @@ export function BasicCapabilitiesForm({ greeting: initialGreeting, prompt: initi
         .from('user_settings')
         .update({
           basic_capabilities_greeting: greeting,
-          basic_capabilities_prompt: prompt
+          basic_capabilities_prompt: prompt,
+          simple_ai_prompt: simplePrompt
         })
         .eq('user_id', userId);
 
@@ -70,6 +82,18 @@ export function BasicCapabilitiesForm({ greeting: initialGreeting, prompt: initi
             placeholder="Enter a custom greeting"
             value={greeting}
             onChange={(e) => setGreeting(e.target.value)}
+            disabled={disabled}
+          />
+        </div>
+        <div className="space-y-2">
+          <label htmlFor="simplePrompt" className="text-sm font-medium text-gray-700">
+            Simple AI prompt
+          </label>
+          <Input
+            id="simplePrompt"
+            placeholder="Enter a simple AI prompt"
+            value={simplePrompt}
+            onChange={(e) => setSimplePrompt(e.target.value)}
             disabled={disabled}
           />
         </div>

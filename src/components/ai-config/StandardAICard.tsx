@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -32,6 +31,7 @@ interface UserSettings {
   booking_notification_email: string;
   support_key_value_pairs: KeyValuePair[] | null;
   support_files_paths: string[] | null;
+  simple_ai_prompt: string;
 }
 
 interface StandardAICardProps {
@@ -81,6 +81,7 @@ export function StandardAICard({ isActive, userSettings, userId, onActivate, onU
                 <BasicCapabilitiesForm
                   greeting={userSettings?.basic_capabilities_greeting || ""}
                   prompt={userSettings?.basic_capabilities_prompt || ""}
+                  simplePrompt={userSettings?.simple_ai_prompt || ""}
                   userId={userId}
                   onUpdate={onUpdateSettings}
                   disabled={disabled}
