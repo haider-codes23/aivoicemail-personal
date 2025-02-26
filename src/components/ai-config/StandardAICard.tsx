@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -10,7 +11,6 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { BasicCapabilitiesForm } from "./BasicCapabilitiesForm";
 import { BookingSettingsForm } from "./BookingSettingsForm";
 import { CustomerSupportForm } from "./CustomerSupportForm";
 
@@ -70,76 +70,59 @@ export function StandardAICard({ isActive, userSettings, userId, onActivate, onU
       <CardContent className="p-4 md:p-6 pt-0 space-y-6">
         <div className="mb-6">
           <Accordion type="single" collapsible className="w-full">
-            <AccordionItem value="basic">
+            <AccordionItem value="booking">
               <AccordionTrigger className="hover:no-underline">
                 <div className="flex items-center space-x-2">
                   <CheckCircle2 className="h-5 w-5 text-primary" />
-                  <span>Basic Capabilities</span>
+                  <span>Booking Capabilities</span>
                 </div>
               </AccordionTrigger>
               <AccordionContent>
-                <BasicCapabilitiesForm
-                  greeting={userSettings?.basic_capabilities_greeting || ""}
-                  prompt={userSettings?.basic_capabilities_prompt || ""}
-                  simplePrompt={userSettings?.simple_ai_prompt || ""}
-                  userId={userId}
-                  onUpdate={onUpdateSettings}
-                  disabled={disabled}
-                />
+                {userSettings && (
+                  <BookingSettingsForm
+                    description={userSettings.booking_service_description || ""}
+                    requiredInfo={userSettings.booking_required_info || ""}
+                    openingHours={userSettings.booking_opening_hours || ""}
+                    notificationPhone={userSettings.booking_notification_phone || ""}
+                    notificationEmail={userSettings.booking_notification_email || ""}
+                    userId={userId}
+                    onUpdate={onUpdateSettings}
+                    disabled={disabled}
+                  />
+                )}
               </AccordionContent>
             </AccordionItem>
-            <AccordionItem value="bookings">
-              <AccordionTrigger className="hover:no-underline">
-                <div className="flex items-center space-x-2">
-                  <CheckCircle2 className="h-5 w-5 text-primary" />
-                  <span>Receive Bookings</span>
-                </div>
-              </AccordionTrigger>
-              <AccordionContent>
-                <BookingSettingsForm
-                  serviceDescription={userSettings?.booking_service_description || ""}
-                  requiredInfo={userSettings?.booking_required_info || ""}
-                  openingHours={userSettings?.booking_opening_hours || ""}
-                  userId={userId}
-                  onUpdate={onUpdateSettings}
-                  disabled={disabled}
-                />
-              </AccordionContent>
-            </AccordionItem>
+
             <AccordionItem value="support">
               <AccordionTrigger className="hover:no-underline">
                 <div className="flex items-center space-x-2">
                   <CheckCircle2 className="h-5 w-5 text-primary" />
-                  <span>Give Customer Support</span>
+                  <span>Customer Support</span>
                 </div>
               </AccordionTrigger>
               <AccordionContent>
-                <CustomerSupportForm
-                  keyValuePairs={userSettings?.support_key_value_pairs || null}
-                  filesPaths={userSettings?.support_files_paths || null}
-                  userId={userId}
-                  onUpdate={onUpdateSettings}
-                  disabled={disabled}
-                />
+                {userSettings && (
+                  <CustomerSupportForm
+                    keyValuePairs={userSettings.support_key_value_pairs || []}
+                    filePaths={userSettings.support_files_paths || []}
+                    userId={userId}
+                    onUpdate={onUpdateSettings}
+                    disabled={disabled}
+                  />
+                )}
               </AccordionContent>
             </AccordionItem>
           </Accordion>
         </div>
-        <Button 
+
+        <Button
           onClick={handleActivation}
           disabled={isUpdating || disabled}
-          variant={isActive ? "secondary" : "default"}
-          className={`w-full transition-all duration-200 ${
-            isActive
-              ? "translate-x-2" 
-              : ""
-          }`}
+          variant={!isActive ? "default" : "secondary"}
+          className="w-full"
         >
-          {isActive ? "Standard AI Agent Active" : "Switch to Standard AI Agent"}
+          {isUpdating ? "Updating..." : !isActive ? "Enable Standard AI Agent" : "Standard AI Agent Active"}
         </Button>
-        {isUpdating && (
-          <p className="text-sm text-slate-500 mt-2 pl-1">Updating status...</p>
-        )}
       </CardContent>
     </Card>
   );
