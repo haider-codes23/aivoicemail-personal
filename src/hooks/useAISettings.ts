@@ -74,12 +74,13 @@ export function useAISettings() {
     try {
       // If turning ON (currently paused), use the user's pathway_id
       // If turning OFF (currently active), use the normal_voicemail_id
-      const newPathwayId = isPaused ? (userSettings.pathway_id || normal_voicemail_id) : normal_voicemail_id;
+      const newPathwayId = isPaused ? (userSettings.pathway_id || DEFAULT_PATHWAY_ID) : (userSettings.normal_voicemail_id || DEFAULT_PATHWAY_ID);
       
       console.log('Using pathway ID:', {
         isPaused,
         newPathwayId,
-        userPathwayId: userSettings.pathway_id
+        userPathwayId: userSettings.pathway_id,
+        normalVoicemailId: userSettings.normal_voicemail_id
       });
 
       // First update the is_paused state in the database
