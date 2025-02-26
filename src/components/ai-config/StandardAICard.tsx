@@ -28,6 +28,8 @@ interface UserSettings {
   booking_service_description: string;
   booking_required_info: string;
   booking_opening_hours: string;
+  booking_notification_phone: string;
+  booking_notification_email: string;
   support_key_value_pairs: KeyValuePair[] | null;
   support_files_paths: string[] | null;
 }
