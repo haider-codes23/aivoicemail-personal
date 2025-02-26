@@ -28,28 +28,33 @@ export default function ContactForm() {
 
     try {
       const formattedPhone = formatPhoneNumber(phone);
-      console.log('Submitting phone number:', formattedPhone);
+      console.log('Attempting to save phone number to demo_calls:', formattedPhone);
 
-      // Record the demo call in the database first
-      const { error: insertError } = await supabase
+      // First insert into demo_calls table
+      const { data: insertData, error: insertError } = await supabase
         .from('demo_calls')
-        .insert([{
+        .insert({
           phone_number: formattedPhone,
           user_agent: navigator.userAgent
-        }]);
+        })
+        .select();
+
+      console.log('Insert response:', { data: insertData, error: insertError });
 
       if (insertError) {
-        console.error('Error recording demo call:', insertError);
-        throw new Error('Failed to record call request');
+        console.error('Database insertion error:', insertError);
+        throw new Error('Failed to save your phone number');
       }
 
-      // Now initiate the actual call
+      // Only proceed with call if database insert was successful
+      console.log('Successfully recorded phone number, now initiating call...');
+      
       const { data, error } = await supabase.functions.invoke('bland-ai-call', {
         body: { phoneNumber: formattedPhone }
       });
 
       if (error) {
-        console.error('Supabase function error:', error);
+        console.error('Call initiation error:', error);
         throw error;
       }
 
@@ -57,12 +62,16 @@ export default function ContactForm() {
         throw new Error(data?.error || 'Failed to initiate call');
       }
 
-      // Update the demo call record to mark it as successful
-      await supabase
+      // Update the record to mark as successful
+      const { error: updateError } = await supabase
         .from('demo_calls')
         .update({ successful: true })
         .eq('phone_number', formattedPhone)
         .is('successful', false);
+
+      if (updateError) {
+        console.error('Error updating success status:', updateError);
+      }
 
       console.log('Call initiated successfully:', data);
       
@@ -72,12 +81,12 @@ export default function ContactForm() {
       });
 
       setPhone("");
-    } catch (error) {
-      console.error('Error:', error);
+    } catch (error: any) {
+      console.error('Form submission error:', error);
       toast({
         variant: "destructive",
         title: "Error",
-        description: error.message || "Failed to initiate call. Please try again later.",
+        description: error.message || "Failed to process your request. Please try again later.",
       });
     } finally {
       setIsLoading(false);
