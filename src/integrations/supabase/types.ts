@@ -184,6 +184,8 @@ export type Database = {
         Row: {
           basic_capabilities_greeting: string | null
           basic_capabilities_prompt: string | null
+          booking_notification_email: string | null
+          booking_notification_phone: string | null
           booking_opening_hours: string | null
           booking_required_info: string | null
           booking_service_description: string | null
@@ -200,6 +202,8 @@ export type Database = {
         Insert: {
           basic_capabilities_greeting?: string | null
           basic_capabilities_prompt?: string | null
+          booking_notification_email?: string | null
+          booking_notification_phone?: string | null
           booking_opening_hours?: string | null
           booking_required_info?: string | null
           booking_service_description?: string | null
@@ -216,6 +220,8 @@ export type Database = {
         Update: {
           basic_capabilities_greeting?: string | null
           basic_capabilities_prompt?: string | null
+          booking_notification_email?: string | null
+          booking_notification_phone?: string | null
           booking_opening_hours?: string | null
           booking_required_info?: string | null
           booking_service_description?: string | null

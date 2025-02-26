@@ -15,6 +15,8 @@ interface UserSettings {
   booking_service_description: string;
   booking_required_info: string;
   booking_opening_hours: string;
+  booking_notification_phone: string;
+  booking_notification_email: string;
 }
 
 interface BookingSettingsFormProps {
@@ -37,6 +39,8 @@ export function BookingSettingsForm({
   const [serviceDescription, setServiceDescription] = useState(initialServiceDescription);
   const [requiredInfo, setRequiredInfo] = useState(initialRequiredInfo);
   const [openingHours, setOpeningHours] = useState(initialOpeningHours);
+  const [notificationPhone, setNotificationPhone] = useState("");
+  const [notificationEmail, setNotificationEmail] = useState("");
   const [isUpdating, setIsUpdating] = useState(false);
 
   useEffect(() => {
@@ -46,6 +50,11 @@ export function BookingSettingsForm({
   }, [initialServiceDescription, initialRequiredInfo, initialOpeningHours]);
 
   const handleUpdate = async () => {
+    if (!notificationPhone && !notificationEmail) {
+      toast.error("Please provide at least one notification method (phone or email)");
+      return;
+    }
+
     setIsUpdating(true);
     try {
       const { error } = await supabase
@@ -53,7 +62,9 @@ export function BookingSettingsForm({
         .update({
           booking_service_description: serviceDescription,
           booking_required_info: requiredInfo,
-          booking_opening_hours: openingHours
+          booking_opening_hours: openingHours,
+          booking_notification_phone: notificationPhone || null,
+          booking_notification_email: notificationEmail || null
         })
         .eq('user_id', userId);
 
@@ -107,6 +118,30 @@ export function BookingSettingsForm({
             onChange={(e) => setOpeningHours(e.target.value)}
             disabled={disabled}
           />
+        </div>
+        <div className="space-y-2">
+          <label className="text-sm font-medium text-gray-700">
+            How should we notify you of new bookings?
+          </label>
+          <div className="space-y-3">
+            <Input
+              id="notificationPhone"
+              placeholder="Enter phone number for notifications"
+              value={notificationPhone}
+              onChange={(e) => setNotificationPhone(e.target.value)}
+              disabled={disabled}
+              type="tel"
+            />
+            <Input
+              id="notificationEmail"
+              placeholder="Enter email for notifications"
+              value={notificationEmail}
+              onChange={(e) => setNotificationEmail(e.target.value)}
+              disabled={disabled}
+              type="email"
+            />
+          </div>
+          <p className="text-sm text-gray-500">At least one notification method is required</p>
         </div>
         <Button
           onClick={handleUpdate}
