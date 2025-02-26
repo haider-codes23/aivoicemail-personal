@@ -80,7 +80,7 @@ export function StandardAICard({ isActive, userSettings, userId, onActivate, onU
               <AccordionContent>
                 {userSettings && (
                   <BookingSettingsForm
-                    description={userSettings.booking_service_description || ""}
+                    serviceDescription={userSettings.booking_service_description || ""}
                     requiredInfo={userSettings.booking_required_info || ""}
                     openingHours={userSettings.booking_opening_hours || ""}
                     notificationPhone={userSettings.booking_notification_phone || ""}
@@ -104,7 +104,7 @@ export function StandardAICard({ isActive, userSettings, userId, onActivate, onU
                 {userSettings && (
                   <CustomerSupportForm
                     keyValuePairs={userSettings.support_key_value_pairs || []}
-                    filePaths={userSettings.support_files_paths || []}
+                    filesPaths={userSettings.support_files_paths || []}
                     userId={userId}
                     onUpdate={onUpdateSettings}
                     disabled={disabled}
