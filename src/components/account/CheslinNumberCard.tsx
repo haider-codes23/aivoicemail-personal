@@ -20,7 +20,7 @@ export default function CheslinNumberCard() {
       
       const { data, error } = await supabase
         .from('user_settings')
-        .select('cheslin_phone_number, pathway_id, normal_voicemail_id')
+        .select('cheslin_phone_number, pathway_id, normal_voicemail_id, basic_knowledgebase_id')
         .eq('user_id', user.id)
         .single();
 
@@ -35,7 +35,7 @@ export default function CheslinNumberCard() {
 
   const handleBookCall = async () => {
     if (!user?.id) {
-      toast.error("Please log in to continue");
+      toast.error("Please log in first");
       return;
     }
 
@@ -46,14 +46,25 @@ export default function CheslinNumberCard() {
 
     setIsUpdating(true);
     try {
-      const { error } = await supabase.functions.invoke('create-pathway', {
+      // Create pathway
+      const { error: pathwayError } = await supabase.functions.invoke('create-pathway', {
         body: {
           phone_number: userSettings.cheslin_phone_number,
           user_id: user.id
         }
       });
 
-      if (error) throw error;
+      if (pathwayError) throw pathwayError;
+
+      // Create knowledgebase
+      const { error: knowledgebaseError } = await supabase.functions.invoke('create-knowledgebase', {
+        body: {
+          phone_number: userSettings.cheslin_phone_number,
+          user_id: user.id
+        }
+      });
+
+      if (knowledgebaseError) throw knowledgebaseError;
 
       await refetchSettings();
       toast.success("Phone number setup completed successfully");
@@ -98,8 +109,8 @@ export default function CheslinNumberCard() {
                 className="text-xs md:text-sm h-8 md:h-10"
               />
             </div>
-            {/* Only show Complete Setup button if there's no pathway_id */}
-            {!userSettings.pathway_id && !userSettings.normal_voicemail_id && (
+            {/* Only show Complete Setup button if setup is not finished */}
+            {!userSettings.pathway_id && !userSettings.normal_voicemail_id && !userSettings.basic_knowledgebase_id && (
               <Button
                 onClick={handleBookCall}
                 disabled={isUpdating}
