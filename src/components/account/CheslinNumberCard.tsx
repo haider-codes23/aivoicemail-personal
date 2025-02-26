@@ -46,25 +46,37 @@ export default function CheslinNumberCard() {
 
     setIsUpdating(true);
     try {
+      console.log('Starting setup process...');
+      
       // Create pathway
-      const { error: pathwayError } = await supabase.functions.invoke('create-pathway', {
+      console.log('Creating pathway...');
+      const pathwayResponse = await supabase.functions.invoke('create-pathway', {
         body: {
           phone_number: userSettings.cheslin_phone_number,
           user_id: user.id
         }
       });
 
-      if (pathwayError) throw pathwayError;
+      if (pathwayResponse.error) {
+        console.error('Pathway creation failed:', pathwayResponse.error);
+        throw pathwayResponse.error;
+      }
+      console.log('Pathway created successfully:', pathwayResponse.data);
 
       // Create knowledgebase
-      const { error: knowledgebaseError } = await supabase.functions.invoke('create-knowledgebase', {
+      console.log('Creating knowledgebase...');
+      const knowledgebaseResponse = await supabase.functions.invoke('create-knowledgebase', {
         body: {
           phone_number: userSettings.cheslin_phone_number,
           user_id: user.id
         }
       });
 
-      if (knowledgebaseError) throw knowledgebaseError;
+      if (knowledgebaseResponse.error) {
+        console.error('Knowledgebase creation failed:', knowledgebaseResponse.error);
+        throw knowledgebaseResponse.error;
+      }
+      console.log('Knowledgebase created successfully:', knowledgebaseResponse.data);
 
       await refetchSettings();
       toast.success("Phone number setup completed successfully");
