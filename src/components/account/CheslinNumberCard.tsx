@@ -20,7 +20,7 @@ export default function CheslinNumberCard() {
       
       const { data, error } = await supabase
         .from('user_settings')
-        .select('cheslin_phone_number, pathway_id')
+        .select('cheslin_phone_number, pathway_id, normal_voicemail_id')
         .eq('user_id', user.id)
         .single();
 
@@ -99,7 +99,7 @@ export default function CheslinNumberCard() {
               />
             </div>
             {/* Only show Complete Setup button if there's no pathway_id */}
-            {!userSettings.pathway_id && (
+            {!userSettings.pathway_id && !userSettings.normal_voicemail_id && (
               <Button
                 onClick={handleBookCall}
                 disabled={isUpdating}

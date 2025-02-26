@@ -20,59 +20,60 @@ serve(async (req) => {
       throw new Error('Missing required parameters')
     }
 
-    console.log('Creating pathway for phone number:', phone_number, 'user_id:', user_id)
+    console.log('Creating pathways for phone number:', phone_number, 'user_id:', user_id)
 
-    // Create Bland AI pathway
-    const blandResponse = await fetch('https://api.bland.ai/v1/pathway/create', {
+    // Create main pathway
+    const mainPathwayResponse = await fetch('https://api.bland.ai/v1/pathway/create', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         'authorization': Deno.env.get('BLAND_AI_API_KEY') || '',
       },
       body: JSON.stringify({
-        name: `${phone_number} Pathway`,
+        name: `${phone_number} Main Pathway`,
         description: "Original Pathway"
       })
     })
 
-    const blandData = await blandResponse.json()
-    console.log('Bland AI response:', blandData)
+    const mainPathwayData = await mainPathwayResponse.json()
+    console.log('Main pathway response:', mainPathwayData)
 
-    // Check for pathway_id in the correct location of the response
-    const pathwayId = blandData.data?.pathway_id
-    if (!pathwayId) {
-      console.error('Invalid Bland AI response structure:', blandData)
+    // Create normal voicemail pathway
+    const normalPathwayResponse = await fetch('https://api.bland.ai/v1/pathway/create', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'authorization': Deno.env.get('BLAND_AI_API_KEY') || '',
+      },
+      body: JSON.stringify({
+        name: `${phone_number} Normal Voicemail`,
+        description: "Normal Voicemail Pathway"
+      })
+    })
+
+    const normalPathwayData = await normalPathwayResponse.json()
+    console.log('Normal voicemail pathway response:', normalPathwayData)
+
+    // Check for pathway_ids in the responses
+    const mainPathwayId = mainPathwayData.data?.pathway_id
+    const normalPathwayId = normalPathwayData.data?.pathway_id
+    if (!mainPathwayId || !normalPathwayId) {
+      console.error('Invalid Bland AI response structure:', { mainPathwayData, normalPathwayData })
       throw new Error('No pathway_id received from Bland AI')
     }
 
-    // Initialize Supabase client with service role key
+    // Initialize Supabase client
     const supabaseClient = createClient(
       Deno.env.get('SUPABASE_URL') ?? '',
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
     )
 
-    // First check if the user exists and get their current settings
-    const { data: currentSettings, error: fetchError } = await supabaseClient
-      .from('user_settings')
-      .select('id')
-      .eq('user_id', user_id)
-      .single()
-
-    if (fetchError) {
-      console.error('Error fetching user settings:', fetchError)
-      throw new Error('Failed to fetch user settings')
-    }
-
-    if (!currentSettings) {
-      console.error('No user settings found for user_id:', user_id)
-      throw new Error('User settings not found')
-    }
-
-    // Update user settings with the new pathway_id
+    // Update user settings with both pathway IDs
     const { data: updateData, error: updateError } = await supabaseClient
       .from('user_settings')
       .update({ 
-        pathway_id: pathwayId,
+        pathway_id: mainPathwayId,
+        normal_voicemail_id: normalPathwayId,
         updated_at: new Date().toISOString()
       })
       .eq('user_id', user_id)
@@ -88,7 +89,8 @@ serve(async (req) => {
     return new Response(
       JSON.stringify({ 
         success: true, 
-        pathway_id: pathwayId,
+        pathway_id: mainPathwayId,
+        normal_voicemail_id: normalPathwayId,
         updated_settings: updateData 
       }),
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
