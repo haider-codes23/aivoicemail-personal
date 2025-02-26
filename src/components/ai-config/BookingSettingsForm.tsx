@@ -23,8 +23,6 @@ interface BookingSettingsFormProps {
   serviceDescription: string;
   requiredInfo: string;
   openingHours: string;
-  notificationPhone: string;
-  notificationEmail: string;
   userId: string;
   onUpdate: (options?: RefetchOptions | undefined) => Promise<QueryObserverResult<UserSettings, Error>>;
   disabled?: boolean;
@@ -34,8 +32,6 @@ export function BookingSettingsForm({
   serviceDescription: initialServiceDescription,
   requiredInfo: initialRequiredInfo,
   openingHours: initialOpeningHours,
-  notificationPhone: initialNotificationPhone,
-  notificationEmail: initialNotificationEmail,
   userId, 
   onUpdate,
   disabled 
@@ -43,17 +39,15 @@ export function BookingSettingsForm({
   const [serviceDescription, setServiceDescription] = useState(initialServiceDescription);
   const [requiredInfo, setRequiredInfo] = useState(initialRequiredInfo);
   const [openingHours, setOpeningHours] = useState(initialOpeningHours);
-  const [notificationPhone, setNotificationPhone] = useState(initialNotificationPhone);
-  const [notificationEmail, setNotificationEmail] = useState(initialNotificationEmail);
+  const [notificationPhone, setNotificationPhone] = useState("");
+  const [notificationEmail, setNotificationEmail] = useState("");
   const [isUpdating, setIsUpdating] = useState(false);
 
   useEffect(() => {
     setServiceDescription(initialServiceDescription);
     setRequiredInfo(initialRequiredInfo);
     setOpeningHours(initialOpeningHours);
-    setNotificationPhone(initialNotificationPhone);
-    setNotificationEmail(initialNotificationEmail);
-  }, [initialServiceDescription, initialRequiredInfo, initialOpeningHours, initialNotificationPhone, initialNotificationEmail]);
+  }, [initialServiceDescription, initialRequiredInfo, initialOpeningHours]);
 
   const handleUpdate = async () => {
     if (!notificationPhone && !notificationEmail) {

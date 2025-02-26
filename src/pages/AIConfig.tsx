@@ -129,9 +129,6 @@ export default function AIConfig() {
               isActive={activeSystem === "normal"}
               onActivate={handleNormalActivation}
               disabled={!hasPhoneNumber}
-              userSettings={userSettings}
-              userId={user?.id || ""}
-              onUpdateSettings={refetchSettings}
             />
           </div>
 
