@@ -7,7 +7,6 @@ import { toast } from "sonner";
 export interface UserSettings {
   cheslin_phone_number: string | null;
   pathway_id: string | null;
-  normal_voicemail_id: string | null;
   is_paused: boolean;
 }
 
@@ -35,7 +34,7 @@ export function useAISettings() {
       console.log('Loading user settings for user:', user.id);
       const { data, error } = await supabase
         .from('user_settings')
-        .select('cheslin_phone_number, pathway_id, normal_voicemail_id, is_paused')
+        .select('cheslin_phone_number, pathway_id, is_paused')
         .eq('user_id', user.id)
         .single();
 
@@ -72,14 +71,14 @@ export function useAISettings() {
     console.log('Starting toggle operation. Current state:', { isPaused, userSettings });
 
     try {
-      // When turning ON (currently paused), use the normal_voicemail_id
-      // When turning OFF (currently active), use the default pathway_id
-      const newPathwayId = isPaused ? (userSettings.normal_voicemail_id || DEFAULT_PATHWAY_ID) : DEFAULT_PATHWAY_ID;
+      // If turning ON (currently paused), use the user's pathway_id
+      // If turning OFF (currently active), use the DEFAULT_PATHWAY_ID
+      const newPathwayId = isPaused ? (userSettings.pathway_id || DEFAULT_PATHWAY_ID) : DEFAULT_PATHWAY_ID;
       
       console.log('Using pathway ID:', {
         isPaused,
         newPathwayId,
-        userNormalVoicemailId: userSettings.normal_voicemail_id
+        userPathwayId: userSettings.pathway_id
       });
 
       // First update the is_paused state in the database
