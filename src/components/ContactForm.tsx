@@ -28,21 +28,22 @@ export default function ContactForm() {
 
     try {
       const formattedPhone = formatPhoneNumber(phone);
-      console.log('Initiating call to:', formattedPhone);
+      console.log('Submitting phone number:', formattedPhone);
 
-      // First, record the demo call attempt in the database
+      // Record the demo call in the database first
       const { error: insertError } = await supabase
         .from('demo_calls')
-        .insert({
+        .insert([{
           phone_number: formattedPhone,
-          user_agent: navigator.userAgent,
-        });
+          user_agent: navigator.userAgent
+        }]);
 
       if (insertError) {
         console.error('Error recording demo call:', insertError);
-        // Continue with the call even if recording fails
+        throw new Error('Failed to record call request');
       }
 
+      // Now initiate the actual call
       const { data, error } = await supabase.functions.invoke('bland-ai-call', {
         body: { phoneNumber: formattedPhone }
       });
