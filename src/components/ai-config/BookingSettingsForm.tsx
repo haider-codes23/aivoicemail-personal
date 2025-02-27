@@ -53,9 +53,33 @@ export function BookingSettingsForm({
     setOpeningHours(initialOpeningHours);
   }, [initialServiceDescription, initialRequiredInfo, initialOpeningHours]);
 
+  const updateBlandAIPathway = async (userId: string, serviceDescription: string, requiredInfo: string, openingHours: string) => {
+    try {
+      const { error } = await supabase.functions.invoke('update-bland-booking-pathway', {
+        body: {
+          userId,
+          serviceDescription,
+          requiredInfo,
+          openingHours
+        }
+      });
+
+      if (error) {
+        console.error('Error updating Bland AI pathway:', error);
+        throw new Error('Failed to update Bland AI pathway');
+      }
+      
+      console.log('Successfully updated Bland AI pathway');
+    } catch (error) {
+      console.error('Error in updateBlandAIPathway:', error);
+      throw error;
+    }
+  };
+
   const handleUpdate = async () => {
     setIsUpdating(true);
     try {
+      // Update user settings in database
       const { error } = await supabase
         .from('user_settings')
         .update({
@@ -66,6 +90,9 @@ export function BookingSettingsForm({
         .eq('user_id', userId);
 
       if (error) throw error;
+      
+      // Update Bland AI pathway with the new values
+      await updateBlandAIPathway(userId, serviceDescription, requiredInfo, openingHours);
       
       toast.success("Booking settings updated successfully");
       await onUpdate();
