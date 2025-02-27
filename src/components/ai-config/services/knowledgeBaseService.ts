@@ -17,13 +17,13 @@ export const processFiles = async (files: File[], userId: string): Promise<{
 
   for (const file of files) {
     try {
+      // Extract content first to avoid issues with binary files
+      const content = await extractFileContent(file);
+      fileContents.push(content);
+      
       // Upload file to storage
       const filePath = await uploadFile(file, userId);
       filePaths.push(filePath);
-
-      // Extract content
-      const content = await extractFileContent(file);
-      fileContents.push(content);
     } catch (error) {
       console.error(`Error processing file ${file.name}:`, error);
     }
