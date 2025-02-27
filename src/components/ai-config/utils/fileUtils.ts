@@ -2,10 +2,8 @@
 import { supabase } from "@/integrations/supabase/client";
 import * as pdfjs from 'pdfjs-dist';
 
-// Import the worker directly from the node_modules
-// This configuration is needed for the worker to function correctly in browser environments
-const pdfjsWorker = new URL('pdfjs-dist/build/pdf.worker.min.js', import.meta.url);
-pdfjs.GlobalWorkerOptions.workerSrc = pdfjsWorker.toString();
+// Configure PDF.js with a proper worker
+pdfjs.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.min.js`;
 
 export interface FileContent {
   fileName: string;
@@ -31,23 +29,27 @@ export const extractFileContent = async (file: File): Promise<FileContent> => {
     if (file.type === 'application/pdf' || file.name.endsWith('.pdf')) {
       try {
         const arrayBuffer = await file.arrayBuffer();
+        const uint8Array = new Uint8Array(arrayBuffer);
         
-        // Load the PDF document with a properly configured worker
-        const loadingTask = pdfjs.getDocument(arrayBuffer);
+        // Load the PDF document using a CDN-hosted worker
+        const loadingTask = pdfjs.getDocument({ data: uint8Array });
         const pdf = await loadingTask.promise;
+        
         let fullText = '';
         
         // Extract text from each page
         for (let i = 1; i <= pdf.numPages; i++) {
           const page = await pdf.getPage(i);
           const textContent = await page.getTextContent();
-          const pageText = textContent.items.map((item: any) => item.str).join(' ');
-          fullText += pageText + '\n\n';
+          const strings = textContent.items.map((item: any) => 
+            item.str ? item.str : ''
+          );
+          fullText += strings.join(' ') + '\n\n';
         }
         
         return {
           fileName: file.name,
-          content: fullText || `[PDF content extraction failed for ${file.name}]`
+          content: fullText.trim() || `[PDF content extraction failed for ${file.name}]`
         };
       } catch (pdfError) {
         console.error(`Error extracting PDF content from ${file.name}:`, pdfError);
@@ -128,22 +130,27 @@ export const downloadFileContent = async (filePath: string): Promise<FileContent
     if (fileName.endsWith('.pdf')) {
       try {
         const arrayBuffer = await data.arrayBuffer();
-        // Load the PDF document with a properly configured worker
-        const loadingTask = pdfjs.getDocument(arrayBuffer);
+        const uint8Array = new Uint8Array(arrayBuffer);
+        
+        // Load the PDF document using CDN-hosted worker
+        const loadingTask = pdfjs.getDocument({ data: uint8Array });
         const pdf = await loadingTask.promise;
+        
         let fullText = '';
         
         // Extract text from each page
         for (let i = 1; i <= pdf.numPages; i++) {
           const page = await pdf.getPage(i);
           const textContent = await page.getTextContent();
-          const pageText = textContent.items.map((item: any) => item.str).join(' ');
-          fullText += pageText + '\n\n';
+          const strings = textContent.items.map((item: any) => 
+            item.str ? item.str : ''
+          );
+          fullText += strings.join(' ') + '\n\n';
         }
         
         return {
           fileName,
-          content: fullText || `[PDF content extraction failed for ${fileName}]`
+          content: fullText.trim() || `[PDF content extraction failed for ${fileName}]`
         };
       } catch (pdfError) {
         console.error(`Error extracting PDF content from ${fileName}:`, pdfError);
