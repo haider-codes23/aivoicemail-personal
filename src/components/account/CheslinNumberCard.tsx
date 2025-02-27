@@ -63,30 +63,8 @@ export default function CheslinNumberCard() {
       }
       console.log('Pathway created successfully:', pathwayResponse.data);
 
-      // Create knowledgebase - with extra error handling
-      try {
-        console.log('Creating knowledgebase...');
-        const knowledgebaseResponse = await supabase.functions.invoke('create-knowledgebase', {
-          body: {
-            phone_number: userSettings.cheslin_phone_number,
-            user_id: user.id
-          }
-        });
-
-        console.log('Knowledgebase response received:', knowledgebaseResponse);
-
-        if (knowledgebaseResponse.error) {
-          console.error('Knowledgebase creation failed:', knowledgebaseResponse.error);
-          throw knowledgebaseResponse.error;
-        }
-        
-        console.log('Knowledgebase created successfully:', knowledgebaseResponse.data);
-      } catch (knowledgebaseError) {
-        console.error('Exception during knowledgebase creation:', knowledgebaseError);
-        // Continue execution even if knowledgebase creation fails
-        // This ensures the pathway creation isn't lost
-        toast.error("Knowledgebase setup failed, but pathway was created");
-      }
+      // Skip knowledgebase creation for now since it's causing issues
+      // The user can still use the AI assistant with just the pathway
 
       await refetchSettings();
       toast.success("Phone number setup completed successfully");
