@@ -1,7 +1,7 @@
 
 import { useState, useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -17,6 +17,12 @@ interface UserSettings {
   booking_opening_hours: string;
   booking_notification_phone: string;
   booking_notification_email: string;
+  support_key_value_pairs: Array<{ key: string; value: string }> | null;
+  support_files_paths: string[] | null;
+  simple_ai_prompt: string;
+  pathway_id: string | null;
+  basic_knowledgebase_id: string | null;
+  knowledgebase_text: string | null;
 }
 
 interface BookingSettingsFormProps {
@@ -29,18 +35,16 @@ interface BookingSettingsFormProps {
 }
 
 export function BookingSettingsForm({ 
-  serviceDescription: initialServiceDescription,
+  serviceDescription: initialServiceDescription, 
   requiredInfo: initialRequiredInfo,
   openingHours: initialOpeningHours,
   userId, 
   onUpdate,
-  disabled 
+  disabled
 }: BookingSettingsFormProps) {
   const [serviceDescription, setServiceDescription] = useState(initialServiceDescription);
   const [requiredInfo, setRequiredInfo] = useState(initialRequiredInfo);
   const [openingHours, setOpeningHours] = useState(initialOpeningHours);
-  const [notificationPhone, setNotificationPhone] = useState("");
-  const [notificationEmail, setNotificationEmail] = useState("");
   const [isUpdating, setIsUpdating] = useState(false);
 
   useEffect(() => {
@@ -50,11 +54,6 @@ export function BookingSettingsForm({
   }, [initialServiceDescription, initialRequiredInfo, initialOpeningHours]);
 
   const handleUpdate = async () => {
-    if (!notificationPhone && !notificationEmail) {
-      toast.error("Please provide at least one notification method (phone or email)");
-      return;
-    }
-
     setIsUpdating(true);
     try {
       const { error } = await supabase
@@ -62,9 +61,7 @@ export function BookingSettingsForm({
         .update({
           booking_service_description: serviceDescription,
           booking_required_info: requiredInfo,
-          booking_opening_hours: openingHours,
-          booking_notification_phone: notificationPhone || null,
-          booking_notification_email: notificationEmail || null
+          booking_opening_hours: openingHours
         })
         .eq('user_id', userId);
 
@@ -82,73 +79,55 @@ export function BookingSettingsForm({
 
   return (
     <Card className="mt-4">
-      <CardContent className="p-4 space-y-4">
+      <CardContent className="p-4 space-y-6">
         <div className="space-y-2">
           <label htmlFor="serviceDescription" className="text-sm font-medium text-gray-700">
-            Description of the service customers can book (e.g. Restaurant, Mechanic)
+            Service Description (What services do you provide?)
           </label>
-          <Input
+          <Textarea
             id="serviceDescription"
-            placeholder="Enter your service description"
+            placeholder="Enter a description of your service"
             value={serviceDescription}
             onChange={(e) => setServiceDescription(e.target.value)}
+            className="min-h-[100px]"
             disabled={disabled}
           />
         </div>
+        
         <div className="space-y-2">
           <label htmlFor="requiredInfo" className="text-sm font-medium text-gray-700">
-            Information Required from the Customer (e.g. Booking date and time; Number of guests; Name)
+            Required Information (What info do you need from customers?)
           </label>
-          <Input
+          <Textarea
             id="requiredInfo"
             placeholder="Enter required information"
             value={requiredInfo}
             onChange={(e) => setRequiredInfo(e.target.value)}
+            className="min-h-[100px]"
             disabled={disabled}
           />
         </div>
+        
         <div className="space-y-2">
           <label htmlFor="openingHours" className="text-sm font-medium text-gray-700">
             Opening Hours
           </label>
-          <Input
+          <Textarea
             id="openingHours"
             placeholder="Enter your opening hours"
             value={openingHours}
             onChange={(e) => setOpeningHours(e.target.value)}
+            className="min-h-[100px]"
             disabled={disabled}
           />
         </div>
-        <div className="space-y-2">
-          <label className="text-sm font-medium text-gray-700">
-            How should we notify you of new bookings?
-          </label>
-          <div className="space-y-3">
-            <Input
-              id="notificationPhone"
-              placeholder="Enter phone number for notifications"
-              value={notificationPhone}
-              onChange={(e) => setNotificationPhone(e.target.value)}
-              disabled={disabled}
-              type="tel"
-            />
-            <Input
-              id="notificationEmail"
-              placeholder="Enter email for notifications"
-              value={notificationEmail}
-              onChange={(e) => setNotificationEmail(e.target.value)}
-              disabled={disabled}
-              type="email"
-            />
-          </div>
-          <p className="text-sm text-gray-500">At least one notification method is required</p>
-        </div>
+        
         <Button
           onClick={handleUpdate}
           disabled={isUpdating || disabled}
           className="w-full"
         >
-          {isUpdating ? "Updating..." : "Update details"}
+          {isUpdating ? "Updating..." : "Update Details"}
         </Button>
       </CardContent>
     </Card>

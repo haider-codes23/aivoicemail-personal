@@ -22,6 +22,7 @@ interface UserSettings {
   simple_ai_prompt: string;
   pathway_id: string | null;
   basic_knowledgebase_id: string | null;
+  knowledgebase_text: string | null;
 }
 
 interface BasicCapabilitiesFormProps {

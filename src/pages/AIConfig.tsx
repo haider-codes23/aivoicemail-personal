@@ -31,6 +31,7 @@ interface UserSettings {
   simple_ai_prompt: string;
   pathway_id: string | null;
   basic_knowledgebase_id: string | null;
+  knowledgebase_text: string | null;
 }
 
 export default function AIConfig() {
@@ -58,7 +59,8 @@ export default function AIConfig() {
           support_key_value_pairs,
           support_files_paths,
           pathway_id,
-          basic_knowledgebase_id
+          basic_knowledgebase_id,
+          knowledgebase_text
         `)
         .eq('user_id', user?.id)
         .single();
@@ -79,7 +81,8 @@ export default function AIConfig() {
         booking_notification_email: data.booking_notification_email || "",
         simple_ai_prompt: data.simple_ai_prompt || "",
         pathway_id: data.pathway_id,
-        basic_knowledgebase_id: data.basic_knowledgebase_id
+        basic_knowledgebase_id: data.basic_knowledgebase_id,
+        knowledgebase_text: data.knowledgebase_text
       };
     },
     enabled: !!user?.id
