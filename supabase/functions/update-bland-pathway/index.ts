@@ -6,18 +6,51 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.38.0";
 
 const BLAND_AI_API_KEY = Deno.env.get("BLAND_AI_API_KEY") || "";
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Content-Type': 'application/json'
+};
 
 serve(async (req) => {
+  // Handle CORS preflight requests
+  if (req.method === 'OPTIONS') {
+    return new Response(null, { headers: corsHeaders });
+  }
+
   try {
+    console.log("Update Bland Pathway function started");
+    let requestBody;
+    
+    try {
+      requestBody = await req.json();
+      console.log("Request body parsed:", JSON.stringify(requestBody, null, 2));
+    } catch (jsonError) {
+      console.error("Error parsing request JSON:", jsonError);
+      return new Response(
+        JSON.stringify({ error: "Invalid JSON in request body" }),
+        { headers: corsHeaders, status: 400 }
+      );
+    }
+    
     // Get the request body
-    const { userId, greeting, prompt, knowledgebaseId, phoneNumber, pathwayId } = await req.json();
+    const { userId, greeting, prompt, knowledgebaseId, phoneNumber, pathwayId } = requestBody;
 
     if (!userId) {
       return new Response(
         JSON.stringify({ error: "User ID is required" }),
-        { headers: { "Content-Type": "application/json" }, status: 400 }
+        { headers: corsHeaders, status: 400 }
       );
     }
+
+    console.log("Received parameters:", {
+      userId,
+      greeting: greeting ? greeting.substring(0, 30) + "..." : null,
+      promptLength: prompt ? prompt.length : 0,
+      knowledgebaseId,
+      phoneNumber,
+      pathwayId
+    });
 
     // Create Supabase client
     const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
@@ -38,7 +71,7 @@ serve(async (req) => {
           "id": "1",
           "data": {
             "name": "Start",
-            "text": greeting,
+            "text": greeting || "Hello, thanks for calling. How can I help you today?",
             "isStart": "true",
             "globalPrompt": "",
             "modelOptions": {
@@ -56,7 +89,7 @@ serve(async (req) => {
           "id": "randomnode_1710288871721",
           "data": {
             "name": "New Node",
-            "prompt": prompt,
+            "prompt": prompt || "Help the customer with their inquiry.",
             "globalPrompt": "",
             "modelOptions": {
               "modelType": "smart",
@@ -73,7 +106,7 @@ serve(async (req) => {
           "id": "b7a89dfc-154f-48ff-9960-e118eb905431",
           "data": {
             "name": "New Knowledge Base Node",
-            "kbTool": knowledgebaseNodeId,
+            "kbTool": "KB-f8e6ed18-9af1-4993-ab4a-32f600ad2b32",
             "prompt": "Answer customer questions. If you don't have the answer, just let them know that you're not sure but you'll make a note for the team.",
             "isGlobal": "true",
             "globalLabel": "user asks a question",
@@ -155,34 +188,79 @@ serve(async (req) => {
       "production_version_number": "2"
     };
     
-    // Make the API call to Bland AI
-    const blandResponse = await fetch(blandApiUrl, {
-      method: "POST",
-      headers: {
-        "authorization": BLAND_AI_API_KEY,
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify(payload)
-    });
+    console.log("Making API call to Bland AI...");
     
-    if (!blandResponse.ok) {
-      const errorText = await blandResponse.text();
-      console.error("Bland AI API error:", errorText);
-      throw new Error(`Bland AI API error: ${blandResponse.status} ${errorText}`);
+    // Make the API call to Bland AI
+    let blandResponse;
+    let blandResponseText;
+    
+    try {
+      // Make the API call to Bland AI
+      blandResponse = await fetch(blandApiUrl, {
+        method: "POST",
+        headers: {
+          "authorization": BLAND_AI_API_KEY,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(payload)
+      });
+      
+      console.log("Bland API response status:", blandResponse.status);
+      
+      // First try to get the raw text
+      blandResponseText = await blandResponse.text();
+      console.log("Bland API raw response:", blandResponseText);
+      
+      if (!blandResponse.ok) {
+        throw new Error(`Bland AI API error: ${blandResponse.status} ${blandResponseText}`);
+      }
+      
+    } catch (fetchError) {
+      console.error("Fetch error in Bland AI API call:", fetchError);
+      return new Response(
+        JSON.stringify({ 
+          error: "Error communicating with Bland AI API", 
+          details: fetchError.message 
+        }),
+        { headers: corsHeaders, status: 500 }
+      );
     }
     
-    const blandData = await blandResponse.json();
+    // Try to parse the response as JSON
+    let blandData;
+    try {
+      if (blandResponseText && blandResponseText.trim()) {
+        blandData = JSON.parse(blandResponseText);
+      } else {
+        blandData = { message: "No content returned from Bland AI" };
+      }
+    } catch (parseError) {
+      console.error("Error parsing Bland AI response:", parseError);
+      return new Response(
+        JSON.stringify({ 
+          error: "Invalid JSON response from Bland AI", 
+          rawResponse: blandResponseText,
+          details: parseError.message
+        }),
+        { headers: corsHeaders, status: 500 }
+      );
+    }
+    
+    console.log("Bland API call completed successfully");
     
     // Return success response
     return new Response(
       JSON.stringify({ success: true, data: blandData }),
-      { headers: { "Content-Type": "application/json" }, status: 200 }
+      { headers: corsHeaders, status: 200 }
     );
   } catch (error) {
     console.error("Error in update-bland-pathway:", error);
     return new Response(
-      JSON.stringify({ error: error.message || "Unknown error occurred" }),
-      { headers: { "Content-Type": "application/json" }, status: 500 }
+      JSON.stringify({ 
+        error: error.message || "Unknown error occurred",
+        stack: error.stack
+      }),
+      { headers: corsHeaders, status: 500 }
     );
   }
 });
