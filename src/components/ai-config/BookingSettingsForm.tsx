@@ -53,9 +53,46 @@ export function BookingSettingsForm({
     setOpeningHours(initialOpeningHours);
   }, [initialServiceDescription, initialRequiredInfo, initialOpeningHours]);
 
+  const updateBlandAIPathway = async (
+    userId: string,
+    phoneNumber: string,
+    greeting: string,
+    serviceDescription: string,
+    requiredInfo: string,
+    openingHours: string,
+    knowledgebaseId: string | null,
+    pathwayId: string | null
+  ) => {
+    try {
+      const { error } = await supabase.functions.invoke('update-bland-pathway', {
+        body: {
+          userId,
+          phoneNumber,
+          greeting,
+          serviceDescription,
+          requiredInfo,
+          openingHours,
+          knowledgebaseId,
+          pathwayId
+        }
+      });
+
+      if (error) {
+        console.error('Error updating Bland AI pathway:', error);
+        throw error;
+      }
+      
+      console.log('Successfully updated Bland AI pathway');
+    } catch (error) {
+      console.error('Failed to update Bland AI pathway:', error);
+      throw error;
+    }
+  };
+
   const handleUpdate = async () => {
     setIsUpdating(true);
     try {
+      // Update user settings in database
       const { error } = await supabase
         .from('user_settings')
         .update({
@@ -66,6 +103,32 @@ export function BookingSettingsForm({
         .eq('user_id', userId);
 
       if (error) throw error;
+      
+      // Fetch user settings to get phone number, greeting, and knowledgebase ID
+      const { data: userSettings, error: settingsError } = await supabase
+        .from('user_settings')
+        .select('cheslin_phone_number, basic_capabilities_greeting, basic_knowledgebase_id, pathway_id')
+        .eq('user_id', userId)
+        .single();
+      
+      if (settingsError) {
+        console.error('Error fetching user settings:', settingsError);
+        throw new Error('Failed to fetch user settings');
+      }
+      
+      // If user has a phone number, update their Bland AI pathway
+      if (userSettings?.cheslin_phone_number) {
+        await updateBlandAIPathway(
+          userId,
+          userSettings.cheslin_phone_number,
+          userSettings.basic_capabilities_greeting || '',
+          serviceDescription,
+          requiredInfo,
+          openingHours,
+          userSettings.basic_knowledgebase_id,
+          userSettings.pathway_id
+        );
+      }
       
       toast.success("Booking settings updated successfully");
       await onUpdate();
