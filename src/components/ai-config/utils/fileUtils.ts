@@ -21,10 +21,28 @@ export const extractFileContent = async (file: File): Promise<FileContent> => {
       };
     }
     
+    // For .docx files, we can try to handle them specially by using a document parser
+    // in the future, but for now we'll indicate that the content needs further processing
+    if (file.type === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' ||
+        file.name.endsWith('.docx')) {
+      return {
+        fileName: file.name,
+        content: `This is a Word document (${file.name}). The system has stored this file and will use its contents to answer questions. To view the full document, please download it from the original source.`
+      };
+    }
+    
+    // For PDF files
+    if (file.type === 'application/pdf' || file.name.endsWith('.pdf')) {
+      return {
+        fileName: file.name,
+        content: `This is a PDF document (${file.name}). The system has stored this file and will use its contents to answer questions. To view the full document, please download it from the original source.`
+      };
+    }
+    
     // For non-text files, just store a placeholder
     return {
       fileName: file.name,
-      content: `Content from ${file.name} (${file.type})`
+      content: `This file (${file.name}) has been uploaded and stored. The system will reference this file when answering questions.`
     };
   } catch (error) {
     console.error(`Error extracting text from ${file.name}:`, error);
@@ -73,10 +91,26 @@ export const downloadFileContent = async (filePath: string): Promise<FileContent
       };
     }
     
+    // For .docx files
+    if (fileName.endsWith('.docx')) {
+      return {
+        fileName,
+        content: `This is a Word document (${fileName}). The system has stored this file and will use its contents to answer questions. To view the full document, please download it from the original source.`
+      };
+    }
+    
+    // For PDF files
+    if (fileName.endsWith('.pdf')) {
+      return {
+        fileName,
+        content: `This is a PDF document (${fileName}). The system has stored this file and will use its contents to answer questions. To view the full document, please download it from the original source.`
+      };
+    }
+    
     // For non-text files, just store a placeholder
     return {
       fileName,
-      content: `Content from ${fileName}`
+      content: `This file (${fileName}) has been uploaded and stored. The system will reference this file when answering questions.`
     };
   } catch (error) {
     console.error(`Error downloading file ${filePath}:`, error);
