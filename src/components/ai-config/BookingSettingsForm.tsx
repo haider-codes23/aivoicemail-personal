@@ -46,12 +46,40 @@ export function BookingSettingsForm({
   const [requiredInfo, setRequiredInfo] = useState(initialRequiredInfo);
   const [openingHours, setOpeningHours] = useState(initialOpeningHours);
   const [isUpdating, setIsUpdating] = useState(false);
+  const [errors, setErrors] = useState<{
+    serviceDescription?: string;
+    requiredInfo?: string;
+    openingHours?: string;
+  }>({});
 
   useEffect(() => {
     setServiceDescription(initialServiceDescription);
     setRequiredInfo(initialRequiredInfo);
     setOpeningHours(initialOpeningHours);
   }, [initialServiceDescription, initialRequiredInfo, initialOpeningHours]);
+
+  const validateForm = () => {
+    const newErrors: {
+      serviceDescription?: string;
+      requiredInfo?: string;
+      openingHours?: string;
+    } = {};
+
+    if (!serviceDescription.trim()) {
+      newErrors.serviceDescription = "Service description is required";
+    }
+    
+    if (!requiredInfo.trim()) {
+      newErrors.requiredInfo = "Required information is required";
+    }
+
+    if (!openingHours.trim()) {
+      newErrors.openingHours = "Opening hours are required";
+    }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
 
   const updateBlandAIPathway = async (userId: string, serviceDescription: string, requiredInfo: string, openingHours: string) => {
     try {
@@ -77,6 +105,11 @@ export function BookingSettingsForm({
   };
 
   const handleUpdate = async () => {
+    if (!validateForm()) {
+      toast.error("Please fill in all required fields");
+      return;
+    }
+
     setIsUpdating(true);
     try {
       // Update user settings in database
@@ -109,44 +142,56 @@ export function BookingSettingsForm({
       <CardContent className="p-4 space-y-6">
         <div className="space-y-2">
           <label htmlFor="serviceDescription" className="text-sm font-medium text-gray-700">
-            Service Description (What services do you provide?)
+            Service Description (What services do you provide?) <span className="text-red-500">*</span>
           </label>
           <Textarea
             id="serviceDescription"
             placeholder="Enter a description of your service"
             value={serviceDescription}
             onChange={(e) => setServiceDescription(e.target.value)}
-            className="min-h-[100px]"
+            className={`min-h-[100px] ${errors.serviceDescription ? "border-red-500" : ""}`}
             disabled={disabled}
+            required
           />
+          {errors.serviceDescription && (
+            <p className="text-red-500 text-xs mt-1">{errors.serviceDescription}</p>
+          )}
         </div>
         
         <div className="space-y-2">
           <label htmlFor="requiredInfo" className="text-sm font-medium text-gray-700">
-            Required Information (What info do you need from customers?)
+            Required Information (What info do you need from customers?) <span className="text-red-500">*</span>
           </label>
           <Textarea
             id="requiredInfo"
             placeholder="Enter required information"
             value={requiredInfo}
             onChange={(e) => setRequiredInfo(e.target.value)}
-            className="min-h-[100px]"
+            className={`min-h-[100px] ${errors.requiredInfo ? "border-red-500" : ""}`}
             disabled={disabled}
+            required
           />
+          {errors.requiredInfo && (
+            <p className="text-red-500 text-xs mt-1">{errors.requiredInfo}</p>
+          )}
         </div>
         
         <div className="space-y-2">
           <label htmlFor="openingHours" className="text-sm font-medium text-gray-700">
-            Opening Hours
+            Opening Hours <span className="text-red-500">*</span>
           </label>
           <Textarea
             id="openingHours"
             placeholder="Enter your opening hours"
             value={openingHours}
             onChange={(e) => setOpeningHours(e.target.value)}
-            className="min-h-[100px]"
+            className={`min-h-[100px] ${errors.openingHours ? "border-red-500" : ""}`}
             disabled={disabled}
+            required
           />
+          {errors.openingHours && (
+            <p className="text-red-500 text-xs mt-1">{errors.openingHours}</p>
+          )}
         </div>
         
         <Button
