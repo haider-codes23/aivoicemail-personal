@@ -27,7 +27,7 @@ export function KeyValuePairInput({
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <label className="text-sm font-medium text-gray-700">
-          Key-Value pairs of information (Best for Facts e.g. email address of business: example@gmail.com)
+          Label-Content pairs of information (Best for Facts e.g. email address of business: example@gmail.com)
         </label>
         <Button
           type="button"
@@ -46,14 +46,14 @@ export function KeyValuePairInput({
         {keyValuePairs.map((pair, index) => (
           <div key={index} className="flex gap-2 items-start">
             <Input
-              placeholder="Key"
+              placeholder="Label"
               value={pair.key}
               onChange={(e) => onUpdate(index, 'key', e.target.value)}
               className="flex-1"
               disabled={disabled}
             />
             <Input
-              placeholder="Value"
+              placeholder="Content"
               value={pair.value}
               onChange={(e) => onUpdate(index, 'value', e.target.value)}
               className="flex-1"
