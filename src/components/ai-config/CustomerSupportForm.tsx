@@ -2,16 +2,18 @@
 import { useState, useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { QueryObserverResult, RefetchOptions } from "@tanstack/react-query";
 import { KeyValuePairInput } from "./KeyValuePairInput";
 import { FileUpload } from "./FileUpload";
-
-interface KeyValuePair {
-  key: string;
-  value: string;
-}
+import { 
+  KeyValuePair, 
+  processFiles, 
+  getExistingFilesContent, 
+  formatKeyValuePairs, 
+  generateKnowledgeBaseText, 
+  updateUserSettings 
+} from "./services/knowledgeBaseService";
 
 interface UserSettings {
   cheslin_phone_number: string;
@@ -75,69 +77,28 @@ export function CustomerSupportForm({
     setIsUpdating(true);
     try {
       // Process new files
-      const newFilesPaths = [...existingFiles];
-      let allFileContents: string[] = [];
-      
-      // Upload new files
-      for (const file of files) {
-        // Upload file to storage
-        const fileName = `${userId}/${crypto.randomUUID()}-${file.name}`;
-        const { error: uploadError } = await supabase.storage
-          .from('support-files')
-          .upload(fileName, file);
-
-        if (uploadError) throw uploadError;
-        newFilesPaths.push(fileName);
-
-        // Extract text content from file
-        const text = await file.text();
-        allFileContents.push(`File: ${file.name}\n${text}`);
-      }
+      const { fileContents: newFileContents, filePaths: newFilePaths } = 
+        await processFiles(files, userId);
       
       // Get content from existing files
-      for (const filePath of existingFiles) {
-        const { data, error } = await supabase.storage
-          .from('support-files')
-          .download(filePath);
-        
-        if (error) {
-          console.error(`Error downloading file ${filePath}:`, error);
-          continue;
-        }
-
-        const text = await data.text();
-        const fileName = filePath.split('/').pop() || 'unknown';
-        allFileContents.push(`File: ${fileName}\n${text}`);
-      }
+      const existingFileContents = await getExistingFilesContent(existingFiles);
       
-      // Add key-value pairs content
-      const keyValueText = keyValuePairs
-        .map(pair => `${pair.key}: ${pair.value}`)
-        .join('\n\n');
+      // Combine all file contents
+      const allFileContents = [...existingFileContents, ...newFileContents];
       
-      if (keyValueText) {
-        allFileContents.push(`FAQ:\n${keyValueText}`);
-      }
-
-      // Combine all content
-      const knowledgebaseText = allFileContents.join('\n\n---\n\n');
-
-      // Convert key-value pairs to JSONB format
-      const keyValuePairsObject = Object.fromEntries(
-        keyValuePairs.map(pair => [pair.key, pair.value])
+      // Format key-value pairs as text
+      const keyValueText = formatKeyValuePairs(keyValuePairs);
+      
+      // Generate the combined knowledge base text
+      const knowledgebaseText = generateKnowledgeBaseText(allFileContents, keyValueText);
+      
+      // Update user settings with new data
+      await updateUserSettings(
+        userId,
+        keyValuePairs,
+        [...existingFiles, ...newFilePaths],
+        knowledgebaseText
       );
-
-      // Update user settings
-      const { error } = await supabase
-        .from('user_settings')
-        .update({
-          support_key_value_pairs: keyValuePairsObject,
-          support_files_paths: newFilesPaths,
-          knowledgebase_text: knowledgebaseText
-        })
-        .eq('user_id', userId);
-
-      if (error) throw error;
       
       setFiles([]);
       toast.success("Customer support settings updated successfully");

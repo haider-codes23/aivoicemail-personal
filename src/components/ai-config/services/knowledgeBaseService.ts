@@ -1,0 +1,96 @@
+
+import { supabase } from "@/integrations/supabase/client";
+import { extractFileContent, uploadFile, downloadFileContent, FileContent } from "../utils/fileUtils";
+
+export interface KeyValuePair {
+  key: string;
+  value: string;
+}
+
+// Process files and return their contents and paths
+export const processFiles = async (files: File[], userId: string): Promise<{
+  fileContents: FileContent[];
+  filePaths: string[];
+}> => {
+  const fileContents: FileContent[] = [];
+  const filePaths: string[] = [];
+
+  for (const file of files) {
+    try {
+      // Upload file to storage
+      const filePath = await uploadFile(file, userId);
+      filePaths.push(filePath);
+
+      // Extract content
+      const content = await extractFileContent(file);
+      fileContents.push(content);
+    } catch (error) {
+      console.error(`Error processing file ${file.name}:`, error);
+    }
+  }
+
+  return { fileContents, filePaths };
+};
+
+// Get content from existing files
+export const getExistingFilesContent = async (filePaths: string[]): Promise<FileContent[]> => {
+  const fileContents: FileContent[] = [];
+
+  for (const filePath of filePaths) {
+    try {
+      const content = await downloadFileContent(filePath);
+      fileContents.push(content);
+    } catch (error) {
+      console.error(`Error getting content from ${filePath}:`, error);
+    }
+  }
+
+  return fileContents;
+};
+
+// Format key-value pairs as text
+export const formatKeyValuePairs = (pairs: KeyValuePair[]): string => {
+  return pairs
+    .map(pair => `${pair.key}: ${pair.value}`)
+    .join('\n\n');
+};
+
+// Generate the combined knowledge base text
+export const generateKnowledgeBaseText = (
+  fileContents: FileContent[],
+  keyValuePairsText: string
+): string => {
+  const contentBlocks = fileContents.map(content => 
+    `File: ${content.fileName}\n${content.content}`
+  );
+  
+  if (keyValuePairsText) {
+    contentBlocks.push(`FAQ:\n${keyValuePairsText}`);
+  }
+
+  return contentBlocks.join('\n\n---\n\n');
+};
+
+// Update user settings with new knowledge base data
+export const updateUserSettings = async (
+  userId: string,
+  keyValuePairs: KeyValuePair[],
+  filePaths: string[],
+  knowledgebaseText: string
+): Promise<void> => {
+  // Convert key-value pairs to JSONB format for storage
+  const keyValuePairsObject = Object.fromEntries(
+    keyValuePairs.map(pair => [pair.key, pair.value])
+  );
+
+  const { error } = await supabase
+    .from('user_settings')
+    .update({
+      support_key_value_pairs: keyValuePairsObject,
+      support_files_paths: filePaths,
+      knowledgebase_text: knowledgebaseText
+    })
+    .eq('user_id', userId);
+
+  if (error) throw error;
+};
