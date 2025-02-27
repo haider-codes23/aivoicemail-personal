@@ -40,25 +40,6 @@ export default function AIConfig() {
   const [activeSystem, setActiveSystem] = useState<"standard" | "normal" | null>(null);
   const { handleToggleAI, isLoading, isPaused } = useAISettings();
 
-  // Initialize default settings for new users
-  const defaultSettings: UserSettings = {
-    cheslin_phone_number: "",
-    is_paused: false,
-    basic_capabilities_greeting: "Hello! Thanks for calling. How can I assist you today?",
-    basic_capabilities_prompt: "",
-    booking_service_description: "",
-    booking_required_info: "",
-    booking_opening_hours: "",
-    booking_notification_phone: "",
-    booking_notification_email: "",
-    support_key_value_pairs: [{ key: "What are your business hours?", value: "We are open Monday to Friday, 9 AM to 5 PM" }],
-    support_files_paths: [],
-    simple_ai_prompt: "You are a helpful assistant representing the business.",
-    pathway_id: null,
-    basic_knowledgebase_id: null,
-    knowledgebase_text: null
-  };
-
   const { data: userSettings, refetch: refetchSettings } = useQuery({
     queryKey: ['userSettings'],
     queryFn: async () => {
@@ -87,30 +68,43 @@ export default function AIConfig() {
 
         if (error) throw error;
 
-        // Convert key-value pairs if they exist
         const keyValuePairs = data.support_key_value_pairs
           ? Object.entries(data.support_key_value_pairs as Record<string, string>).map(
               ([key, value]) => ({ key, value })
             )
-          : defaultSettings.support_key_value_pairs;
+          : null;
 
         return {
           ...data,
           support_key_value_pairs: keyValuePairs,
-          support_files_paths: data.support_files_paths as string[] || defaultSettings.support_files_paths,
+          support_files_paths: data.support_files_paths as string[] | null,
           booking_notification_phone: data.booking_notification_phone || "",
           booking_notification_email: data.booking_notification_email || "",
-          simple_ai_prompt: data.simple_ai_prompt || defaultSettings.simple_ai_prompt,
-          basic_capabilities_greeting: data.basic_capabilities_greeting || defaultSettings.basic_capabilities_greeting,
-          basic_capabilities_prompt: data.basic_capabilities_prompt || "",
+          simple_ai_prompt: data.simple_ai_prompt || "",
           pathway_id: data.pathway_id,
           basic_knowledgebase_id: data.basic_knowledgebase_id,
           knowledgebase_text: data.knowledgebase_text
         };
       } catch (error) {
         console.error("Error fetching user settings:", error);
-        // Return default settings object to ensure consistent UI
-        return defaultSettings;
+        // Return a default empty settings object to prevent UI errors
+        return {
+          cheslin_phone_number: "",
+          is_paused: false,
+          basic_capabilities_greeting: "",
+          basic_capabilities_prompt: "",
+          booking_service_description: "",
+          booking_required_info: "",
+          booking_opening_hours: "",
+          booking_notification_phone: "",
+          booking_notification_email: "",
+          support_key_value_pairs: null,
+          support_files_paths: null,
+          simple_ai_prompt: "",
+          pathway_id: null,
+          basic_knowledgebase_id: null,
+          knowledgebase_text: null
+        } as UserSettings;
       }
     },
     enabled: !!user?.id
@@ -192,7 +186,7 @@ export default function AIConfig() {
           <div className={`${selectedTab === "standard" ? "block" : "hidden"}`}>
             <StandardAICard
               isActive={activeSystem === "standard"}
-              userSettings={userSettings || defaultSettings}
+              userSettings={userSettings}
               userId={user?.id || ""}
               onActivate={handleStandardActivation}
               onUpdateSettings={refetchSettings}
