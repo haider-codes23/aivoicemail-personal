@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -50,7 +49,11 @@ export function CustomerSupportForm({
   const [existingFiles, setExistingFiles] = useState<string[]>(initialFilesPaths || []);
 
   useEffect(() => {
-    setKeyValuePairs(initialKeyValuePairs || []);
+    if (!initialKeyValuePairs?.length) {
+      setKeyValuePairs([{ key: "What are your business hours?", value: "We are open Monday to Friday, 9 AM to 5 PM" }]);
+    } else {
+      setKeyValuePairs(initialKeyValuePairs);
+    }
     setExistingFiles(initialFilesPaths || []);
   }, [initialKeyValuePairs, initialFilesPaths]);
 
@@ -86,16 +89,10 @@ export function CustomerSupportForm({
       const fileToRemove = existingFiles[index];
       const updatedFiles = await removeFileFromStorage(fileToRemove, existingFiles);
       
-      // Get content from remaining files
       const existingFileContents = await getExistingFilesContent(updatedFiles);
-      
-      // Format key-value pairs as text
       const keyValueText = formatKeyValuePairs(keyValuePairs);
-      
-      // Generate the combined knowledge base text
       const knowledgebaseText = generateKnowledgeBaseText(existingFileContents, keyValueText);
       
-      // Update user settings with new data
       await updateUserSettings(
         userId,
         keyValuePairs,
@@ -117,23 +114,14 @@ export function CustomerSupportForm({
   const handleUpdate = async () => {
     setIsUpdating(true);
     try {
-      // Process new files
       const { fileContents: newFileContents, filePaths: newFilePaths } = 
         await processFiles(files, userId);
       
-      // Get content from existing files
       const existingFileContents = await getExistingFilesContent(existingFiles);
-      
-      // Combine all file contents
       const allFileContents = [...existingFileContents, ...newFileContents];
-      
-      // Format key-value pairs as text
       const keyValueText = formatKeyValuePairs(keyValuePairs);
-      
-      // Generate the combined knowledge base text
       const knowledgebaseText = generateKnowledgeBaseText(allFileContents, keyValueText);
       
-      // Update user settings with new data
       await updateUserSettings(
         userId,
         keyValuePairs,
@@ -142,11 +130,11 @@ export function CustomerSupportForm({
       );
       
       setFiles([]);
-      toast.success("Customer support settings updated successfully");
+      toast.success("Settings updated successfully");
       await onUpdate();
     } catch (error) {
-      console.error('Error updating customer support settings:', error);
-      toast.error("Failed to update customer support settings");
+      console.error('Error updating settings:', error);
+      toast.error("Failed to update settings");
     } finally {
       setIsUpdating(false);
     }
@@ -163,14 +151,16 @@ export function CustomerSupportForm({
           disabled={disabled}
         />
 
-        <FileUpload
-          onFileChange={handleFileChange}
-          files={files}
-          existingFiles={existingFiles}
-          onRemoveFile={removeSelectedFile}
-          onRemoveExistingFile={removeExistingFile}
-          disabled={disabled}
-        />
+        <div className="hidden">
+          <FileUpload
+            onFileChange={handleFileChange}
+            files={files}
+            existingFiles={existingFiles}
+            onRemoveFile={removeSelectedFile}
+            onRemoveExistingFile={removeExistingFile}
+            disabled={disabled}
+          />
+        </div>
 
         <Button
           onClick={handleUpdate}
