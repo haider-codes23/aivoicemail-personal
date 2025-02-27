@@ -63,28 +63,45 @@ export default function CheslinNumberCard() {
       }
       console.log('Pathway created successfully:', pathwayResponse.data);
 
-      // Create a placeholder knowledgebase ID directly in the database
-      // This is a workaround since the edge function is failing
+      // Create knowledgebase using a direct approach
       try {
-        console.log('Setting placeholder knowledgebase ID...');
+        console.log('Creating knowledgebase...');
         
-        // Generate a random ID for placeholder purposes
-        const placeholderKnowledgebaseId = `placeholder-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+        // Get a new Supabase JWT token
+        const { data: { session } } = await supabase.auth.getSession();
+        const token = session?.access_token;
         
-        const { error: updateError } = await supabase
-          .from('user_settings')
-          .update({ basic_knowledgebase_id: placeholderKnowledgebaseId })
-          .eq('user_id', user.id);
-        
-        if (updateError) {
-          console.error('Failed to update knowledgebase ID:', updateError);
-          throw updateError;
+        if (!token) {
+          throw new Error('No authentication token available');
         }
         
-        console.log('Placeholder knowledgebase ID set successfully');
+        // Call the edge function directly with fetch
+        const response = await fetch('https://nbilomktthuilfrrvokw.supabase.co/functions/v1/create-knowledgebase', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            phone_number: userSettings.cheslin_phone_number,
+            user_id: user.id
+          })
+        });
+        
+        console.log('Knowledgebase response status:', response.status);
+        
+        if (!response.ok) {
+          const errorText = await response.text();
+          console.error('Knowledgebase error response:', errorText);
+          throw new Error(`Failed to create knowledgebase: ${response.statusText}`);
+        }
+        
+        const knowledgebaseData = await response.json();
+        console.log('Knowledgebase created successfully:', knowledgebaseData);
       } catch (knowledgebaseError) {
-        console.error('Exception during knowledgebase ID update:', knowledgebaseError);
-        // Continue execution even if knowledgebase ID update fails
+        console.error('Exception during knowledgebase creation:', knowledgebaseError);
+        // Continue execution even if knowledgebase creation fails
+        // This ensures the pathway creation isn't lost
         toast.error("Knowledgebase setup failed, but pathway was created");
       }
 
