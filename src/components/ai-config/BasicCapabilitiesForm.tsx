@@ -42,9 +42,9 @@ export function BasicCapabilitiesForm({
   onUpdate, 
   disabled 
 }: BasicCapabilitiesFormProps) {
-  const [greeting, setGreeting] = useState(initialGreeting);
-  const [prompt, setPrompt] = useState(initialPrompt);
-  const [simplePrompt, setSimplePrompt] = useState(initialSimplePrompt);
+  const [greeting, setGreeting] = useState(initialGreeting || "Hello! Thanks for calling. How can I assist you today?");
+  const [prompt, setPrompt] = useState(initialPrompt || "");
+  const [simplePrompt, setSimplePrompt] = useState(initialSimplePrompt || "You are a helpful assistant representing the business.");
   const [isUpdating, setIsUpdating] = useState(false);
   const [errors, setErrors] = useState<{
     greeting?: string;
@@ -52,9 +52,9 @@ export function BasicCapabilitiesForm({
   }>({});
 
   useEffect(() => {
-    setGreeting(initialGreeting);
-    setPrompt(initialPrompt);
-    setSimplePrompt(initialSimplePrompt);
+    setGreeting(initialGreeting || "Hello! Thanks for calling. How can I assist you today?");
+    setPrompt(initialPrompt || "");
+    setSimplePrompt(initialSimplePrompt || "You are a helpful assistant representing the business.");
   }, [initialGreeting, initialPrompt, initialSimplePrompt]);
 
   const validateForm = () => {
