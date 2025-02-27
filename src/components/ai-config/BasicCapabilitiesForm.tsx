@@ -15,6 +15,10 @@ interface UserSettings {
   booking_service_description: string;
   booking_required_info: string;
   booking_opening_hours: string;
+  booking_notification_phone: string;
+  booking_notification_email: string;
+  support_key_value_pairs: Array<{ key: string; value: string }> | null;
+  support_files_paths: string[] | null;
   simple_ai_prompt: string;
   pathway_id: string | null;
   basic_knowledgebase_id: string | null;

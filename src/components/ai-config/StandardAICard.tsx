@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -32,6 +33,8 @@ interface UserSettings {
   support_key_value_pairs: KeyValuePair[] | null;
   support_files_paths: string[] | null;
   simple_ai_prompt: string;
+  pathway_id: string | null;
+  basic_knowledgebase_id: string | null;
 }
 
 interface StandardAICardProps {

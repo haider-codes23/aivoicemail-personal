@@ -11,6 +11,28 @@ import { AdvancedAICard } from "@/components/ai-config/AdvancedAICard";
 import { ConfigTabs } from "@/components/ai-config/ConfigTabs";
 import { toast } from "sonner";
 
+interface KeyValuePair {
+  key: string;
+  value: string;
+}
+
+interface UserSettings {
+  cheslin_phone_number: string;
+  is_paused: boolean;
+  basic_capabilities_greeting: string;
+  basic_capabilities_prompt: string;
+  booking_service_description: string;
+  booking_required_info: string;
+  booking_opening_hours: string;
+  booking_notification_phone: string;
+  booking_notification_email: string;
+  support_key_value_pairs: KeyValuePair[] | null;
+  support_files_paths: string[] | null;
+  simple_ai_prompt: string;
+  pathway_id: string | null;
+  basic_knowledgebase_id: string | null;
+}
+
 export default function AIConfig() {
   const { user } = useAuth();
   const [selectedTab, setSelectedTab] = useState("standard");
@@ -34,7 +56,9 @@ export default function AIConfig() {
           booking_notification_phone,
           booking_notification_email,
           support_key_value_pairs,
-          support_files_paths
+          support_files_paths,
+          pathway_id,
+          basic_knowledgebase_id
         `)
         .eq('user_id', user?.id)
         .single();
@@ -53,7 +77,9 @@ export default function AIConfig() {
         support_files_paths: data.support_files_paths as string[] | null,
         booking_notification_phone: data.booking_notification_phone || "",
         booking_notification_email: data.booking_notification_email || "",
-        simple_ai_prompt: data.simple_ai_prompt || ""
+        simple_ai_prompt: data.simple_ai_prompt || "",
+        pathway_id: data.pathway_id,
+        basic_knowledgebase_id: data.basic_knowledgebase_id
       };
     },
     enabled: !!user?.id
