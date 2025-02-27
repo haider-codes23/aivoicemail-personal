@@ -73,7 +73,7 @@ serve(async (req) => {
           "id": "b7a89dfc-154f-48ff-9960-e118eb905431",
           "data": {
             "name": "New Knowledge Base Node",
-            "kbTool": "KB-f8e6ed18-9af1-4993-ab4a-32f600ad2b32",
+            "kbTool": knowledgebaseNodeId,
             "prompt": "Answer customer questions. If you don't have the answer, just let them know that you're not sure but you'll make a note for the team.",
             "isGlobal": "true",
             "globalLabel": "user asks a question",
