@@ -1,5 +1,10 @@
 
 import { supabase } from "@/integrations/supabase/client";
+import * as pdfjs from 'pdfjs-dist';
+
+// Initialize PDF.js worker
+const pdfjsWorker = await import('pdfjs-dist/build/pdf.worker.entry');
+pdfjs.GlobalWorkerOptions.workerSrc = pdfjsWorker;
 
 export interface FileContent {
   fileName: string;
@@ -21,34 +26,54 @@ export const extractFileContent = async (file: File): Promise<FileContent> => {
       };
     }
     
-    // For .docx files, we can try to handle them specially by using a document parser
-    // in the future, but for now we'll indicate that the content needs further processing
+    // For PDF files
+    if (file.type === 'application/pdf' || file.name.endsWith('.pdf')) {
+      try {
+        const arrayBuffer = await file.arrayBuffer();
+        const pdf = await pdfjs.getDocument({ data: arrayBuffer }).promise;
+        let fullText = '';
+        
+        // Extract text from each page
+        for (let i = 1; i <= pdf.numPages; i++) {
+          const page = await pdf.getPage(i);
+          const textContent = await page.getTextContent();
+          const pageText = textContent.items.map((item: any) => item.str).join(' ');
+          fullText += pageText + '\n\n';
+        }
+        
+        return {
+          fileName: file.name,
+          content: fullText || `[PDF content extraction failed for ${file.name}]`
+        };
+      } catch (pdfError) {
+        console.error(`Error extracting PDF content from ${file.name}:`, pdfError);
+        return {
+          fileName: file.name,
+          content: `[PDF content extraction failed for ${file.name}]`
+        };
+      }
+    }
+    
+    // For .docx files and other document types, we provide a fallback message
+    // since browser-based DOCX parsing is complex and would require additional libraries
     if (file.type === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' ||
         file.name.endsWith('.docx')) {
       return {
         fileName: file.name,
-        content: `This is a Word document (${file.name}). The system has stored this file and will use its contents to answer questions. To view the full document, please download it from the original source.`
-      };
-    }
-    
-    // For PDF files
-    if (file.type === 'application/pdf' || file.name.endsWith('.pdf')) {
-      return {
-        fileName: file.name,
-        content: `This is a PDF document (${file.name}). The system has stored this file and will use its contents to answer questions. To view the full document, please download it from the original source.`
+        content: `[Document content from ${file.name}] - Browser cannot directly extract text from DOCX files. Consider converting to PDF or TXT for better content extraction.`
       };
     }
     
     // For non-text files, just store a placeholder
     return {
       fileName: file.name,
-      content: `This file (${file.name}) has been uploaded and stored. The system will reference this file when answering questions.`
+      content: `[Content extraction not supported for ${file.name} (${file.type})]`
     };
   } catch (error) {
     console.error(`Error extracting text from ${file.name}:`, error);
     return {
       fileName: file.name,
-      content: `File uploaded: ${file.name}`
+      content: `[Error extracting content from ${file.name}]`
     };
   }
 };
@@ -91,32 +116,52 @@ export const downloadFileContent = async (filePath: string): Promise<FileContent
       };
     }
     
-    // For .docx files
+    // For PDF files
+    if (fileName.endsWith('.pdf')) {
+      try {
+        const arrayBuffer = await data.arrayBuffer();
+        const pdf = await pdfjs.getDocument({ data: arrayBuffer }).promise;
+        let fullText = '';
+        
+        // Extract text from each page
+        for (let i = 1; i <= pdf.numPages; i++) {
+          const page = await pdf.getPage(i);
+          const textContent = await page.getTextContent();
+          const pageText = textContent.items.map((item: any) => item.str).join(' ');
+          fullText += pageText + '\n\n';
+        }
+        
+        return {
+          fileName,
+          content: fullText || `[PDF content extraction failed for ${fileName}]`
+        };
+      } catch (pdfError) {
+        console.error(`Error extracting PDF content from ${fileName}:`, pdfError);
+        return {
+          fileName,
+          content: `[PDF content extraction failed for ${fileName}]`
+        };
+      }
+    }
+    
+    // For .docx files - browser cannot directly parse DOCX files
     if (fileName.endsWith('.docx')) {
       return {
         fileName,
-        content: `This is a Word document (${fileName}). The system has stored this file and will use its contents to answer questions. To view the full document, please download it from the original source.`
-      };
-    }
-    
-    // For PDF files
-    if (fileName.endsWith('.pdf')) {
-      return {
-        fileName,
-        content: `This is a PDF document (${fileName}). The system has stored this file and will use its contents to answer questions. To view the full document, please download it from the original source.`
+        content: `[Document content from ${fileName}] - Browser cannot directly extract text from DOCX files. Consider converting to PDF or TXT for better content extraction.`
       };
     }
     
     // For non-text files, just store a placeholder
     return {
       fileName,
-      content: `This file (${fileName}) has been uploaded and stored. The system will reference this file when answering questions.`
+      content: `[Content extraction not supported for ${fileName}]`
     };
   } catch (error) {
     console.error(`Error downloading file ${filePath}:`, error);
     return {
       fileName: filePath.split('/').pop() || 'unknown',
-      content: `File reference: ${filePath}`
+      content: `[Error extracting content from file]`
     };
   }
 };
