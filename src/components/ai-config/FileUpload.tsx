@@ -27,14 +27,14 @@ export function FileUpload({ onFileChange, files, existingFiles, disabled }: Fil
                 className="sr-only"
                 multiple
                 onChange={onFileChange}
-                accept=".pdf,.txt,.docx,.csv"
+                accept=".pdf,.txt,.csv"
                 disabled={disabled}
               />
             </label>
             <p className="pl-1">or drag and drop</p>
           </div>
           <p className="text-xs text-gray-500">
-            PDF, TXT, DOCX, CSV up to 10MB each
+            PDF, TXT or CSV up to 10MB each
           </p>
         </div>
       </div>
