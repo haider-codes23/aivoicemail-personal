@@ -103,7 +103,7 @@ serve(async (req) => {
           "type": "Default"
         },
         {
-          "id": "b7a89dfc-154f-48ff-9960-e118eb905431",
+          "id": "knowledgebaseNodeId",
           "data": {
             "name": "New Knowledge Base Node",
             "kbTool": "KB-f8e6ed18-9af1-4993-ab4a-32f600ad2b32",
@@ -124,7 +124,7 @@ serve(async (req) => {
           "type": "Vector DB Knowledge Base"
         },
         {
-          "id": knowledgebaseNodeId,
+          "id": "randomnode_1710265871721",
           "data": {
             "name": "New Default Node",
             "prompt": "Respond to the customer",
