@@ -46,10 +46,6 @@ export function BasicCapabilitiesForm({
   const [prompt, setPrompt] = useState(initialPrompt);
   const [simplePrompt, setSimplePrompt] = useState(initialSimplePrompt);
   const [isUpdating, setIsUpdating] = useState(false);
-  const [errors, setErrors] = useState<{
-    greeting?: string;
-    simplePrompt?: string;
-  }>({});
 
   useEffect(() => {
     setGreeting(initialGreeting);
@@ -57,30 +53,7 @@ export function BasicCapabilitiesForm({
     setSimplePrompt(initialSimplePrompt);
   }, [initialGreeting, initialPrompt, initialSimplePrompt]);
 
-  const validateForm = () => {
-    const newErrors: {
-      greeting?: string;
-      simplePrompt?: string;
-    } = {};
-
-    if (!greeting.trim()) {
-      newErrors.greeting = "Greeting is required";
-    }
-    
-    if (!simplePrompt.trim()) {
-      newErrors.simplePrompt = "Simple AI prompt is required";
-    }
-
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
-  };
-
   const handleUpdate = async () => {
-    if (!validateForm()) {
-      toast.error("Please fill in all required fields");
-      return;
-    }
-
     setIsUpdating(true);
     try {
       // First get the user settings to retrieve pathway_id and phone number
@@ -148,7 +121,7 @@ export function BasicCapabilitiesForm({
       <CardContent className="p-4 space-y-4">
         <div className="space-y-2">
           <label htmlFor="greeting" className="text-sm font-medium text-gray-700">
-            Greeting <span className="text-red-500">*</span>
+            Greeting
           </label>
           <Input
             id="greeting"
@@ -156,16 +129,11 @@ export function BasicCapabilitiesForm({
             value={greeting}
             onChange={(e) => setGreeting(e.target.value)}
             disabled={disabled}
-            required
-            className={errors.greeting ? "border-red-500" : ""}
           />
-          {errors.greeting && (
-            <p className="text-red-500 text-xs mt-1">{errors.greeting}</p>
-          )}
         </div>
         <div className="space-y-2">
           <label htmlFor="simplePrompt" className="text-sm font-medium text-gray-700">
-            Simple AI prompt <span className="text-red-500">*</span>
+            Simple AI prompt
           </label>
           <Input
             id="simplePrompt"
@@ -173,12 +141,7 @@ export function BasicCapabilitiesForm({
             value={simplePrompt}
             onChange={(e) => setSimplePrompt(e.target.value)}
             disabled={disabled}
-            required
-            className={errors.simplePrompt ? "border-red-500" : ""}
           />
-          {errors.simplePrompt && (
-            <p className="text-red-500 text-xs mt-1">{errors.simplePrompt}</p>
-          )}
         </div>
         <Button
           onClick={handleUpdate}

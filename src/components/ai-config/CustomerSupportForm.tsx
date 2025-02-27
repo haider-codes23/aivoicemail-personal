@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -26,14 +25,10 @@ interface UserSettings {
   booking_service_description: string;
   booking_required_info: string;
   booking_opening_hours: string;
-  booking_notification_phone: string;
-  booking_notification_email: string;
   support_key_value_pairs: KeyValuePair[] | null;
   support_files_paths: string[] | null;
-  simple_ai_prompt: string;
-  pathway_id: string | null;
-  basic_knowledgebase_id: string | null;
   knowledgebase_text: string | null;
+  basic_knowledgebase_id: string | null;
 }
 
 interface CustomerSupportFormProps {
@@ -55,9 +50,6 @@ export function CustomerSupportForm({
   const [files, setFiles] = useState<File[]>([]);
   const [isUpdating, setIsUpdating] = useState(false);
   const [existingFiles, setExistingFiles] = useState<string[]>(initialFilesPaths || []);
-  const [errors, setErrors] = useState<{
-    keyValuePairs?: string;
-  }>({});
 
   useEffect(() => {
     if (!initialKeyValuePairs?.length) {
@@ -68,31 +60,11 @@ export function CustomerSupportForm({
     setExistingFiles(initialFilesPaths || []);
   }, [initialKeyValuePairs, initialFilesPaths]);
 
-  const validateForm = () => {
-    const newErrors: {
-      keyValuePairs?: string;
-    } = {};
-
-    // Check if all key-value pairs have non-empty keys and values
-    const hasEmptyPairs = keyValuePairs.some(pair => !pair.key.trim() || !pair.value.trim());
-    
-    if (keyValuePairs.length === 0 || hasEmptyPairs) {
-      newErrors.keyValuePairs = "At least one complete key-value pair is required";
-    }
-
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
-  };
-
   const addKeyValuePair = () => {
     setKeyValuePairs([...keyValuePairs, { key: "", value: "" }]);
   };
 
   const removeKeyValuePair = (index: number) => {
-    if (keyValuePairs.length === 1) {
-      toast.error("You must have at least one key-value pair");
-      return;
-    }
     setKeyValuePairs(keyValuePairs.filter((_, i) => i !== index));
   };
 
@@ -143,11 +115,6 @@ export function CustomerSupportForm({
   };
 
   const handleUpdate = async () => {
-    if (!validateForm()) {
-      toast.error("Please fill in all required fields");
-      return;
-    }
-
     setIsUpdating(true);
     try {
       const { fileContents: newFileContents, filePaths: newFilePaths } = 
@@ -198,19 +165,13 @@ export function CustomerSupportForm({
   return (
     <Card className="mt-4">
       <CardContent className="p-4 space-y-6">
-        <div className={errors.keyValuePairs ? "border-red-500 p-4 rounded-md border" : ""}>
-          <KeyValuePairInput
-            keyValuePairs={keyValuePairs}
-            onAdd={addKeyValuePair}
-            onRemove={removeKeyValuePair}
-            onUpdate={updateKeyValuePair}
-            disabled={disabled}
-          />
-          
-          {errors.keyValuePairs && (
-            <p className="text-red-500 text-xs mt-2">{errors.keyValuePairs}</p>
-          )}
-        </div>
+        <KeyValuePairInput
+          keyValuePairs={keyValuePairs}
+          onAdd={addKeyValuePair}
+          onRemove={removeKeyValuePair}
+          onUpdate={updateKeyValuePair}
+          disabled={disabled}
+        />
 
         <div className="hidden">
           <FileUpload

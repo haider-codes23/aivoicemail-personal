@@ -14,7 +14,6 @@ import {
 import { BasicCapabilitiesForm } from "./BasicCapabilitiesForm";
 import { BookingSettingsForm } from "./BookingSettingsForm";
 import { CustomerSupportForm } from "./CustomerSupportForm";
-import { ConfigTabs } from "./ConfigTabs";
 
 interface KeyValuePair {
   key: string;
@@ -50,14 +49,11 @@ interface StandardAICardProps {
 
 export function StandardAICard({ isActive, userSettings, userId, onActivate, onUpdateSettings, disabled }: StandardAICardProps) {
   const [isUpdating, setIsUpdating] = useState(false);
-  const [selectedTab, setSelectedTab] = useState<string>("standard");
-  const [activeSystem, setActiveSystem] = useState<"standard" | "normal" | null>(isActive ? "standard" : null);
 
   const handleActivation = async () => {
     setIsUpdating(true);
     try {
       await onActivate();
-      setActiveSystem("standard");
       toast.success("Standard AI Agent enabled");
     } catch (error) {
       console.error('Error activating Standard AI:', error);
@@ -65,10 +61,6 @@ export function StandardAICard({ isActive, userSettings, userId, onActivate, onU
     } finally {
       setIsUpdating(false);
     }
-  };
-
-  const handleTabChange = (value: string) => {
-    setSelectedTab(value);
   };
 
   return (
@@ -81,25 +73,11 @@ export function StandardAICard({ isActive, userSettings, userId, onActivate, onU
       </CardHeader>
       <CardContent className="p-4 md:p-6 pt-0 space-y-6">
         <div className="mb-6">
-          <ConfigTabs
-            selectedTab={selectedTab}
-            activeSystem={activeSystem}
-            onTabChange={handleTabChange}
-            disabled={disabled}
-            userSettings={userSettings || undefined}
-          />
-          
           <Accordion type="single" collapsible className="w-full">
             <AccordionItem value="basic">
               <AccordionTrigger className="hover:no-underline">
                 <div className="flex items-center space-x-2">
-                  <CheckCircle2 
-                    className={`h-5 w-5 ${
-                      userSettings?.basic_capabilities_greeting && userSettings?.simple_ai_prompt
-                        ? 'text-green-500' 
-                        : 'text-primary'
-                    }`} 
-                  />
+                  <CheckCircle2 className="h-5 w-5 text-primary" />
                   <span>Basic Capabilities</span>
                 </div>
               </AccordionTrigger>
@@ -117,15 +95,7 @@ export function StandardAICard({ isActive, userSettings, userId, onActivate, onU
             <AccordionItem value="bookings">
               <AccordionTrigger className="hover:no-underline">
                 <div className="flex items-center space-x-2">
-                  <CheckCircle2 
-                    className={`h-5 w-5 ${
-                      userSettings?.booking_service_description && 
-                      userSettings?.booking_required_info && 
-                      userSettings?.booking_opening_hours
-                        ? 'text-green-500' 
-                        : 'text-primary'
-                    }`} 
-                  />
+                  <CheckCircle2 className="h-5 w-5 text-primary" />
                   <span>Receive Bookings</span>
                 </div>
               </AccordionTrigger>
@@ -143,13 +113,7 @@ export function StandardAICard({ isActive, userSettings, userId, onActivate, onU
             <AccordionItem value="support">
               <AccordionTrigger className="hover:no-underline">
                 <div className="flex items-center space-x-2">
-                  <CheckCircle2 
-                    className={`h-5 w-5 ${
-                      userSettings?.support_key_value_pairs && userSettings.support_key_value_pairs.length > 0
-                        ? 'text-green-500' 
-                        : 'text-primary'
-                    }`} 
-                  />
+                  <CheckCircle2 className="h-5 w-5 text-primary" />
                   <span>Give Customer Support</span>
                 </div>
               </AccordionTrigger>

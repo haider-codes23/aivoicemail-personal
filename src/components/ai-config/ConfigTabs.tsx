@@ -13,29 +13,9 @@ interface ConfigTabsProps {
   activeSystem: "standard" | "normal" | null;
   onTabChange: (value: string) => void;
   disabled?: boolean;
-  userSettings?: {
-    // Basic capabilities fields
-    basic_capabilities_greeting?: string;
-    basic_capabilities_prompt?: string;
-    simple_ai_prompt?: string;
-    
-    // Booking fields
-    booking_service_description?: string;
-    booking_required_info?: string;
-    booking_opening_hours?: string;
-    
-    // Customer support fields
-    support_key_value_pairs?: Array<{ key: string; value: string }> | null;
-  };
 }
 
-export function ConfigTabs({ 
-  selectedTab, 
-  activeSystem, 
-  onTabChange, 
-  disabled,
-  userSettings 
-}: ConfigTabsProps) {
+export function ConfigTabs({ selectedTab, activeSystem, onTabChange, disabled }: ConfigTabsProps) {
   // Helper function to determine if a tab should be highlighted
   const isHighlighted = (tabValue: string) => {
     return activeSystem === tabValue;
