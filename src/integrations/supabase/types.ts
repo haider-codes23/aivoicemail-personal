@@ -194,6 +194,7 @@ export type Database = {
           created_at: string | null
           id: string
           is_paused: boolean | null
+          knowledgebase_text: string | null
           normal_voicemail_id: string | null
           pathway_id: string | null
           simple_ai_prompt: string | null
@@ -215,6 +216,7 @@ export type Database = {
           created_at?: string | null
           id?: string
           is_paused?: boolean | null
+          knowledgebase_text?: string | null
           normal_voicemail_id?: string | null
           pathway_id?: string | null
           simple_ai_prompt?: string | null
@@ -236,6 +238,7 @@ export type Database = {
           created_at?: string | null
           id?: string
           is_paused?: boolean | null
+          knowledgebase_text?: string | null
           normal_voicemail_id?: string | null
           pathway_id?: string | null
           simple_ai_prompt?: string | null
