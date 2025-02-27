@@ -2,8 +2,10 @@
 import { supabase } from "@/integrations/supabase/client";
 import * as pdfjs from 'pdfjs-dist';
 
-// Initialize PDF.js worker
-pdfjs.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.min.js`;
+// Import the worker directly from the node_modules
+// This configuration is needed for the worker to function correctly in browser environments
+const pdfjsWorker = new URL('pdfjs-dist/build/pdf.worker.min.js', import.meta.url);
+pdfjs.GlobalWorkerOptions.workerSrc = pdfjsWorker.toString();
 
 export interface FileContent {
   fileName: string;
@@ -29,7 +31,10 @@ export const extractFileContent = async (file: File): Promise<FileContent> => {
     if (file.type === 'application/pdf' || file.name.endsWith('.pdf')) {
       try {
         const arrayBuffer = await file.arrayBuffer();
-        const pdf = await pdfjs.getDocument({ data: arrayBuffer }).promise;
+        
+        // Load the PDF document with a properly configured worker
+        const loadingTask = pdfjs.getDocument(arrayBuffer);
+        const pdf = await loadingTask.promise;
         let fullText = '';
         
         // Extract text from each page
@@ -51,16 +56,6 @@ export const extractFileContent = async (file: File): Promise<FileContent> => {
           content: `[PDF content extraction failed for ${file.name}]`
         };
       }
-    }
-    
-    // For .docx files and other document types, we provide a fallback message
-    // since browser-based DOCX parsing is complex and would require additional libraries
-    if (file.type === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' ||
-        file.name.endsWith('.docx')) {
-      return {
-        fileName: file.name,
-        content: `[Document content from ${file.name}] - Browser cannot directly extract text from DOCX files. Consider converting to PDF or TXT for better content extraction.`
-      };
     }
     
     // For non-text files, just store a placeholder
@@ -93,6 +88,20 @@ export const uploadFile = async (file: File, userId: string): Promise<string> =>
   }
 };
 
+// Function to remove a file from Supabase storage
+export const removeFile = async (filePath: string): Promise<void> => {
+  try {
+    const { error } = await supabase.storage
+      .from('support-files')
+      .remove([filePath]);
+    
+    if (error) throw error;
+  } catch (error) {
+    console.error(`Error removing file ${filePath}:`, error);
+    throw error;
+  }
+};
+
 // Function to download and extract text from a file in Supabase storage
 export const downloadFileContent = async (filePath: string): Promise<FileContent> => {
   try {
@@ -119,7 +128,9 @@ export const downloadFileContent = async (filePath: string): Promise<FileContent
     if (fileName.endsWith('.pdf')) {
       try {
         const arrayBuffer = await data.arrayBuffer();
-        const pdf = await pdfjs.getDocument({ data: arrayBuffer }).promise;
+        // Load the PDF document with a properly configured worker
+        const loadingTask = pdfjs.getDocument(arrayBuffer);
+        const pdf = await loadingTask.promise;
         let fullText = '';
         
         // Extract text from each page
@@ -141,14 +152,6 @@ export const downloadFileContent = async (filePath: string): Promise<FileContent
           content: `[PDF content extraction failed for ${fileName}]`
         };
       }
-    }
-    
-    // For .docx files - browser cannot directly parse DOCX files
-    if (fileName.endsWith('.docx')) {
-      return {
-        fileName,
-        content: `[Document content from ${fileName}] - Browser cannot directly extract text from DOCX files. Consider converting to PDF or TXT for better content extraction.`
-      };
     }
     
     // For non-text files, just store a placeholder

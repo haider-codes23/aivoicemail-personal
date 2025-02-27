@@ -12,7 +12,8 @@ import {
   getExistingFilesContent, 
   formatKeyValuePairs, 
   generateKnowledgeBaseText, 
-  updateUserSettings 
+  updateUserSettings,
+  removeFileFromStorage
 } from "./services/knowledgeBaseService";
 
 interface UserSettings {
@@ -73,6 +74,46 @@ export function CustomerSupportForm({
     }
   };
 
+  const removeSelectedFile = (index: number) => {
+    setFiles(files.filter((_, i) => i !== index));
+  };
+
+  const removeExistingFile = async (index: number) => {
+    if (disabled || isUpdating) return;
+    
+    setIsUpdating(true);
+    try {
+      const fileToRemove = existingFiles[index];
+      const updatedFiles = await removeFileFromStorage(fileToRemove, existingFiles);
+      
+      // Get content from remaining files
+      const existingFileContents = await getExistingFilesContent(updatedFiles);
+      
+      // Format key-value pairs as text
+      const keyValueText = formatKeyValuePairs(keyValuePairs);
+      
+      // Generate the combined knowledge base text
+      const knowledgebaseText = generateKnowledgeBaseText(existingFileContents, keyValueText);
+      
+      // Update user settings with new data
+      await updateUserSettings(
+        userId,
+        keyValuePairs,
+        updatedFiles,
+        knowledgebaseText
+      );
+      
+      setExistingFiles(updatedFiles);
+      toast.success("File removed successfully");
+      await onUpdate();
+    } catch (error) {
+      console.error('Error removing file:', error);
+      toast.error("Failed to remove file");
+    } finally {
+      setIsUpdating(false);
+    }
+  };
+
   const handleUpdate = async () => {
     setIsUpdating(true);
     try {
@@ -126,6 +167,8 @@ export function CustomerSupportForm({
           onFileChange={handleFileChange}
           files={files}
           existingFiles={existingFiles}
+          onRemoveFile={removeSelectedFile}
+          onRemoveExistingFile={removeExistingFile}
           disabled={disabled}
         />
 

@@ -1,6 +1,6 @@
 
 import { supabase } from "@/integrations/supabase/client";
-import { extractFileContent, uploadFile, downloadFileContent, FileContent } from "../utils/fileUtils";
+import { extractFileContent, uploadFile, downloadFileContent, removeFile, FileContent } from "../utils/fileUtils";
 
 export interface KeyValuePair {
   key: string;
@@ -30,6 +30,17 @@ export const processFiles = async (files: File[], userId: string): Promise<{
   }
 
   return { fileContents, filePaths };
+};
+
+// Remove a file from storage and return updated file paths
+export const removeFileFromStorage = async (filePath: string, existingFilePaths: string[]): Promise<string[]> => {
+  try {
+    await removeFile(filePath);
+    return existingFilePaths.filter(path => path !== filePath);
+  } catch (error) {
+    console.error(`Error removing file ${filePath}:`, error);
+    return existingFilePaths;
+  }
 };
 
 // Get content from existing files

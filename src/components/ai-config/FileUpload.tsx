@@ -1,14 +1,24 @@
 
-import { Upload } from "lucide-react";
+import { Upload, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 interface FileUploadProps {
   onFileChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   files: File[];
   existingFiles: string[];
   disabled?: boolean;
+  onRemoveFile?: (index: number) => void;
+  onRemoveExistingFile?: (index: number) => void;
 }
 
-export function FileUpload({ onFileChange, files, existingFiles, disabled }: FileUploadProps) {
+export function FileUpload({ 
+  onFileChange, 
+  files, 
+  existingFiles, 
+  disabled,
+  onRemoveFile,
+  onRemoveExistingFile
+}: FileUploadProps) {
   return (
     <div className="space-y-2">
       <label className="text-sm font-medium text-gray-700">
@@ -43,7 +53,21 @@ export function FileUpload({ onFileChange, files, existingFiles, disabled }: Fil
           <p className="text-sm text-gray-500">Selected files:</p>
           <ul className="mt-1 text-sm text-gray-500">
             {files.map((file, index) => (
-              <li key={index}>{file.name}</li>
+              <li key={index} className="flex items-center justify-between">
+                <span>{file.name}</span>
+                {onRemoveFile && (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => onRemoveFile(index)}
+                    className="text-red-500 hover:text-red-700 p-1 h-auto"
+                    disabled={disabled}
+                  >
+                    <X className="h-4 w-4" />
+                  </Button>
+                )}
+              </li>
             ))}
           </ul>
         </div>
@@ -53,7 +77,21 @@ export function FileUpload({ onFileChange, files, existingFiles, disabled }: Fil
           <p className="text-sm text-gray-500">Existing files:</p>
           <ul className="mt-1 text-sm text-gray-500">
             {existingFiles.map((filePath, index) => (
-              <li key={index}>{filePath.split('/').pop()}</li>
+              <li key={index} className="flex items-center justify-between">
+                <span>{filePath.split('/').pop()}</span>
+                {onRemoveExistingFile && (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => onRemoveExistingFile(index)}
+                    className="text-red-500 hover:text-red-700 p-1 h-auto"
+                    disabled={disabled}
+                  >
+                    <X className="h-4 w-4" />
+                  </Button>
+                )}
+              </li>
             ))}
           </ul>
         </div>
