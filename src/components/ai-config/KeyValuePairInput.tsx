@@ -28,7 +28,10 @@ export function KeyValuePairInput({
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <label className="text-sm font-medium text-gray-700">
-          Label-Content pairs of information (Best for Facts e.g. "What are your business hours?: We are open Monday to Friday, 9 AM to 5 PM")
+          Label-Content pairs of information <span className="text-red-500">*</span> 
+          <span className="block text-xs text-gray-500 mt-1">
+            (Best for Facts e.g. "What are your business hours?: We are open Monday to Friday, 9 AM to 5 PM")
+          </span>
         </label>
         <Button
           type="button"

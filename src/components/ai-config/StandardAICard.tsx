@@ -50,6 +50,23 @@ interface StandardAICardProps {
 export function StandardAICard({ isActive, userSettings, userId, onActivate, onUpdateSettings, disabled }: StandardAICardProps) {
   const [isUpdating, setIsUpdating] = useState(false);
 
+  // Check if each section has been updated
+  const hasBasicCapabilitiesData = !!(
+    userSettings?.basic_capabilities_greeting && 
+    userSettings?.simple_ai_prompt
+  );
+  
+  const hasBookingData = !!(
+    userSettings?.booking_service_description && 
+    userSettings?.booking_required_info && 
+    userSettings?.booking_opening_hours
+  );
+  
+  const hasCustomerSupportData = !!(
+    userSettings?.support_key_value_pairs && 
+    userSettings.support_key_value_pairs.length > 0
+  );
+
   const handleActivation = async () => {
     setIsUpdating(true);
     try {
@@ -77,7 +94,9 @@ export function StandardAICard({ isActive, userSettings, userId, onActivate, onU
             <AccordionItem value="basic">
               <AccordionTrigger className="hover:no-underline">
                 <div className="flex items-center space-x-2">
-                  <CheckCircle2 className="h-5 w-5 text-primary" />
+                  <CheckCircle2 
+                    className={`h-5 w-5 ${hasBasicCapabilitiesData ? 'text-green-500' : 'text-primary'}`} 
+                  />
                   <span>Basic Capabilities</span>
                 </div>
               </AccordionTrigger>
@@ -95,7 +114,9 @@ export function StandardAICard({ isActive, userSettings, userId, onActivate, onU
             <AccordionItem value="bookings">
               <AccordionTrigger className="hover:no-underline">
                 <div className="flex items-center space-x-2">
-                  <CheckCircle2 className="h-5 w-5 text-primary" />
+                  <CheckCircle2 
+                    className={`h-5 w-5 ${hasBookingData ? 'text-green-500' : 'text-primary'}`} 
+                  />
                   <span>Receive Bookings</span>
                 </div>
               </AccordionTrigger>
@@ -113,7 +134,9 @@ export function StandardAICard({ isActive, userSettings, userId, onActivate, onU
             <AccordionItem value="support">
               <AccordionTrigger className="hover:no-underline">
                 <div className="flex items-center space-x-2">
-                  <CheckCircle2 className="h-5 w-5 text-primary" />
+                  <CheckCircle2 
+                    className={`h-5 w-5 ${hasCustomerSupportData ? 'text-green-500' : 'text-primary'}`} 
+                  />
                   <span>Give Customer Support</span>
                 </div>
               </AccordionTrigger>
