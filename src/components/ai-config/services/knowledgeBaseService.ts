@@ -105,3 +105,32 @@ export const updateUserSettings = async (
 
   if (error) throw error;
 };
+
+// Update knowledgebase in Bland AI
+export const updateBlandAIKnowledgebase = async (
+  knowledgebaseId: string,
+  phoneNumber: string,
+  knowledgebaseText: string
+): Promise<void> => {
+  try {
+    // Call our Supabase edge function to update the Bland AI knowledgebase
+    const { error } = await supabase.functions.invoke('update-bland-knowledgebase', {
+      body: {
+        knowledgebaseId,
+        name: `${phoneNumber} knowledgebase`,
+        description: "Customer support knowledgebase",
+        text: knowledgebaseText
+      }
+    });
+
+    if (error) {
+      console.error('Error updating Bland AI knowledgebase:', error);
+      throw error;
+    }
+    
+    console.log('Successfully updated Bland AI knowledgebase:', knowledgebaseId);
+  } catch (error) {
+    console.error('Failed to update Bland AI knowledgebase:', error);
+    throw error;
+  }
+};

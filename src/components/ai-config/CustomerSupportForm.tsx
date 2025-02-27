@@ -12,8 +12,10 @@ import {
   formatKeyValuePairs, 
   generateKnowledgeBaseText, 
   updateUserSettings,
-  removeFileFromStorage
+  removeFileFromStorage,
+  updateBlandAIKnowledgebase
 } from "./services/knowledgeBaseService";
+import { supabase } from "@/integrations/supabase/client";
 
 interface UserSettings {
   cheslin_phone_number: string;
@@ -26,6 +28,7 @@ interface UserSettings {
   support_key_value_pairs: KeyValuePair[] | null;
   support_files_paths: string[] | null;
   knowledgebase_text: string | null;
+  basic_knowledgebase_id: string | null;
 }
 
 interface CustomerSupportFormProps {
@@ -128,6 +131,25 @@ export function CustomerSupportForm({
         [...existingFiles, ...newFilePaths],
         knowledgebaseText
       );
+      
+      const { data: userSettings, error: settingsError } = await supabase
+        .from('user_settings')
+        .select('cheslin_phone_number, basic_knowledgebase_id')
+        .eq('user_id', userId)
+        .single();
+      
+      if (settingsError) {
+        console.error('Error fetching user settings:', settingsError);
+        throw new Error('Failed to fetch user settings');
+      }
+      
+      if (userSettings?.basic_knowledgebase_id && knowledgebaseText) {
+        await updateBlandAIKnowledgebase(
+          userSettings.basic_knowledgebase_id,
+          userSettings.cheslin_phone_number,
+          knowledgebaseText
+        );
+      }
       
       setFiles([]);
       toast.success("Settings updated successfully");
