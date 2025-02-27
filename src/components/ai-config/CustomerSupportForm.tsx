@@ -23,6 +23,7 @@ interface UserSettings {
   booking_opening_hours: string;
   support_key_value_pairs: KeyValuePair[] | null;
   support_files_paths: string[] | null;
+  knowledgebase_text: string | null;
 }
 
 interface CustomerSupportFormProps {
@@ -70,13 +71,55 @@ export function CustomerSupportForm({
     }
   };
 
+  // Function to extract text from a file
+  const extractTextFromFile = async (file: File): Promise<string> => {
+    try {
+      const text = await file.text();
+      return text;
+    } catch (error) {
+      console.error(`Error extracting text from ${file.name}:`, error);
+      return `Error extracting text from ${file.name}`;
+    }
+  };
+
+  // Function to extract text from existing file in Supabase storage
+  const extractTextFromStorageFile = async (filePath: string): Promise<string> => {
+    try {
+      const { data, error } = await supabase.storage
+        .from('support-files')
+        .download(filePath);
+      
+      if (error) {
+        throw error;
+      }
+
+      const text = await data.text();
+      return text;
+    } catch (error) {
+      console.error(`Error extracting text from storage file ${filePath}:`, error);
+      return `Error extracting text from storage file ${filePath}`;
+    }
+  };
+
+  // Convert key-value pairs to text
+  const convertKeyValuePairsToText = (pairs: KeyValuePair[]): string => {
+    return pairs.map(pair => `${pair.key}: ${pair.value}`).join('\n\n');
+  };
+
   const handleUpdate = async () => {
     setIsUpdating(true);
     try {
       // Upload new files
       const newFilesPaths = [...existingFiles];
+      let allFileContents: string[] = [];
       
+      // Process new files
       for (const file of files) {
+        // Extract text from file before uploading
+        const fileText = await extractTextFromFile(file);
+        allFileContents.push(`File: ${file.name}\n${fileText}`);
+        
+        // Upload file to storage
         const fileName = `${userId}/${crypto.randomUUID()}-${file.name}`;
         const { error: uploadError } = await supabase.storage
           .from('support-files')
@@ -85,7 +128,23 @@ export function CustomerSupportForm({
         if (uploadError) throw uploadError;
         newFilesPaths.push(fileName);
       }
-
+      
+      // Extract text from existing files
+      for (const filePath of existingFiles) {
+        const fileText = await extractTextFromStorageFile(filePath);
+        const fileName = filePath.split('/').pop() || 'unknown';
+        allFileContents.push(`File: ${fileName}\n${fileText}`);
+      }
+      
+      // Convert key-value pairs to text
+      const keyValueText = convertKeyValuePairsToText(keyValuePairs);
+      if (keyValueText) {
+        allFileContents.push(`FAQ:\n${keyValueText}`);
+      }
+      
+      // Combine all text content
+      const knowledgebaseText = allFileContents.join('\n\n---\n\n');
+      
       // Convert keyValuePairs to a format compatible with JSONB
       const keyValuePairsObject = Object.fromEntries(
         keyValuePairs.map(pair => [pair.key, pair.value])
@@ -96,7 +155,8 @@ export function CustomerSupportForm({
         .from('user_settings')
         .update({
           support_key_value_pairs: keyValuePairsObject,
-          support_files_paths: newFilesPaths
+          support_files_paths: newFilesPaths,
+          knowledgebase_text: knowledgebaseText
         })
         .eq('user_id', userId);
 
