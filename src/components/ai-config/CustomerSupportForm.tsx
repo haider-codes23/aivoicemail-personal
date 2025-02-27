@@ -109,11 +109,11 @@ export function CustomerSupportForm({
   const handleUpdate = async () => {
     setIsUpdating(true);
     try {
-      // Upload new files
+      // Process new files
       const newFilesPaths = [...existingFiles];
       let allFileContents: string[] = [];
       
-      // Process new files
+      // Upload and process new files
       for (const file of files) {
         // Extract text from file before uploading
         const fileText = await extractTextFromFile(file);
