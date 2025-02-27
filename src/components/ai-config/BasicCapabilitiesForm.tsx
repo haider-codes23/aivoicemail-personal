@@ -16,6 +16,8 @@ interface UserSettings {
   booking_required_info: string;
   booking_opening_hours: string;
   simple_ai_prompt: string;
+  pathway_id: string | null;
+  basic_knowledgebase_id: string | null;
 }
 
 interface BasicCapabilitiesFormProps {
@@ -49,6 +51,19 @@ export function BasicCapabilitiesForm({
   const handleUpdate = async () => {
     setIsUpdating(true);
     try {
+      // First get the user settings to retrieve pathway_id and phone number
+      const { data: userSettings, error: settingsError } = await supabase
+        .from('user_settings')
+        .select('pathway_id, basic_knowledgebase_id, cheslin_phone_number')
+        .eq('user_id', userId)
+        .single();
+
+      if (settingsError) {
+        console.error('Error fetching user settings:', settingsError);
+        throw settingsError;
+      }
+
+      // Update the database
       const { error } = await supabase
         .from('user_settings')
         .update({
@@ -59,6 +74,32 @@ export function BasicCapabilitiesForm({
         .eq('user_id', userId);
 
       if (error) throw error;
+      
+      // Call the edge function to update Bland AI pathway
+      if (userSettings?.pathway_id) {
+        try {
+          const blandResponse = await supabase.functions.invoke('update-bland-pathway', {
+            body: {
+              userId,
+              greeting,
+              prompt,
+              knowledgebaseId: userSettings.basic_knowledgebase_id,
+              phoneNumber: userSettings.cheslin_phone_number,
+              pathwayId: userSettings.pathway_id
+            }
+          });
+          
+          if (blandResponse.error) {
+            console.error('Error updating Bland AI pathway:', blandResponse.error);
+            // We'll still consider the update successful if only the database update succeeded
+            toast.warning("Settings saved but failed to update AI pathway");
+          }
+        } catch (blandError) {
+          console.error('Exception updating Bland AI pathway:', blandError);
+          // We'll still consider the update successful if only the database update succeeded
+          toast.warning("Settings saved but failed to update AI pathway");
+        }
+      }
       
       toast.success("Basic capabilities updated successfully");
       await onUpdate();
