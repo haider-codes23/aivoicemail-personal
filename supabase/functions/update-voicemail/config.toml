@@ -1,0 +1,4 @@
+
+project_id = "nbilomktthuilfrrvokw"
+[secrets]
+BLAND_AI_API_KEY = "sk_bland"

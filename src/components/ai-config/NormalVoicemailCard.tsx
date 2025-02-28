@@ -61,18 +61,47 @@ export function NormalVoicemailCard({ isActive, onActivate, disabled }: NormalVo
 
     setIsSaving(true);
     try {
+      // First, save the greeting to the database
       const { error } = await supabase
         .from('user_settings')
         .update({ voicemail_greeting: voicemailGreeting })
         .eq('user_id', user.id);
 
       if (error) {
-        console.error('Error saving voicemail greeting:', error);
+        console.error('Error saving voicemail greeting to database:', error);
         toast.error("Failed to save voicemail greeting");
         return;
       }
 
-      toast.success("Voicemail greeting saved successfully");
+      // Get user's pathway_id and phone number
+      const { data: userSettings, error: settingsError } = await supabase
+        .from('user_settings')
+        .select('normal_voicemail_id, cheslin_phone_number')
+        .eq('user_id', user.id)
+        .single();
+
+      if (settingsError || !userSettings?.normal_voicemail_id || !userSettings?.cheslin_phone_number) {
+        console.error('Error fetching user settings:', settingsError);
+        toast.error("Saved to database but couldn't update voicemail system");
+        return;
+      }
+
+      // Now update the voicemail greeting in Bland AI
+      const { error: blandError } = await supabase.functions.invoke('update-voicemail', {
+        body: {
+          voicemailGreeting,
+          normalVoicemailId: userSettings.normal_voicemail_id,
+          phoneNumber: userSettings.cheslin_phone_number
+        }
+      });
+
+      if (blandError) {
+        console.error('Error updating voicemail in Bland AI:', blandError);
+        toast.error("Saved to database but couldn't update voicemail system");
+        return;
+      }
+
+      toast.success("Voicemail greeting saved and updated successfully");
     } catch (error) {
       console.error('Unexpected error:', error);
       toast.error("Failed to save voicemail greeting");
