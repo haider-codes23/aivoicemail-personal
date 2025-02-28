@@ -9,10 +9,12 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { createBlandAIKnowledgebase } from "@/components/ai-config/services/knowledgeBaseService";
+import { useCallUsage } from "@/hooks/useCallUsage";
 
 export default function CheslinNumberCard() {
   const { user } = useAuth();
   const [isUpdating, setIsUpdating] = useState(false);
+  const { callUsage, isLoading: isLoadingUsage } = useCallUsage();
 
   const { data: userSettings, refetch: refetchSettings } = useQuery({
     queryKey: ['userSettings'],
@@ -123,6 +125,25 @@ export default function CheslinNumberCard() {
                 className="text-xs md:text-sm h-8 md:h-10"
               />
             </div>
+            
+            {/* Monthly Usage Stats */}
+            <div className="space-y-2">
+              <h3 className="text-xs md:text-sm font-medium">Current Month Usage</h3>
+              <div className="rounded-md bg-slate-50 p-3">
+                {isLoadingUsage ? (
+                  <p className="text-xs text-slate-500">Loading usage data...</p>
+                ) : (
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs md:text-sm text-slate-700">Total Call Time</span>
+                    <span className="text-xs md:text-sm font-medium">{callUsage.formattedUsage}</span>
+                  </div>
+                )}
+              </div>
+              <p className="text-[10px] md:text-xs text-slate-500">
+                Usage resets on the 1st of each month at 12:00 AM
+              </p>
+            </div>
+            
             {/* Only show Complete Setup button if setup is not finished */}
             {!userSettings.pathway_id && !userSettings.normal_voicemail_id && !userSettings.basic_knowledgebase_id && (
               <Button

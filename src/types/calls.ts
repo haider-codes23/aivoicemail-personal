@@ -26,3 +26,9 @@ export interface MockCall {
 }
 
 export type TimeRange = 'day' | 'month' | 'year';
+
+export interface CallUsageStats {
+  totalMinutes: number;
+  totalSeconds: number;
+  formattedUsage: string;
+}
