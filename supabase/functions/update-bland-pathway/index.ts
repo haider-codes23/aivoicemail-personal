@@ -73,14 +73,14 @@ serve(async (req) => {
     }
 
     // Get user's knowledge base ID or use the one passed in the request
-    const userKnowledgebaseId = userSettings?.basic_knowledgebase_id || knowledgebaseId;
+    const userKnowledgebaseId = userSettings?.basic_knowledgebase_id || knowledgebaseId || null;
     
     if (!userKnowledgebaseId) {
-      console.warn("No knowledge base ID found for user. Will use default node configuration.");
+      console.warn("No knowledge base ID found for user. Knowledge base node will be disabled.");
     }
     
     // Set up the Bland AI API request payload
-    const knowledgebaseNodeId = userKnowledgebaseId || "2d30b9a3-fa6e-4345-a742-c7dc6af3b91d";
+    const knowledgebaseNodeId = "knowledgebaseNodeId";
     
     // Update the pathway in Bland AI
     const blandApiUrl = `https://api.bland.ai/v1/pathway/${pathwayId || "bb6b6ffd-5620-47a4-9352-52edd4798a84"}`;
@@ -125,10 +125,10 @@ serve(async (req) => {
           "type": "Default"
         },
         {
-          "id": "knowledgebaseNodeId",
+          "id": knowledgebaseNodeId,
           "data": {
             "name": "New Knowledge Base Node",
-            "kbTool": userKnowledgebaseId || "2d30b9a3-fa6e-4345-a742-c7dc6af3b91d",
+            "kbTool": userKnowledgebaseId || null,
             "prompt": "Answer customer questions. If you don't have the answer, just let them know that you're not sure but you'll make a note for the team.",
             "isGlobal": "true",
             "globalLabel": "user asks a question",
@@ -211,7 +211,7 @@ serve(async (req) => {
     };
     
     console.log("Making API call to Bland AI...");
-    console.log("Using knowledge base ID:", userKnowledgebaseId || "default fallback");
+    console.log("Using knowledge base ID:", userKnowledgebaseId || "null (knowledge base disabled)");
     
     // Make the API call to Bland AI
     let blandResponse;
