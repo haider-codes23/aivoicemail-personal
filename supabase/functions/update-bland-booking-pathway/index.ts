@@ -44,7 +44,7 @@ serve(async (req) => {
     // Get user settings
     const { data: userSettings, error: userError } = await supabase
       .from('user_settings')
-      .select('cheslin_phone_number, basic_capabilities_greeting, basic_knowledgebase_id')
+      .select('cheslin_phone_number, basic_capabilities_greeting, basic_knowledgebase_id, pathway_id')
       .eq('user_id', userId)
       .single();
     
@@ -54,6 +54,18 @@ serve(async (req) => {
         JSON.stringify({ error: "Failed to retrieve user settings" }),
         { 
           status: 500, 
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' } 
+        }
+      );
+    }
+
+    // Check if user has a pathway_id
+    if (!userSettings.pathway_id) {
+      console.error("User does not have a pathway_id set");
+      return new Response(
+        JSON.stringify({ error: "No pathway_id found for user" }),
+        { 
+          status: 400, 
           headers: { ...corsHeaders, 'Content-Type': 'application/json' } 
         }
       );
@@ -219,8 +231,8 @@ serve(async (req) => {
       "production_version_number": "2"
     };
 
-    // Make the API call to Bland AI
-    const pathwayId = "bb6b6ffd-5620-47a4-9352-52edd4798a84"; // Fixed pathway ID as specified
+    // Use the user's pathway_id instead of hardcoded ID
+    const pathwayId = userSettings.pathway_id;
     const url = `https://api.bland.ai/v1/pathway/${pathwayId}`;
     
     console.log(`Making request to ${url}`);
