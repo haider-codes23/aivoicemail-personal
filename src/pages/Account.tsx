@@ -2,6 +2,7 @@
 import Sidebar from "@/components/dashboard/Sidebar";
 import PersonalInformationCard from "@/components/account/PersonalInformationCard";
 import CheslinNumberCard from "@/components/account/CheslinNumberCard";
+import UsageBillingCard from "@/components/account/UsageBillingCard";
 
 export default function Account() {
   return (
@@ -18,6 +19,7 @@ export default function Account() {
           <div className="space-y-3 md:space-y-6 px-2">
             <PersonalInformationCard />
             <CheslinNumberCard />
+            <UsageBillingCard />
           </div>
         </div>
       </main>
