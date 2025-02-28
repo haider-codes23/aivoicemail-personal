@@ -104,10 +104,10 @@ serve(async (req) => {
             "modelOptions": {
               "modelType": "smart",
               "temperature": "0.2",
-              "isSMSReturnNode": "false",
-              "skipUserResponse": "false",
-              "block_interruptions": "false",
-              "disableSilenceRepeat": "false"
+              "isSMSReturnNode": false,
+              "skipUserResponse": false,
+              "block_interruptions": false,
+              "disableSilenceRepeat": false
             }
           },
           "type": "Default"
@@ -121,10 +121,10 @@ serve(async (req) => {
             "modelOptions": {
               "modelType": "smart",
               "temperature": 0.2,
-              "isSMSReturnNode": "false",
-              "skipUserResponse": "false",
-              "block_interruptions": "false",
-              "disableSilenceRepeat": "false"
+              "isSMSReturnNode": false,
+              "skipUserResponse": false,
+              "block_interruptions": false,
+              "disableSilenceRepeat": false
             }
           },
           "type": "Default"
@@ -141,10 +141,10 @@ serve(async (req) => {
             "modelOptions": {
               "modelType": "smart",
               "temperature": "0.2",
-              "isSMSReturnNode": "false",
-              "skipUserResponse": "false",
-              "block_interruptions": "false",
-              "disableSilenceRepeat": "false"
+              "isSMSReturnNode": false,
+              "skipUserResponse": false,
+              "block_interruptions": false,
+              "disableSilenceRepeat": false
             },
             "speechDuringKBPrompt": "let me check on that"
           },
@@ -159,10 +159,10 @@ serve(async (req) => {
             "modelOptions": {
               "modelType": "smart",
               "temperature": "0.2",
-              "isSMSReturnNode": "false",
-              "skipUserResponse": "false",
-              "block_interruptions": "false",
-              "disableSilenceRepeat": "false"
+              "isSMSReturnNode": false,
+              "skipUserResponse": false,
+              "block_interruptions": false,
+              "disableSilenceRepeat": false
             }
           },
           "type": "Default"
@@ -176,10 +176,10 @@ serve(async (req) => {
             "modelOptions": {
               "modelType": "smart",
               "temperature": "0.2",
-              "isSMSReturnNode": "false",
-              "skipUserResponse": "false",
-              "block_interruptions": "false",
-              "disableSilenceRepeat": "false"
+              "isSMSReturnNode": false,
+              "skipUserResponse": false,
+              "block_interruptions": false,
+              "disableSilenceRepeat": false
             }
           },
           "type": "End Call"
