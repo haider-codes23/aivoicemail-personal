@@ -53,7 +53,8 @@ export function useCallUsage() {
         return {
           totalMinutes,
           totalSeconds: Math.round((totalMinutes % 1) * 60), // Just the seconds part
-          formattedUsage: formatUsage(totalMinutes)
+          formattedUsage: formatUsage(totalMinutes),
+          creditsRemaining: userSettings.credits_remaining
         };
       } catch (error) {
         console.error("Call usage calculation error:", error);
@@ -61,7 +62,8 @@ export function useCallUsage() {
         return {
           totalMinutes: 0,
           totalSeconds: 0,
-          formattedUsage: "0m 0s"
+          formattedUsage: "0m 0s",
+          creditsRemaining: userSettings?.credits_remaining || 0
         };
       }
     },
@@ -69,7 +71,12 @@ export function useCallUsage() {
   });
 
   return {
-    callUsage: callUsage || { totalMinutes: 0, totalSeconds: 0, formattedUsage: "0m 0s" },
+    callUsage: callUsage || { 
+      totalMinutes: 0, 
+      totalSeconds: 0, 
+      formattedUsage: "0m 0s",
+      creditsRemaining: userSettings?.credits_remaining || 0
+    },
     isLoading
   };
 }

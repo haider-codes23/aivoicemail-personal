@@ -31,4 +31,5 @@ export interface CallUsageStats {
   totalMinutes: number;
   totalSeconds: number;
   formattedUsage: string;
+  creditsRemaining?: number;
 }

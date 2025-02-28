@@ -33,7 +33,8 @@ export function useUserSettings() {
             support_files_paths,
             pathway_id,
             basic_knowledgebase_id,
-            knowledgebase_text
+            knowledgebase_text,
+            credits_remaining
           `)
           .eq('user_id', user?.id)
           .single();
@@ -55,7 +56,8 @@ export function useUserSettings() {
           simple_ai_prompt: data.simple_ai_prompt || "",
           pathway_id: data.pathway_id,
           basic_knowledgebase_id: data.basic_knowledgebase_id,
-          knowledgebase_text: data.knowledgebase_text
+          knowledgebase_text: data.knowledgebase_text,
+          credits_remaining: data.credits_remaining || 0
         } as UserSettings;
       } catch (error) {
         console.error("Error fetching user settings:", error);
@@ -75,7 +77,8 @@ export function useUserSettings() {
           simple_ai_prompt: "",
           pathway_id: null,
           basic_knowledgebase_id: null,
-          knowledgebase_text: null
+          knowledgebase_text: null,
+          credits_remaining: 0
         } as UserSettings;
       }
     },

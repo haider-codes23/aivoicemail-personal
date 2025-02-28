@@ -18,9 +18,15 @@ export default function UsageBillingCard() {
             {isLoadingUsage ? (
               <p className="text-xs text-slate-500">Loading usage data...</p>
             ) : (
-              <div className="flex items-center justify-between">
-                <span className="text-xs md:text-sm text-slate-700">Total Call Time</span>
-                <span className="text-xs md:text-sm font-medium">{callUsage.formattedUsage}</span>
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs md:text-sm text-slate-700">Total Call Time</span>
+                  <span className="text-xs md:text-sm font-medium">{callUsage.formattedUsage}</span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-xs md:text-sm text-slate-700">Credits Remaining</span>
+                  <span className="text-xs md:text-sm font-medium">{callUsage.creditsRemaining} min</span>
+                </div>
               </div>
             )}
           </div>

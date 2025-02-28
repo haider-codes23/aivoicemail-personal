@@ -192,6 +192,7 @@ export type Database = {
           booking_service_description: string | null
           cheslin_phone_number: string | null
           created_at: string | null
+          credits_remaining: number
           id: string
           is_paused: boolean | null
           knowledgebase_text: string | null
@@ -215,6 +216,7 @@ export type Database = {
           booking_service_description?: string | null
           cheslin_phone_number?: string | null
           created_at?: string | null
+          credits_remaining?: number
           id?: string
           is_paused?: boolean | null
           knowledgebase_text?: string | null
@@ -238,6 +240,7 @@ export type Database = {
           booking_service_description?: string | null
           cheslin_phone_number?: string | null
           created_at?: string | null
+          credits_remaining?: number
           id?: string
           is_paused?: boolean | null
           knowledgebase_text?: string | null
