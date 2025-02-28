@@ -35,15 +35,15 @@ export default function ContactForm() {
         .from('demo_calls')
         .insert({
           phone_number: formattedPhone,
-          user_agent: navigator.userAgent
-        })
-        .select();
+          user_agent: navigator.userAgent,
+          ip_address: "client-side" // Added for tracking purposes
+        });
 
-      console.log('Insert response:', { data: insertData, error: insertError });
+      console.log('Insert response:', { insertData, error: insertError });
 
       if (insertError) {
         console.error('Database insertion error:', insertError);
-        throw new Error('Failed to save your phone number');
+        throw new Error(`Failed to save your phone number: ${insertError.message}`);
       }
 
       // Only proceed with call if database insert was successful
@@ -53,9 +53,11 @@ export default function ContactForm() {
         body: { phoneNumber: formattedPhone }
       });
 
+      console.log('Function call response:', { data, error });
+
       if (error) {
         console.error('Call initiation error:', error);
-        throw error;
+        throw new Error(`Call initiation failed: ${error.message}`);
       }
 
       if (!data?.success) {
@@ -67,10 +69,11 @@ export default function ContactForm() {
         .from('demo_calls')
         .update({ successful: true })
         .eq('phone_number', formattedPhone)
-        .is('successful', false);
+        .is('successful', null);
 
       if (updateError) {
         console.error('Error updating success status:', updateError);
+        // Continue even if update fails
       }
 
       console.log('Call initiated successfully:', data);
