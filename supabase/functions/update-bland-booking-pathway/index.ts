@@ -81,11 +81,11 @@ serve(async (req) => {
           "data": {
             "name": "Start",
             "text": userSettings.basic_capabilities_greeting || "Hello, thanks for calling. How can I help you today?",
-            "isStart": "true",
+            "isStart": true,
             "globalPrompt": "This is a phone call. Do not use exclamation marks. \n\nConvert 24HR format timings to 12 HR format - e.g 14:00 should be written as 2 PM. ",
             "modelOptions": {
               "modelType": "smart",
-              "temperature": "0.2",
+              "temperature": 0.2,
               "isSMSReturnNode": false,
               "skipUserResponse": false,
               "block_interruptions": false,
@@ -102,7 +102,7 @@ serve(async (req) => {
             "globalPrompt": "This is a phone call. Do not use exclamation marks.\n\nConvert 24HR format timings to 12 HR format - e.g 14:00 should be written as 2 PM. ",
             "modelOptions": {
               "modelType": "smart",
-              "temperature": "0.2",
+              "temperature": 0.2,
               "isSMSReturnNode": false,
               "skipUserResponse": false,
               "block_interruptions": false,
@@ -120,7 +120,7 @@ serve(async (req) => {
             "globalPrompt": "This is a phone call. Do not use exclamation marks.\n\nConvert 24HR format timings to 12 HR format - e.g 14:00 should be written as 2 PM. ",
             "modelOptions": {
               "modelType": "smart",
-              "temperature": "0.2",
+              "temperature": 0.2,
               "isSMSReturnNode": false,
               "skipUserResponse": false,
               "block_interruptions": false,
@@ -142,7 +142,7 @@ serve(async (req) => {
             "globalPrompt": "This is a phone call. Do not use exclamation marks.\n\nConvert 24HR format timings to 12 HR format - e.g 14:00 should be written as 2 PM. ",
             "modelOptions": {
               "modelType": "smart",
-              "temperature": "0.2"
+              "temperature": 0.2
             },
             "responseData": [
               {"data":"$.reserved","name":"reservation_success","context":""},
@@ -184,7 +184,7 @@ serve(async (req) => {
               "block_interruptions": false,
               "disableSilenceRepeat": false
             },
-            "speechDuringKBPrompt": "let me check on that"
+            "speechDuringKBPrompt": ""
           },
           "type": "Vector DB Knowledge Base"
         }
