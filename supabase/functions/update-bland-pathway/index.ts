@@ -57,8 +57,30 @@ serve(async (req) => {
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
+    // Get the user's settings
+    const { data: userSettings, error: settingsError } = await supabase
+      .from('user_settings')
+      .select('basic_knowledgebase_id')
+      .eq('user_id', userId)
+      .single();
+
+    if (settingsError) {
+      console.error("Error fetching user settings:", settingsError);
+      return new Response(
+        JSON.stringify({ error: "Failed to retrieve user settings" }),
+        { headers: corsHeaders, status: 500 }
+      );
+    }
+
+    // Get user's knowledge base ID or use the one passed in the request
+    const userKnowledgebaseId = userSettings?.basic_knowledgebase_id || knowledgebaseId;
+    
+    if (!userKnowledgebaseId) {
+      console.warn("No knowledge base ID found for user. Will use default node configuration.");
+    }
+    
     // Set up the Bland AI API request payload
-    const knowledgebaseNodeId = knowledgebaseId || "2d30b9a3-fa6e-4345-a742-c7dc6af3b91d";
+    const knowledgebaseNodeId = userKnowledgebaseId || "2d30b9a3-fa6e-4345-a742-c7dc6af3b91d";
     
     // Update the pathway in Bland AI
     const blandApiUrl = `https://api.bland.ai/v1/pathway/${pathwayId || "bb6b6ffd-5620-47a4-9352-52edd4798a84"}`;
@@ -106,7 +128,7 @@ serve(async (req) => {
           "id": "knowledgebaseNodeId",
           "data": {
             "name": "New Knowledge Base Node",
-            "kbTool": "KB-f8e6ed18-9af1-4993-ab4a-32f600ad2b32",
+            "kbTool": userKnowledgebaseId || "2d30b9a3-fa6e-4345-a742-c7dc6af3b91d",
             "prompt": "Answer customer questions. If you don't have the answer, just let them know that you're not sure but you'll make a note for the team.",
             "isGlobal": "true",
             "globalLabel": "user asks a question",
@@ -189,6 +211,7 @@ serve(async (req) => {
     };
     
     console.log("Making API call to Bland AI...");
+    console.log("Using knowledge base ID:", userKnowledgebaseId || "default fallback");
     
     // Make the API call to Bland AI
     let blandResponse;
