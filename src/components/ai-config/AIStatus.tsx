@@ -3,7 +3,6 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useAISettings } from "@/hooks/useAISettings";
 import { useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 
@@ -15,7 +14,7 @@ interface AIStatusProps {
 
 export function AIStatus({ isActive, onActivate, disabled }: AIStatusProps) {
   const { user } = useAuth();
-  const { isPaused, isLoading } = useAISettings();
+  const { isPaused, handleToggleAI, isLoading } = useAISettings();
   const [isUpdating, setIsUpdating] = useState(false);
 
   const handleClick = async () => {
@@ -31,19 +30,12 @@ export function AIStatus({ isActive, onActivate, disabled }: AIStatusProps) {
 
     setIsUpdating(true);
     try {
-      // First, update is_paused in the database
-      const { error: updateError } = await supabase
-        .from('user_settings')
-        .update({ is_paused: true })
-        .eq('user_id', user.id);
-
-      if (updateError) {
-        console.error('Error updating pause state:', updateError);
-        toast.error("Failed to update settings");
-        return;
-      }
-
-      onActivate(); // Notify parent component
+      // Call the handleToggleAI function from useAISettings
+      await handleToggleAI();
+      
+      // Notify parent component about the activation
+      onActivate();
+      
       toast.success("Switched to normal voicemail system");
     } catch (error) {
       console.error('Error updating voicemail system:', error);
