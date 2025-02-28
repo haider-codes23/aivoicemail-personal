@@ -87,7 +87,7 @@ serve(async (req) => {
               "modelType": "smart",
               "temperature": "0.2",
               "isSMSReturnNode": "false",
-              "skipUserResponse": "false",
+              "skipUserResponse": false,
               "block_interruptions": "false",
               "disableSilenceRepeat": "false"
             }
@@ -104,7 +104,7 @@ serve(async (req) => {
               "modelType": "smart",
               "temperature": "0.2",
               "isSMSReturnNode": "false",
-              "skipUserResponse": "false",
+              "skipUserResponse": false,
               "block_interruptions": "false",
               "disableSilenceRepeat": "false"
             }
@@ -122,7 +122,7 @@ serve(async (req) => {
               "modelType": "smart",
               "temperature": "0.2",
               "isSMSReturnNode": "false",
-              "skipUserResponse": "false",
+              "skipUserResponse": false,
               "block_interruptions": "false",
               "disableSilenceRepeat": "false"
             }
@@ -180,7 +180,7 @@ serve(async (req) => {
               "modelType": "smart",
               "temperature": "0.2",
               "isSMSReturnNode": "false",
-              "skipUserResponse": "false",
+              "skipUserResponse": false,
               "block_interruptions": "false",
               "disableSilenceRepeat": "false"
             },
