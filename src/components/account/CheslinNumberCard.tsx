@@ -8,7 +8,6 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { createBlandAIKnowledgebase } from "@/components/ai-config/services/knowledgeBaseService";
 
 export default function CheslinNumberCard() {
   const { user } = useAuth();
@@ -64,15 +63,41 @@ export default function CheslinNumberCard() {
       }
       console.log('Pathway created successfully:', pathwayResponse.data);
 
-      // Create knowledgebase using our service function
+      // Create knowledgebase using a direct approach
       try {
         console.log('Creating knowledgebase...');
-        const knowledgebaseResult = await createBlandAIKnowledgebase(
-          userSettings.cheslin_phone_number,
-          user.id
-        );
         
-        console.log('Knowledgebase created successfully:', knowledgebaseResult);
+        // Get a new Supabase JWT token
+        const { data: { session } } = await supabase.auth.getSession();
+        const token = session?.access_token;
+        
+        if (!token) {
+          throw new Error('No authentication token available');
+        }
+        
+        // Call the edge function directly with fetch
+        const response = await fetch('https://nbilomktthuilfrrvokw.supabase.co/functions/v1/create-knowledgebase', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            phone_number: userSettings.cheslin_phone_number,
+            user_id: user.id
+          })
+        });
+        
+        console.log('Knowledgebase response status:', response.status);
+        
+        if (!response.ok) {
+          const errorText = await response.text();
+          console.error('Knowledgebase error response:', errorText);
+          throw new Error(`Failed to create knowledgebase: ${response.statusText}`);
+        }
+        
+        const knowledgebaseData = await response.json();
+        console.log('Knowledgebase created successfully:', knowledgebaseData);
       } catch (knowledgebaseError) {
         console.error('Exception during knowledgebase creation:', knowledgebaseError);
         // Continue execution even if knowledgebase creation fails

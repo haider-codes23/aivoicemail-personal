@@ -111,10 +111,10 @@ export const updateBlandAIKnowledgebase = async (
   knowledgebaseId: string,
   phoneNumber: string,
   knowledgebaseText: string
-): Promise<{vector_id: string}> => {
+): Promise<void> => {
   try {
     // Call our Supabase edge function to update the Bland AI knowledgebase
-    const { data, error } = await supabase.functions.invoke('update-bland-knowledgebase', {
+    const { error } = await supabase.functions.invoke('update-bland-knowledgebase', {
       body: {
         knowledgebaseId,
         name: `${phoneNumber} knowledgebase`,
@@ -129,65 +129,8 @@ export const updateBlandAIKnowledgebase = async (
     }
     
     console.log('Successfully updated Bland AI knowledgebase:', knowledgebaseId);
-    return data;
   } catch (error) {
     console.error('Failed to update Bland AI knowledgebase:', error);
-    throw error;
-  }
-};
-
-// Create a new knowledgebase in Bland AI
-export const createBlandAIKnowledgebase = async (
-  phoneNumber: string,
-  userId: string
-): Promise<{vector_id: string}> => {
-  try {
-    // Get a new Supabase JWT token
-    const { data: { session } } = await supabase.auth.getSession();
-    const token = session?.access_token;
-    
-    if (!token) {
-      throw new Error('No authentication token available');
-    }
-    
-    // Call the edge function to create a new knowledgebase
-    const response = await fetch('https://nbilomktthuilfrrvokw.supabase.co/functions/v1/create-knowledgebase', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${token}`
-      },
-      body: JSON.stringify({
-        phone_number: phoneNumber,
-        user_id: userId
-      })
-    });
-    
-    if (!response.ok) {
-      const errorText = await response.text();
-      console.error('Knowledgebase error response:', errorText);
-      throw new Error(`Failed to create knowledgebase: ${response.statusText}`);
-    }
-    
-    const data = await response.json();
-    console.log('Knowledgebase created successfully:', data);
-    
-    // Update user settings with the new knowledgebase_id
-    if (data.knowledgebase_id || data.vector_id) {
-      const knowledgebaseId = data.knowledgebase_id || data.vector_id;
-      const { error } = await supabase
-        .from('user_settings')
-        .update({ basic_knowledgebase_id: knowledgebaseId })
-        .eq('user_id', userId);
-        
-      if (error) {
-        console.error('Error updating user settings with new knowledgebase ID:', error);
-      }
-    }
-    
-    return data;
-  } catch (error) {
-    console.error('Exception during knowledgebase creation:', error);
     throw error;
   }
 };
