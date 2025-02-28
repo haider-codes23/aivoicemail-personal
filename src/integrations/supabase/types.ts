@@ -202,6 +202,7 @@ export type Database = {
           support_key_value_pairs: Json | null
           updated_at: string | null
           user_id: string
+          voicemail_greeting: string | null
         }
         Insert: {
           basic_capabilities_greeting?: string | null
@@ -224,6 +225,7 @@ export type Database = {
           support_key_value_pairs?: Json | null
           updated_at?: string | null
           user_id: string
+          voicemail_greeting?: string | null
         }
         Update: {
           basic_capabilities_greeting?: string | null
@@ -246,6 +248,7 @@ export type Database = {
           support_key_value_pairs?: Json | null
           updated_at?: string | null
           user_id?: string
+          voicemail_greeting?: string | null
         }
         Relationships: []
       }

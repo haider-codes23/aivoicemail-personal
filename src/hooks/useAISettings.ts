@@ -9,6 +9,7 @@ export interface UserSettings {
   pathway_id: string | null;
   normal_voicemail_id: string | null;
   is_paused: boolean;
+  voicemail_greeting: string | null;
 }
 
 const DEFAULT_PATHWAY_ID = "c066af12-e958-4d9d-b12b-449e421577fe";
@@ -35,7 +36,7 @@ export function useAISettings() {
       console.log('Loading user settings for user:', user.id);
       const { data, error } = await supabase
         .from('user_settings')
-        .select('cheslin_phone_number, pathway_id, normal_voicemail_id, is_paused')
+        .select('cheslin_phone_number, pathway_id, normal_voicemail_id, is_paused, voicemail_greeting')
         .eq('user_id', user.id)
         .single();
 
