@@ -4,34 +4,37 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { CallUsageStats } from "@/types/calls";
 import { startOfMonth, endOfDay } from "date-fns";
+import { useUserSettings } from "@/hooks/useUserSettings";
 
 export function useCallUsage() {
   const { user } = useAuth();
+  const { userSettings } = useUserSettings();
   
   // Function to format minutes and seconds
-  const formatUsage = (totalSeconds: number): string => {
-    const minutes = Math.floor(totalSeconds / 60);
-    const seconds = Math.round(totalSeconds % 60);
+  const formatUsage = (totalMinutes: number): string => {
+    const minutes = Math.floor(totalMinutes);
+    // Convert decimal part to seconds (e.g., 0.75 minutes = 45 seconds)
+    const seconds = Math.round((totalMinutes - minutes) * 60);
     return `${minutes}m ${seconds}s`;
   };
 
   const { data: callUsage, isLoading } = useQuery({
-    queryKey: ['callUsage', user?.id],
+    queryKey: ['callUsage', user?.id, userSettings?.cheslin_phone_number],
     queryFn: async (): Promise<CallUsageStats> => {
       try {
-        if (!user?.id) {
-          throw new Error("User not authenticated");
+        if (!user?.id || !userSettings?.cheslin_phone_number) {
+          throw new Error("User not authenticated or no phone number");
         }
 
         // Get the start of the current month
         const currentMonthStart = startOfMonth(new Date());
         const today = endOfDay(new Date());
         
-        // Query to sum call_length for calls in the current month
+        // Query to sum call_length for calls in the current month for this user's phone number
         const { data, error } = await supabase
           .from('calls')
           .select('call_length')
-          .eq('user_id', user.id)
+          .eq('cheslin_phone_number', userSettings.cheslin_phone_number)
           .gte('created_at', currentMonthStart.toISOString())
           .lte('created_at', today.toISOString());
 
@@ -40,21 +43,17 @@ export function useCallUsage() {
           throw error;
         }
 
-        // Calculate total seconds
-        const totalSeconds = data.reduce((sum, call) => {
+        // Calculate total minutes - call_length is already in minutes with decimal
+        const totalMinutes = data.reduce((sum, call) => {
           // Handle null or undefined call_length
-          const callLengthSeconds = call.call_length || 0;
-          return sum + callLengthSeconds;
+          const callLengthMinutes = call.call_length || 0;
+          return sum + callLengthMinutes;
         }, 0);
-
-        // Convert to minutes and seconds
-        const totalMinutes = Math.floor(totalSeconds / 60);
-        const remainingSeconds = Math.round(totalSeconds % 60);
 
         return {
           totalMinutes,
-          totalSeconds: remainingSeconds,
-          formattedUsage: formatUsage(totalSeconds)
+          totalSeconds: Math.round((totalMinutes % 1) * 60), // Just the seconds part
+          formattedUsage: formatUsage(totalMinutes)
         };
       } catch (error) {
         console.error("Call usage calculation error:", error);
@@ -66,7 +65,7 @@ export function useCallUsage() {
         };
       }
     },
-    enabled: !!user?.id
+    enabled: !!user?.id && !!userSettings?.cheslin_phone_number
   });
 
   return {
