@@ -60,7 +60,7 @@ serve(async (req) => {
     // Get the user's settings
     const { data: userSettings, error: settingsError } = await supabase
       .from('user_settings')
-      .select('basic_knowledgebase_id')
+      .select('basic_knowledgebase_id, simple_ai_prompt')
       .eq('user_id', userId)
       .single();
 
@@ -74,6 +74,11 @@ serve(async (req) => {
 
     // Get user's knowledge base ID or use the one passed in the request
     const userKnowledgebaseId = userSettings?.basic_knowledgebase_id || knowledgebaseId || null;
+    
+    // Get user's simple AI prompt or use the one passed in the request
+    const userSimpleAiPrompt = userSettings?.simple_ai_prompt || prompt || "Help the customer with their inquiry.";
+    
+    console.log("Using simple_ai_prompt from database:", userSimpleAiPrompt ? "Yes" : "No");
     
     if (!userKnowledgebaseId) {
       console.warn("No knowledge base ID found for user. Knowledge base node will be disabled.");
@@ -111,7 +116,7 @@ serve(async (req) => {
           "id": "randomnode_1710288871721",
           "data": {
             "name": "New Node",
-            "prompt": prompt || "Help the customer with their inquiry.",
+            "prompt": userSimpleAiPrompt, // Using the user's simple AI prompt from the database
             "globalPrompt": "",
             "modelOptions": {
               "modelType": "smart",
