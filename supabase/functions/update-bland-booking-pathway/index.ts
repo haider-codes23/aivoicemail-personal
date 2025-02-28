@@ -114,9 +114,9 @@ serve(async (req) => {
         {
           "id": "randomnode_1712264028449",
           "data": {
-            "name": "Ask for reservation info",
-            "prompt": `For context, you're a receptionist. Here is a description of the services your business provides : ${serviceDescription}. Here are your opening hours: ${openingHours}.\n\nAsk for the following required information: ${requiredInfo}. Ask each question one at a time.`,
-            "condition": `You must get the following required information: ${requiredInfo}`,
+            "name": "Help the user",
+            "prompt": `For context, you're a receptionist. Here is a description of the services your business provides : ${serviceDescription}. Here are your opening hours: ${openingHours}.\n\n If the user wants to make a booking, ask for the following required information: ${requiredInfo}. Ask each question one at a time.`,
+            "condition": `If the user wants to make a booking, You must get the following required information: ${requiredInfo}. If they don't want to make a booking, then they may progress to the next node',
             "globalPrompt": "This is a phone call. Do not use exclamation marks.\n\nConvert 24HR format timings to 12 HR format - e.g 14:00 should be written as 2 PM. ",
             "modelOptions": {
               "modelType": "smart",
