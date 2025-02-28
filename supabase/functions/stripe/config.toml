@@ -1,0 +1,6 @@
+
+project_id = "nbilomktthuilfrrvokw"
+# Import map definition
+[[imports]]
+name = "es-compat/"
+url = "https://deno.land/x/es_compat@v0.0.1/"
