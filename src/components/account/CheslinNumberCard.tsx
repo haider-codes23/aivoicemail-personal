@@ -144,7 +144,7 @@ export default function CheslinNumberCard() {
               </p>
             </div>
             
-            {/* Only show Complete Setup button if setup is not finished */}
+            {/* Only show Complete Setup button if ALL required fields are missing */}
             {!userSettings.pathway_id && !userSettings.normal_voicemail_id && !userSettings.basic_knowledgebase_id && (
               <Button
                 onClick={handleBookCall}
