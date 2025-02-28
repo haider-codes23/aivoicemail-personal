@@ -28,55 +28,60 @@ export default function ContactForm() {
 
     try {
       const formattedPhone = formatPhoneNumber(phone);
-      console.log('Attempting to save phone number to demo_calls:', formattedPhone);
+      console.log('Formatted phone number:', formattedPhone);
 
-      // First insert into demo_calls table
+      // First insert into demo_calls table with simplified data
+      const insertPayload = {
+        phone_number: formattedPhone,
+        user_agent: navigator.userAgent
+      };
+      
+      console.log('Inserting payload:', insertPayload);
+      
       const { data: insertData, error: insertError } = await supabase
         .from('demo_calls')
-        .insert({
-          phone_number: formattedPhone,
-          user_agent: navigator.userAgent,
-          ip_address: "client-side" // Added for tracking purposes
-        });
+        .insert(insertPayload)
+        .select();
 
-      console.log('Insert response:', { insertData, error: insertError });
+      console.log('Insert response:', { data: insertData, error: insertError });
 
       if (insertError) {
-        console.error('Database insertion error:', insertError);
-        throw new Error(`Failed to process phone number: ${insertError.message}`);
+        console.error('Database insertion failed:', insertError);
+        throw new Error(`Database error: ${insertError.message}`);
       }
 
       // Only proceed with call if database insert was successful
       console.log('Successfully recorded phone number, now initiating call...');
       
+      // Call the edge function to initiate the phone call
       const { data, error } = await supabase.functions.invoke('bland-ai-call', {
         body: { phoneNumber: formattedPhone }
       });
 
-      console.log('Function call response:', { data, error });
+      console.log('Edge function response:', { data, error });
 
       if (error) {
-        console.error('Call initiation error:', error);
-        throw new Error(`Call initiation failed: ${error.message}`);
+        console.error('Edge function error:', error);
+        throw new Error(`Call failed: ${error.message}`);
       }
 
       if (!data?.success) {
-        throw new Error(data?.error || 'Failed to initiate call');
+        console.error('API returned error:', data);
+        throw new Error(data?.error || 'Call service unavailable');
       }
 
       // Update the record to mark as successful
       const { error: updateError } = await supabase
         .from('demo_calls')
         .update({ successful: true })
-        .eq('phone_number', formattedPhone)
-        .is('successful', null);
+        .eq('phone_number', formattedPhone);
 
       if (updateError) {
-        console.error('Error updating success status:', updateError);
-        // Continue even if update fails
+        console.error('Update record error:', updateError);
+        // Continue even if update fails - this is non-critical
       }
 
-      console.log('Call initiated successfully:', data);
+      console.log('Call process completed successfully');
       
       toast({
         title: "Success!",
