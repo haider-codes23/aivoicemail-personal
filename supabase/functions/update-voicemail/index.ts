@@ -37,14 +37,14 @@ serve(async (req) => {
           "data": {
             "name": "Start",
             "text": voicemailGreeting,
-            "isStart": "true",
+            "isStart": true,
             "modelOptions": {
               "modelType": "smart",
               "temperature": "0.2",
-              "isSMSReturnNode": "false",
-              "skipUserResponse": "false",
-              "block_interruptions": "false",
-              "disableSilenceRepeat": "false"
+              "isSMSReturnNode": false,
+              "skipUserResponse": false,
+              "block_interruptions": false,
+              "disableSilenceRepeat": false
             }
           },
           "type": "Default"
@@ -57,10 +57,10 @@ serve(async (req) => {
             "modelOptions": {
               "modelType": "smart",
               "temperature": "0.2",
-              "isSMSReturnNode": "false",
-              "skipUserResponse": "false",
-              "block_interruptions": "false",
-              "disableSilenceRepeat": "false"
+              "isSMSReturnNode": false,
+              "skipUserResponse": false,
+              "block_interruptions": false,
+              "disableSilenceRepeat": false
             }
           },
           "type": "End Call"
@@ -72,11 +72,11 @@ serve(async (req) => {
             "prompt": "Do not say anything more. Hang up.",
             "modelOptions": {
               "modelType": "smart",
-              "temperature": "0.2",
-              "isSMSReturnNode": "false",
-              "skipUserResponse": "false",
-              "block_interruptions": "false",
-              "disableSilenceRepeat": "false"
+              "temperature": 0.2,
+              "isSMSReturnNode": false,
+              "skipUserResponse": false,
+              "block_interruptions": false,
+              "disableSilenceRepeat": false
             }
           },
           "type": "End Call"
