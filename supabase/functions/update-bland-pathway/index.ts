@@ -99,7 +99,7 @@ serve(async (req) => {
           "data": {
             "name": "Start",
             "text": greeting || "Hello, thanks for calling. How can I help you today?",
-            "isStart": "true",
+            "isStart": true,
             "globalPrompt": "",
             "modelOptions": {
               "modelType": "smart",
@@ -135,7 +135,7 @@ serve(async (req) => {
             "name": "New Knowledge Base Node",
             "kbTool": userKnowledgebaseId || null,
             "prompt": "Answer customer questions. If you don't have the answer, just let them know that you're not sure but you'll make a note for the team.",
-            "isGlobal": "true",
+            "isGlobal": true,
             "globalLabel": "user asks a question",
             "globalPrompt": "",
             "modelOptions": {
@@ -146,7 +146,7 @@ serve(async (req) => {
               "block_interruptions": false,
               "disableSilenceRepeat": false
             },
-            "speechDuringKBPrompt": "let me check on that"
+            "speechDuringKBPrompt": ""
           },
           "type": "Vector DB Knowledge Base"
         },
