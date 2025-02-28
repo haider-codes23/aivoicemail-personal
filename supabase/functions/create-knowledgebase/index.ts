@@ -43,12 +43,19 @@ serve(async (req) => {
     const blandData = await blandResponse.json()
     console.log('Bland AI response:', blandData)
 
+    // Extract the vector_id from the nested data structure
+    const vectorId = blandData.data?.vector_id
+
+    if (!vectorId) {
+      throw new Error('No vector_id found in Bland AI response')
+    }
+
     // Update user settings with the new knowledgebase ID
     const supabase = createClient(SUPABASE_URL ?? '', SUPABASE_SERVICE_ROLE_KEY ?? '')
     
     const { error: updateError } = await supabase
       .from('user_settings')
-      .update({ basic_knowledgebase_id: blandData.vector_id })
+      .update({ basic_knowledgebase_id: vectorId })
       .eq('user_id', user_id)
 
     if (updateError) {
@@ -57,7 +64,8 @@ serve(async (req) => {
 
     return new Response(JSON.stringify({ 
       success: true, 
-      knowledgebase_id: blandData.vector_id 
+      knowledgebase_id: vectorId,
+      vector_id: vectorId // Include both formats for flexibility
     }), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     })

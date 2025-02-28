@@ -172,16 +172,32 @@ export const createBlandAIKnowledgebase = async (
     const data = await response.json();
     console.log('Knowledgebase created successfully:', data);
     
-    // Update user settings with the new knowledgebase_id
+    // The edge function already updates the user settings table with the knowledgebase ID
+    // This is a backup in case that didn't happen for some reason
     if (data.knowledgebase_id || data.vector_id) {
       const knowledgebaseId = data.knowledgebase_id || data.vector_id;
-      const { error } = await supabase
+      console.log('Verifying knowledgebase ID is set:', knowledgebaseId);
+      
+      // First check if the ID is already set
+      const { data: settings } = await supabase
         .from('user_settings')
-        .update({ basic_knowledgebase_id: knowledgebaseId })
-        .eq('user_id', userId);
-        
-      if (error) {
-        console.error('Error updating user settings with new knowledgebase ID:', error);
+        .select('basic_knowledgebase_id')
+        .eq('user_id', userId)
+        .single();
+      
+      // Only update if the ID isn't already set
+      if (!settings?.basic_knowledgebase_id) {
+        console.log('Basic knowledgebase ID not set, updating with:', knowledgebaseId);
+        const { error } = await supabase
+          .from('user_settings')
+          .update({ basic_knowledgebase_id: knowledgebaseId })
+          .eq('user_id', userId);
+          
+        if (error) {
+          console.error('Error updating user settings with new knowledgebase ID:', error);
+        }
+      } else {
+        console.log('Basic knowledgebase ID already set:', settings.basic_knowledgebase_id);
       }
     }
     
