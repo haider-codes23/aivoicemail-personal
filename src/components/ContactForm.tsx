@@ -43,7 +43,7 @@ export default function ContactForm() {
 
       if (insertError) {
         console.error('Database insertion error:', insertError);
-        throw new Error(`Failed to save your phone number: ${insertError.message}`);
+        throw new Error(`Failed to process phone number: ${insertError.message}`);
       }
 
       // Only proceed with call if database insert was successful
