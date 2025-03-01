@@ -148,6 +148,8 @@ serve(async (req) => {
       
       // Log the request details
       console.log('Sending request to Twilio API:', twilioApiUrl);
+      console.log('Request headers:', { Authorization: 'Basic ***** (redacted)' });
+      console.log('Request body:', formData.toString());
       
       // Send the POST request to Twilio
       const twilioResponse = await fetch(twilioApiUrl, {
@@ -159,12 +161,26 @@ serve(async (req) => {
         body: formData.toString(),
       });
       
-      // Parse the response from Twilio
-      const twilioData = await twilioResponse.json();
+      // Log the response status before parsing
+      console.log('Twilio API response status:', twilioResponse.status);
+      console.log('Twilio API response headers:', JSON.stringify(Object.fromEntries(twilioResponse.headers.entries())));
+      
+      // Get the response text for better error handling
+      const responseText = await twilioResponse.text();
+      console.log('Twilio API response text:', responseText);
+      
+      // Try to parse the response as JSON
+      let twilioData;
+      try {
+        twilioData = JSON.parse(responseText);
+      } catch (parseError) {
+        console.error('Error parsing Twilio response as JSON:', parseError);
+        twilioData = { error: 'Response is not valid JSON', raw: responseText };
+      }
       
       // Check if the request was successful
       if (!twilioResponse.ok) {
-        throw new Error(`Twilio API error: ${twilioData.message || 'Unknown error'}`);
+        throw new Error(`Twilio API error: ${twilioData.message || twilioData.error || responseText || 'Unknown error'}`);
       }
       
       // Log successful SMS delivery
