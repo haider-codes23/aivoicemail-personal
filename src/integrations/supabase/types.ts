@@ -159,6 +159,41 @@ export type Database = {
         }
         Relationships: []
       }
+      stripe_usage_reports: {
+        Row: {
+          call_id: string
+          call_length: number
+          id: string
+          reported_at: string
+          stripe_usage_record_id: string | null
+          user_id: string
+        }
+        Insert: {
+          call_id: string
+          call_length: number
+          id?: string
+          reported_at?: string
+          stripe_usage_record_id?: string | null
+          user_id: string
+        }
+        Update: {
+          call_id?: string
+          call_length?: number
+          id?: string
+          reported_at?: string
+          stripe_usage_record_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fk_calls"
+            columns: ["call_id"]
+            isOneToOne: false
+            referencedRelation: "calls"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           created_at: string | null
@@ -199,6 +234,9 @@ export type Database = {
           normal_voicemail_id: string | null
           pathway_id: string | null
           simple_ai_prompt: string | null
+          stripe_customer_id: string | null
+          stripe_subscription_id: string | null
+          subscription_status: string | null
           support_files_paths: Json | null
           support_key_value_pairs: Json | null
           updated_at: string | null
@@ -223,6 +261,9 @@ export type Database = {
           normal_voicemail_id?: string | null
           pathway_id?: string | null
           simple_ai_prompt?: string | null
+          stripe_customer_id?: string | null
+          stripe_subscription_id?: string | null
+          subscription_status?: string | null
           support_files_paths?: Json | null
           support_key_value_pairs?: Json | null
           updated_at?: string | null
@@ -247,6 +288,9 @@ export type Database = {
           normal_voicemail_id?: string | null
           pathway_id?: string | null
           simple_ai_prompt?: string | null
+          stripe_customer_id?: string | null
+          stripe_subscription_id?: string | null
+          subscription_status?: string | null
           support_files_paths?: Json | null
           support_key_value_pairs?: Json | null
           updated_at?: string | null
