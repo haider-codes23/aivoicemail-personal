@@ -84,6 +84,7 @@ serve(async (req) => {
       );
     }
     
+    console.log('Twilio credentials found, initializing client');
     const client = new Twilio(accountSid, authToken);
 
     // Format the SMS message
