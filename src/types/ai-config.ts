@@ -22,4 +22,5 @@ export interface UserSettings {
   knowledgebase_text: string | null;
   credits_remaining: number;
   sms_notification_phone_number: string | null;
+  enable_sms_notifications: boolean;
 }

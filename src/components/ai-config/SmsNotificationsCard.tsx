@@ -3,23 +3,27 @@ import { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
 interface SmsNotificationsCardProps {
   userId: string;
   currentPhoneNumber: string | null;
+  enableSmsNotifications: boolean;
   disabled?: boolean;
   onUpdateSettings: () => Promise<any>;
 }
 
 export function SmsNotificationsCard({ 
   userId, 
-  currentPhoneNumber, 
+  currentPhoneNumber,
+  enableSmsNotifications,
   disabled = false,
   onUpdateSettings 
 }: SmsNotificationsCardProps) {
   const [phoneNumber, setPhoneNumber] = useState(currentPhoneNumber || "");
+  const [notificationsEnabled, setNotificationsEnabled] = useState(enableSmsNotifications);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const formatPhoneNumber = (phoneNumber: string) => {
@@ -40,10 +44,13 @@ export function SmsNotificationsCard({
     try {
       const formattedPhone = formatPhoneNumber(phoneNumber);
       
-      // Update the user settings with the new phone number
+      // Update the user settings with the new phone number and toggle state
       const { error } = await supabase
         .from('user_settings')
-        .update({ sms_notification_phone_number: formattedPhone })
+        .update({ 
+          sms_notification_phone_number: formattedPhone,
+          enable_sms_notifications: notificationsEnabled
+        })
         .eq('user_id', userId);
 
       if (error) {
@@ -60,6 +67,10 @@ export function SmsNotificationsCard({
     } finally {
       setIsSubmitting(false);
     }
+  };
+
+  const handleToggleChange = (checked: boolean) => {
+    setNotificationsEnabled(checked);
   };
 
   return (
@@ -88,12 +99,25 @@ export function SmsNotificationsCard({
               className="text-xs md:text-sm h-8 md:h-10"
             />
           </div>
+          
+          <div className="flex items-center justify-between">
+            <label htmlFor="enableSms" className="text-sm font-medium">
+              Enable SMS Notifications
+            </label>
+            <Switch
+              id="enableSms"
+              checked={notificationsEnabled}
+              onCheckedChange={handleToggleChange}
+              disabled={isSubmitting || disabled}
+            />
+          </div>
+          
           <Button 
             type="submit" 
             disabled={isSubmitting || disabled}
             className="text-xs md:text-sm h-8 md:h-10"
           >
-            {isSubmitting ? "Updating..." : "Update Number"}
+            {isSubmitting ? "Updating..." : "Update Settings"}
           </Button>
         </form>
       </CardContent>

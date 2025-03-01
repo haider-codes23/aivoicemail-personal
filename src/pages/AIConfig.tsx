@@ -97,6 +97,7 @@ export default function AIConfig() {
           <SmsNotificationsCard
             userId={user?.id || ""}
             currentPhoneNumber={userSettings?.sms_notification_phone_number || null}
+            enableSmsNotifications={userSettings?.enable_sms_notifications || false}
             onUpdateSettings={refetchSettings}
             disabled={!hasPhoneNumber}
           />

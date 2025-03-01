@@ -228,6 +228,7 @@ export type Database = {
           cheslin_phone_number: string | null
           created_at: string | null
           credits_remaining: number
+          enable_sms_notifications: boolean | null
           id: string
           is_paused: boolean | null
           knowledgebase_text: string | null
@@ -256,6 +257,7 @@ export type Database = {
           cheslin_phone_number?: string | null
           created_at?: string | null
           credits_remaining?: number
+          enable_sms_notifications?: boolean | null
           id?: string
           is_paused?: boolean | null
           knowledgebase_text?: string | null
@@ -284,6 +286,7 @@ export type Database = {
           cheslin_phone_number?: string | null
           created_at?: string | null
           credits_remaining?: number
+          enable_sms_notifications?: boolean | null
           id?: string
           is_paused?: boolean | null
           knowledgebase_text?: string | null
