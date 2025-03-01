@@ -30,15 +30,7 @@ export function useCallsData() {
         .order('created_at', { ascending: false });
 
       if (error) throw error;
-      return (callsData as DatabaseCall[]).map(call => ({
-        id: call.id,
-        from_number: call.from_number,
-        call_length: call.call_length,
-        created_at: call.created_at,
-        transcript: call.transcript || '',
-        summary: call.summary || '',
-        reservation_success: call.reservation_success
-      }));
+      return callsData as DatabaseCall[];
     },
     enabled: !!userSettings?.cheslin_phone_number
   });
@@ -52,7 +44,23 @@ export function useCallsData() {
         .order('created_at', { ascending: false });
 
       if (error) throw error;
-      return data as MockCall[];
+      
+      // Transform the mock calls to match the DatabaseCall type
+      return (data as MockCall[]).map(call => ({
+        id: call.id,
+        call_id: call.id, // Use id as call_id for mock data
+        from_number: call.from_number,
+        call_length: call.call_length,
+        created_at: call.created_at,
+        transcript: call.transcript || '',
+        summary: call.summary || '',
+        reservation_success: call.reservation_success,
+        cheslin_phone_number: 'mock-number', // Add mock value
+        user_id: user?.id || null, // Add user id if available
+        variables: null, // Add required fields with null values
+        metadata: null,
+        updated_at: call.created_at // Use created_at as updated_at for mock data
+      } as DatabaseCall));
     },
     enabled: !userSettings?.cheslin_phone_number
   });
