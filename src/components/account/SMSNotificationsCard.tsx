@@ -46,7 +46,7 @@ export default function SMSNotificationsCard() {
           sms_notification_phone_number: phoneNumber || null,
           enable_sms_notifications: enabled
         })
-        .eq("id", userSettings.id);
+        .eq("user_id", userSettings.user_id);
         
       if (error) throw error;
       
