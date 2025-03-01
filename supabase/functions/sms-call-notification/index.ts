@@ -3,7 +3,7 @@
 // It is triggered by a database trigger when a new call is inserted into the calls table
 // Uses direct HTTP fetch calls to the Twilio API without any SDK
 
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.23.0';
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.24.0';
 import { serve } from 'https://deno.land/std@0.177.0/http/server.ts';
 import { encode as base64Encode } from 'https://deno.land/std@0.177.0/encoding/base64.ts';
 
