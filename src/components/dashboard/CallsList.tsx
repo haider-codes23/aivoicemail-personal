@@ -4,19 +4,10 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { ChevronDown, ChevronUp, Phone } from "lucide-react";
 import { cn } from "@/lib/utils";
-
-interface Call {
-  id: string;
-  from_number: string;
-  call_length: number;
-  created_at: string;
-  transcript: string;
-  summary: string;
-  reservation_success: boolean;
-}
+import { DatabaseCall } from "@/types/calls";
 
 interface CallRowProps {
-  call: Call;
+  call: DatabaseCall;
 }
 
 function formatDuration(minutes: number): string {
@@ -83,7 +74,7 @@ function CallRow({ call }: CallRowProps) {
 }
 
 interface CallsListProps {
-  calls: Call[];
+  calls: DatabaseCall[];
 }
 
 export function CallsList({ calls }: CallsListProps) {
