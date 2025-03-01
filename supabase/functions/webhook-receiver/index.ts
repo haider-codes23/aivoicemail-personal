@@ -13,6 +13,8 @@ serve(async (req) => {
   }
 
   try {
+    console.log('Received webhook request');
+    
     const supabaseClient = createClient(
       Deno.env.get('SUPABASE_URL') ?? '',
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
@@ -20,6 +22,7 @@ serve(async (req) => {
 
     // Get the webhook payload
     const webhookData = await req.json();
+    console.log('Webhook data received:', JSON.stringify(webhookData));
 
     // Store raw webhook data first
     const { data: webhookCall, error: webhookError } = await supabaseClient
@@ -31,7 +34,12 @@ serve(async (req) => {
       .select()
       .single();
 
-    if (webhookError) throw webhookError;
+    if (webhookError) {
+      console.error('Error storing webhook data:', webhookError);
+      throw webhookError;
+    }
+
+    console.log('Webhook data stored with ID:', webhookCall.id);
 
     // Process the webhook data to create a call record
     const {
@@ -62,13 +70,20 @@ serve(async (req) => {
         metadata
       });
 
-    if (callError) throw callError;
+    if (callError) {
+      console.error('Error creating call record:', callError);
+      throw callError;
+    }
+
+    console.log('Call record created successfully');
 
     // Mark webhook call as processed
     await supabaseClient
       .from('webhook_calls')
       .update({ processed: true })
       .eq('id', webhookCall.id);
+
+    console.log('Webhook marked as processed');
 
     return new Response(JSON.stringify({ success: true }), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
