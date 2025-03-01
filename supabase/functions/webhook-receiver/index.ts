@@ -41,49 +41,85 @@ serve(async (req) => {
 
     console.log('Webhook data stored with ID:', webhookCall.id);
 
-    // Process the webhook data to create a call record
-    const {
-      call_id,
-      call_length,
-      to: cheslin_phone_number,
-      from: from_number,
-      created_at,
-      variables,
-      metadata,
-      summary,
-      concatenated_transcript: transcript
-    } = webhookData;
-
-    // Create the call record without any references to credits_remaining
-    const { error: callError } = await supabaseClient
-      .from('calls')
-      .insert({
+    try {
+      // Process the webhook data to create a call record
+      const {
         call_id,
-        cheslin_phone_number,
-        from_number,
         call_length,
+        to: cheslin_phone_number,
+        from: from_number,
         created_at,
-        transcript,
-        summary,
-        reservation_success: variables?.reservation_success === "true",
         variables,
-        metadata
-      });
+        metadata,
+        summary,
+        concatenated_transcript: transcript
+      } = webhookData;
 
-    if (callError) {
-      console.error('Error creating call record:', callError);
-      throw callError;
+      // Create the call record without any references to credits_remaining
+      const { error: callError } = await supabaseClient
+        .from('calls')
+        .insert({
+          call_id,
+          cheslin_phone_number,
+          from_number,
+          call_length,
+          created_at,
+          transcript,
+          summary,
+          reservation_success: variables?.reservation_success === "true",
+          variables,
+          metadata
+        });
+
+      if (callError) {
+        console.error('Error creating call record:', callError);
+        // Don't throw here, just log the error and continue
+        // Mark webhook as partially processed
+        await supabaseClient
+          .from('webhook_calls')
+          .update({ processed: false })
+          .eq('id', webhookCall.id);
+          
+        console.log('Failed to process webhook completely');
+        
+        return new Response(
+          JSON.stringify({ 
+            success: true, 
+            warning: "Webhook stored but call record creation failed",
+            error: callError 
+          }),
+          {
+            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+            status: 202, // Accepted but with issues
+          }
+        );
+      }
+
+      console.log('Call record created successfully');
+
+      // Mark webhook call as processed
+      await supabaseClient
+        .from('webhook_calls')
+        .update({ processed: true })
+        .eq('id', webhookCall.id);
+
+      console.log('Webhook marked as processed');
+
+    } catch (callProcessingError) {
+      console.error('Error processing call data:', callProcessingError);
+      // Don't mark as processed, but still return success for the webhook
+      return new Response(
+        JSON.stringify({ 
+          success: true, 
+          message: "Webhook stored but processing failed",
+          error: callProcessingError.message 
+        }),
+        {
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          status: 202, // Accepted but with issues
+        }
+      );
     }
-
-    console.log('Call record created successfully');
-
-    // Mark webhook call as processed
-    await supabaseClient
-      .from('webhook_calls')
-      .update({ processed: true })
-      .eq('id', webhookCall.id);
-
-    console.log('Webhook marked as processed');
 
     return new Response(JSON.stringify({ success: true }), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
