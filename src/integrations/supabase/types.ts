@@ -234,6 +234,7 @@ export type Database = {
           normal_voicemail_id: string | null
           pathway_id: string | null
           simple_ai_prompt: string | null
+          sms_notification_phone_number: string | null
           stripe_customer_id: string | null
           stripe_subscription_id: string | null
           subscription_status: string | null
@@ -261,6 +262,7 @@ export type Database = {
           normal_voicemail_id?: string | null
           pathway_id?: string | null
           simple_ai_prompt?: string | null
+          sms_notification_phone_number?: string | null
           stripe_customer_id?: string | null
           stripe_subscription_id?: string | null
           subscription_status?: string | null
@@ -288,6 +290,7 @@ export type Database = {
           normal_voicemail_id?: string | null
           pathway_id?: string | null
           simple_ai_prompt?: string | null
+          sms_notification_phone_number?: string | null
           stripe_customer_id?: string | null
           stripe_subscription_id?: string | null
           subscription_status?: string | null

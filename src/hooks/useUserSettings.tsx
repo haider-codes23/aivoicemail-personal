@@ -34,7 +34,8 @@ export function useUserSettings() {
             pathway_id,
             basic_knowledgebase_id,
             knowledgebase_text,
-            credits_remaining
+            credits_remaining,
+            sms_notification_phone_number
           `)
           .eq('user_id', user?.id)
           .single();
@@ -57,7 +58,8 @@ export function useUserSettings() {
           pathway_id: data.pathway_id,
           basic_knowledgebase_id: data.basic_knowledgebase_id,
           knowledgebase_text: data.knowledgebase_text,
-          credits_remaining: data.credits_remaining || 0
+          credits_remaining: data.credits_remaining || 0,
+          sms_notification_phone_number: data.sms_notification_phone_number || null
         } as UserSettings;
       } catch (error) {
         console.error("Error fetching user settings:", error);
@@ -78,7 +80,8 @@ export function useUserSettings() {
           pathway_id: null,
           basic_knowledgebase_id: null,
           knowledgebase_text: null,
-          credits_remaining: 0
+          credits_remaining: 0,
+          sms_notification_phone_number: null
         } as UserSettings;
       }
     },

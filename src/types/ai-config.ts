@@ -21,4 +21,5 @@ export interface UserSettings {
   basic_knowledgebase_id: string | null;
   knowledgebase_text: string | null;
   credits_remaining: number;
+  sms_notification_phone_number: string | null;
 }

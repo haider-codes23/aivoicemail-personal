@@ -8,6 +8,7 @@ import { NormalVoicemailCard } from "@/components/ai-config/NormalVoicemailCard"
 import { AdvancedAICard } from "@/components/ai-config/AdvancedAICard";
 import { ConfigTabs } from "@/components/ai-config/ConfigTabs";
 import { NoPhoneNumberMessage } from "@/components/ai-config/NoPhoneNumberMessage";
+import { SmsNotificationsCard } from "@/components/ai-config/SmsNotificationsCard";
 import { toast } from "sonner";
 
 export default function AIConfig() {
@@ -91,6 +92,14 @@ export default function AIConfig() {
           <div className={`${selectedTab === "advanced" ? "block" : "hidden"}`}>
             <AdvancedAICard disabled={!hasPhoneNumber} />
           </div>
+          
+          {/* SMS Notifications Card - shown regardless of selected tab */}
+          <SmsNotificationsCard
+            userId={user?.id || ""}
+            currentPhoneNumber={userSettings?.sms_notification_phone_number || null}
+            onUpdateSettings={refetchSettings}
+            disabled={!hasPhoneNumber}
+          />
         </div>
       </div>
     </main>
