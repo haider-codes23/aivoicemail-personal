@@ -2,7 +2,8 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { TimeRange } from "@/types/calls";
+
+type TimeRange = 'day' | 'month' | 'year';
 
 interface ChartDataPoint {
   label: string;
@@ -72,18 +73,9 @@ export function CallsChart({ chartData, timeRange, onTimeRangeChange }: CallsCha
               </defs>
               <CartesianGrid strokeDasharray="3 3" vertical={false} />
               <XAxis dataKey="label" />
-              <YAxis allowDecimals={false} />
-              <Tooltip 
-                formatter={(value: number) => [value, 'Calls']}
-                labelFormatter={(label: string) => `Time: ${label}`}
-              />
-              <Area 
-                type="monotone" 
-                dataKey="calls" 
-                stroke="#8b5cf6" 
-                fillOpacity={1} 
-                fill="url(#colorCalls)" 
-              />
+              <YAxis />
+              <Tooltip />
+              <Area type="monotone" dataKey="calls" stroke="#8b5cf6" fillOpacity={1} fill="url(#colorCalls)" />
             </AreaChart>
           </ResponsiveContainer>
         </div>
