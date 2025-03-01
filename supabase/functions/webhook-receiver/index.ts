@@ -1,32 +1,33 @@
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { createClient } from "@supabase/supabase-js";
+
+console.log("Webhook receiver started");
 
 const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
+// Create a Supabase client with the Admin key
+const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
+const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
+const supabase = createClient(supabaseUrl, supabaseKey);
+
 serve(async (req) => {
-  if (req.method === 'OPTIONS') {
-    return new Response(null, { headers: corsHeaders });
+  // Handle CORS preflight requests
+  if (req.method === "OPTIONS") {
+    return new Response("ok", { headers: corsHeaders });
   }
 
   try {
-    console.log('Webhook-receiver function triggered');
-    
-    const supabaseClient = createClient(
-      Deno.env.get('SUPABASE_URL') ?? '',
-      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
-    );
-
-    // Get the webhook payload
+    // Get the webhook data
     const webhookData = await req.json();
-    console.log('Received webhook data:', JSON.stringify(webhookData, null, 2));
+    console.log("Received webhook data:", JSON.stringify(webhookData, null, 2));
 
-    // Store raw webhook data first
-    const { data: webhookCall, error: webhookError } = await supabaseClient
-      .from('webhook_calls')
+    // Store the raw webhook data first for debugging/audit purposes
+    const { data: storedWebhook, error: webhookError } = await supabase
+      .from("webhook_calls")
       .insert({
         call_data: webhookData,
         processed: false
@@ -35,74 +36,92 @@ serve(async (req) => {
       .single();
 
     if (webhookError) {
-      console.error('Error storing webhook call:', webhookError);
-      throw webhookError;
+      console.error("Error storing webhook data:", webhookError);
+      return new Response(JSON.stringify({ error: "Error storing webhook data" }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        status: 500,
+      });
     }
 
-    console.log('Stored webhook call with ID:', webhookCall.id);
-
-    // Process the webhook data to create a call record
-    const {
-      call_id,
-      call_length,
-      to: cheslin_phone_number,
-      from: from_number,
-      created_at,
-      variables,
-      metadata,
-      summary,
-      concatenated_transcript: transcript
-    } = webhookData;
-
-    console.log('Attempting to create call record for:', { call_id, cheslin_phone_number, from_number });
-
-    // Create the call record
-    const { error: callError } = await supabaseClient
-      .from('calls')
-      .insert({
-        call_id,
-        cheslin_phone_number,
-        from_number,
-        call_length,
-        created_at,
-        transcript,
-        summary,
-        reservation_success: variables?.reservation_success === "true",
-        variables,
-        metadata
+    // Extract required data from the webhook
+    try {
+      // Extract call details
+      const callId = webhookData.id || webhookData.call_id;
+      const fromNumber = webhookData.from_number || "";
+      const cheslinNumber = webhookData.to_number || "";
+      const callLength = webhookData.call_length || 0;
+      const transcript = webhookData.transcript || "";
+      const summary = webhookData.summary || "";
+      
+      console.log("Extracted call details:", {
+        callId,
+        fromNumber,
+        cheslinNumber,
+        callLength,
+        hasTranscript: !!transcript,
+        hasSummary: !!summary
       });
 
-    if (callError) {
-      console.error('Error creating call record:', callError);
-      throw callError;
-    }
+      // Create the call record
+      const { data: callData, error: callError } = await supabase
+        .from("calls")
+        .insert({
+          call_id: callId,
+          from_number: fromNumber,
+          cheslin_phone_number: cheslinNumber,
+          call_length: callLength,
+          transcript: transcript,
+          summary: summary
+        })
+        .select()
+        .single();
 
-    console.log('Call record created successfully');
-
-    // Mark webhook call as processed
-    const { error: updateError } = await supabaseClient
-      .from('webhook_calls')
-      .update({ processed: true })
-      .eq('id', webhookCall.id);
-
-    if (updateError) {
-      console.error('Error marking webhook as processed:', updateError);
-      // Continue execution even if this fails
-    }
-
-    return new Response(JSON.stringify({ success: true }), {
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      status: 200,
-    });
-
-  } catch (error) {
-    console.error('Error processing webhook:', error);
-    return new Response(
-      JSON.stringify({ error: error.message }),
-      {
-        status: 400,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      if (callError) {
+        console.error("Error creating call record:", callError);
+        throw callError;
       }
-    );
+
+      console.log("Created call record:", callData);
+
+      // Now mark the webhook as processed
+      const { error: updateError } = await supabase
+        .from("webhook_calls")
+        .update({ processed: true })
+        .eq("id", storedWebhook.id);
+
+      if (updateError) {
+        console.error("Error marking webhook as processed:", updateError);
+      }
+
+      return new Response(JSON.stringify({ success: true, call_id: callData.id }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        status: 200,
+      });
+    } catch (error) {
+      console.error("Error processing webhook:", error);
+      
+      // Mark the webhook as failed but still processed
+      await supabase
+        .from("webhook_calls")
+        .update({ 
+          processed: true,
+          call_data: { 
+            ...webhookData, 
+            processing_error: error.message || String(error) 
+          }
+        })
+        .eq("id", storedWebhook.id);
+        
+      return new Response(JSON.stringify({ error: "Error processing webhook: " + error }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        status: 500,
+      });
+    }
+  } catch (error) {
+    console.error("Unexpected error:", error);
+    return new Response(JSON.stringify({ error: "Internal Server Error" }), {
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+      status: 500,
+    });
   }
 });
