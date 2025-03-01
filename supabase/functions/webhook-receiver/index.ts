@@ -13,6 +13,8 @@ serve(async (req) => {
   }
 
   try {
+    console.log('Webhook-receiver function triggered');
+    
     const supabaseClient = createClient(
       Deno.env.get('SUPABASE_URL') ?? '',
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
@@ -20,6 +22,7 @@ serve(async (req) => {
 
     // Get the webhook payload
     const webhookData = await req.json();
+    console.log('Received webhook data:', JSON.stringify(webhookData, null, 2));
 
     // Store raw webhook data first
     const { data: webhookCall, error: webhookError } = await supabaseClient
@@ -31,7 +34,12 @@ serve(async (req) => {
       .select()
       .single();
 
-    if (webhookError) throw webhookError;
+    if (webhookError) {
+      console.error('Error storing webhook call:', webhookError);
+      throw webhookError;
+    }
+
+    console.log('Stored webhook call with ID:', webhookCall.id);
 
     // Process the webhook data to create a call record
     const {
@@ -45,6 +53,8 @@ serve(async (req) => {
       summary,
       concatenated_transcript: transcript
     } = webhookData;
+
+    console.log('Attempting to create call record for:', { call_id, cheslin_phone_number, from_number });
 
     // Create the call record
     const { error: callError } = await supabaseClient
@@ -62,13 +72,23 @@ serve(async (req) => {
         metadata
       });
 
-    if (callError) throw callError;
+    if (callError) {
+      console.error('Error creating call record:', callError);
+      throw callError;
+    }
+
+    console.log('Call record created successfully');
 
     // Mark webhook call as processed
-    await supabaseClient
+    const { error: updateError } = await supabaseClient
       .from('webhook_calls')
       .update({ processed: true })
       .eq('id', webhookCall.id);
+
+    if (updateError) {
+      console.error('Error marking webhook as processed:', updateError);
+      // Continue execution even if this fails
+    }
 
     return new Response(JSON.stringify({ success: true }), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
