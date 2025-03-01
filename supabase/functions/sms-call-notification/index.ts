@@ -71,7 +71,7 @@ serve(async (req) => {
 
     // Check if SMS notifications are enabled and a phone number is provided
     if (!userSettings?.enable_sms_notifications) {
-      console.log('SMS notifications are disabled');
+      console.log('SMS notifications are disabled for user');
       return new Response(
         JSON.stringify({ message: 'SMS notifications disabled' }),
         { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
@@ -79,7 +79,7 @@ serve(async (req) => {
     }
 
     if (!userSettings?.sms_notification_phone_number) {
-      console.log('No notification phone number provided');
+      console.log('No notification phone number provided for user');
       return new Response(
         JSON.stringify({ message: 'No SMS notification phone number configured' }),
         { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
