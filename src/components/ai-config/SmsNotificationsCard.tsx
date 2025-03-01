@@ -1,125 +1,127 @@
 
-import { useState } from "react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { useState, useEffect } from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Switch } from "@/components/ui/switch";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
+import { BellRing } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { UserSettings } from "@/types/ai-config";
 import { toast } from "sonner";
 
 interface SmsNotificationsCardProps {
   userId: string;
   currentPhoneNumber: string | null;
   enableSmsNotifications: boolean;
+  onUpdateSettings: () => void;
   disabled?: boolean;
-  onUpdateSettings: () => Promise<any>;
 }
 
-export function SmsNotificationsCard({ 
-  userId, 
+export function SmsNotificationsCard({
+  userId,
   currentPhoneNumber,
   enableSmsNotifications,
-  disabled = false,
-  onUpdateSettings 
+  onUpdateSettings,
+  disabled = false
 }: SmsNotificationsCardProps) {
   const [phoneNumber, setPhoneNumber] = useState(currentPhoneNumber || "");
-  const [notificationsEnabled, setNotificationsEnabled] = useState(enableSmsNotifications);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [enabled, setEnabled] = useState(enableSmsNotifications);
+  const [isSaving, setIsSaving] = useState(false);
 
-  const formatPhoneNumber = (phoneNumber: string) => {
-    // Remove all non-digit characters except +
-    const cleaned = phoneNumber.replace(/[^\d+]/g, '');
+  // Update local state when props change
+  useEffect(() => {
+    setPhoneNumber(currentPhoneNumber || "");
+    setEnabled(enableSmsNotifications);
+  }, [currentPhoneNumber, enableSmsNotifications]);
+
+  const handleSave = async () => {
+    if (!userId) return;
     
-    // Ensure number starts with +
-    if (!cleaned.startsWith('+')) {
-      return '+' + cleaned;
-    }
-    return cleaned;
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsSubmitting(true);
-
     try {
-      const formattedPhone = formatPhoneNumber(phoneNumber);
+      setIsSaving(true);
       
-      // Update the user settings with the new phone number and toggle state
-      const { error } = await supabase
-        .from('user_settings')
-        .update({ 
-          sms_notification_phone_number: formattedPhone,
-          enable_sms_notifications: notificationsEnabled
-        })
-        .eq('user_id', userId);
-
-      if (error) {
-        throw new Error(error.message);
+      // Validate phone number if enabled
+      if (enabled && !phoneNumber) {
+        toast.error("Please enter a phone number for SMS notifications");
+        return;
       }
-
-      // Refresh the settings to update the UI
-      await onUpdateSettings();
+      
+      const { error } = await supabase
+        .from("user_settings")
+        .update({
+          sms_notification_phone_number: phoneNumber || null,
+          enable_sms_notifications: enabled
+        })
+        .eq("user_id", userId);
+        
+      if (error) throw error;
       
       toast.success("SMS notification settings updated");
-    } catch (error: any) {
-      console.error("Error updating SMS notification settings:", error);
-      toast.error(error.message || "Failed to update SMS notification settings");
+      onUpdateSettings();
+    } catch (error) {
+      console.error("Failed to update SMS settings:", error);
+      toast.error("Failed to update settings");
     } finally {
-      setIsSubmitting(false);
+      setIsSaving(false);
     }
-  };
-
-  const handleToggleChange = (checked: boolean) => {
-    setNotificationsEnabled(checked);
   };
 
   return (
     <Card className="mt-6">
-      <CardHeader className="p-4 md:p-6">
-        <CardTitle className="text-lg md:text-xl">SMS Notifications</CardTitle>
-        <CardDescription className="text-xs md:text-sm">
-          Get text notifications for calls answered by Cheslin.
-        </CardDescription>
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2">
+          <BellRing className="h-5 w-5" />
+          <span>SMS Notifications</span>
+        </CardTitle>
       </CardHeader>
-      <CardContent className="p-4 md:p-6 pt-0">
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-2">
-            <label htmlFor="smsPhone" className="text-sm font-medium">
-              Phone Number (with country code)
-            </label>
+      <CardContent className="space-y-4">
+        <div className="flex items-center justify-between">
+          <div>
+            <Label htmlFor="enableSms" className="font-medium">
+              Enable SMS Notifications
+            </Label>
+            <p className="text-sm text-gray-500">
+              Get notified via SMS when you receive a new call
+            </p>
+          </div>
+          <Switch
+            id="enableSms"
+            checked={enabled}
+            onCheckedChange={setEnabled}
+            disabled={isSaving || disabled}
+          />
+        </div>
+
+        {enabled && (
+          <div className="space-y-1">
+            <Label htmlFor="phoneNumber">Notification Phone Number</Label>
             <Input
-              id="smsPhone"
-              type="tel"
-              placeholder="+1 234 567 8900"
+              id="phoneNumber"
+              placeholder="+1234567890"
               value={phoneNumber}
               onChange={(e) => setPhoneNumber(e.target.value)}
-              disabled={isSubmitting || disabled}
-              pattern="^\+?[1-9]\d{1,14}$"
-              title="Please enter a valid phone number with country code (e.g., +12345678900)"
-              className="text-xs md:text-sm h-8 md:h-10"
+              disabled={isSaving || disabled}
             />
+            <p className="text-xs text-gray-500">
+              Enter the phone number where you want to receive SMS notifications
+            </p>
           </div>
-          
-          <div className="flex items-center justify-between">
-            <label htmlFor="enableSms" className="text-sm font-medium">
-              Enable SMS Notifications
-            </label>
-            <Switch
-              id="enableSms"
-              checked={notificationsEnabled}
-              onCheckedChange={handleToggleChange}
-              disabled={isSubmitting || disabled}
-            />
+        )}
+
+        {disabled && (
+          <div className="text-sm text-amber-600 bg-amber-50 p-3 rounded-md">
+            You need to set up a Cheslin phone number before enabling SMS notifications.
           </div>
-          
-          <Button 
-            type="submit" 
-            disabled={isSubmitting || disabled}
-            className="text-xs md:text-sm h-8 md:h-10"
-          >
-            {isSubmitting ? "Updating..." : "Update Settings"}
-          </Button>
-        </form>
+        )}
+
+        <Button 
+          onClick={handleSave} 
+          disabled={isSaving || disabled}
+          className="w-full"
+        >
+          {isSaving ? "Saving..." : "Save Settings"}
+        </Button>
       </CardContent>
     </Card>
   );
