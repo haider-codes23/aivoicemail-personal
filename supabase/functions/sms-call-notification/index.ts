@@ -8,14 +8,12 @@ import { serve } from 'https://deno.land/std@0.177.0/http/server.ts';
 import { encode as base64Encode } from 'https://deno.land/std@0.177.0/encoding/base64.ts';
 
 // Define CORS headers for cross-origin requests
-// This allows the function to be called from different domains
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
 // Set up the Supabase client with environment variables
-// This allows us to interact with the database within the edge function
 const supabaseUrl = Deno.env.get('SUPABASE_URL') || '';
 const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '';
 
@@ -31,14 +29,12 @@ serve(async (req) => {
   console.log('SMS notification function triggered with method:', req.method);
   
   // Handle CORS preflight requests for browsers
-  // This is required for browser-based applications that make cross-origin requests
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
 
   try {
     // Parse the webhook payload from the database trigger
-    // This contains the call record and user information
     const body = await req.json();
     console.log('Request body received:', JSON.stringify(body));
     
@@ -58,7 +54,6 @@ serve(async (req) => {
     console.log('Processing call record:', JSON.stringify(record));
 
     // Get the user settings for the Cheslin phone number associated with the call
-    // This allows us to determine if SMS notifications are enabled and where to send them
     const { data: userSettings, error: settingsError } = await supabase
       .from('user_settings')
       .select('user_id, sms_notification_phone_number, enable_sms_notifications')
@@ -82,7 +77,6 @@ serve(async (req) => {
     console.log('User settings retrieved:', userSettings);
 
     // Check if SMS notifications are enabled for this user
-    // If not, return early with a success message indicating why no SMS was sent
     if (!userSettings?.enable_sms_notifications) {
       console.log('SMS notifications are disabled for user');
       return new Response(
@@ -92,7 +86,6 @@ serve(async (req) => {
     }
 
     // Check if a notification phone number is configured
-    // If not, return early with a success message indicating the configuration issue
     if (!userSettings?.sms_notification_phone_number) {
       console.log('No notification phone number provided for user');
       return new Response(
@@ -118,21 +111,24 @@ serve(async (req) => {
     }
     
     // Format the SMS message with call information
-    // This creates a user-friendly notification about the new call
     const summary = record.summary || 'No summary available';
     const fromNumber = record.from_number || 'Unknown';
-    const cheslinNumber = record.cheslin_phone_number;
     
     // Create the message body with relevant call information
     const messageBody = `New call received by Cheslin. Summary: ${summary}. Caller's number: ${fromNumber}. Full call transcript at usechesin.com/dashboard`;
     
+    // IMPORTANT: Cheslin's phone number is the FROM number for the SMS
+    // The notification phone number from user settings is the TO number
+    const fromPhoneNumber = record.cheslin_phone_number;
+    const toPhoneNumber = userSettings.sms_notification_phone_number;
+    
     // Log the message details before sending
     console.log('Preparing to send SMS with direct API call');
-    console.log('From number:', cheslinNumber);
-    console.log('To number:', userSettings.sms_notification_phone_number);
+    console.log('From number (Cheslin):', fromPhoneNumber);
+    console.log('To number (User notification):', toPhoneNumber);
+    console.log('Message body:', messageBody);
 
-    // Instead of using the Twilio SDK, we'll use a direct fetch call to the Twilio API
-    // This follows the format shown in the Twilio documentation
+    // Use direct fetch call to the Twilio API
     try {
       // Create URL for Twilio API
       const twilioApiUrl = `https://api.twilio.com/2010-04-01/Accounts/${accountSid}/Messages.json`;
@@ -143,8 +139,8 @@ serve(async (req) => {
       // Create form data for the request body
       const formData = new URLSearchParams();
       formData.append('Body', messageBody);
-      formData.append('To', userSettings.sms_notification_phone_number);
-      formData.append('From', cheslinNumber);
+      formData.append('To', toPhoneNumber);
+      formData.append('From', fromPhoneNumber);
       
       // Log the request details
       console.log('Sending request to Twilio API:', twilioApiUrl);
