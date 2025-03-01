@@ -15,6 +15,11 @@ const corsHeaders = {
 // Set up the Supabase client
 const supabaseUrl = Deno.env.get('SUPABASE_URL') || '';
 const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '';
+
+if (!supabaseUrl || !supabaseServiceKey) {
+  console.error('Error: Missing Supabase environment variables');
+}
+
 const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
 serve(async (req) => {
