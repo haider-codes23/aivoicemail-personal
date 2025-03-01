@@ -54,7 +54,7 @@ serve(async (req) => {
       concatenated_transcript: transcript
     } = webhookData;
 
-    // Create the call record
+    // Create the call record without any references to credits_remaining
     const { error: callError } = await supabaseClient
       .from('calls')
       .insert({
