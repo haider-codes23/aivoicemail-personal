@@ -1,7 +1,7 @@
 
 // This edge function handles SMS notifications for new calls
 // It is triggered by a database trigger when a new call is inserted into the calls table
-// Instead of using the Twilio SDK, we'll use a direct fetch call to the Twilio API
+// Uses direct fetch call to the Twilio API
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.23.0';
 import { serve } from 'https://deno.land/std@0.177.0/http/server.ts';
