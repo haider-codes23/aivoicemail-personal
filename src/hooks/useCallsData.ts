@@ -18,7 +18,8 @@ export function useCallsData() {
 
       if (error) throw error;
       return data;
-    }
+    },
+    enabled: !!user?.id
   });
 
   const { data: calls } = useQuery({
@@ -40,7 +41,7 @@ export function useCallsData() {
         reservation_success: call.reservation_success
       }));
     },
-    enabled: !!userSettings?.cheslin_phone_number
+    enabled: !!userSettings?.cheslin_phone_number && !!user?.id
   });
 
   const { data: mockCalls } = useQuery({
@@ -54,7 +55,7 @@ export function useCallsData() {
       if (error) throw error;
       return data as MockCall[];
     },
-    enabled: !userSettings?.cheslin_phone_number
+    enabled: !userSettings?.cheslin_phone_number && !!user?.id
   });
 
   const displayCalls = userSettings?.cheslin_phone_number ? (calls || []) : (mockCalls || []);

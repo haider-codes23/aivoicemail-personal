@@ -1,5 +1,5 @@
 
-import { format, startOfDay, startOfMonth, startOfYear, isToday, isThisMonth, isThisYear, parse } from "date-fns";
+import { format, startOfDay, startOfMonth, startOfYear, isToday, isThisMonth, isThisYear, parse, parseISO } from "date-fns";
 import { MockCall } from "@/types/calls";
 import { TimeRange } from "@/types/calls";
 
@@ -29,17 +29,23 @@ export function getFilteredAndGroupedCalls(displayCalls: MockCall[], timeRange: 
       break;
   }
 
-  const groupedCalls = displayCalls
-    .filter(call => {
-      const callDate = new Date(call.created_at);
-      return filterFn(callDate);
-    })
-    .reduce((acc: Record<string, number>, call) => {
-      const label = format(new Date(call.created_at), formatString);
-      acc[label] = (acc[label] || 0) + 1;
-      return acc;
-    }, {});
+  // Create proper Date objects from string dates
+  const callsWithProperDates = displayCalls.map(call => ({
+    ...call,
+    date: parseISO(call.created_at)
+  }));
 
+  // Filter calls based on the selected time range
+  const filteredCalls = callsWithProperDates.filter(call => filterFn(call.date));
+
+  // Group the calls by the appropriate time format
+  const groupedCalls = filteredCalls.reduce((acc: Record<string, number>, call) => {
+    const label = format(call.date, formatString);
+    acc[label] = (acc[label] || 0) + 1;
+    return acc;
+  }, {});
+
+  // Format the data for the chart
   return Object.entries(groupedCalls)
     .map(([label, calls]) => ({
       label,

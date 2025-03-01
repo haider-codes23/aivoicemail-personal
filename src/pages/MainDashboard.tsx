@@ -17,6 +17,8 @@ export default function MainDashboard() {
   const [bookingValue, setBookingValue] = useState(50);
   const [timeRange, setTimeRange] = useState<TimeRange>('month');
   const { displayCalls, totalBookings, hasPhoneNumber } = useCallsData();
+  
+  // Get filtered and grouped call data for the chart
   const chartData = getFilteredAndGroupedCalls(displayCalls, timeRange);
 
   return (
