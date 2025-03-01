@@ -18,6 +18,11 @@ serve(async (req) => {
     const supabaseUrl = Deno.env.get('SUPABASE_URL') || '';
     const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '';
     
+    if (!supabaseUrl || !supabaseServiceKey) {
+      console.error('Missing Supabase credentials');
+      throw new Error('Missing Supabase credentials');
+    }
+    
     const supabaseClient = createClient(supabaseUrl, supabaseServiceKey);
 
     // Get the webhook payload
@@ -42,7 +47,7 @@ serve(async (req) => {
     console.log('Webhook data stored with ID:', webhookCall.id);
 
     try {
-      // Process the webhook data to create a call record
+      // Extract relevant fields from webhook data
       const {
         call_id,
         call_length,
@@ -55,44 +60,77 @@ serve(async (req) => {
         concatenated_transcript: transcript
       } = webhookData;
 
-      // Create the call record without any references to credits_remaining
-      const { error: callError } = await supabaseClient
-        .from('calls')
-        .insert({
-          call_id,
-          cheslin_phone_number,
-          from_number,
-          call_length,
-          created_at,
-          transcript,
-          summary,
-          reservation_success: variables?.reservation_success === "true",
-          variables,
-          metadata
-        });
+      // Validate required fields
+      if (!call_id || !cheslin_phone_number || !from_number) {
+        throw new Error('Missing required fields in webhook data');
+      }
 
-      if (callError) {
-        console.error('Error creating call record:', callError);
-        // Don't throw here, just log the error and continue
-        // Mark webhook as partially processed
-        await supabaseClient
-          .from('webhook_calls')
-          .update({ processed: false })
-          .eq('id', webhookCall.id);
-          
-        console.log('Failed to process webhook completely');
+      console.log('Creating call record with data:', {
+        call_id,
+        cheslin_phone_number,
+        from_number,
+        created_at
+      });
+
+      // Direct SQL insert to bypass potential trigger problems
+      // This is a more direct approach that avoids potential issues with RLS or triggers
+      const { data: insertedCall, error: insertError } = await supabaseClient.rpc(
+        'insert_call_directly',
+        {
+          p_call_id: call_id,
+          p_cheslin_phone_number: cheslin_phone_number,
+          p_from_number: from_number,
+          p_call_length: call_length,
+          p_created_at: created_at,
+          p_transcript: transcript,
+          p_summary: summary,
+          p_reservation_success: variables?.reservation_success === "true",
+          p_variables: variables,
+          p_metadata: metadata
+        }
+      );
+
+      // If RPC fails, fall back to regular insert
+      if (insertError) {
+        console.warn('RPC insert failed, falling back to regular insert:', insertError);
         
-        return new Response(
-          JSON.stringify({ 
-            success: true, 
-            warning: "Webhook stored but call record creation failed",
-            error: callError 
-          }),
-          {
-            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-            status: 202, // Accepted but with issues
-          }
-        );
+        const { error: callError } = await supabaseClient
+          .from('calls')
+          .insert({
+            call_id,
+            cheslin_phone_number,
+            from_number,
+            call_length,
+            created_at,
+            transcript,
+            summary,
+            reservation_success: variables?.reservation_success === "true",
+            variables,
+            metadata
+          });
+
+        if (callError) {
+          console.error('Error creating call record:', callError);
+          
+          await supabaseClient
+            .from('webhook_calls')
+            .update({ processed: false })
+            .eq('id', webhookCall.id);
+            
+          console.log('Failed to process webhook completely');
+          
+          return new Response(
+            JSON.stringify({ 
+              success: true, 
+              warning: "Webhook stored but call record creation failed",
+              error: callError 
+            }),
+            {
+              headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+              status: 202, // Accepted but with issues
+            }
+          );
+        }
       }
 
       console.log('Call record created successfully');
@@ -107,7 +145,7 @@ serve(async (req) => {
 
     } catch (callProcessingError) {
       console.error('Error processing call data:', callProcessingError);
-      // Don't mark as processed, but still return success for the webhook
+      
       return new Response(
         JSON.stringify({ 
           success: true, 
