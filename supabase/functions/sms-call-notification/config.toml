@@ -1,2 +1,5 @@
 
 project_id = "nbilomktthuilfrrvokw"
+name = "sms-call-notification"
+entrypoint = "/index.ts"
+verify_jwt = false
