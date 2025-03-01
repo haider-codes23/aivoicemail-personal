@@ -1,12 +1,11 @@
 
 // This edge function handles SMS notifications for new calls
 // It is triggered by a database trigger when a new call is inserted into the calls table
-// The function uses Twilio to send SMS notifications to users who have enabled them
+// Instead of using the Twilio SDK, we'll use a direct fetch call to the Twilio API
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.23.0';
 import { serve } from 'https://deno.land/std@0.177.0/http/server.ts';
-// Fix the Twilio import to use the correct export
-import Twilio from 'https://esm.sh/twilio@4.20.0';
+import { encode as base64Encode } from 'https://deno.land/std@0.177.0/encoding/base64.ts';
 
 // Define CORS headers for cross-origin requests
 // This allows the function to be called from different domains
@@ -102,8 +101,7 @@ serve(async (req) => {
       );
     }
 
-    // Initialize Twilio client with environment variables
-    // Twilio is used to send the actual SMS messages
+    // Initialize Twilio credentials with environment variables
     const accountSid = Deno.env.get('TWILIO_ACCOUNT_SID') || '';
     const authToken = Deno.env.get('TWILIO_AUTH_TOKEN') || '';
     
@@ -119,11 +117,6 @@ serve(async (req) => {
       );
     }
     
-    // Initialize the Twilio client for sending messages
-    console.log('Twilio credentials found, initializing client');
-    // Updated how we create the Twilio client based on the correct import
-    const client = new Twilio(accountSid, authToken);
-
     // Format the SMS message with call information
     // This creates a user-friendly notification about the new call
     const summary = record.summary || 'No summary available';
@@ -134,30 +127,57 @@ serve(async (req) => {
     const messageBody = `New call received by Cheslin. Summary: ${summary}. Caller's number: ${fromNumber}. Full call transcript at usechesin.com/dashboard`;
     
     // Log the message details before sending
-    console.log('Sending SMS with message:', messageBody);
+    console.log('Preparing to send SMS with direct API call');
     console.log('From number:', cheslinNumber);
     console.log('To number:', userSettings.sms_notification_phone_number);
 
-    // Send the SMS message using Twilio
+    // Instead of using the Twilio SDK, we'll use a direct fetch call to the Twilio API
+    // This follows the format shown in the Twilio documentation
     try {
-      // Use Twilio's create method to send the SMS
-      const messageResult = await client.messages.create({
-        body: messageBody,
-        from: cheslinNumber,
-        to: userSettings.sms_notification_phone_number,
+      // Create URL for Twilio API
+      const twilioApiUrl = `https://api.twilio.com/2010-04-01/Accounts/${accountSid}/Messages.json`;
+      
+      // Create authorization header with Base64 encoded credentials
+      const authHeader = `Basic ${base64Encode(`${accountSid}:${authToken}`)}`;
+      
+      // Create form data for the request body
+      const formData = new URLSearchParams();
+      formData.append('Body', messageBody);
+      formData.append('To', userSettings.sms_notification_phone_number);
+      formData.append('From', cheslinNumber);
+      
+      // Log the request details
+      console.log('Sending request to Twilio API:', twilioApiUrl);
+      
+      // Send the POST request to Twilio
+      const twilioResponse = await fetch(twilioApiUrl, {
+        method: 'POST',
+        headers: {
+          'Authorization': authHeader,
+          'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: formData.toString(),
       });
-
+      
+      // Parse the response from Twilio
+      const twilioData = await twilioResponse.json();
+      
+      // Check if the request was successful
+      if (!twilioResponse.ok) {
+        throw new Error(`Twilio API error: ${twilioData.message || 'Unknown error'}`);
+      }
+      
       // Log successful SMS delivery
-      console.log('SMS sent successfully with SID:', messageResult.sid);
+      console.log('SMS sent successfully with SID:', twilioData.sid);
       
       // Return success response with the Twilio message SID
       return new Response(
-        JSON.stringify({ success: true, message: 'SMS notification sent', messageSid: messageResult.sid }),
+        JSON.stringify({ success: true, message: 'SMS notification sent', messageSid: twilioData.sid }),
         { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     } catch (twilioError) {
       // Handle errors from Twilio API
-      console.error('Error sending SMS via Twilio:', twilioError);
+      console.error('Error sending SMS via Twilio API:', twilioError);
       return new Response(
         JSON.stringify({ 
           error: 'Failed to send SMS', 
