@@ -9,9 +9,11 @@ import { BellRing } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useUserSettings } from "@/hooks/useUserSettings";
 import { toast } from "sonner";
+import { useAuth } from "@/contexts/AuthContext";
 
 export default function SMSNotificationsCard() {
   const { userSettings, refetchSettings, isLoading } = useUserSettings();
+  const { user } = useAuth(); // Get the current user from auth context
   const [isSaving, setIsSaving] = useState(false);
   const [phoneNumber, setPhoneNumber] = useState(
     userSettings?.sms_notification_phone_number || ""
@@ -29,7 +31,7 @@ export default function SMSNotificationsCard() {
   });
 
   const handleSave = async () => {
-    if (!userSettings) return;
+    if (!userSettings || !user) return;
     
     try {
       setIsSaving(true);
@@ -46,7 +48,7 @@ export default function SMSNotificationsCard() {
           sms_notification_phone_number: phoneNumber || null,
           enable_sms_notifications: enabled
         })
-        .eq("user_id", userSettings.user_id);
+        .eq("user_id", user.id); // Use auth user's ID instead of userSettings.user_id
         
       if (error) throw error;
       
