@@ -23,7 +23,7 @@ if (!supabaseUrl || !supabaseServiceKey) {
 const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
 serve(async (req) => {
-  console.log('SMS notification function triggered');
+  console.log('SMS notification function triggered with method:', req.method);
   
   // Handle CORS preflight requests
   if (req.method === 'OPTIONS') {
@@ -34,17 +34,19 @@ serve(async (req) => {
     // This function will be triggered by a database insert via webhook
     // Parse the request body if it exists
     const body = await req.json();
+    console.log('Request body received:', JSON.stringify(body));
+    
     const record = body.record;
 
     if (!record) {
       console.error('No record provided in the request body');
       return new Response(
-        JSON.stringify({ error: 'No record provided' }),
+        JSON.stringify({ error: 'No record provided', body: body }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
-    console.log('Processing call record:', record);
+    console.log('Processing call record:', JSON.stringify(record));
 
     // Get the user settings for the Cheslin phone number
     const { data: userSettings, error: settingsError } = await supabase
@@ -53,10 +55,14 @@ serve(async (req) => {
       .eq('cheslin_phone_number', record.cheslin_phone_number)
       .single();
 
-    if (settingsError || !userSettings) {
+    if (settingsError) {
       console.error('Error fetching user settings:', settingsError);
       return new Response(
-        JSON.stringify({ error: 'User settings not found' }),
+        JSON.stringify({ 
+          error: 'User settings not found', 
+          details: settingsError,
+          cheslin_phone_number: record.cheslin_phone_number 
+        }),
         { status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
@@ -64,10 +70,18 @@ serve(async (req) => {
     console.log('User settings retrieved:', userSettings);
 
     // Check if SMS notifications are enabled and a phone number is provided
-    if (!userSettings.enable_sms_notifications || !userSettings.sms_notification_phone_number) {
-      console.log('SMS notifications are disabled or no phone number provided');
+    if (!userSettings?.enable_sms_notifications) {
+      console.log('SMS notifications are disabled');
       return new Response(
-        JSON.stringify({ message: 'SMS notifications disabled or no phone number' }),
+        JSON.stringify({ message: 'SMS notifications disabled' }),
+        { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    if (!userSettings?.sms_notification_phone_number) {
+      console.log('No notification phone number provided');
+      return new Response(
+        JSON.stringify({ message: 'No SMS notification phone number configured' }),
         { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
@@ -77,7 +91,10 @@ serve(async (req) => {
     const authToken = Deno.env.get('TWILIO_AUTH_TOKEN') || '';
     
     if (!accountSid || !authToken) {
-      console.error('Twilio credentials not found');
+      console.error('Twilio credentials not found', {
+        accountSidExists: !!accountSid,
+        authTokenExists: !!authToken
+      });
       return new Response(
         JSON.stringify({ error: 'Twilio credentials not configured' }),
         { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
@@ -95,34 +112,43 @@ serve(async (req) => {
     const messageBody = `New call received by Cheslin. Summary: ${summary}. Caller's number: ${fromNumber}. Full call transcript at usechesin.com/dashboard`;
     
     console.log('Sending SMS with message:', messageBody);
+    console.log('From number:', cheslinNumber);
     console.log('To number:', userSettings.sms_notification_phone_number);
 
     // Send the SMS
     try {
       // Using Twilio's create method to send the message
-      await client.messages.create({
+      const messageResult = await client.messages.create({
         body: messageBody,
         from: cheslinNumber,
         to: userSettings.sms_notification_phone_number,
       });
 
-      console.log('SMS sent successfully');
+      console.log('SMS sent successfully with SID:', messageResult.sid);
       
       return new Response(
-        JSON.stringify({ success: true, message: 'SMS notification sent' }),
+        JSON.stringify({ success: true, message: 'SMS notification sent', messageSid: messageResult.sid }),
         { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     } catch (twilioError) {
-      console.error('Error sending SMS:', twilioError);
+      console.error('Error sending SMS via Twilio:', twilioError);
       return new Response(
-        JSON.stringify({ error: 'Failed to send SMS', details: twilioError.message }),
+        JSON.stringify({ 
+          error: 'Failed to send SMS', 
+          details: twilioError.message,
+          stack: twilioError.stack
+        }),
         { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
   } catch (error) {
     console.error('Error in SMS notification function:', error);
     return new Response(
-      JSON.stringify({ error: 'Internal server error', details: error.message }),
+      JSON.stringify({ 
+        error: 'Internal server error', 
+        details: error.message,
+        stack: error.stack
+      }),
       { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
   }
