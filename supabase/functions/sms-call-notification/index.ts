@@ -5,7 +5,8 @@
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.23.0';
 import { serve } from 'https://deno.land/std@0.177.0/http/server.ts';
-import { Twilio } from 'https://esm.sh/twilio@4.20.0';
+// Fix the Twilio import to use the correct export
+import Twilio from 'https://esm.sh/twilio@4.20.0';
 
 // Define CORS headers for cross-origin requests
 // This allows the function to be called from different domains
@@ -120,6 +121,7 @@ serve(async (req) => {
     
     // Initialize the Twilio client for sending messages
     console.log('Twilio credentials found, initializing client');
+    // Updated how we create the Twilio client based on the correct import
     const client = new Twilio(accountSid, authToken);
 
     // Format the SMS message with call information
