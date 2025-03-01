@@ -15,10 +15,10 @@ serve(async (req) => {
   try {
     console.log('Received webhook request');
     
-    const supabaseClient = createClient(
-      Deno.env.get('SUPABASE_URL') ?? '',
-      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
-    );
+    const supabaseUrl = Deno.env.get('SUPABASE_URL') || '';
+    const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '';
+    
+    const supabaseClient = createClient(supabaseUrl, supabaseServiceKey);
 
     // Get the webhook payload
     const webhookData = await req.json();
