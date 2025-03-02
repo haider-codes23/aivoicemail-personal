@@ -1,26 +1,19 @@
 
-// Call record type
+// Call record type for the processed call data
 export interface CallRecord {
   id: string;
-  user_id: string;
   call_id: string;
-  from_number: string;
-  call_length: number;
-  created_at: string;
-  transcript: string;
-  summary: string;
-  reservation_success: boolean;
+  call_length?: number;
   cheslin_phone_number: string;
-  variables: Record<string, any> | null;
-  metadata: Record<string, any> | null;
-}
-
-// User settings type
-export interface UserSettings {
-  user_id: string;
-  cheslin_phone_number: string | null;
-  sms_notification_phone_number: string | null;
-  enable_sms_notifications: boolean;
+  created_at: string;
+  from_number: string;
+  metadata?: any;
+  reservation_success?: boolean;
+  summary?: string;
+  transcript?: string;
+  updated_at?: string;
+  user_id?: string;
+  variables?: any;
 }
 
 // Twilio response type
@@ -44,5 +37,16 @@ export interface TwilioResponse {
   error_code: string | null;
   error_message: string | null;
   uri: string;
-  subresource_uris: Record<string, string>;
+  subresource_uris: {
+    media: string;
+    feedback: string;
+  };
+}
+
+// User settings type
+export interface UserSettings {
+  user_id: string;
+  cheslin_phone_number?: string;
+  sms_notification_phone_number?: string;
+  enable_sms_notifications?: boolean;
 }

@@ -6,14 +6,24 @@ import { CallRecord, TwilioResponse } from '../types/index.ts';
 export function formatSmsMessage(callRecord: CallRecord): string {
   const summary = callRecord.summary || 'No summary available';
   const fromNumber = callRecord.from_number || 'Unknown';
+  const reservationSuccess = callRecord.reservation_success ? 'Made a booking' : 'No booking made';
   
-  return `New call received by Cheslin. Summary: ${summary}. Caller's number: ${fromNumber}. Full call transcript at usechesin.com/dashboard`;
+  return `New call received by Cheslin from ${fromNumber}. ${reservationSuccess}. Summary: ${summary}. Full call transcript at usechesin.com/dashboard`;
 }
 
-// Get Twilio credentials from environment variables
-export function getTwilioCredentials(): { accountSid: string; authToken: string } {
-  const accountSid = Deno.env.get('TWILIO_ACCOUNT_SID') || '';
-  const authToken = Deno.env.get('TWILIO_AUTH_TOKEN') || '';
+// Send the SMS using Twilio API directly
+export async function sendTwilioSms(
+  fromPhoneNumber: string, 
+  toPhoneNumber: string, 
+  messageBody: string
+): Promise<TwilioResponse> {
+  console.log('Preparing to send SMS with direct API call');
+  console.log('From number (Cheslin):', fromPhoneNumber);
+  console.log('To number (User notification):', toPhoneNumber);
+  console.log('Message body:', messageBody);
+  
+  const accountSid = Deno.env.get('TWILIO_ACCOUNT_SID');
+  const authToken = Deno.env.get('TWILIO_AUTH_TOKEN');
   
   if (!accountSid || !authToken) {
     console.error('Twilio credentials not found', {
@@ -23,22 +33,6 @@ export function getTwilioCredentials(): { accountSid: string; authToken: string 
     throw new Error('Twilio credentials not configured');
   }
   
-  return { accountSid, authToken };
-}
-
-// Send the SMS using Twilio API
-export async function sendTwilioSms(
-  fromPhoneNumber: string, 
-  toPhoneNumber: string, 
-  messageBody: string, 
-  credentials: { accountSid: string; authToken: string }
-): Promise<TwilioResponse> {
-  console.log('Preparing to send SMS with direct API call');
-  console.log('From number (Cheslin):', fromPhoneNumber);
-  console.log('To number (User notification):', toPhoneNumber);
-  console.log('Message body:', messageBody);
-  
-  const { accountSid, authToken } = credentials;
   const twilioApiUrl = `https://api.twilio.com/2010-04-01/Accounts/${accountSid}/Messages.json`;
   const authHeader = `Basic ${base64Encode(`${accountSid}:${authToken}`)}`;
   

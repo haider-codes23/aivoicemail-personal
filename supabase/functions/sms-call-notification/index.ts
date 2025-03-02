@@ -2,9 +2,7 @@
 // Follow Deno's module system for imports
 import { corsHeaders } from './utils/cors.ts';
 import { createSupabaseClient } from './utils/supabaseClient.ts';
-import { processCall } from './handlers/callProcessor.ts';
-import { getUserSettings } from './services/userSettingsService.ts';
-import { formatSmsMessage, getTwilioCredentials, sendTwilioSms } from './services/twilioService.ts';
+import { formatSmsMessage, sendTwilioSms } from './services/twilioService.ts';
 
 Deno.serve(async (req) => {
   // Handle CORS preflight requests
@@ -29,38 +27,57 @@ Deno.serve(async (req) => {
     
     console.log('Request data:', JSON.stringify(requestData, null, 2));
     
-    // Process the call record
-    const callRecord = await processCall(supabase, requestData);
+    // Extract call details from the request
+    const callRecord = requestData.record;
+    const userId = requestData.user_id;
+    const toPhoneNumber = requestData.notification_phone;
     
     if (!callRecord) {
-      throw new Error('Failed to process call record');
+      throw new Error('No call record provided in request');
     }
     
-    // Check if we should send SMS notification
-    const userSettings = await getUserSettings(supabase, callRecord.user_id);
-    
-    if (!userSettings || !userSettings.enable_sms_notifications || !userSettings.sms_notification_phone_number) {
-      console.log('SMS notifications not enabled or no phone number configured');
-      return new Response(JSON.stringify({ 
-        success: true, 
-        message: 'Call processed but SMS notification skipped' 
-      }), { headers });
+    if (!userId) {
+      throw new Error('No user ID provided in request');
     }
     
-    // Send SMS notification
+    if (!toPhoneNumber) {
+      throw new Error('No notification phone number provided in request');
+    }
+    
+    // Get user settings to find the from number (Cheslin number)
+    const { data: userSettings, error: settingsError } = await supabase
+      .from('user_settings')
+      .select('cheslin_phone_number')
+      .eq('user_id', userId)
+      .single();
+      
+    if (settingsError) {
+      console.error('Error fetching user settings:', settingsError);
+      throw new Error(`Error fetching user settings: ${settingsError.message}`);
+    }
+    
+    // Format the SMS message
     const messageBody = formatSmsMessage(callRecord);
-    const credentials = getTwilioCredentials();
     
     // Get the Cheslin number to use as sender
-    const fromNumber = userSettings.cheslin_phone_number || '+18339243754'; // Default Cheslin number
-    const toNumber = userSettings.sms_notification_phone_number;
+    const fromNumber = userSettings?.cheslin_phone_number || callRecord.cheslin_phone_number;
     
-    await sendTwilioSms(fromNumber, toNumber, messageBody, credentials);
+    if (!fromNumber) {
+      throw new Error('No valid Cheslin phone number found to send SMS from');
+    }
+    
+    console.log(`Sending SMS from ${fromNumber} to ${toPhoneNumber}`);
+    
+    // Send the SMS
+    const twilioResponse = await sendTwilioSms(fromNumber, toPhoneNumber, messageBody);
+    console.log('Twilio SMS response:', twilioResponse);
 
     return new Response(JSON.stringify({ 
       success: true, 
-      message: 'Call processed and SMS notification sent' 
+      message: 'SMS notification sent successfully',
+      sid: twilioResponse.sid
     }), { headers });
+    
   } catch (error) {
     console.error('Error in SMS notification service:', error);
     

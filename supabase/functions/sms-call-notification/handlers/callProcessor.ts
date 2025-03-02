@@ -2,31 +2,34 @@
 import { SupabaseClient } from '@supabase/supabase-js';
 import { CallRecord } from '../types/index.ts';
 
-// Process the call record from the webhook payload
+// Process call data from webhook into a structured call record
 export async function processCall(
-  supabase: SupabaseClient, 
+  supabase: SupabaseClient,
   requestData: any
 ): Promise<CallRecord | null> {
   try {
-    console.log('Processing call record');
+    console.log('Processing call data');
     
-    // Extract the call record from the webhook payload
-    if (!requestData || !requestData.record) {
-      console.error('Invalid request data: No record found');
+    // Extract call record from request data
+    const callRecord = requestData.record;
+    
+    if (!callRecord) {
+      console.error('No call record found in request data');
       return null;
     }
-    
-    const record = requestData.record;
-    console.log('Call record extracted:', record);
     
     // Validate required fields
-    if (!record.id || !record.user_id) {
-      console.error('Invalid call record: Missing required fields');
+    if (!callRecord.id || !callRecord.from_number || !callRecord.cheslin_phone_number) {
+      console.error('Missing required fields in call record', {
+        id: !!callRecord.id,
+        from_number: !!callRecord.from_number,
+        cheslin_phone_number: !!callRecord.cheslin_phone_number
+      });
       return null;
     }
     
-    // Return the processed call record
-    return record as CallRecord;
+    console.log('Call record processed successfully');
+    return callRecord as CallRecord;
   } catch (error) {
     console.error('Error processing call record:', error);
     return null;
