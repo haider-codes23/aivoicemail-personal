@@ -22,7 +22,6 @@ ai-config/
 - `ConfigTabs.tsx` - Tab navigation for different AI configuration options
 - `TabContentDisplay.tsx` - Renders the appropriate content based on selected tab
 - `AIConfigHeader.tsx` - Header component for the AI configuration page
-- `SMSTestingPanel.tsx` - Panel for testing SMS notifications
 
 ### AI Systems
 
@@ -55,15 +54,13 @@ These components are primarily used in the AIConfig page (`src/pages/AIConfig.ts
 1. Basic capabilities like greeting and prompt text
 2. Booking settings for service description and required information
 3. Customer support knowledge base with key-value pairs and file uploads
-4. Testing SMS notifications
-5. Toggling between normal voicemail and AI assistant
+4. Toggling between normal voicemail and AI assistant
 
 ## Data Flow
 
 1. User settings are fetched using the `useUserSettings` hook
 2. Changes are saved to the Supabase database
 3. Bland AI pathways and knowledge bases are updated through edge functions
-4. SMS notifications can be tested through a dedicated panel
 
 ## Important Concepts
 
