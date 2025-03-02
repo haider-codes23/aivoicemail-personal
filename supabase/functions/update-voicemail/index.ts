@@ -56,7 +56,7 @@ serve(async (req) => {
             "prompt": "Do not say anything more. Hang up.",
             "modelOptions": {
               "modelType": "smart",
-              "temperature": "0.2",
+              "temperature": 0.2,
               "isSMSReturnNode": false,
               "skipUserResponse": false,
               "block_interruptions": false,
@@ -86,13 +86,13 @@ serve(async (req) => {
       "edges": [
         {
           "id": "reactflow__edge-1-randomnode_1710288752186",
-          "label": "User Responds",
+          "label": "User Responded",
           "source": "1",
           "target": "randomnode_1710288752186"
         },
         {
           "id": "reactflow__edge-1-randomnode_1710288871721",
-          "label": "User doesn't respond",
+          "label": "User didn't respond",
           "source": "1",
           "target": "randomnode_1710288871721"
         }
