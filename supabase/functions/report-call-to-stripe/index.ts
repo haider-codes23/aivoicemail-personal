@@ -23,7 +23,9 @@ Deno.serve(async (req) => {
     const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
     
     if (!stripeApiKey || !supabaseUrl || !supabaseServiceKey) {
-      throw new Error('Missing required environment variables');
+      const errorMsg = 'Missing required environment variables';
+      console.error(errorMsg);
+      throw new Error(errorMsg);
     }
 
     // Parse the request body
@@ -33,18 +35,25 @@ Deno.serve(async (req) => {
     // Extract the call record
     const record = body.record;
     if (!record || !record.id || !record.call_length) {
-      throw new Error('Invalid call record received');
+      const errorMsg = 'Invalid call record received';
+      console.error(errorMsg, record);
+      throw new Error(errorMsg);
     }
+    
+    console.log(`Processing call ID: ${record.id} with length: ${record.call_length}`);
     
     // Initialize Supabase with service role key and Stripe
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
     const stripe = new Stripe(stripeApiKey);
     
     // Get the user associated with this call
-    const userId = record.user_id;
+    let userId = record.user_id;
+    console.log(`Initial user ID from record: ${userId || 'not set'}`);
+    
     if (!userId) {
       // Try to get the user from the cheslin_phone_number
       if (record.cheslin_phone_number) {
+        console.log(`Looking up user by phone number: ${record.cheslin_phone_number}`);
         const { data: userData, error: userError } = await supabase
           .from('user_settings')
           .select('user_id')
@@ -52,36 +61,48 @@ Deno.serve(async (req) => {
           .single();
           
         if (userError || !userData) {
-          throw new Error(`Could not find user for phone number: ${record.cheslin_phone_number}`);
+          const errorMsg = `Could not find user for phone number: ${record.cheslin_phone_number}`;
+          console.error(errorMsg, userError);
+          throw new Error(errorMsg);
         }
         
-        record.user_id = userData.user_id;
+        userId = userData.user_id;
+        console.log(`Found user by phone number: ${userId}`);
       } else {
-        throw new Error('No user ID or phone number associated with call');
+        const errorMsg = 'No user ID or phone number associated with call';
+        console.error(errorMsg);
+        throw new Error(errorMsg);
       }
     }
     
     // Get the user's Stripe customer ID
+    console.log(`Fetching user settings for user: ${userId}`);
     const { data: userSettings, error: settingsError } = await supabase
       .from('user_settings')
       .select('stripe_customer_id, subscription_status')
-      .eq('user_id', record.user_id)
+      .eq('user_id', userId)
       .single();
       
     if (settingsError || !userSettings) {
-      throw new Error(`Could not find user settings for user: ${record.user_id}`);
+      const errorMsg = `Could not find user settings for user: ${userId}`;
+      console.error(errorMsg, settingsError);
+      throw new Error(errorMsg);
     }
     
     const stripeCustomerId = userSettings.stripe_customer_id;
     const subscriptionStatus = userSettings.subscription_status;
     
+    console.log(`User ${userId} - Stripe customer ID: ${stripeCustomerId || 'not set'}, Subscription status: ${subscriptionStatus || 'not set'}`);
+    
     if (!stripeCustomerId) {
-      throw new Error(`No Stripe customer ID for user: ${record.user_id}`);
+      const errorMsg = `No Stripe customer ID for user: ${userId}`;
+      console.error(errorMsg);
+      throw new Error(errorMsg);
     }
     
     // Skip reporting if the user isn't on a paid plan
     if (subscriptionStatus !== 'active' && subscriptionStatus !== 'trialing') {
-      console.log(`User ${record.user_id} is not on an active subscription. Status: ${subscriptionStatus}`);
+      console.log(`User ${userId} is not on an active subscription. Status: ${subscriptionStatus}`);
       
       // Return success response but note we didn't report to Stripe
       return new Response(
@@ -99,6 +120,7 @@ Deno.serve(async (req) => {
     }
     
     // Get the Stripe subscription items to report usage against
+    console.log(`Fetching Stripe subscriptions for customer: ${stripeCustomerId}`);
     const { data: subscriptions } = await stripe.subscriptions.list({
       customer: stripeCustomerId,
       status: 'active',
@@ -106,8 +128,12 @@ Deno.serve(async (req) => {
     });
     
     if (!subscriptions || subscriptions.data.length === 0) {
-      throw new Error(`No active subscriptions found for customer: ${stripeCustomerId}`);
+      const errorMsg = `No active subscriptions found for customer: ${stripeCustomerId}`;
+      console.error(errorMsg);
+      throw new Error(errorMsg);
     }
+    
+    console.log(`Found ${subscriptions.data.length} active subscription(s)`);
     
     // Find the minutes item in the subscription
     const subscription = subscriptions.data[0];
@@ -122,8 +148,12 @@ Deno.serve(async (req) => {
     }
     
     if (!minutesItem) {
-      throw new Error('Could not find minutes usage item in subscription');
+      const errorMsg = 'Could not find minutes usage item in subscription';
+      console.error(errorMsg, subscription.items?.data);
+      throw new Error(errorMsg);
     }
+    
+    console.log(`Found minutes item with ID: ${minutesItem.id}`);
     
     // Calculate minutes used (call_length is already in minutes with decimals)
     const minutesUsed = Math.ceil(record.call_length);
@@ -143,11 +173,12 @@ Deno.serve(async (req) => {
     console.log('Successfully created Stripe usage record:', usageRecord);
     
     // Record the usage report in our database
+    console.log(`Recording usage report in database for call: ${record.id}`);
     const { data: reportData, error: reportError } = await supabase
       .from('stripe_usage_reports')
       .insert({
         call_id: record.id,
-        user_id: record.user_id,
+        user_id: userId,
         call_length: record.call_length,
         stripe_usage_record_id: usageRecord.id
       });
@@ -155,6 +186,8 @@ Deno.serve(async (req) => {
     if (reportError) {
       console.error('Error recording usage report:', reportError);
       // Continue anyway as the Stripe report was successful
+    } else {
+      console.log('Successfully recorded usage report in database');
     }
     
     // Return success response
