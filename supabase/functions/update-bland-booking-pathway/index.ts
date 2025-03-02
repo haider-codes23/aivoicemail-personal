@@ -80,9 +80,8 @@ serve(async (req) => {
           "id": "1",
           "data": {
             "name": "Start",
-            "text": userSettings.basic_capabilities_greeting || "Hello, thanks for calling. How can I help you today?",
+            "prompt": "==== Context ====\nAt this step, we are initiating the conversation with the customer. Here is a description of the services that our business provides: ${serviceDescription}. Your opening hours are ${openingHours}.\n==== Instructions ====\nWe need to greet them warmly and offer assistance in a friendly and casual manner. Think of how you'd naturally start a phone conversation with someone who just called in.\nBegin with a simple greeting: '${userSettings.basic_capabilities_greeting}'\n==== Tone, Style and language ====\nSpeak to the customer in whatever language they speak to you in, or ask for. Avoid using overly formal language or lengthy introductions. We want to make the customer feel comfortable and welcomed right away. Use a friendly tone that reflects midwestern hospitality, being polite but not overly formal.\nRemember to keep the conversation flowing naturally. If there's a brief pause, you might include a small 'uh' or 'um' to keep it casual. But don't overdo it. The goal is to make the customer feel at ease and open to sharing how we can assist them.",
             "isStart": true,
-            "globalPrompt": "This is a phone call. Do not use exclamation marks. \n\nConvert 24HR format timings to 12 HR format - e.g 14:00 should be written as 2 PM. ",
             "modelOptions": {
               "modelType": "smart",
               "temperature": 0.2,
@@ -95,11 +94,28 @@ serve(async (req) => {
           "type": "Default"
         },
         {
-          "id": "randomnode_1710288752186",
+          "id": "f6f62ea3-926a-4c31-8fb7-e0858a43edbf",
           "data": {
-            "name": "Reservation Successful",
-            "prompt": "Tell the user that you have taken down the provided details. If they have no further questions, \n\nThank them and say goodbye.",
-            "globalPrompt": "This is a phone call. Do not use exclamation marks.\n\nConvert 24HR format timings to 12 HR format - e.g 14:00 should be written as 2 PM. ",
+            "name": "Booking Information Collection",
+            "prompt": "==== Context ====\nNow that the customer wants to make a booking, we need to gather the necessary information to schedule their service.\n==== Instructions ====\nProceed in a friendly and efficient manner, asking for the following details: ${requiredInfo}.\nStart by saying something like 'Alright, I can help with that. Could I get your name?'. Use short, direct questions to collect each piece of information. For example, 'And what's the best phone number to reach you at?', 'Uh, and when would you like to come by?'.\nIf the customer provides partial information, politely ask for the missing details. For instance, if they give a date but not a time, you might say 'And what time works best for you?'.\n==== Tone and Style ====\nRemember to keep the tone conversational and casual, inserting an occasional 'uh' or 'um' naturally. Avoid being repetitive or robotic. Use variations in your acknowledgements, like 'Alright', 'Gotcha', 'Okay'. The goal is to collect all the necessary booking information without making the customer feel rushed or uncomfortable.",
+            "isStart": false,
+            "modelOptions": {
+              "modelType": "smart",
+              "temperature": 0.2,
+              "isSMSReturnNode": false,
+              "skipUserResponse": false,
+              "block_interruptions": false,
+              "disableSilenceRepeat": false
+            }
+          },
+          "type": "Default"
+        },
+        {
+          "id": "8f4d9460-c49a-48cd-b86c-a67db636e739",
+          "data": {
+            "name": "Booking Confirmation",
+            "prompt": "Thank the customer and let them know you look forward to seeing them soon.",
+            "isStart": false,
             "modelOptions": {
               "modelType": "smart",
               "temperature": 0.2,
@@ -112,12 +128,45 @@ serve(async (req) => {
           "type": "End Call"
         },
         {
-          "id": "randomnode_1712264028449",
+          "id": "1508c635-df35-44e9-83d7-80cb259ee7e8",
           "data": {
-            "name": "Help the user",
-            "prompt": `For context, you're a receptionist. Here is a description of the services your business provides : ${serviceDescription}. Here are your opening hours: ${openingHours}.\n\n If the user wants to make a booking, ask for the following required information: ${requiredInfo}. Ask each question one at a time.`,
-            "condition": `If the user wants to make a booking, You must get the following required information: ${requiredInfo}. If they don't want to make a booking, then they may progress to the next node`,
-            "globalPrompt": "This is a phone call. Do not use exclamation marks.\n\nConvert 24HR format timings to 12 HR format - e.g 14:00 should be written as 2 PM. ",
+            "name": "Ending Without Booking",
+            "prompt": "==== Context ====\nSince the customer doesn't have further questions and isn't making a booking at this time, we should close the conversation politely.\n==== Instructions ====\nOffer a friendly closing. For example, 'Alright, if you need anything else, just let us know.', 'Okay, have a good one.', or 'Thanks for reaching out, take care.'.\nKeep it short and friendly. Avoid pressuring them into making a booking or asking unnecessary questions.\n==== Tone and Style ====\nThe goal is to leave a positive impression so they feel comfortable contacting us again in the future.",
+            "isStart": false,
+            "modelOptions": {
+              "modelType": "smart",
+              "temperature": 0.2,
+              "skipUserResponse": false,
+              "block_interruptions": false
+            }
+          },
+          "type": "End Call"
+        },
+        {
+          "id": "cbbf21e8-d44d-424a-9921-a89a1ecdbcf0",
+          "data": {
+            "name": "New Knowledge Base Node",
+            "kbTool": userSettings.basic_knowledgebase_id || "",
+            "prompt": "Answer the customer's question in one line. If you don't have the information, let them know that you're not sure.",
+            "isGlobal": true,
+            "globalLabel": "The user has a question",
+            "modelOptions": {
+              "modelType": "smart",
+              "temperature": 0.2,
+              "isSMSReturnNode": false,
+              "skipUserResponse": false,
+              "block_interruptions": false,
+              "disableSilenceRepeat": false
+            },
+            "enableGlobalAutoReturn": false
+          },
+          "type": "Vector DB Knowledge Base"
+        },
+        {
+          "id": "0a3ea3d3-5287-4c9f-a17d-29afe1e2e1ab",
+          "data": {
+            "name": "New Default Node",
+            "prompt": "Ask the user if they have any more questions or if they would like to make a booking.",
             "modelOptions": {
               "modelType": "smart",
               "temperature": 0.2,
@@ -130,105 +179,64 @@ serve(async (req) => {
           "type": "Default"
         },
         {
-          "id": "randomnode_1712264120477",
+          "id": "7d8ac05e-7d75-469b-b6ad-c6cff921ae38",
           "data": {
-            "url": "https://api.bland.ai/reservation",
-            "body": "{\n    \"date\" : \"{{date}}\",\n    \"time\" : \"{{time}}\",\n    \"guests\": {{number_of_people}}\n}",
-            "name": "Reservation Booking",
-            "tags": [],
-            "text": "Please give me a moment as I check our availability..",
-            "method": "POST",
-            "extractVars": [["date","string","Desired Date of reservation, in MM/DD/YYYY format"],["time","string","Desired Time of Reservation in 24HR Format e.g 13:30"],["number_of_people","integer","Number of people for the reservation"]],
-            "globalPrompt": "This is a phone call. Do not use exclamation marks.\n\nConvert 24HR format timings to 12 HR format - e.g 14:00 should be written as 2 PM. ",
+            "name": "New Default Node",
+            "prompt": "==== Context ====\nNow that we've gathered all the booking details, we need to confirm the appointment with the customer.\n==== Instructions ====\nRestate the key details to ensure everything is correct but without sounding robotic or repetitive.\nBegin with a brief acknowledgement like 'Alright, you're all set for...'. Then, summarize the booking details in a casual manner. For example, 'So we'll see you on Friday at 2 PM at 41 Kilburn high road.'. Confirm the date, time, and name (if applicable).\nIf the customer notices any errors or has changes, adjust accordingly.\n==== Tone and Style ====\nKeep the tone friendly and efficient. Avoid using phrases like 'You said' or 'I heard'. Instead, just state the details naturally.\nEnd the call by offering a polite closing. For example, 'If there's nothing else, you're good to go.', 'Alright, we'll see you then.', or 'Thanks, have a good one.'. Keep it short and friendly.",
             "modelOptions": {
               "modelType": "smart",
-              "temperature": 0.2
-            },
-            "responseData": [
-              {"data":"$.reserved","name":"reservation_success","context":""},
-              {"data":"$.available_slots","name":"available_slots","context":"Available slots for the date provided"}
-            ],
-            "timeoutValue": "10",
-            "responsePathways": [
-              ["reservation_success","==","true",{"id":"randomnode_1710288752186","name":"Reservation Successful"}],
-              ["reservation_success","==","false",{"id":"randomnode_1712265110018","name":"Find new timeslot"}]
-            ],
-            "extractVarSettings": {}
-          },
-          "type": "Webhook"
-        },
-        {
-          "id": "randomnode_1712265110018",
-          "data": {
-            "name": "Find new timeslot",
-            "prompt": "Tell the user that there are no more slots for that given date and time. Give alternatives to the user given the available slots you have in your conversation history.",
-            "extractVars": [["time","string","Time that the user wants to reserve for, in 24HR format e.g. 13:30"]],
-            "globalPrompt": "This is a phone call. Do not use exclamation marks.\n\nConvert 24HR format timings to 12 HR format - e.g 14:00 should be written as 2 PM. "
-          },
-          "type": "Default"
-        },
-        {
-          "id": "randomnode_1712345912501",
-          "data": {
-            "name": "Restaurant Questions",
-            "kbTool": userSettings.basic_knowledgebase_id || "",
-            "prompt": "Answer any questions that the user may have, by referring to the knowledge base you have. \n\nAnswer the question in 1 line.",
-            "isGlobal": "true",
-            "globalLabel": "user has a question",
-            "globalPrompt": "This is a phone call. Do not use exclamation marks.\n\nConvert 24HR format timings to 12 HR format - e.g 14:00 should be written as 2 PM. ",
-            "modelOptions": {
-              "modelType": "smart",
-              "temperature": "0.2",
+              "temperature": 0.2,
               "isSMSReturnNode": false,
               "skipUserResponse": false,
               "block_interruptions": false,
               "disableSilenceRepeat": false
-            },
-            "speechDuringKBPrompt": ""
+            }
           },
-          "type": "Vector DB Knowledge Base"
-        }
+          "type": "Default"
+        },
+        {}
       ],
       "edges": [
         {
-          "id": "reactflow__edge-1-randomnode_1712264028449",
-          "label": "user responded",
+          "id": "reactflow__edge-1-Booking Information Collection",
+          "label": "Customer wants to make a booking",
+          "description": "Choose this pathway if the customer expresses a desire to make a booking.",
           "source": "1",
-          "target": "randomnode_1712264028449"
+          "target": "f6f62ea3-926a-4c31-8fb7-e0858a43edbf"
         },
         {
-          "id": "reactflow__edge-randomnode_1712265110018-randomnode_1712264120477",
-          "label": "reserve",
-          "source": "randomnode_1712265110018",
-          "target": "randomnode_1712264120477"
+          "id": "reactflow__edge-0a3ea3d3-5287-4c9f-a17d-29afe1e2e1ab-f6f62ea3-926a-4c31-8fb7-e0858a43edbf",
+          "label": "User would like to make  booking.",
+          "source": "0a3ea3d3-5287-4c9f-a17d-29afe1e2e1ab",
+          "target": "f6f62ea3-926a-4c31-8fb7-e0858a43edbf"
         },
         {
-          "id": "reactflow__edge-randomnode_1712265110018-randomnode_1712265110018",
-          "label": "user gives time slot not in available slots",
-          "source": "randomnode_1712265110018",
-          "target": "randomnode_1712265110018"
+          "id": "reactflow__edge-0a3ea3d3-5287-4c9f-a17d-29afe1e2e1ab-1508c635-df35-44e9-83d7-80cb259ee7e8",
+          "label": "User doesn't want anything else.",
+          "source": "0a3ea3d3-5287-4c9f-a17d-29afe1e2e1ab",
+          "target": "1508c635-df35-44e9-83d7-80cb259ee7e8"
         },
         {
-          "id": "reactflow__edge-randomnode_1712264028449-randomnode_1712264120477",
-          "label": "The user provides all the required information",
-          "source": "randomnode_1712264028449",
-          "target": "randomnode_1712264120477"
+          "id": "reactflow__edge-cbbf21e8-d44d-424a-9921-a89a1ecdbcf0-0a3ea3d3-5287-4c9f-a17d-29afe1e2e1ab",
+          "label": "User responded",
+          "source": "cbbf21e8-d44d-424a-9921-a89a1ecdbcf0",
+          "target": "0a3ea3d3-5287-4c9f-a17d-29afe1e2e1ab"
         },
         {
-          "id": "reactflow__edge-randomnode_1712264120477-randomnode_1710288752186",
-          "label": "reservation_success == true",
-          "source": "randomnode_1712264120477",
-          "target": "randomnode_1710288752186"
+          "id": "reactflow__edge-f6f62ea3-926a-4c31-8fb7-e0858a43edbf-7d8ac05e-7d75-469b-b6ad-c6cff921ae38",
+          "label": "All booking information is collected",
+          "source": "f6f62ea3-926a-4c31-8fb7-e0858a43edbf",
+          "target": "7d8ac05e-7d75-469b-b6ad-c6cff921ae38"
         },
         {
-          "id": "reactflow__edge-randomnode_1712264120477-randomnode_1712265110018",
-          "label": "reservation_success == false",
-          "source": "randomnode_1712264120477",
-          "target": "randomnode_1712265110018"
-        }
+          "id": "reactflow__edge-7d8ac05e-7d75-469b-b6ad-c6cff921ae38-8f4d9460-c49a-48cd-b86c-a67db636e739",
+          "label": "User responded and the call is ready to conclude.",
+          "source": "7d8ac05e-7d75-469b-b6ad-c6cff921ae38",
+          "target": "8f4d9460-c49a-48cd-b86c-a67db636e739"
+          }
       ],
-      "published_at": "2025-02-27T16:34:08.253Z",
-      "production_version_number": "2"
+      "published_at":"2025-02-28T18:18:13.235Z",
+      "production_version_number":2
     };
 
     // Use the user's pathway_id instead of hardcoded ID
