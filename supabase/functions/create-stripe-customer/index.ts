@@ -2,6 +2,12 @@
 import { serve } from "https://deno.land/std@0.177.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.48.1";
 
+// Set up CORS headers for browser requests
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+};
+
 interface UserData {
   id: string;
   email: string;
@@ -11,14 +17,22 @@ interface UserData {
 }
 
 serve(async (req) => {
+  // Handle CORS preflight requests
+  if (req.method === 'OPTIONS') {
+    return new Response(null, { headers: corsHeaders });
+  }
+  
   try {
     // Extract the user data from the request
     const { user } = await req.json();
     
+    console.log("Received create-stripe-customer request for user:", user?.id);
+    
     if (!user || !user.id || !user.email) {
+      console.error("Missing required user data");
       return new Response(
         JSON.stringify({ error: "Missing required user data" }),
-        { status: 400, headers: { "Content-Type": "application/json" } }
+        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
 
@@ -28,9 +42,10 @@ serve(async (req) => {
     const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
 
     if (!STRIPE_API_KEY) {
+      console.error("Stripe API key not configured");
       return new Response(
         JSON.stringify({ error: "Stripe API key not configured" }),
-        { status: 500, headers: { "Content-Type": "application/json" } }
+        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
 
@@ -67,6 +82,8 @@ serve(async (req) => {
       customerName = userData.email.split("@")[0];
     }
 
+    console.log(`Creating Stripe customer with name: ${customerName}, email: ${userData.email}`);
+
     // Create a Stripe customer
     const stripeResponse = await fetch("https://api.stripe.com/v1/customers", {
       method: "POST",
@@ -85,11 +102,12 @@ serve(async (req) => {
       console.error("Stripe API error:", stripeError);
       return new Response(
         JSON.stringify({ error: "Failed to create Stripe customer" }),
-        { status: 500, headers: { "Content-Type": "application/json" } }
+        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
 
     const stripeCustomer = await stripeResponse.json();
+    console.log(`Successfully created Stripe customer: ${stripeCustomer.id}`);
     
     // Update the user_settings table with the Stripe customer ID
     const { error: updateError } = await supabase
@@ -101,9 +119,11 @@ serve(async (req) => {
       console.error("Error updating user settings:", updateError);
       return new Response(
         JSON.stringify({ error: "Failed to update user settings" }),
-        { status: 500, headers: { "Content-Type": "application/json" } }
+        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
+
+    console.log(`Successfully updated user_settings with Stripe customer ID for user: ${userData.id}`);
 
     return new Response(
       JSON.stringify({ 
@@ -111,13 +131,13 @@ serve(async (req) => {
         message: "Stripe customer created successfully",
         customer_id: stripeCustomer.id
       }),
-      { status: 200, headers: { "Content-Type": "application/json" } }
+      { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   } catch (error) {
     console.error("Unexpected error:", error);
     return new Response(
       JSON.stringify({ error: "Internal server error" }),
-      { status: 500, headers: { "Content-Type": "application/json" } }
+      { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   }
 });
