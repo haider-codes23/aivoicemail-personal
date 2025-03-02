@@ -1,5 +1,6 @@
 
-import { createClient } from '@supabase/supabase-js';
+// Import from Deno's module registry using the proper URL format
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.7.1';
 
 export function createSupabaseClient() {
   const supabaseUrl = Deno.env.get('SUPABASE_URL') || '';

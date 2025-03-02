@@ -2,7 +2,63 @@
 // Follow Deno's module system for imports
 import { corsHeaders } from './utils/cors.ts';
 import { createSupabaseClient } from './utils/supabaseClient.ts';
-import { formatSmsMessage, sendTwilioSms } from './services/twilioService.ts';
+
+// Define the Twilio SMS service directly here
+async function sendTwilioSms(fromNumber, toNumber, body) {
+  const accountSid = Deno.env.get('TWILIO_ACCOUNT_SID');
+  const authToken = Deno.env.get('TWILIO_AUTH_TOKEN');
+  
+  if (!accountSid || !authToken) {
+    throw new Error('Twilio credentials not found in environment variables');
+  }
+  
+  const auth = btoa(`${accountSid}:${authToken}`);
+  
+  try {
+    const response = await fetch(
+      `https://api.twilio.com/2010-04-01/Accounts/${accountSid}/Messages.json`,
+      {
+        method: 'POST',
+        headers: {
+          'Authorization': `Basic ${auth}`,
+          'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: new URLSearchParams({
+          From: fromNumber,
+          To: toNumber,
+          Body: body,
+        }).toString(),
+      }
+    );
+    
+    if (!response.ok) {
+      const errorData = await response.json();
+      throw new Error(`Twilio API error: ${errorData.message || 'Unknown error'}`);
+    }
+    
+    return await response.json();
+  } catch (error) {
+    console.error('Error sending SMS via Twilio:', error);
+    throw error;
+  }
+}
+
+// Format the SMS message
+function formatSmsMessage(callRecord) {
+  const caller = callRecord.from_number || 'Unknown';
+  const duration = callRecord.call_length ? `${callRecord.call_length} minutes` : 'Unknown duration';
+  const isBooking = callRecord.reservation_success ? 'Yes' : 'No';
+  
+  let message = `New call from ${caller}\n`;
+  message += `Duration: ${duration}\n`;
+  message += `Booking Made: ${isBooking}\n\n`;
+  
+  if (callRecord.summary) {
+    message += `Summary: ${callRecord.summary.substring(0, 200)}${callRecord.summary.length > 200 ? '...' : ''}`;
+  }
+  
+  return message;
+}
 
 Deno.serve(async (req) => {
   // Handle CORS preflight requests

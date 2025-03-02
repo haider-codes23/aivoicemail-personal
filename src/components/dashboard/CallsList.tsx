@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
@@ -68,6 +67,7 @@ function CallRow({ call }: CallRowProps) {
       });
       
       if (error) {
+        console.error('Error response from edge function:', error);
         throw new Error(error.message || 'Error sending SMS notification');
       }
       
