@@ -1,9 +1,19 @@
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { CreditCard } from "lucide-react";
 import { useCallUsage } from "@/hooks/useCallUsage";
+import { useStripeBilling } from "@/hooks/useStripeBilling";
+import { useUserSettings } from "@/hooks/useUserSettings";
 
 export default function UsageBillingCard() {
   const { callUsage, isLoading: isLoadingUsage } = useCallUsage();
+  const { openBillingPortal, isLoading: isLoadingBilling } = useStripeBilling();
+  const { userSettings } = useUserSettings();
+  
+  const handleManageBilling = () => {
+    openBillingPortal();
+  };
 
   return (
     <Card>
@@ -30,7 +40,34 @@ export default function UsageBillingCard() {
             Usage resets on the 1st of each month at 12:00 AM
           </p>
         </div>
+        
+        {/* Credits Remaining */}
+        {userSettings?.credits_remaining !== undefined && (
+          <div className="mt-4 space-y-2">
+            <h3 className="text-xs md:text-sm font-medium">Credits</h3>
+            <div className="rounded-md bg-slate-50 p-3">
+              <div className="flex items-center justify-between">
+                <span className="text-xs md:text-sm text-slate-700">Remaining Credits</span>
+                <span className="text-xs md:text-sm font-medium">
+                  {userSettings.credits_remaining} mins
+                </span>
+              </div>
+            </div>
+          </div>
+        )}
       </CardContent>
+      <CardFooter className="p-3 md:p-6 pt-0">
+        <Button 
+          variant="outline" 
+          size="sm"
+          className="w-full"
+          onClick={handleManageBilling}
+          disabled={isLoadingBilling}
+        >
+          <CreditCard className="mr-2 h-4 w-4" />
+          {isLoadingBilling ? "Loading..." : "Manage Billing"}
+        </Button>
+      </CardFooter>
     </Card>
   );
 }
