@@ -17,8 +17,8 @@ export function useStripeBilling() {
         throw new Error("You must be logged in to access billing");
       }
 
-      console.log("Starting billing portal request with session:", 
-        `${session.access_token.substring(0, 10)}...`);
+      // Log the token being used (first 10 chars only for security)
+      console.log("Using access token:", `${session.access_token.substring(0, 10)}...`);
 
       const { data, error } = await supabase.functions.invoke("create-stripe-billing-session", {
         body: {},

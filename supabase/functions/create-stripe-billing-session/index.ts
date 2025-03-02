@@ -18,58 +18,46 @@ serve(async (req: Request) => {
     console.log("Stripe billing session function called");
     
     // Get authorization header
-    const authorization = req.headers.get('Authorization');
-    if (!authorization) {
+    const authHeader = req.headers.get('Authorization');
+    if (!authHeader) {
       console.error("Missing authorization header");
       throw new Error('Missing authorization header');
     }
 
-    console.log("Authorization header found:", authorization.substring(0, 15) + "...");
+    console.log("Authorization header found:", authHeader.substring(0, 15) + "...");
 
-    // Extract the JWT token
-    const token = authorization.replace('Bearer ', '');
-    if (!token) {
-      console.error("Invalid token format");
-      throw new Error('Invalid token format');
+    // Ensure proper format for service role auth
+    const supabaseUrl = Deno.env.get('SUPABASE_URL') || '';
+    const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '';
+    
+    if (!supabaseUrl || !supabaseServiceKey) {
+      console.error("Missing Supabase configuration");
+      throw new Error('Server configuration error');
     }
 
-    // Get Supabase client with the user's JWT
-    const supabaseClient = createClient(
-      Deno.env.get('SUPABASE_URL') ?? '',
-      Deno.env.get('SUPABASE_ANON_KEY') ?? '',
-      { 
-        global: { 
-          headers: { Authorization: authorization } 
-        },
-        auth: {
-          persistSession: false
-        }
-      }
-    );
-
-    // Get the user from the JWT token
-    const {
-      data: { user },
-      error: userError,
-    } = await supabaseClient.auth.getUser();
-
-    if (userError) {
-      console.error("Error getting user:", userError.message);
-      throw new Error('Error getting user: ' + userError.message);
+    // Create admin client with service role key
+    const supabaseAdmin = createClient(supabaseUrl, supabaseServiceKey);
+    
+    // Verify the JWT token and get user info
+    const token = authHeader.replace('Bearer ', '');
+    console.log("Token extracted, verifying...");
+    
+    // Get the user ID from the JWT directly
+    const { data: jwt, error: jwtError } = await supabaseAdmin.auth.getUser(token);
+    
+    if (jwtError || !jwt?.user) {
+      console.error("Error verifying JWT:", jwtError?.message || "User not found");
+      throw new Error('Error authenticating user: ' + (jwtError?.message || "User not found"));
     }
     
-    if (!user) {
-      console.error("User not found");
-      throw new Error('Error getting user: User not found');
-    }
+    const userId = jwt.user.id;
+    console.log("User authenticated, ID:", userId);
 
-    console.log("User found, ID:", user.id);
-
-    // Get the user's Stripe customer ID
-    const { data: userSettings, error: settingsError } = await supabaseClient
+    // Get the user's Stripe customer ID using the admin client
+    const { data: userSettings, error: settingsError } = await supabaseAdmin
       .from('user_settings')
       .select('stripe_customer_id')
-      .eq('user_id', user.id)
+      .eq('user_id', userId)
       .single();
 
     if (settingsError) {
@@ -78,7 +66,7 @@ serve(async (req: Request) => {
     }
 
     if (!userSettings?.stripe_customer_id) {
-      console.error("Customer ID not found for user:", user.id);
+      console.error("Customer ID not found for user:", userId);
       throw new Error('Error getting stripe customer: Customer ID not found');
     }
 
