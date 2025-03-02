@@ -23,9 +23,18 @@ export function useStripeBilling() {
         }
       });
 
-      if (error) throw new Error(error.message);
-      if (!data?.url) throw new Error("No billing portal URL returned");
+      if (error) {
+        console.error("Supabase function error:", error);
+        throw new Error(error.message);
+      }
+      
+      if (!data?.url) {
+        console.error("No billing portal URL returned", data);
+        throw new Error("No billing portal URL returned");
+      }
 
+      console.log("Redirecting to Stripe billing portal:", data.url);
+      
       // Redirect to the Stripe billing portal
       window.location.href = data.url;
     } catch (error) {

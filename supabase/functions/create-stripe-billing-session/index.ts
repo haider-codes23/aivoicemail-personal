@@ -15,9 +15,12 @@ serve(async (req: Request) => {
   }
 
   try {
+    console.log("Stripe billing session function called");
+    
     // Get authorization header
     const authorization = req.headers.get('Authorization');
     if (!authorization) {
+      console.error("Missing authorization header");
       throw new Error('Missing authorization header');
     }
 
@@ -34,9 +37,17 @@ serve(async (req: Request) => {
       error: userError,
     } = await supabaseClient.auth.getUser();
 
-    if (userError || !user) {
-      throw new Error('Error getting user: ' + (userError?.message || 'User not found'));
+    if (userError) {
+      console.error("Error getting user:", userError.message);
+      throw new Error('Error getting user: ' + userError.message);
     }
+    
+    if (!user) {
+      console.error("User not found");
+      throw new Error('Error getting user: User not found');
+    }
+
+    console.log("User found, ID:", user.id);
 
     // Get the user's Stripe customer ID
     const { data: userSettings, error: settingsError } = await supabaseClient
@@ -45,19 +56,29 @@ serve(async (req: Request) => {
       .eq('user_id', user.id)
       .single();
 
-    if (settingsError || !userSettings?.stripe_customer_id) {
-      throw new Error('Error getting stripe customer: ' + (settingsError?.message || 'Customer ID not found'));
+    if (settingsError) {
+      console.error("Error getting stripe customer:", settingsError.message);
+      throw new Error('Error getting stripe customer: ' + settingsError.message);
     }
+
+    if (!userSettings?.stripe_customer_id) {
+      console.error("Customer ID not found");
+      throw new Error('Error getting stripe customer: Customer ID not found');
+    }
+
+    console.log("Stripe customer ID found:", userSettings.stripe_customer_id);
 
     // Now create the billing portal session
     const stripeApiKey = Deno.env.get('STRIPE_API_KEY');
     if (!stripeApiKey) {
+      console.error("Missing Stripe API key");
       throw new Error('Missing Stripe API key in environment');
     }
 
     const returnUrl = new URL(req.url).searchParams.get('returnUrl') || 'https://usecheslin.com/dashboard/account';
 
     // Create billing portal session
+    console.log("Creating Stripe billing portal session");
     const response = await fetch('https://api.stripe.com/v1/billing_portal/sessions', {
       method: 'POST',
       headers: {
@@ -76,6 +97,8 @@ serve(async (req: Request) => {
       console.error('Stripe error:', result);
       throw new Error(`Stripe error: ${result.error?.message || 'Unknown error'}`);
     }
+
+    console.log("Billing portal session created successfully");
 
     // Return the URL to the client
     return new Response(

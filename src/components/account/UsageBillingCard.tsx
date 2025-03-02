@@ -5,13 +5,26 @@ import { CreditCard } from "lucide-react";
 import { useCallUsage } from "@/hooks/useCallUsage";
 import { useStripeBilling } from "@/hooks/useStripeBilling";
 import { useUserSettings } from "@/hooks/useUserSettings";
+import { useAuth } from "@/contexts/AuthContext";
+import { useToast } from "@/hooks/use-toast";
 
 export default function UsageBillingCard() {
   const { callUsage, isLoading: isLoadingUsage } = useCallUsage();
   const { openBillingPortal, isLoading: isLoadingBilling } = useStripeBilling();
   const { userSettings } = useUserSettings();
+  const { session } = useAuth();
+  const { toast } = useToast();
   
   const handleManageBilling = () => {
+    if (!session) {
+      toast({
+        title: "Error",
+        description: "You must be logged in to access billing",
+        variant: "destructive",
+      });
+      return;
+    }
+    
     openBillingPortal();
   };
 
@@ -62,7 +75,7 @@ export default function UsageBillingCard() {
           size="sm"
           className="w-full"
           onClick={handleManageBilling}
-          disabled={isLoadingBilling}
+          disabled={isLoadingBilling || !session}
         >
           <CreditCard className="mr-2 h-4 w-4" />
           {isLoadingBilling ? "Loading..." : "Manage Billing"}
