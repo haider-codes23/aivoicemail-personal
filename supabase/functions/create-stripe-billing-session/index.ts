@@ -24,6 +24,8 @@ serve(async (req: Request) => {
       throw new Error('Missing authorization header');
     }
 
+    console.log("Authorization header found:", authorization.substring(0, 15) + "...");
+
     // Get Supabase client with the user's JWT
     const supabaseClient = createClient(
       Deno.env.get('SUPABASE_URL') ?? '',
