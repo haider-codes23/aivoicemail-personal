@@ -335,6 +335,27 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      extract_reservation_success: {
+        Args: {
+          webhook_data: Json
+        }
+        Returns: boolean
+      }
+      insert_call_directly: {
+        Args: {
+          p_call_id: string
+          p_cheslin_phone_number: string
+          p_from_number: string
+          p_call_length: number
+          p_created_at: string
+          p_transcript: string
+          p_summary: string
+          p_reservation_success: boolean
+          p_variables: Json
+          p_metadata: Json
+        }
+        Returns: Json
+      }
       is_admin: {
         Args: {
           user_id: string

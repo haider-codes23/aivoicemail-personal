@@ -34,7 +34,7 @@ export interface CallUsageStats {
   creditsRemaining?: number;
 }
 
-// New interface for SMS notifications
+// Interface for SMS notifications
 export interface SmsNotificationSettings {
   enabled: boolean;
   phoneNumber: string | null;

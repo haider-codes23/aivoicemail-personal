@@ -21,13 +21,14 @@ export default function MainDashboard() {
   const chartData = getFilteredAndGroupedCalls(displayCalls, timeRange);
   
   // Prefetch user settings data when landing on the dashboard
-  const { refetchSettings } = useUserSettings();
+  const { refetchSettings, isLoading } = useUserSettings();
   
   // Use effect to ensure we fetch the latest data when the dashboard loads
   useEffect(() => {
     if (user?.id) {
-      console.log("Prefetching user settings data for other pages");
-      refetchSettings();
+      console.log("Prefetching user settings data for account and settings pages");
+      // Force refetch to ensure we have the most current data
+      refetchSettings({ force: true });
     }
   }, [user?.id, refetchSettings]);
 
