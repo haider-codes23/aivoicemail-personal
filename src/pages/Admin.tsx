@@ -5,17 +5,20 @@ import { supabase } from "@/integrations/supabase/client";
 import { UserData } from "@/types/admin";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/components/ui/use-toast";
+import { Button } from "@/components/ui/button";
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
-import { ChevronDown, ChevronUp, User, Link } from "lucide-react";
+import { ChevronDown, ChevronUp, User, Link, Settings } from "lucide-react";
+import { toast } from "sonner";
 
 export default function Admin() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [expandedUser, setExpandedUser] = useState<string | null>(null);
+  const [isSettingUpSms, setIsSettingUpSms] = useState(false);
 
   const { data: webhookUrl } = useQuery({
     queryKey: ['webhookUrl'],
@@ -91,6 +94,34 @@ export default function Admin() {
     updateUserMutation.mutate({ userId, phoneNumber });
   };
 
+  const setupSmsNotificationTrigger = async () => {
+    try {
+      setIsSettingUpSms(true);
+      
+      // Call the edge function to create the SMS notification trigger
+      const { data, error } = await supabase.functions.invoke('create-sms-notification-trigger');
+      
+      if (error) {
+        console.error('Error setting up SMS notification trigger:', error);
+        toast.error('Failed to set up SMS notifications trigger: ' + error.message);
+        return;
+      }
+      
+      console.log('SMS notification trigger setup response:', data);
+      
+      if (data?.success) {
+        toast.success('SMS notification trigger set up successfully!');
+      } else {
+        toast.error('Failed to set up SMS notifications trigger');
+      }
+    } catch (error) {
+      console.error('Unexpected error setting up SMS trigger:', error);
+      toast.error('An unexpected error occurred');
+    } finally {
+      setIsSettingUpSms(false);
+    }
+  };
+
   if (isLoading) {
     return <div className="p-8">Loading...</div>;
   }
@@ -98,6 +129,25 @@ export default function Admin() {
   return (
     <div className="p-8 max-w-4xl mx-auto">
       <h1 className="text-2xl font-bold mb-6">User Management</h1>
+      
+      {/* Admin Actions Section */}
+      <div className="mb-8 p-4 bg-white rounded-lg shadow">
+        <div className="flex items-center gap-2 mb-2">
+          <Settings className="h-5 w-5 text-slate-600" />
+          <h2 className="text-lg font-semibold">Admin Actions</h2>
+        </div>
+        <p className="text-sm text-slate-600 mb-4">
+          These actions are only for system administrators.
+        </p>
+        <Button 
+          variant="outline" 
+          onClick={setupSmsNotificationTrigger} 
+          disabled={isSettingUpSms}
+          className="w-full sm:w-auto"
+        >
+          {isSettingUpSms ? "Setting up..." : "Set Up SMS Notification Trigger"}
+        </Button>
+      </div>
       
       {/* Webhook URL Section */}
       <div className="mb-8 p-4 bg-white rounded-lg shadow">
