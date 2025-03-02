@@ -13,32 +13,6 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
-// Type definitions for improved code clarity
-interface CallRecord {
-  id: string;
-  call_id: string;
-  from_number: string;
-  cheslin_phone_number: string;
-  summary: string;
-  transcript: string;
-  [key: string]: any;
-}
-
-interface UserSettings {
-  user_id: string;
-  sms_notification_phone_number: string | null;
-  enable_sms_notifications: boolean | null;
-  [key: string]: any;
-}
-
-interface TwilioResponse {
-  sid?: string;
-  error_code?: string;
-  error_message?: string;
-  status?: string;
-  [key: string]: any;
-}
-
 // Initialize Supabase client
 function initSupabaseClient() {
   const supabaseUrl = Deno.env.get('SUPABASE_URL') || '';
@@ -127,38 +101,40 @@ async function sendTwilioSms(fromPhoneNumber, toPhoneNumber, messageBody, creden
   formData.append('From', fromPhoneNumber);
   
   console.log('Sending request to Twilio API:', twilioApiUrl);
-  console.log('Request headers:', { Authorization: 'Basic ***** (redacted)' });
-  console.log('Request body:', formData.toString());
   
-  const response = await fetch(twilioApiUrl, {
-    method: 'POST',
-    headers: {
-      'Authorization': authHeader,
-      'Content-Type': 'application/x-www-form-urlencoded',
-    },
-    body: formData.toString(),
-  });
-  
-  console.log('Twilio API response status:', response.status);
-  console.log('Twilio API response headers:', JSON.stringify(Object.fromEntries(response.headers.entries())));
-  
-  const responseText = await response.text();
-  console.log('Twilio API response text:', responseText);
-  
-  let parsedResponse;
   try {
-    parsedResponse = JSON.parse(responseText);
-  } catch (parseError) {
-    console.error('Error parsing Twilio response as JSON:', parseError);
-    throw new Error(`Invalid Twilio response: ${responseText}`);
+    const response = await fetch(twilioApiUrl, {
+      method: 'POST',
+      headers: {
+        'Authorization': authHeader,
+        'Content-Type': 'application/x-www-form-urlencoded',
+      },
+      body: formData.toString(),
+    });
+    
+    console.log('Twilio API response status:', response.status);
+    
+    const responseText = await response.text();
+    console.log('Twilio API response text:', responseText);
+    
+    let parsedResponse;
+    try {
+      parsedResponse = JSON.parse(responseText);
+    } catch (parseError) {
+      console.error('Error parsing Twilio response as JSON:', parseError);
+      throw new Error(`Invalid Twilio response: ${responseText}`);
+    }
+    
+    if (!response.ok) {
+      throw new Error(`Twilio API error: ${parsedResponse.message || parsedResponse.error_message || responseText || 'Unknown error'}`);
+    }
+    
+    console.log('SMS sent successfully with SID:', parsedResponse.sid);
+    return parsedResponse;
+  } catch (error) {
+    console.error('Error sending SMS via Twilio API:', error);
+    throw error;
   }
-  
-  if (!response.ok) {
-    throw new Error(`Twilio API error: ${parsedResponse.message || parsedResponse.error_message || responseText || 'Unknown error'}`);
-  }
-  
-  console.log('SMS sent successfully with SID:', parsedResponse.sid);
-  return parsedResponse;
 }
 
 // Process a new call record and send notification if enabled
