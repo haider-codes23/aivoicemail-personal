@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useAISettings } from "@/hooks/useAISettings";
@@ -23,7 +22,6 @@ export default function AIConfig() {
   const [isTestingTrigger, setIsTestingTrigger] = useState(false);
   const [isTestingSms, setIsTestingSms] = useState(false);
 
-  // Update active system and selected tab based on isPaused
   useEffect(() => {
     const system = isPaused ? "normal" : "standard";
     setActiveSystem(system);
@@ -89,12 +87,11 @@ export default function AIConfig() {
         return;
       }
       
-      // Create a mock call record for testing
       const mockCall = {
         id: 'test-call-id-' + Date.now(),
         user_id: userId,
         from_number: '+447830374310',
-        cheslin_phone_number: userSettings?.cheslin_phone_number || '',
+        cheslin_phone_number: '+447830374310',
         call_length: 2.5,
         transcript: 'This is a test transcript for SMS notification testing.',
         summary: 'Test summary: Caller requested information about services.',
@@ -134,7 +131,6 @@ export default function AIConfig() {
           <p className="text-sm md:text-base text-slate-600">Customize your AI assistant's behavior</p>
         </div>
 
-        {/* Temporary Test Buttons - FOR TESTING ONLY */}
         <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 mx-2">
           <h3 className="text-amber-800 font-medium mb-3">SMS Notification Testing</h3>
           <div className="flex flex-wrap gap-2">
@@ -197,7 +193,6 @@ export default function AIConfig() {
             <AdvancedAICard disabled={!hasPhoneNumber} />
           </div>
           
-          {/* SMS Notifications Card - shown regardless of selected tab */}
           <SmsNotificationsCard
             userId={user?.id || ""}
             currentPhoneNumber={userSettings?.sms_notification_phone_number || null}

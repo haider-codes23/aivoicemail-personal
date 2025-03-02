@@ -15,25 +15,27 @@ serve(async (req) => {
   try {
     console.log('Test SMS notification function invoked');
     
-    // Get request body
-    const { phoneNumber, message } = await req.json();
+    const requestData = await req.json();
+    const { record, user_id, notification_phone } = requestData;
     
-    if (!phoneNumber) {
+    console.log('Request data:', JSON.stringify({ record, user_id, notification_phone }, null, 2));
+    
+    if (!notification_phone) {
       throw new Error('Phone number is required');
     }
     
-    // Create a test call record
-    const testCall = {
-      id: 'test-call-id',
-      call_id: 'test-call-id',
-      from_number: '+15551234567',
-      cheslin_phone_number: '+15557654321', // Must be a valid Twilio number
+    // Use the provided record or create a test call record
+    const testCall = record || {
+      id: 'test-call-id-' + Date.now(),
+      call_id: 'test-call-id-' + Date.now(),
+      from_number: '+447830374310',
+      cheslin_phone_number: '+447830374310', // Updated to use the correct number
       call_length: 1.5,
-      summary: message || 'This is a test SMS notification',
+      summary: 'This is a test SMS notification',
       reservation_success: true,
       created_at: new Date().toISOString(),
       transcript: 'Test transcript',
-      user_id: 'test-user-id',
+      user_id: user_id || 'test-user-id',
       variables: null,
       metadata: null,
       updated_at: new Date().toISOString()
@@ -49,12 +51,14 @@ serve(async (req) => {
     const { data, error } = await supabase.functions.invoke('sms-call-notification', {
       body: {
         record: testCall,
-        notification_phone: phoneNumber,
-        user_id: 'test-user-id'
+        notification_phone: notification_phone,
+        user_id: user_id || 'test-user-id'
       }
     });
     
     if (error) throw error;
+    
+    console.log('SMS notification function response:', data);
     
     return new Response(
       JSON.stringify({
