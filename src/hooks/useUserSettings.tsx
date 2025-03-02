@@ -95,6 +95,7 @@ export function useUserSettings() {
     userSettings,
     refetchSettings,
     isLoading,
-    error
+    error,
+    userId: user?.id // Add the userId to the return object
   };
 }

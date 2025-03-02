@@ -1,7 +1,6 @@
 
 // Follow Deno's module system for imports
 import { serve } from "https://deno.land/std@0.177.0/http/server.ts";
-import { Twilio } from "npm:twilio@4.20.0";
 
 // CORS headers for cross-origin requests
 const corsHeaders = {
@@ -9,7 +8,7 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
-// Send SMS using Twilio
+// Send SMS using Twilio REST API directly
 async function sendTwilioSms(fromNumber, toNumber, body) {
   const accountSid = Deno.env.get('TWILIO_ACCOUNT_SID');
   const authToken = Deno.env.get('TWILIO_AUTH_TOKEN');
@@ -20,16 +19,35 @@ async function sendTwilioSms(fromNumber, toNumber, body) {
   
   try {
     console.log(`Sending SMS to ${toNumber} from ${fromNumber}`);
-    const client = new Twilio(accountSid, authToken);
     
-    const message = await client.messages.create({
-      body: body,
-      from: fromNumber,
-      to: toNumber
+    // Use fetch to make a direct HTTP request to Twilio's REST API
+    const twilioEndpoint = `https://api.twilio.com/2010-04-01/Accounts/${accountSid}/Messages.json`;
+    
+    // Format the form data for Twilio's API
+    const formData = new URLSearchParams();
+    formData.append('To', toNumber);
+    formData.append('From', fromNumber);
+    formData.append('Body', body);
+    
+    // Make the request with proper authentication
+    const response = await fetch(twilioEndpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        'Authorization': `Basic ${btoa(`${accountSid}:${authToken}`)}`
+      },
+      body: formData
     });
     
-    console.log('Twilio message SID:', message.sid);
-    return { success: true, messageSid: message.sid };
+    if (!response.ok) {
+      const errorData = await response.json();
+      console.error('Twilio API error:', errorData);
+      throw new Error(`Twilio API error: ${errorData.message || 'Unknown error'}`);
+    }
+    
+    const data = await response.json();
+    console.log('Twilio message SID:', data.sid);
+    return { success: true, messageSid: data.sid };
   } catch (error) {
     console.error('Error sending SMS via Twilio:', error);
     throw error;
