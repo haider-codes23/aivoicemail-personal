@@ -1,38 +1,40 @@
 
-import { initSupabaseClient } from '../utils/supabaseClient.ts';
+import { SupabaseClient } from '@supabase/supabase-js';
 import { UserSettings } from '../types/index.ts';
 
-// Fetch user settings for a given Cheslin phone number
-export async function getUserSettings(cheslinPhoneNumber: string): Promise<UserSettings> {
-  console.log('Fetching user settings for Cheslin phone number:', cheslinPhoneNumber);
+// Fetch user settings for a given user ID
+export async function getUserSettings(
+  supabase: SupabaseClient,
+  userId: string
+): Promise<UserSettings | null> {
+  console.log('Fetching user settings for user ID:', userId);
   
-  const supabase = initSupabaseClient();
-  const { data, error } = await supabase
-    .from('user_settings')
-    .select('user_id, sms_notification_phone_number, enable_sms_notifications')
-    .eq('cheslin_phone_number', cheslinPhoneNumber)
-    .single();
-  
-  if (error) {
-    console.error('Error fetching user settings:', error);
-    throw new Error(`User settings not found: ${error.message}`);
+  if (!userId) {
+    console.error('No user ID provided');
+    return null;
   }
   
-  console.log('User settings retrieved:', data);
-  return data as UserSettings;
-}
-
-// Check if SMS notifications are enabled for the user
-export function areSmsNotificationsEnabled(userSettings: UserSettings): boolean {
-  if (!userSettings?.enable_sms_notifications) {
-    console.log('SMS notifications are disabled for user');
-    return false;
+  try {
+    const { data, error } = await supabase
+      .from('user_settings')
+      .select('user_id, cheslin_phone_number, sms_notification_phone_number, enable_sms_notifications')
+      .eq('user_id', userId)
+      .single();
+    
+    if (error) {
+      console.error('Error fetching user settings:', error.message);
+      return null;
+    }
+    
+    if (!data) {
+      console.log('No user settings found for user ID:', userId);
+      return null;
+    }
+    
+    console.log('User settings retrieved:', data);
+    return data as UserSettings;
+  } catch (error) {
+    console.error('Exception in getUserSettings:', error);
+    return null;
   }
-  
-  if (!userSettings?.sms_notification_phone_number) {
-    console.log('No notification phone number provided for user');
-    return false;
-  }
-  
-  return true;
 }

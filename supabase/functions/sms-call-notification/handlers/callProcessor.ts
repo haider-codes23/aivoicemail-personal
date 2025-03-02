@@ -1,51 +1,34 @@
 
-import { CallRecord, NotificationResult } from '../types/index.ts';
-import { getUserSettings, areSmsNotificationsEnabled } from '../services/userSettingsService.ts';
-import { formatSmsMessage, getTwilioCredentials, sendTwilioSms } from '../services/twilioService.ts';
+import { SupabaseClient } from '@supabase/supabase-js';
+import { CallRecord } from '../types/index.ts';
 
-// Process a new call record and send notification if enabled
-export async function processCallRecord(record: CallRecord): Promise<NotificationResult> {
-  console.log('Processing call record:', JSON.stringify(record));
-  
+// Process the call record from the webhook payload
+export async function processCall(
+  supabase: SupabaseClient, 
+  requestData: any
+): Promise<CallRecord | null> {
   try {
-    // Get user settings for the Cheslin phone number
-    const userSettings = await getUserSettings(record.cheslin_phone_number);
+    console.log('Processing call record');
     
-    // Check if SMS notifications are enabled
-    if (!areSmsNotificationsEnabled(userSettings)) {
-      return { 
-        success: false, 
-        message: 'SMS notifications disabled or no phone number configured' 
-      };
+    // Extract the call record from the webhook payload
+    if (!requestData || !requestData.record) {
+      console.error('Invalid request data: No record found');
+      return null;
     }
     
-    // Get Twilio credentials
-    const twilioCredentials = getTwilioCredentials();
+    const record = requestData.record;
+    console.log('Call record extracted:', record);
     
-    // Format message and prepare to send
-    const messageBody = formatSmsMessage(record);
-    const fromPhoneNumber = record.cheslin_phone_number;
-    const toPhoneNumber = userSettings.sms_notification_phone_number as string;
+    // Validate required fields
+    if (!record.id || !record.user_id) {
+      console.error('Invalid call record: Missing required fields');
+      return null;
+    }
     
-    // Send the SMS via Twilio
-    const twilioResponse = await sendTwilioSms(
-      fromPhoneNumber, 
-      toPhoneNumber, 
-      messageBody, 
-      twilioCredentials
-    );
-    
-    return { 
-      success: true, 
-      message: 'SMS notification sent', 
-      messageSid: twilioResponse.sid 
-    };
+    // Return the processed call record
+    return record as CallRecord;
   } catch (error) {
     console.error('Error processing call record:', error);
-    return {
-      success: false,
-      message: 'Failed to send SMS notification',
-      error: error instanceof Error ? error.message : String(error)
-    };
+    return null;
   }
 }
