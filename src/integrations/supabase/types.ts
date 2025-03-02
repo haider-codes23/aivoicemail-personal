@@ -331,6 +331,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      create_report_call_trigger: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       create_sms_notification_trigger: {
         Args: Record<PropertyKey, never>
         Returns: Json

@@ -1,151 +1,139 @@
-
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.38.4'
+import { stripe } from 'https://esm.sh/stripe@13.4.0'
 
-// Define CORS headers for browser access
+// CORS headers for browser requests
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 }
 
 // Handle CORS preflight requests
-export const corsResponse = () => {
+function handleCors() {
   return new Response(null, {
     headers: corsHeaders,
     status: 204,
   })
 }
 
-export const addCorsHeaders = (response: Response) => {
-  // Add CORS headers to the response
+// Add CORS headers to the response
+function addCorsHeaders(response: Response) {
   Object.entries(corsHeaders).forEach(([key, value]) => {
     response.headers.set(key, value)
   })
   return response
 }
 
-interface WebhookPayload {
-  record: {
-    id: string
-    call_id: string
-    call_length: number
-    cheslin_phone_number: string
-    created_at: string
-    from_number: string
-    user_id: string | null
-  }
-  type: string
-  table: string
-  schema: string
-}
-
 Deno.serve(async (req) => {
   // Handle CORS preflight requests
   if (req.method === 'OPTIONS') {
-    return corsResponse()
+    return handleCors()
   }
 
   try {
-    // Get environment variables
-    const supabaseUrl = Deno.env.get('SUPABASE_URL')
-    const supabaseServiceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
+    // Initialize Stripe with the API key from environment variable
     const stripeApiKey = Deno.env.get('STRIPE_API_KEY')
+    if (!stripeApiKey) {
+      throw new Error('STRIPE_API_KEY environment variable not set')
+    }
+    const stripeClient = new stripe(stripeApiKey)
 
-    if (!supabaseUrl || !supabaseServiceRoleKey || !stripeApiKey) {
-      throw new Error('Missing environment variables')
+    // Get the Supabase admin credentials for database access
+    const supabaseUrl = Deno.env.get('SUPABASE_URL')
+    const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
+    if (!supabaseUrl || !supabaseServiceKey) {
+      throw new Error('Supabase credentials not found')
     }
 
-    // Initialize Supabase client with service role key
-    const supabase = createClient(supabaseUrl, supabaseServiceRoleKey)
+    // Create a Supabase client with service role key
+    const supabase = createClient(supabaseUrl, supabaseServiceKey)
 
     // Parse the request body
-    const payload: WebhookPayload = await req.json()
-    const { record } = payload
-
-    console.log(`Processing call record: ${record.id}`)
+    const requestData = await req.json()
+    const record = requestData.record
     
-    if (!record || !record.call_length || record.call_length <= 0) {
-      throw new Error('Invalid call record or call_length')
+    // Validate the call record
+    if (!record || !record.id || !record.cheslin_phone_number || !record.call_length) {
+      console.error('Invalid call record:', record)
+      throw new Error('Invalid call record data')
     }
 
-    // Get the user's stripe_customer_id from user_settings
-    const { data: userSettings, error: userSettingsError } = await supabase
+    // Log the received data
+    console.log('Processing call record:', {
+      id: record.id,
+      cheslin_phone_number: record.cheslin_phone_number,
+      call_length: record.call_length
+    })
+
+    // Fetch the user's Stripe customer ID from user_settings
+    const { data: userSettings, error: userError } = await supabase
       .from('user_settings')
-      .select('stripe_customer_id')
+      .select('user_id, stripe_customer_id')
       .eq('cheslin_phone_number', record.cheslin_phone_number)
       .single()
 
-    if (userSettingsError) {
-      throw new Error(`Error fetching user settings: ${userSettingsError.message}`)
+    if (userError || !userSettings) {
+      console.error('Error fetching user settings:', userError)
+      throw new Error(`User settings not found for phone: ${record.cheslin_phone_number}`)
     }
 
-    if (!userSettings || !userSettings.stripe_customer_id) {
-      console.log(`No Stripe customer ID found for phone number: ${record.cheslin_phone_number}`)
-      return addCorsHeaders(new Response(
-        JSON.stringify({ success: false, message: 'No Stripe customer ID found' }),
-        { status: 200, headers: { 'Content-Type': 'application/json' } }
-      ))
+    if (!userSettings.stripe_customer_id) {
+      console.error('No Stripe customer ID found for user:', userSettings.user_id)
+      throw new Error('User does not have a Stripe customer ID')
     }
 
-    console.log(`Found Stripe customer ID: ${userSettings.stripe_customer_id}`)
+    console.log('Found Stripe customer ID:', userSettings.stripe_customer_id)
 
-    // Get current timestamp
+    // Get current timestamp in Unix time (seconds)
     const timestamp = Math.floor(Date.now() / 1000)
 
-    // Build the request to Stripe
-    const stripeUrl = 'https://api.stripe.com/v1/billing/meter_events'
-    const formData = new URLSearchParams()
-    formData.append('event_name', 'cheslin_credits')
-    formData.append('timestamp', timestamp.toString())
-    formData.append('payload[stripe_customer_id]', userSettings.stripe_customer_id)
-    formData.append('payload[value]', record.call_length.toString())
-
-    // Make the request to Stripe API
-    console.log(`Sending usage data to Stripe: ${record.call_length} minutes for customer ${userSettings.stripe_customer_id}`)
-    const stripeResponse = await fetch(stripeUrl, {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${stripeApiKey}`,
-        'Content-Type': 'application/x-www-form-urlencoded',
-      },
-      body: formData,
+    // Report the metering event to Stripe
+    const meterEvent = await stripeClient.meterEvents.create({
+      event_name: 'cheslin_credits',
+      timestamp: timestamp,
+      payload: {
+        stripe_customer_id: userSettings.stripe_customer_id,
+        value: parseFloat(record.call_length)
+      }
     })
 
-    // Check the Stripe response
-    const stripeData = await stripeResponse.json()
-    if (!stripeResponse.ok) {
-      console.error('Stripe API error:', stripeData)
-      throw new Error(`Stripe API error: ${stripeData.error?.message || 'Unknown error'}`)
-    }
+    console.log('Successfully reported meter event to Stripe:', meterEvent)
 
-    console.log('Successfully reported usage to Stripe:', stripeData)
-
-    // Log the usage report in our database
-    const { data: usageReport, error: usageReportError } = await supabase
+    // Store the report in the stripe_usage_reports table for record keeping
+    const { data: reportRecord, error: reportError } = await supabase
       .from('stripe_usage_reports')
       .insert({
         call_id: record.id,
         call_length: record.call_length,
-        user_id: record.user_id || userSettings.user_id,
-        stripe_usage_record_id: stripeData.id || null
+        user_id: userSettings.user_id,
+        stripe_usage_record_id: meterEvent.id
       })
-      .select()
-      .single()
 
-    if (usageReportError) {
-      console.error('Error recording usage report:', usageReportError)
-    } else {
-      console.log('Usage report recorded:', usageReport)
+    if (reportError) {
+      console.error('Error inserting usage report record:', reportError)
+      // Continue execution even if report recording fails
     }
 
-    return addCorsHeaders(new Response(
-      JSON.stringify({ success: true, data: stripeData }),
-      { status: 200, headers: { 'Content-Type': 'application/json' } }
-    ))
+    return addCorsHeaders(
+      new Response(
+        JSON.stringify({
+          success: true,
+          message: 'Call usage reported to Stripe successfully',
+          meter_event_id: meterEvent.id
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      )
+    )
   } catch (error) {
-    console.error('Error processing request:', error)
-    return addCorsHeaders(new Response(
-      JSON.stringify({ success: false, error: error.message }),
-      { status: 500, headers: { 'Content-Type': 'application/json' } }
-    ))
+    console.error('Error processing call report:', error)
+    
+    return addCorsHeaders(
+      new Response(
+        JSON.stringify({
+          success: false,
+          error: error.message || 'Unknown error occurred'
+        }),
+        { status: 500, headers: { 'Content-Type': 'application/json' } }
+      )
+    )
   }
 })
