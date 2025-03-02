@@ -1,5 +1,6 @@
+
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.38.4'
-import { stripe } from 'https://esm.sh/stripe@13.4.0'
+import Stripe from 'https://esm.sh/stripe@13.4.0'
 
 // CORS headers for browser requests
 const corsHeaders = {
@@ -35,7 +36,7 @@ Deno.serve(async (req) => {
     if (!stripeApiKey) {
       throw new Error('STRIPE_API_KEY environment variable not set')
     }
-    const stripeClient = new stripe(stripeApiKey)
+    const stripe = new Stripe(stripeApiKey)
 
     // Get the Supabase admin credentials for database access
     const supabaseUrl = Deno.env.get('SUPABASE_URL')
@@ -87,7 +88,7 @@ Deno.serve(async (req) => {
     const timestamp = Math.floor(Date.now() / 1000)
 
     // Report the metering event to Stripe
-    const meterEvent = await stripeClient.meterEvents.create({
+    const meterEvent = await stripe.meterEvents.create({
       event_name: 'cheslin_credits',
       timestamp: timestamp,
       payload: {

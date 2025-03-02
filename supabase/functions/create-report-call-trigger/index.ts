@@ -1,61 +1,73 @@
 
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.38.4'
+// This edge function will create a database trigger to call the report-call-to-stripe function
+// when a new call is inserted into the calls table
 
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.38.4';
+
+// CORS headers
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-}
-
-// Handle CORS preflight requests
-export const corsResponse = () => {
-  return new Response(null, {
-    headers: corsHeaders,
-    status: 204,
-  })
-}
-
-export const addCorsHeaders = (response: Response) => {
-  // Add CORS headers to the response
-  Object.entries(corsHeaders).forEach(([key, value]) => {
-    response.headers.set(key, value)
-  })
-  return response
-}
+};
 
 Deno.serve(async (req) => {
   // Handle CORS preflight requests
   if (req.method === 'OPTIONS') {
-    return corsResponse()
+    return new Response(null, { headers: corsHeaders });
   }
 
   try {
     // Get environment variables
-    const supabaseUrl = Deno.env.get('SUPABASE_URL')
-    const supabaseServiceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
-
-    if (!supabaseUrl || !supabaseServiceRoleKey) {
-      throw new Error('Missing environment variables')
+    const supabaseUrl = Deno.env.get('SUPABASE_URL');
+    const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+    
+    if (!supabaseUrl || !supabaseServiceKey) {
+      throw new Error('Missing Supabase credentials');
     }
 
     // Initialize Supabase client with service role key
-    const supabase = createClient(supabaseUrl, supabaseServiceRoleKey)
-
-    // Create the database function to report call usage to Stripe
-    const { data: result, error } = await supabase.rpc('create_report_call_trigger')
-
+    const supabase = createClient(supabaseUrl, supabaseServiceKey);
+    
+    // Call the create_report_call_trigger function
+    const { data, error } = await supabase.rpc('create_report_call_trigger');
+    
     if (error) {
-      throw error
+      console.error('Error creating trigger:', error);
+      throw error;
     }
-
-    return addCorsHeaders(new Response(
-      JSON.stringify({ success: true, data: result }),
-      { status: 200, headers: { 'Content-Type': 'application/json' } }
-    ))
+    
+    console.log('Trigger created successfully:', data);
+    
+    // Return success response
+    return new Response(
+      JSON.stringify({
+        success: true,
+        message: 'Report call trigger created successfully',
+        data
+      }),
+      { 
+        headers: { 
+          ...corsHeaders,
+          'Content-Type': 'application/json' 
+        } 
+      }
+    );
   } catch (error) {
-    console.error('Error creating report call trigger:', error)
-    return addCorsHeaders(new Response(
-      JSON.stringify({ success: false, error: error.message }),
-      { status: 500, headers: { 'Content-Type': 'application/json' } }
-    ))
+    console.error('Error:', error.message);
+    
+    // Return error response
+    return new Response(
+      JSON.stringify({
+        success: false,
+        error: error.message
+      }),
+      { 
+        status: 500,
+        headers: { 
+          ...corsHeaders,
+          'Content-Type': 'application/json' 
+        } 
+      }
+    );
   }
-})
+});
