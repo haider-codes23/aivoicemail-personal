@@ -13,7 +13,11 @@ export function useStripeBilling() {
     setIsLoading(true);
     try {
       if (!session) {
-        console.error("No active session found");
+        toast({
+          title: "Authentication Error",
+          description: "You must be logged in to access billing",
+          variant: "destructive",
+        });
         throw new Error("You must be logged in to access billing");
       }
 
@@ -29,11 +33,21 @@ export function useStripeBilling() {
 
       if (error) {
         console.error("Supabase function error:", error);
+        toast({
+          title: "Billing Portal Error",
+          description: error.message || "Error accessing billing portal",
+          variant: "destructive",
+        });
         throw new Error(error.message || "Error accessing billing portal");
       }
       
       if (!data?.url) {
         console.error("No billing portal URL returned", data);
+        toast({
+          title: "Billing Portal Error",
+          description: "No billing portal URL returned",
+          variant: "destructive",
+        });
         throw new Error("No billing portal URL returned");
       }
 
@@ -44,12 +58,63 @@ export function useStripeBilling() {
     } catch (error) {
       console.error("Error opening billing portal:", error);
       setIsLoading(false);
-      throw error; // Let the caller handle the error for appropriate UI feedback
+      // Note: We're not throwing the error here anymore as we're handling it with toasts
+      // This allows the component to stay mounted and functional even after errors
+    }
+  };
+
+  // Function to manually invoke the create-report-call-trigger function
+  const setupCallReporting = async () => {
+    setIsLoading(true);
+    try {
+      if (!session) {
+        toast({
+          title: "Authentication Error",
+          description: "You must be logged in to setup call reporting",
+          variant: "destructive",
+        });
+        setIsLoading(false);
+        return;
+      }
+
+      const { data, error } = await supabase.functions.invoke("create-report-call-trigger", {
+        body: {},
+        headers: {
+          Authorization: `Bearer ${session.access_token}`
+        }
+      });
+
+      if (error) {
+        console.error("Error setting up call reporting:", error);
+        toast({
+          title: "Setup Error",
+          description: error.message || "Error setting up call reporting",
+          variant: "destructive",
+        });
+        setIsLoading(false);
+        return;
+      }
+
+      console.log("Call reporting setup response:", data);
+      toast({
+        title: "Success",
+        description: "Call reporting to Stripe has been configured successfully",
+      });
+    } catch (error) {
+      console.error("Error setting up call reporting:", error);
+      toast({
+        title: "Setup Error",
+        description: "Failed to setup call reporting to Stripe",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
     }
   };
 
   return {
     openBillingPortal,
+    setupCallReporting,
     isLoading,
   };
 }
