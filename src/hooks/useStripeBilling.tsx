@@ -13,8 +13,12 @@ export function useStripeBilling() {
     setIsLoading(true);
     try {
       if (!session) {
+        console.error("No active session found");
         throw new Error("You must be logged in to access billing");
       }
+
+      console.log("Starting billing portal request with session:", 
+        `${session.access_token.substring(0, 10)}...`);
 
       const { data, error } = await supabase.functions.invoke("create-stripe-billing-session", {
         body: {},
@@ -25,7 +29,7 @@ export function useStripeBilling() {
 
       if (error) {
         console.error("Supabase function error:", error);
-        throw new Error(error.message);
+        throw new Error(error.message || "Error accessing billing portal");
       }
       
       if (!data?.url) {

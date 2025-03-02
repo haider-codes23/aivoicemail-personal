@@ -26,11 +26,25 @@ serve(async (req: Request) => {
 
     console.log("Authorization header found:", authorization.substring(0, 15) + "...");
 
+    // Extract the JWT token
+    const token = authorization.replace('Bearer ', '');
+    if (!token) {
+      console.error("Invalid token format");
+      throw new Error('Invalid token format');
+    }
+
     // Get Supabase client with the user's JWT
     const supabaseClient = createClient(
       Deno.env.get('SUPABASE_URL') ?? '',
       Deno.env.get('SUPABASE_ANON_KEY') ?? '',
-      { global: { headers: { Authorization: authorization } } }
+      { 
+        global: { 
+          headers: { Authorization: authorization } 
+        },
+        auth: {
+          persistSession: false
+        }
+      }
     );
 
     // Get the user from the JWT token
@@ -64,7 +78,7 @@ serve(async (req: Request) => {
     }
 
     if (!userSettings?.stripe_customer_id) {
-      console.error("Customer ID not found");
+      console.error("Customer ID not found for user:", user.id);
       throw new Error('Error getting stripe customer: Customer ID not found');
     }
 

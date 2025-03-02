@@ -7,6 +7,7 @@ import { useStripeBilling } from "@/hooks/useStripeBilling";
 import { useUserSettings } from "@/hooks/useUserSettings";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
+import { useState } from "react";
 
 export default function UsageBillingCard() {
   const { callUsage, isLoading: isLoadingUsage } = useCallUsage();
@@ -14,6 +15,7 @@ export default function UsageBillingCard() {
   const { userSettings } = useUserSettings();
   const { session } = useAuth();
   const { toast } = useToast();
+  const [buttonText, setButtonText] = useState("Manage Billing");
   
   const handleManageBilling = () => {
     if (!session) {
@@ -25,7 +27,14 @@ export default function UsageBillingCard() {
       return;
     }
     
-    openBillingPortal();
+    setButtonText("Connecting to Stripe...");
+    
+    // Add a small delay to ensure UI updates before the redirect
+    setTimeout(() => {
+      openBillingPortal().catch(() => {
+        setButtonText("Manage Billing");
+      });
+    }, 200);
   };
 
   return (
@@ -78,7 +87,7 @@ export default function UsageBillingCard() {
           disabled={isLoadingBilling || !session}
         >
           <CreditCard className="mr-2 h-4 w-4" />
-          {isLoadingBilling ? "Loading..." : "Manage Billing"}
+          {isLoadingBilling ? "Loading..." : buttonText}
         </Button>
       </CardFooter>
     </Card>
