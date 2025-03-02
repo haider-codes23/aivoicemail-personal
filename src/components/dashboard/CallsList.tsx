@@ -31,10 +31,13 @@ function formatDuration(minutes: number): string {
 function CallRow({ call }: CallRowProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [isReporting, setIsReporting] = useState(false);
+  const [reportingResult, setReportingResult] = useState<any>(null);
 
   const handleTestReporting = async () => {
     try {
       setIsReporting(true);
+      setReportingResult(null);
+      
       const { data, error } = await supabase.functions.invoke("test-call-reporting", {
         body: { callId: call.id }
       });
@@ -46,6 +49,7 @@ function CallRow({ call }: CallRowProps) {
       }
       
       console.log("Test call reporting response:", data);
+      setReportingResult(data.result);
       
       if (data.success) {
         toast.success("Call reporting test completed successfully");
@@ -100,6 +104,16 @@ function CallRow({ call }: CallRowProps) {
               <h4 className="text-xs md:text-base font-medium mb-1 md:mb-2">Call Transcript</h4>
               <p className="text-[10px] md:text-sm text-slate-600">{call.transcript}</p>
             </div>
+            
+            {reportingResult && (
+              <div className="bg-white p-2 rounded border text-[10px] md:text-xs">
+                <h5 className="font-medium mb-1">Reporting Details:</h5>
+                <pre className="overflow-x-auto whitespace-pre-wrap">
+                  {JSON.stringify(reportingResult, null, 2)}
+                </pre>
+              </div>
+            )}
+            
             <div className="pt-2">
               <Button
                 variant="outline"
