@@ -1,51 +1,72 @@
 
-import { serve } from 'https://deno.land/std@0.177.0/http/server.ts';
-import { processCallRecord } from './handlers/callProcessor.ts';
+// Follow Deno's module system for imports
 import { corsHeaders } from './utils/cors.ts';
+import { createSupabaseClient } from './utils/supabaseClient.ts';
+import { processCall } from './handlers/callProcessor.ts';
+import { getUserSettings } from './services/userSettingsService.ts';
+import { formatSmsMessage, getTwilioCredentials, sendTwilioSms } from './services/twilioService.ts';
 
-// Main request handler
-serve(async (req) => {
-  console.log('SMS notification function triggered with method:', req.method);
-  
-  // Handle CORS preflight requests for browsers
+Deno.serve(async (req) => {
+  // Handle CORS preflight requests
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
 
-  try {
-    // Parse the webhook payload from the database trigger
-    const body = await req.json();
-    console.log('Request body received:', JSON.stringify(body));
-    
-    // Extract the call record from the webhook payload
-    const record = body.record;
+  // Enforce CORS
+  const headers = new Headers(corsHeaders);
+  headers.set('Content-Type', 'application/json');
 
-    // Validate that a record was provided in the webhook
-    if (!record) {
-      console.error('No record provided in the request body');
-      return new Response(
-        JSON.stringify({ error: 'No record provided', body: body }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
+  try {
+    // Only accept POST requests
+    if (req.method !== 'POST') {
+      throw new Error(`Method ${req.method} not allowed`);
     }
 
-    // Process the call record and send notification
-    const result = await processCallRecord(record);
+    console.log('Received SMS notification request');
     
-    return new Response(
-      JSON.stringify(result),
-      { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-    );
+    const supabase = createSupabaseClient();
+    const requestData = await req.json();
+    
+    console.log('Request data:', JSON.stringify(requestData, null, 2));
+    
+    // Process the call record
+    const callRecord = await processCall(supabase, requestData);
+    
+    if (!callRecord) {
+      throw new Error('Failed to process call record');
+    }
+    
+    // Check if we should send SMS notification
+    const userSettings = await getUserSettings(supabase, callRecord.user_id);
+    
+    if (!userSettings || !userSettings.enable_sms_notifications || !userSettings.sms_notification_phone_number) {
+      console.log('SMS notifications not enabled or no phone number configured');
+      return new Response(JSON.stringify({ 
+        success: true, 
+        message: 'Call processed but SMS notification skipped' 
+      }), { headers });
+    }
+    
+    // Send SMS notification
+    const messageBody = formatSmsMessage(callRecord);
+    const credentials = getTwilioCredentials();
+    
+    // Get the Cheslin number to use as sender
+    const fromNumber = userSettings.cheslin_phone_number || '+18339243754'; // Default Cheslin number
+    const toNumber = userSettings.sms_notification_phone_number;
+    
+    await sendTwilioSms(fromNumber, toNumber, messageBody, credentials);
+
+    return new Response(JSON.stringify({ 
+      success: true, 
+      message: 'Call processed and SMS notification sent' 
+    }), { headers });
   } catch (error) {
-    // Handle any errors in the function
-    console.error('Error in SMS notification function:', error);
-    return new Response(
-      JSON.stringify({ 
-        error: 'Internal server error', 
-        details: error.message,
-        stack: error.stack
-      }),
-      { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-    );
+    console.error('Error in SMS notification service:', error);
+    
+    return new Response(JSON.stringify({ 
+      success: false, 
+      error: error.message || 'Unknown error occurred' 
+    }), { status: 500, headers });
   }
 });
