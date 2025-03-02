@@ -1,12 +1,13 @@
 
 import { useAuth } from "@/contexts/AuthContext";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { RevenueCard } from "@/components/dashboard/RevenueCard";
 import { CallsChart } from "@/components/dashboard/CallsChart";
 import { CallsList } from "@/components/dashboard/CallsList";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Link } from "react-router-dom";
 import { useCallsData } from "@/hooks/useCallsData";
+import { useUserSettings } from "@/hooks/useUserSettings";
 import { getFilteredAndGroupedCalls } from "@/utils/chartDataUtils";
 import { TimeRange } from "@/types/calls";
 import { Card, CardContent } from "@/components/ui/card";
@@ -18,6 +19,17 @@ export default function MainDashboard() {
   const [timeRange, setTimeRange] = useState<TimeRange>('month');
   const { displayCalls, totalBookings, hasPhoneNumber } = useCallsData();
   const chartData = getFilteredAndGroupedCalls(displayCalls, timeRange);
+  
+  // Prefetch user settings data when landing on the dashboard
+  const { refetchSettings } = useUserSettings();
+  
+  // Use effect to ensure we fetch the latest data when the dashboard loads
+  useEffect(() => {
+    if (user?.id) {
+      console.log("Prefetching user settings data for other pages");
+      refetchSettings();
+    }
+  }, [user?.id, refetchSettings]);
 
   return (
     <div className="p-4 md:p-6 space-y-6 bg-white">
