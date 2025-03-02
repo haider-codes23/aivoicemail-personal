@@ -8,6 +8,7 @@ import { NoPhoneNumberMessage } from "@/components/ai-config/NoPhoneNumberMessag
 import { toast } from "sonner";
 import { AIConfigHeader } from "@/components/ai-config/AIConfigHeader";
 import { TabContentDisplay } from "@/components/ai-config/TabContentDisplay";
+import { SMSTestingPanel } from "@/components/ai-config/SMSTestingPanel";
 
 export default function AIConfig() {
   const { user } = useAuth();
@@ -55,6 +56,11 @@ export default function AIConfig() {
         <AIConfigHeader 
           title="Settings" 
           description="Customize your AI assistant's behavior" 
+        />
+
+        <SMSTestingPanel 
+          userId={user?.id} 
+          userSettings={userSettings} 
         />
 
         {!hasPhoneNumber && <NoPhoneNumberMessage />}

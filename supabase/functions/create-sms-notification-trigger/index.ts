@@ -21,6 +21,7 @@ serve(async (req) => {
     const supabase = createClient(supabaseUrl, supabaseKey);
     
     // First ensure the HTTP extension exists
+    console.log('Checking if HTTP extension exists...');
     const { data: httpExtData, error: httpExtError } = await supabase.rpc('create_http_extension');
     
     if (httpExtError) {
@@ -31,6 +32,7 @@ serve(async (req) => {
     console.log('HTTP extension check result:', httpExtData);
     
     // Execute the SQL function to create the SMS notification trigger
+    console.log('Creating SMS notification trigger...');
     const { data, error } = await supabase.rpc('create_sms_notification_trigger');
 
     if (error) {
