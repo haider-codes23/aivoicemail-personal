@@ -3,7 +3,6 @@ import { useState, useEffect } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useAISettings } from "@/hooks/useAISettings";
 import { useUserSettings } from "@/hooks/useUserSettings";
-import { useStripeBilling } from "@/hooks/useStripeBilling";
 import { StandardAICard } from "@/components/ai-config/StandardAICard";
 import { NormalVoicemailCard } from "@/components/ai-config/NormalVoicemailCard";
 import { AdvancedAICard } from "@/components/ai-config/AdvancedAICard";
@@ -11,9 +10,6 @@ import { ConfigTabs } from "@/components/ai-config/ConfigTabs";
 import { NoPhoneNumberMessage } from "@/components/ai-config/NoPhoneNumberMessage";
 import { SmsNotificationsCard } from "@/components/ai-config/SmsNotificationsCard";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { AlertCircle } from "lucide-react";
 
 export default function AIConfig() {
   const { user } = useAuth();
@@ -21,7 +17,6 @@ export default function AIConfig() {
   const [activeSystem, setActiveSystem] = useState<"standard" | "normal" | null>(null);
   const { handleToggleAI, isLoading: isToggleLoading, isPaused } = useAISettings();
   const { userSettings, refetchSettings } = useUserSettings();
-  const { setupCallReporting, isLoading: isSetupLoading } = useStripeBilling();
 
   // Update active system and selected tab based on isPaused
   useEffect(() => {
@@ -55,16 +50,6 @@ export default function AIConfig() {
     }
     setActiveSystem("normal");
     setSelectedTab("normal");
-  };
-
-  const handleSetupCallReporting = async () => {
-    try {
-      await setupCallReporting();
-      toast.success("Call reporting to Stripe has been configured successfully");
-    } catch (error) {
-      console.error("Error setting up call reporting:", error);
-      toast.error("Failed to set up call reporting");
-    }
   };
 
   return (
@@ -116,38 +101,6 @@ export default function AIConfig() {
             onUpdateSettings={refetchSettings}
             disabled={!hasPhoneNumber}
           />
-          
-          {/* Admin card for setting up call reporting */}
-          <Card className="mt-4">
-            <CardHeader className="pb-2">
-              <CardTitle className="flex items-center text-base md:text-lg">
-                <AlertCircle className="h-5 w-5 mr-2 text-amber-500" />
-                Admin Functions
-              </CardTitle>
-              <CardDescription>
-                One-time setup functions for billing and integrations
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
-                <div>
-                  <h3 className="text-sm font-medium mb-2">Stripe Call Reporting</h3>
-                  <p className="text-xs text-slate-500 mb-3">
-                    Set up the system to automatically report call usage to Stripe for billing purposes. 
-                    This only needs to be done once during initial setup.
-                  </p>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={handleSetupCallReporting}
-                    disabled={isSetupLoading}
-                  >
-                    {isSetupLoading ? "Setting up..." : "Setup Call Reporting"}
-                  </Button>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
         </div>
       </div>
     </main>
