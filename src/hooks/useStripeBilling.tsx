@@ -2,16 +2,25 @@
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/contexts/AuthContext";
 
 export function useStripeBilling() {
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
+  const { session } = useAuth();
 
   const openBillingPortal = async () => {
     setIsLoading(true);
     try {
+      if (!session) {
+        throw new Error("You must be logged in to access billing");
+      }
+
       const { data, error } = await supabase.functions.invoke("create-stripe-billing-session", {
         body: {},
+        headers: {
+          Authorization: `Bearer ${session.access_token}`
+        }
       });
 
       if (error) throw new Error(error.message);
