@@ -331,6 +331,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      create_http_extension: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       create_report_call_trigger: {
         Args: Record<PropertyKey, never>
         Returns: Json
