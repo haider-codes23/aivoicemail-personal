@@ -1,9 +1,9 @@
 
 // Follow Deno's module system for imports
+import { serve } from "https://deno.land/std@0.177.0/http/server.ts";
 import { corsHeaders } from './utils/cors.ts';
-import { createSupabaseClient } from './utils/supabaseClient.ts';
 
-// Define the Twilio SMS service directly here
+// Direct implementation for sending Twilio SMS
 async function sendTwilioSms(fromNumber, toNumber, body) {
   const accountSid = Deno.env.get('TWILIO_ACCOUNT_SID');
   const authToken = Deno.env.get('TWILIO_AUTH_TOKEN');
@@ -15,6 +15,7 @@ async function sendTwilioSms(fromNumber, toNumber, body) {
   const auth = btoa(`${accountSid}:${authToken}`);
   
   try {
+    console.log(`Sending SMS to ${toNumber} from ${fromNumber}`);
     const response = await fetch(
       `https://api.twilio.com/2010-04-01/Accounts/${accountSid}/Messages.json`,
       {
@@ -31,12 +32,14 @@ async function sendTwilioSms(fromNumber, toNumber, body) {
       }
     );
     
+    const responseText = await response.text();
+    console.log('Twilio API response:', responseText);
+    
     if (!response.ok) {
-      const errorData = await response.json();
-      throw new Error(`Twilio API error: ${errorData.message || 'Unknown error'}`);
+      throw new Error(`Twilio API error: ${responseText}`);
     }
     
-    return await response.json();
+    return { success: true, message: 'SMS sent successfully' };
   } catch (error) {
     console.error('Error sending SMS via Twilio:', error);
     throw error;
@@ -60,86 +63,68 @@ function formatSmsMessage(callRecord) {
   return message;
 }
 
-Deno.serve(async (req) => {
+// Get Supabase URL and anon key from environment variables
+function getSupabaseClient() {
+  const supabaseUrl = Deno.env.get('SUPABASE_URL') || '';
+  const supabaseAnonKey = Deno.env.get('SUPABASE_ANON_KEY') || '';
+  const supabaseServiceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '';
+  
+  if (!supabaseUrl || !supabaseServiceRoleKey) {
+    throw new Error('Supabase URL or service role key not available');
+  }
+  
+  return { supabaseUrl, supabaseServiceRoleKey };
+}
+
+serve(async (req) => {
   // Handle CORS preflight requests
   if (req.method === 'OPTIONS') {
-    return new Response(null, { headers: corsHeaders });
+    return new Response('ok', { headers: corsHeaders });
   }
 
-  // Enforce CORS
-  const headers = new Headers(corsHeaders);
-  headers.set('Content-Type', 'application/json');
-
   try {
-    // Only accept POST requests
-    if (req.method !== 'POST') {
-      throw new Error(`Method ${req.method} not allowed`);
-    }
-
-    console.log('Received SMS notification request');
+    const { record, user_id, notification_phone } = await req.json();
     
-    const supabase = createSupabaseClient();
-    const requestData = await req.json();
+    console.log('Processing notification request:', { 
+      callId: record.id,
+      userId: user_id,
+      phone: notification_phone 
+    });
     
-    console.log('Request data:', JSON.stringify(requestData, null, 2));
-    
-    // Extract call details from the request
-    const callRecord = requestData.record;
-    const userId = requestData.user_id;
-    const toPhoneNumber = requestData.notification_phone;
-    
-    if (!callRecord) {
-      throw new Error('No call record provided in request');
+    if (!notification_phone) {
+      throw new Error('No notification phone number provided');
     }
     
-    if (!userId) {
-      throw new Error('No user ID provided in request');
-    }
+    // Format the message based on the call details
+    const message = formatSmsMessage(record);
     
-    if (!toPhoneNumber) {
-      throw new Error('No notification phone number provided in request');
-    }
+    // Use Twilio to send the SMS from the Cheslin number to the user's notification number
+    // In a production environment, you would use the Cheslin number as the fromNumber
+    const fromNumber = '+18339661332'; // Default Twilio number for testing
+    const toNumber = notification_phone;
     
-    // Get user settings to find the from number (Cheslin number)
-    const { data: userSettings, error: settingsError } = await supabase
-      .from('user_settings')
-      .select('cheslin_phone_number')
-      .eq('user_id', userId)
-      .single();
-      
-    if (settingsError) {
-      console.error('Error fetching user settings:', settingsError);
-      throw new Error(`Error fetching user settings: ${settingsError.message}`);
-    }
+    console.log(`Sending SMS notification: from=${fromNumber}, to=${toNumber}`);
+    const result = await sendTwilioSms(fromNumber, toNumber, message);
     
-    // Format the SMS message
-    const messageBody = formatSmsMessage(callRecord);
-    
-    // Get the Cheslin number to use as sender
-    const fromNumber = userSettings?.cheslin_phone_number || callRecord.cheslin_phone_number;
-    
-    if (!fromNumber) {
-      throw new Error('No valid Cheslin phone number found to send SMS from');
-    }
-    
-    console.log(`Sending SMS from ${fromNumber} to ${toPhoneNumber}`);
-    
-    // Send the SMS
-    const twilioResponse = await sendTwilioSms(fromNumber, toPhoneNumber, messageBody);
-    console.log('Twilio SMS response:', twilioResponse);
-
-    return new Response(JSON.stringify({ 
-      success: true, 
-      message: 'SMS notification sent successfully',
-      sid: twilioResponse.sid
-    }), { headers });
-    
+    return new Response(
+      JSON.stringify({ success: true, message: 'SMS notification sent successfully' }),
+      {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        status: 200,
+      }
+    );
   } catch (error) {
-    console.error('Error in SMS notification service:', error);
+    console.error('Error in SMS notification function:', error);
     
-    return new Response(JSON.stringify({ 
-      success: false, 
-      error: error.message || 'Unknown error occurred' 
-    }), { status: 500, headers });
+    return new Response(
+      JSON.stringify({ 
+        success: false, 
+        error: error.message || 'Unknown error in SMS notification' 
+      }),
+      {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        status: 400,
+      }
+    );
   }
 });

@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
@@ -44,6 +45,7 @@ function CallRow({ call }: CallRowProps) {
         .single();
         
       if (settingsError) {
+        console.error('Error fetching user settings:', settingsError);
         throw new Error('Could not retrieve notification settings');
       }
       
@@ -58,6 +60,12 @@ function CallRow({ call }: CallRowProps) {
       }
       
       // Call the edge function to send the SMS
+      console.log('Calling SMS notification function with:', {
+        callId: call.id,
+        userId: call.user_id,
+        phone: userSettings.sms_notification_phone_number
+      });
+      
       const { data, error } = await supabase.functions.invoke('sms-call-notification', {
         body: {
           record: call,
@@ -71,7 +79,13 @@ function CallRow({ call }: CallRowProps) {
         throw new Error(error.message || 'Error sending SMS notification');
       }
       
-      toast.success('SMS notification sent successfully');
+      console.log('SMS notification response:', data);
+      
+      if (data && data.success) {
+        toast.success('SMS notification sent successfully');
+      } else {
+        throw new Error(data?.error || 'Failed to send SMS notification');
+      }
     } catch (error) {
       console.error('Error sending SMS notification:', error);
       toast.error(error instanceof Error ? error.message : 'Failed to send SMS notification');
