@@ -10,13 +10,18 @@ import { ConfigTabs } from "@/components/ai-config/ConfigTabs";
 import { NoPhoneNumberMessage } from "@/components/ai-config/NoPhoneNumberMessage";
 import { SmsNotificationsCard } from "@/components/ai-config/SmsNotificationsCard";
 import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { supabase } from "@/integrations/supabase/client";
+import { Wrench, Bell } from "lucide-react";
 
 export default function AIConfig() {
   const { user } = useAuth();
   const [selectedTab, setSelectedTab] = useState("standard");
   const [activeSystem, setActiveSystem] = useState<"standard" | "normal" | null>(null);
   const { handleToggleAI, isLoading: isToggleLoading, isPaused } = useAISettings();
-  const { userSettings, refetchSettings } = useUserSettings();
+  const { userSettings, refetchSettings, userId } = useUserSettings();
+  const [isTestingTrigger, setIsTestingTrigger] = useState(false);
+  const [isTestingSms, setIsTestingSms] = useState(false);
 
   // Update active system and selected tab based on isPaused
   useEffect(() => {
@@ -51,6 +56,75 @@ export default function AIConfig() {
     setActiveSystem("normal");
     setSelectedTab("normal");
   };
+  
+  const handleTestTrigger = async () => {
+    try {
+      setIsTestingTrigger(true);
+      const { data, error } = await supabase.functions.invoke('create-sms-notification-trigger', {
+        body: {}
+      });
+      
+      if (error) {
+        console.error('Error calling create-sms-notification-trigger:', error);
+        toast.error(`Error: ${error.message || 'Failed to create SMS notification trigger'}`);
+        return;
+      }
+      
+      console.log('Trigger setup result:', data);
+      toast.success('SMS notification trigger created successfully');
+    } catch (error) {
+      console.error('Error:', error);
+      toast.error('An unexpected error occurred');
+    } finally {
+      setIsTestingTrigger(false);
+    }
+  };
+  
+  const handleTestSms = async () => {
+    try {
+      setIsTestingSms(true);
+      
+      if (!userSettings?.sms_notification_phone_number || !userSettings?.enable_sms_notifications) {
+        toast.warning('SMS notifications are not configured. Please enable them and add a phone number first.');
+        return;
+      }
+      
+      // Create a mock call record for testing
+      const mockCall = {
+        id: 'test-call-id-' + Date.now(),
+        user_id: userId,
+        from_number: '+447830374310',
+        cheslin_phone_number: userSettings?.cheslin_phone_number || '',
+        call_length: 2.5,
+        transcript: 'This is a test transcript for SMS notification testing.',
+        summary: 'Test summary: Caller requested information about services.',
+        reservation_success: false,
+        created_at: new Date().toISOString()
+      };
+      
+      const { data, error } = await supabase.functions.invoke('test-sms-notification', {
+        body: {
+          record: mockCall,
+          user_id: userId,
+          notification_phone: userSettings?.sms_notification_phone_number
+        }
+      });
+      
+      if (error) {
+        console.error('Error calling test-sms-notification:', error);
+        toast.error(`Error: ${error.message || 'Failed to test SMS notification'}`);
+        return;
+      }
+      
+      console.log('SMS test result:', data);
+      toast.success('SMS test notification sent successfully');
+    } catch (error) {
+      console.error('Error:', error);
+      toast.error('An unexpected error occurred');
+    } finally {
+      setIsTestingSms(false);
+    }
+  };
 
   return (
     <main className="flex-1 w-full md:ml-64 p-2 md:p-8 mt-14 md:mt-0 bg-white">
@@ -58,6 +132,36 @@ export default function AIConfig() {
         <div className="md:mb-8 px-2">
           <h1 className="text-lg md:text-2xl font-bold text-slate-900">Settings</h1>
           <p className="text-sm md:text-base text-slate-600">Customize your AI assistant's behavior</p>
+        </div>
+
+        {/* Temporary Test Buttons - FOR TESTING ONLY */}
+        <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 mx-2">
+          <h3 className="text-amber-800 font-medium mb-3">SMS Notification Testing</h3>
+          <div className="flex flex-wrap gap-2">
+            <Button 
+              variant="outline" 
+              size="sm" 
+              className="bg-white border-amber-300"
+              onClick={handleTestTrigger}
+              disabled={isTestingTrigger}
+            >
+              <Wrench className="h-4 w-4 mr-2 text-amber-700" />
+              {isTestingTrigger ? 'Setting up...' : 'Setup SMS Trigger'}
+            </Button>
+            <Button 
+              variant="outline" 
+              size="sm"
+              className="bg-white border-amber-300"
+              onClick={handleTestSms}
+              disabled={isTestingSms}
+            >
+              <Bell className="h-4 w-4 mr-2 text-amber-700" />
+              {isTestingSms ? 'Sending...' : 'Test SMS Notification'}
+            </Button>
+          </div>
+          <p className="text-xs text-amber-700 mt-2">
+            These buttons are for testing purposes only. First set up the trigger, then try sending a test notification.
+          </p>
         </div>
 
         {!hasPhoneNumber && <NoPhoneNumberMessage />}
