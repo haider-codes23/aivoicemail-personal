@@ -1,7 +1,12 @@
 
 // Follow Deno's module system for imports
 import { serve } from "https://deno.land/std@0.177.0/http/server.ts";
-import { corsHeaders } from './utils/cors.ts';
+
+// CORS headers for cross-origin requests
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+};
 
 // Direct implementation for sending Twilio SMS
 async function sendTwilioSms(fromNumber, toNumber, body) {
@@ -63,19 +68,6 @@ function formatSmsMessage(callRecord) {
   return message;
 }
 
-// Get Supabase URL and anon key from environment variables
-function getSupabaseClient() {
-  const supabaseUrl = Deno.env.get('SUPABASE_URL') || '';
-  const supabaseAnonKey = Deno.env.get('SUPABASE_ANON_KEY') || '';
-  const supabaseServiceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '';
-  
-  if (!supabaseUrl || !supabaseServiceRoleKey) {
-    throw new Error('Supabase URL or service role key not available');
-  }
-  
-  return { supabaseUrl, supabaseServiceRoleKey };
-}
-
 serve(async (req) => {
   // Handle CORS preflight requests
   if (req.method === 'OPTIONS') {
@@ -98,13 +90,12 @@ serve(async (req) => {
     // Format the message based on the call details
     const message = formatSmsMessage(record);
     
-    // Use Twilio to send the SMS from the Cheslin number to the user's notification number
-    // In a production environment, you would use the Cheslin number as the fromNumber
-    const fromNumber = '+18339661332'; // Default Twilio number for testing
+    // Use the Cheslin phone number from the call record as the sender
+    const fromNumber = record.cheslin_phone_number;
     const toNumber = notification_phone;
     
     console.log(`Sending SMS notification: from=${fromNumber}, to=${toNumber}`);
-    const result = await sendTwilioSms(fromNumber, toNumber, message);
+    await sendTwilioSms(fromNumber, toNumber, message);
     
     return new Response(
       JSON.stringify({ success: true, message: 'SMS notification sent successfully' }),

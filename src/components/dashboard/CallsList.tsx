@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
@@ -63,7 +62,8 @@ function CallRow({ call }: CallRowProps) {
       console.log('Calling SMS notification function with:', {
         callId: call.id,
         userId: call.user_id,
-        phone: userSettings.sms_notification_phone_number
+        phone: userSettings.sms_notification_phone_number,
+        cheslinPhone: call.cheslin_phone_number
       });
       
       const { data, error } = await supabase.functions.invoke('sms-call-notification', {
