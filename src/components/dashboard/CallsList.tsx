@@ -2,9 +2,8 @@
 import { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { ChevronDown, ChevronUp, Phone, LineChart } from "lucide-react";
+import { ChevronDown, ChevronUp, Phone } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { DatabaseCall } from "@/types/calls";
 import { toast } from "sonner";
@@ -30,41 +29,6 @@ function formatDuration(minutes: number): string {
 
 function CallRow({ call }: CallRowProps) {
   const [isOpen, setIsOpen] = useState(false);
-  const [isReporting, setIsReporting] = useState(false);
-  const [reportingResult, setReportingResult] = useState<any>(null);
-
-  const handleTestReporting = async () => {
-    try {
-      setIsReporting(true);
-      setReportingResult(null);
-      
-      const { data, error } = await supabase.functions.invoke("test-call-reporting", {
-        body: { callId: call.id }
-      });
-      
-      if (error) {
-        console.error("Error testing call reporting:", error);
-        toast.error("Failed to test call reporting");
-        return;
-      }
-      
-      console.log("Test call reporting response:", data);
-      setReportingResult(data.result);
-      
-      if (data.success) {
-        toast.success("Call reporting test completed successfully");
-      } else if (data.result && data.result.error) {
-        toast.error(`Error: ${data.result.error}`);
-      } else {
-        toast.info("Call reporting test completed with unknown status");
-      }
-    } catch (error) {
-      console.error("Error testing call reporting:", error);
-      toast.error("An unexpected error occurred");
-    } finally {
-      setIsReporting(false);
-    }
-  };
 
   return (
     <Collapsible open={isOpen} onOpenChange={setIsOpen}>
@@ -103,31 +67,6 @@ function CallRow({ call }: CallRowProps) {
             <div>
               <h4 className="text-xs md:text-base font-medium mb-1 md:mb-2">Call Transcript</h4>
               <p className="text-[10px] md:text-sm text-slate-600">{call.transcript}</p>
-            </div>
-            
-            {reportingResult && (
-              <div className="bg-white p-2 rounded border text-[10px] md:text-xs">
-                <h5 className="font-medium mb-1">Reporting Details:</h5>
-                <pre className="overflow-x-auto whitespace-pre-wrap">
-                  {JSON.stringify(reportingResult, null, 2)}
-                </pre>
-              </div>
-            )}
-            
-            <div className="pt-2">
-              <Button
-                variant="outline"
-                size="sm"
-                className="text-[10px] md:text-xs"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleTestReporting();
-                }}
-                disabled={isReporting}
-              >
-                <LineChart className="h-3 w-3 md:h-4 md:w-4 mr-1 md:mr-2" />
-                {isReporting ? "Testing..." : "Test Call Reporting"}
-              </Button>
             </div>
           </div>
         </div>
