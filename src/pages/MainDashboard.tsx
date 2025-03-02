@@ -27,8 +27,8 @@ export default function MainDashboard() {
   useEffect(() => {
     if (user?.id) {
       console.log("Prefetching user settings data for account and settings pages");
-      // Force refetch to ensure we have the most current data
-      refetchSettings({ force: true });
+      // Use the standard refetch without force option
+      refetchSettings();
     }
   }, [user?.id, refetchSettings]);
 
