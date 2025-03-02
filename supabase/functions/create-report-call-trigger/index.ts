@@ -28,7 +28,17 @@ Deno.serve(async (req) => {
     // Initialize Supabase client with service role key
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
     
-    // Call the create_report_call_trigger function
+    // First, try to create the HTTP extension directly
+    const { error: extError } = await supabase.rpc('create_http_extension');
+    
+    if (extError) {
+      console.log('Note: HTTP extension might already exist or failed to create:', extError.message);
+      // Continue anyway, as the extension might already exist
+    } else {
+      console.log('Successfully created HTTP extension');
+    }
+    
+    // Then call the create_report_call_trigger function
     const { data, error } = await supabase.rpc('create_report_call_trigger');
     
     if (error) {
