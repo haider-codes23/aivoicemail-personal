@@ -14,6 +14,10 @@ async function sendTwilioSms(fromNumber, toNumber, body) {
   const authToken = Deno.env.get('TWILIO_AUTH_TOKEN');
   
   if (!accountSid || !authToken) {
+    console.error('Twilio credentials missing:', { 
+      accountSid: !!accountSid, 
+      authToken: !!authToken 
+    });
     throw new Error('Twilio credentials not found in environment variables');
   }
   
@@ -39,15 +43,24 @@ async function sendTwilioSms(fromNumber, toNumber, body) {
       body: formData
     });
     
+    const responseText = await response.text();
+    console.log('Twilio API response status:', response.status);
+    console.log('Twilio API response body:', responseText);
+    
     if (!response.ok) {
-      const errorData = await response.json();
-      console.error('Twilio API error:', errorData);
-      throw new Error(`Twilio API error: ${errorData.message || 'Unknown error'}`);
+      throw new Error(`Twilio API error: Status ${response.status}, Response: ${responseText}`);
     }
     
-    const data = await response.json();
-    console.log('Twilio message SID:', data.sid);
-    return { success: true, messageSid: data.sid };
+    let data;
+    try {
+      data = JSON.parse(responseText);
+    } catch (e) {
+      console.warn('Could not parse Twilio response as JSON:', responseText);
+      data = { rawResponse: responseText };
+    }
+    
+    console.log('Twilio message sent successfully');
+    return { success: true, data };
   } catch (error) {
     console.error('Error sending SMS via Twilio:', error);
     throw error;
@@ -78,14 +91,16 @@ serve(async (req) => {
   }
 
   try {
-    const { record, user_id, notification_phone } = await req.json();
+    console.log('SMS notification function invoked');
+    const requestData = await req.json();
     
-    console.log('Processing notification request:', { 
-      callId: record.id,
-      userId: user_id,
-      phone: notification_phone,
-      cheslinPhone: record.cheslin_phone_number
-    });
+    console.log('Request data received:', JSON.stringify(requestData, null, 2));
+    
+    const { record, user_id, notification_phone } = requestData;
+    
+    if (!record) {
+      throw new Error('No call record provided in request');
+    }
     
     if (!notification_phone) {
       throw new Error('No notification phone number provided');
@@ -99,10 +114,10 @@ serve(async (req) => {
     const toNumber = notification_phone;
     
     console.log(`Sending SMS notification: from=${fromNumber}, to=${toNumber}`);
-    await sendTwilioSms(fromNumber, toNumber, message);
+    const result = await sendTwilioSms(fromNumber, toNumber, message);
     
     return new Response(
-      JSON.stringify({ success: true, message: 'SMS notification sent successfully' }),
+      JSON.stringify({ success: true, message: 'SMS notification sent successfully', data: result }),
       {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
         status: 200,

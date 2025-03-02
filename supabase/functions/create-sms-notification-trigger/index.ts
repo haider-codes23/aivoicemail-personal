@@ -13,15 +13,32 @@ serve(async (req) => {
   }
 
   try {
+    console.log('Creating SMS notification trigger');
+    
     // Create a Supabase client with the service role key
     const supabaseUrl = Deno.env.get('SUPABASE_URL') || '';
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '';
     const supabase = createClient(supabaseUrl, supabaseKey);
-
-    // Execute the SQL function to create the HTTP extension and trigger
+    
+    // First ensure the HTTP extension exists
+    const { data: httpExtData, error: httpExtError } = await supabase.rpc('create_http_extension');
+    
+    if (httpExtError) {
+      console.error('Error creating HTTP extension:', httpExtError);
+      throw new Error(`Failed to create HTTP extension: ${httpExtError.message}`);
+    }
+    
+    console.log('HTTP extension check result:', httpExtData);
+    
+    // Execute the SQL function to create the SMS notification trigger
     const { data, error } = await supabase.rpc('create_sms_notification_trigger');
 
-    if (error) throw error;
+    if (error) {
+      console.error('Error creating SMS notification trigger:', error);
+      throw error;
+    }
+    
+    console.log('SMS notification trigger created successfully:', data);
 
     return new Response(
       JSON.stringify({
