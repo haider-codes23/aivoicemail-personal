@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -12,7 +11,7 @@ import {
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
 import { ChevronDown, ChevronUp, User, Link, Settings } from "lucide-react";
-import { toast } from "sonner";
+import { toast as sonnerToast } from "sonner";
 
 export default function Admin() {
   const { toast } = useToast();
@@ -37,7 +36,6 @@ export default function Admin() {
   const { data: users, isLoading } = useQuery({
     queryKey: ['users'],
     queryFn: async () => {
-      // Fetch profiles with their associated roles and settings in a single query
       const { data: profiles, error } = await supabase
         .from('profiles')
         .select(`
@@ -52,10 +50,9 @@ export default function Admin() {
 
       if (error) throw error;
 
-      // Transform the data to match our UserData type
       return profiles.map((profile: any) => ({
         id: profile.id,
-        email: '', // We can't get emails through the client SDK
+        email: '',
         firstName: profile.first_name,
         lastName: profile.last_name,
         cheslinPhoneNumber: profile.user_settings?.[0]?.cheslin_phone_number || null,
@@ -98,25 +95,24 @@ export default function Admin() {
     try {
       setIsSettingUpSms(true);
       
-      // Call the edge function to create the SMS notification trigger
       const { data, error } = await supabase.functions.invoke('create-sms-notification-trigger');
       
       if (error) {
         console.error('Error setting up SMS notification trigger:', error);
-        toast.error('Failed to set up SMS notifications trigger: ' + error.message);
+        sonnerToast.error('Failed to set up SMS notifications trigger: ' + error.message);
         return;
       }
       
       console.log('SMS notification trigger setup response:', data);
       
       if (data?.success) {
-        toast.success('SMS notification trigger set up successfully!');
+        sonnerToast.success('SMS notification trigger set up successfully!');
       } else {
-        toast.error('Failed to set up SMS notifications trigger');
+        sonnerToast.error('Failed to set up SMS notifications trigger');
       }
     } catch (error) {
       console.error('Unexpected error setting up SMS trigger:', error);
-      toast.error('An unexpected error occurred');
+      sonnerToast.error('An unexpected error occurred');
     } finally {
       setIsSettingUpSms(false);
     }
@@ -130,7 +126,6 @@ export default function Admin() {
     <div className="p-8 max-w-4xl mx-auto">
       <h1 className="text-2xl font-bold mb-6">User Management</h1>
       
-      {/* Admin Actions Section */}
       <div className="mb-8 p-4 bg-white rounded-lg shadow">
         <div className="flex items-center gap-2 mb-2">
           <Settings className="h-5 w-5 text-slate-600" />
@@ -149,7 +144,6 @@ export default function Admin() {
         </Button>
       </div>
       
-      {/* Webhook URL Section */}
       <div className="mb-8 p-4 bg-white rounded-lg shadow">
         <div className="flex items-center gap-2 mb-2">
           <Link className="h-5 w-5 text-slate-600" />
@@ -163,7 +157,6 @@ export default function Admin() {
         </code>
       </div>
 
-      {/* Users List */}
       <div className="space-y-4">
         {users?.map((user) => (
           <Collapsible
