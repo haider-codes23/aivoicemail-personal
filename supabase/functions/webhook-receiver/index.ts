@@ -57,7 +57,8 @@ serve(async (req) => {
         variables,
         metadata,
         summary,
-        concatenated_transcript: transcript
+        concatenated_transcript: transcript,
+        analysis
       } = webhookData;
 
       // Validate required fields
@@ -65,11 +66,16 @@ serve(async (req) => {
         throw new Error('Missing required fields in webhook data');
       }
 
+      // Extract reservation success from analysis field if it exists
+      const reservationSuccess = extractReservationSuccess(webhookData);
+      console.log('Extracted reservation success:', reservationSuccess);
+
       console.log('Creating call record with data:', {
         call_id,
         cheslin_phone_number,
         from_number,
-        created_at
+        created_at,
+        reservationSuccess
       });
 
       // Direct SQL insert to bypass potential trigger problems
@@ -84,7 +90,7 @@ serve(async (req) => {
           p_created_at: created_at,
           p_transcript: transcript,
           p_summary: summary,
-          p_reservation_success: variables?.reservation_success === "true",
+          p_reservation_success: reservationSuccess,
           p_variables: variables,
           p_metadata: metadata
         }
@@ -104,7 +110,7 @@ serve(async (req) => {
             created_at,
             transcript,
             summary,
-            reservation_success: variables?.reservation_success === "true",
+            reservation_success: reservationSuccess,
             variables,
             metadata
           });
@@ -175,3 +181,31 @@ serve(async (req) => {
     );
   }
 });
+
+/**
+ * Extract reservation success value from webhook data
+ * Checks both the old format (variables.reservation_success) and 
+ * the new format (analysis["was a booking made?"])
+ */
+function extractReservationSuccess(webhookData: any): boolean {
+  // First check for the analysis field with the "was a booking made?" key
+  if (webhookData.analysis && 
+      webhookData.analysis["was a booking made?"] !== undefined) {
+    console.log('Found booking status in analysis:', webhookData.analysis["was a booking made?"]);
+    // Convert to boolean
+    return Boolean(webhookData.analysis["was a booking made?"]);
+  }
+  
+  // Fall back to the old format if available
+  if (webhookData.variables && 
+      webhookData.variables.reservation_success !== undefined) {
+    console.log('Found booking status in variables:', webhookData.variables.reservation_success);
+    // Check if it's a string "true" or boolean true
+    return webhookData.variables.reservation_success === "true" || 
+           webhookData.variables.reservation_success === true;
+  }
+  
+  // Default to false if neither format is found
+  console.log('No booking status found, defaulting to false');
+  return false;
+}
