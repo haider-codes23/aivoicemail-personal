@@ -1,6 +1,7 @@
 
 // Follow Deno's module system for imports
 import { serve } from "https://deno.land/std@0.177.0/http/server.ts";
+import { Twilio } from "npm:twilio@4.20.0";
 
 // CORS headers for cross-origin requests
 const corsHeaders = {
@@ -8,7 +9,7 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
-// Direct implementation for sending Twilio SMS
+// Send SMS using Twilio
 async function sendTwilioSms(fromNumber, toNumber, body) {
   const accountSid = Deno.env.get('TWILIO_ACCOUNT_SID');
   const authToken = Deno.env.get('TWILIO_AUTH_TOKEN');
@@ -17,34 +18,18 @@ async function sendTwilioSms(fromNumber, toNumber, body) {
     throw new Error('Twilio credentials not found in environment variables');
   }
   
-  const auth = btoa(`${accountSid}:${authToken}`);
-  
   try {
     console.log(`Sending SMS to ${toNumber} from ${fromNumber}`);
-    const response = await fetch(
-      `https://api.twilio.com/2010-04-01/Accounts/${accountSid}/Messages.json`,
-      {
-        method: 'POST',
-        headers: {
-          'Authorization': `Basic ${auth}`,
-          'Content-Type': 'application/x-www-form-urlencoded',
-        },
-        body: new URLSearchParams({
-          From: fromNumber,
-          To: toNumber,
-          Body: body,
-        }).toString(),
-      }
-    );
+    const client = new Twilio(accountSid, authToken);
     
-    const responseText = await response.text();
-    console.log('Twilio API response:', responseText);
+    const message = await client.messages.create({
+      body: body,
+      from: fromNumber,
+      to: toNumber
+    });
     
-    if (!response.ok) {
-      throw new Error(`Twilio API error: ${responseText}`);
-    }
-    
-    return { success: true, message: 'SMS sent successfully' };
+    console.log('Twilio message SID:', message.sid);
+    return { success: true, messageSid: message.sid };
   } catch (error) {
     console.error('Error sending SMS via Twilio:', error);
     throw error;
@@ -80,7 +65,8 @@ serve(async (req) => {
     console.log('Processing notification request:', { 
       callId: record.id,
       userId: user_id,
-      phone: notification_phone 
+      phone: notification_phone,
+      cheslinPhone: record.cheslin_phone_number
     });
     
     if (!notification_phone) {

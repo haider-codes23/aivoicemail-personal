@@ -1,37 +1,42 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { BellRing } from "lucide-react";
+import { BellRing, AlertCircle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { useUserSettings } from "@/hooks/useUserSettings";
+import { UserSettings } from "@/types/ai-config";
 import { toast } from "sonner";
-import { useAuth } from "@/contexts/AuthContext";
 
-export default function SMSNotificationsCard() {
-  const { userSettings, refetchSettings, isLoading } = useUserSettings();
-  const { user } = useAuth(); // Get the current user from auth context
+interface SmsNotificationsCardProps {
+  userId: string;
+  currentPhoneNumber: string | null;
+  enableSmsNotifications: boolean;
+  onUpdateSettings: () => void;
+  disabled?: boolean;
+}
+
+export function SmsNotificationsCard({
+  userId,
+  currentPhoneNumber,
+  enableSmsNotifications,
+  onUpdateSettings,
+  disabled = false
+}: SmsNotificationsCardProps) {
+  const [phoneNumber, setPhoneNumber] = useState(currentPhoneNumber || "");
+  const [enabled, setEnabled] = useState(enableSmsNotifications);
   const [isSaving, setIsSaving] = useState(false);
-  const [phoneNumber, setPhoneNumber] = useState(
-    userSettings?.sms_notification_phone_number || ""
-  );
-  const [enabled, setEnabled] = useState(
-    userSettings?.enable_sms_notifications || false
-  );
 
-  // Update state when settings are loaded
-  useState(() => {
-    if (userSettings) {
-      setPhoneNumber(userSettings.sms_notification_phone_number || "");
-      setEnabled(userSettings.enable_sms_notifications || false);
-    }
-  });
+  // Update local state when props change
+  useEffect(() => {
+    setPhoneNumber(currentPhoneNumber || "");
+    setEnabled(enableSmsNotifications);
+  }, [currentPhoneNumber, enableSmsNotifications]);
 
   const handleSave = async () => {
-    if (!userSettings || !user) return;
+    if (!userId) return;
     
     try {
       setIsSaving(true);
@@ -42,18 +47,27 @@ export default function SMSNotificationsCard() {
         return;
       }
       
+      // Validate phone number format with a basic check
+      if (enabled && phoneNumber) {
+        const phoneRegex = /^\+?[1-9]\d{1,14}$/;
+        if (!phoneRegex.test(phoneNumber)) {
+          toast.error("Please enter a valid phone number in E.164 format (e.g., +1234567890)");
+          return;
+        }
+      }
+      
       const { error } = await supabase
         .from("user_settings")
         .update({
           sms_notification_phone_number: phoneNumber || null,
           enable_sms_notifications: enabled
         })
-        .eq("user_id", user.id); // Use auth user's ID instead of userSettings.user_id
+        .eq("user_id", userId);
         
       if (error) throw error;
       
       toast.success("SMS notification settings updated");
-      refetchSettings();
+      onUpdateSettings();
     } catch (error) {
       console.error("Failed to update SMS settings:", error);
       toast.error("Failed to update settings");
@@ -62,24 +76,8 @@ export default function SMSNotificationsCard() {
     }
   };
 
-  if (isLoading) {
-    return (
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <BellRing className="h-5 w-5" />
-            <span>SMS Notifications</span>
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="animate-pulse h-24 bg-gray-100 rounded-md"></div>
-        </CardContent>
-      </Card>
-    );
-  }
-
   return (
-    <Card>
+    <Card className="mt-6">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <BellRing className="h-5 w-5" />
@@ -100,7 +98,7 @@ export default function SMSNotificationsCard() {
             id="enableSms"
             checked={enabled}
             onCheckedChange={setEnabled}
-            disabled={isSaving || !userSettings?.cheslin_phone_number}
+            disabled={isSaving || disabled}
           />
         </div>
 
@@ -112,23 +110,24 @@ export default function SMSNotificationsCard() {
               placeholder="+1234567890"
               value={phoneNumber}
               onChange={(e) => setPhoneNumber(e.target.value)}
-              disabled={isSaving || !userSettings?.cheslin_phone_number}
+              disabled={isSaving || disabled}
             />
             <p className="text-xs text-gray-500">
-              Enter the phone number where you want to receive SMS notifications
+              Enter the phone number where you want to receive SMS notifications (in E.164 format, e.g., +1234567890)
             </p>
           </div>
         )}
 
-        {!userSettings?.cheslin_phone_number && (
-          <div className="text-sm text-amber-600 bg-amber-50 p-3 rounded-md">
-            You need to set up a Cheslin phone number before enabling SMS notifications.
+        {disabled && (
+          <div className="text-sm text-amber-600 bg-amber-50 p-3 rounded-md flex items-start gap-2">
+            <AlertCircle className="h-5 w-5 flex-shrink-0 mt-0.5" />
+            <span>You need to set up a Cheslin phone number before enabling SMS notifications.</span>
           </div>
         )}
 
         <Button 
           onClick={handleSave} 
-          disabled={isSaving || !userSettings?.cheslin_phone_number}
+          disabled={isSaving || disabled}
           className="w-full"
         >
           {isSaving ? "Saving..." : "Save Settings"}
