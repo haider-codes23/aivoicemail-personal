@@ -17,7 +17,7 @@ export default function UsageBillingCard() {
   const { toast } = useToast();
   const [buttonText, setButtonText] = useState("Manage Billing");
   
-  const handleManageBilling = () => {
+  const handleManageBilling = async () => {
     if (!session) {
       toast({
         title: "Error",
@@ -29,12 +29,20 @@ export default function UsageBillingCard() {
     
     setButtonText("Connecting to Stripe...");
     
-    // Add a small delay to ensure UI updates before the redirect
-    setTimeout(() => {
-      openBillingPortal().catch(() => {
-        setButtonText("Manage Billing");
+    try {
+      await openBillingPortal();
+      // No need to reset button text here as we will be redirected
+    } catch (error) {
+      console.error("Billing portal error:", error);
+      
+      setButtonText("Manage Billing");
+      
+      toast({
+        title: "Billing Portal Error",
+        description: error.message || "Could not connect to billing portal. Please try again later.",
+        variant: "destructive",
       });
-    }, 200);
+    }
   };
 
   return (
@@ -87,7 +95,7 @@ export default function UsageBillingCard() {
           disabled={isLoadingBilling || !session}
         >
           <CreditCard className="mr-2 h-4 w-4" />
-          {isLoadingBilling ? "Loading..." : buttonText}
+          {isLoadingBilling ? "Connecting to Stripe..." : buttonText}
         </Button>
       </CardFooter>
     </Card>

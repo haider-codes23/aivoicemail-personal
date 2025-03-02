@@ -56,18 +56,76 @@ serve(async (req: Request) => {
     // Get the user's Stripe customer ID using the admin client
     const { data: userSettings, error: settingsError } = await supabaseAdmin
       .from('user_settings')
-      .select('stripe_customer_id')
+      .select('stripe_customer_id, user_id')
       .eq('user_id', userId)
-      .single();
+      .maybeSingle();
+
+    console.log("User settings query result:", userSettings ? "Found" : "Not found", settingsError ? `Error: ${settingsError.message}` : "No error");
 
     if (settingsError) {
       console.error("Error getting stripe customer:", settingsError.message);
       throw new Error('Error getting stripe customer: ' + settingsError.message);
     }
 
+    // Check if we have a stripe customer ID
     if (!userSettings?.stripe_customer_id) {
       console.error("Customer ID not found for user:", userId);
-      throw new Error('Error getting stripe customer: Customer ID not found');
+      
+      // Get user email from auth
+      const email = jwt.user.email;
+      if (!email) {
+        throw new Error('User email not found');
+      }
+      
+      console.log("Creating new Stripe customer for user:", userId);
+      
+      // Create a new Stripe customer
+      const stripeApiKey = Deno.env.get('STRIPE_API_KEY');
+      if (!stripeApiKey) {
+        throw new Error('Missing Stripe API key');
+      }
+      
+      try {
+        // Create customer in Stripe
+        const customerResponse = await fetch('https://api.stripe.com/v1/customers', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${stripeApiKey}`,
+            'Content-Type': 'application/x-www-form-urlencoded',
+          },
+          body: new URLSearchParams({
+            'email': email,
+            'metadata[user_id]': userId,
+          }).toString(),
+        });
+        
+        const customerResult = await customerResponse.json();
+        
+        if (!customerResponse.ok) {
+          console.error('Stripe customer creation error:', customerResult);
+          throw new Error(`Stripe error: ${customerResult.error?.message || 'Unknown error'}`);
+        }
+        
+        const customerId = customerResult.id;
+        console.log("Stripe customer created with ID:", customerId);
+        
+        // Update user settings with the new Stripe customer ID
+        const { error: updateError } = await supabaseAdmin
+          .from('user_settings')
+          .update({ stripe_customer_id: customerId })
+          .eq('user_id', userId);
+        
+        if (updateError) {
+          console.error("Error updating user_settings with Stripe customer ID:", updateError.message);
+          throw new Error('Failed to update user settings with Stripe customer ID');
+        }
+        
+        // Use this customer ID for creating the billing portal session
+        userSettings = { stripe_customer_id: customerId, user_id: userId };
+      } catch (error) {
+        console.error("Error creating Stripe customer:", error.message);
+        throw new Error('Failed to create Stripe customer: ' + error.message);
+      }
     }
 
     console.log("Stripe customer ID found:", userSettings.stripe_customer_id);

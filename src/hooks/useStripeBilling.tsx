@@ -43,13 +43,8 @@ export function useStripeBilling() {
       window.location.href = data.url;
     } catch (error) {
       console.error("Error opening billing portal:", error);
-      toast({
-        title: "Error",
-        description: "Could not open billing portal. Please try again later.",
-        variant: "destructive",
-      });
-    } finally {
       setIsLoading(false);
+      throw error; // Let the caller handle the error for appropriate UI feedback
     }
   };
 
