@@ -19,7 +19,7 @@ class TwilioService {
   constructor() {
     this.accountSid = Deno.env.get("TWILIO_ACCOUNT_SID") || "";
     this.authToken = Deno.env.get("TWILIO_AUTH_TOKEN") || "";
-    this.fromNumber = "+18449212526"; // Twilio number
+    this.fromNumber = "+447830374310"; // Twilio number
   }
 
   async sendSms(to: string, message: string) {
