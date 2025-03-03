@@ -7,7 +7,7 @@ import { createSupabaseClient } from "./services/supabaseClient.ts";
 import { checkExistingCustomer } from "./services/customerService.ts";
 import { handleExistingCustomer, handleStripeIntegration, handleDirectAPI } from "./handlers/customerHandler.ts";
 import { createSuccessResponse, createErrorResponse as createCustomerErrorResponse } from "./services/customerService.ts";
-import { handleDiagnostic, createTestCustomerResponse } from "./handlers/diagnosticHandler.ts";
+import { handleDiagnostic, createTestCustomerResponse, handleHttpPostFormatTest } from "./handlers/diagnosticHandler.ts";
 
 serve(async (req) => {
   console.log("create-stripe-customer function invoked");
@@ -22,6 +22,12 @@ serve(async (req) => {
     if (url.pathname.endsWith("/diagnostic")) {
       console.log("Diagnostic endpoint called");
       return handleDiagnostic();
+    }
+    
+    // Add a new endpoint for http_post format diagnostics
+    if (url.pathname.endsWith("/http-format")) {
+      console.log("HTTP format test endpoint called");
+      return handleHttpPostFormatTest();
     }
     
     // Handle test customer creation for manual testing
