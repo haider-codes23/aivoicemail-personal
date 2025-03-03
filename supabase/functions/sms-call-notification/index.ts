@@ -87,7 +87,7 @@ serve(async (req) => {
 
     let body;
     let notificationPhone; // <----- DECLARE notificationPhone HERE with let
-    let callRecord;      // <----- DECLARE callRecord HERE with let
+    let callRecord;      // <----- DECLARE callRecord HERE with let
     const contentType = req.headers.get('content-type');
 
     if (contentType === 'application/json' || contentType?.startsWith('application/json;')) {
@@ -118,6 +118,7 @@ serve(async (req) => {
       // Parse as URL-encoded
       const params = new URLSearchParams(rawBody);
       notificationPhone = params.get('notification_phone'); // Extract notification_phone // ASSIGN value here if URL-encoded
+      console.log("Value of notificationPhone after params.get('notification_phone'):", notificationPhone); // <--- ADD THIS LOGGING HERE
       callRecord = null; // Initialize callRecord to null for URL-encoded requests as it might not be present
       const recordParam = params.get('record'); // Try to get record as well
 
