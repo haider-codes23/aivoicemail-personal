@@ -85,8 +85,9 @@ serve(async (req) => {
     console.log("First 20 characters (charCodes):", 
       Array.from(rawBody.substring(0, 20)).map(c => `${c}(${c.charCodeAt(0)})`).join(', '));
 
-
     let body;
+    let notificationPhone; // <----- DECLARE notificationPhone HERE with let
+    let callRecord;      // <----- DECLARE callRecord HERE with let
     const contentType = req.headers.get('content-type');
 
     if (contentType === 'application/json' || contentType?.startsWith('application/json;')) {
@@ -94,6 +95,8 @@ serve(async (req) => {
       // Try to parse as JSON
       try {
         body = JSON.parse(rawBody);
+        notificationPhone = body.notification_phone; // ASSIGN value here if JSON
+        callRecord = body.record;              // ASSIGN value here if JSON
         console.log("Successfully parsed body as JSON");
         console.log("Parsed body structure:", Object.keys(body));
       } catch (parseError) {
@@ -114,17 +117,18 @@ serve(async (req) => {
       console.log("Content-Type is URL-encoded, attempting URL-encoded parsing");
       // Parse as URL-encoded
       const params = new URLSearchParams(rawBody);
-      notificationPhone = params.get('notification_phone'); // Extract notification_phone
+      notificationPhone = params.get('notification_phone'); // Extract notification_phone // ASSIGN value here if URL-encoded
+      callRecord = null; // Initialize callRecord to null for URL-encoded requests as it might not be present
       const recordParam = params.get('record'); // Try to get record as well
 
       if (recordParam) {
         try {
-          callRecord = JSON.parse(recordParam); // If record is provided, try to parse it as JSON
+          callRecord = JSON.parse(recordParam); // If record is provided, try to parse it as JSON // ASSIGN value here if URL-encoded and record is parsed
           body = { record: callRecord, notification_phone: notificationPhone }; // Reconstruct body
           console.log("Parsed URL-encoded data with record as JSON");
         } catch (jsonError) {
           console.warn("Record parameter in URL-encoded body was not valid JSON, proceeding without record parsing");
-          callRecord = null; // If parsing fails, set callRecord to null or handle appropriately
+          callRecord = null; // If parsing fails, set callRecord to null or handle appropriately // ASSIGN value here if URL-encoded, record parsing fails.
           body = { notification_phone: notificationPhone }; // Body without record, just notification phone
         }
       } else {
