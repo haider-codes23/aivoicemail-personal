@@ -24,4 +24,5 @@ export interface UserSettings {
   sms_notification_phone_number: string | null;
   enable_sms_notifications: boolean;
   user_id: string | null;
+  stripe_customer_id?: string | null;
 }
