@@ -93,7 +93,7 @@ export default function AIConfig() {
   const runCreateSmsNotificationTrigger = async () => {
     setIsSmsNotificationLoading(true);
     try {
-      const { data, error } = await supabase.rpc<SmsNotificationTriggerResponse>("create_sms_notification_trigger");
+      const { data, error } = await supabase.rpc<SmsNotificationTriggerResponse, {}>("create_sms_notification_trigger");
       
       if (error) {
         console.error("Error creating SMS notification trigger:", error);
@@ -124,7 +124,7 @@ export default function AIConfig() {
   const runTestHttpExtension = async () => {
     setIsTestHttpExtensionLoading(true);
     try {
-      const { data, error } = await supabase.rpc<HttpExtensionResponse>("test_http_extension");
+      const { data, error } = await supabase.rpc<HttpExtensionResponse, {}>("test_http_extension");
       
       if (error) {
         console.error("Error testing HTTP extension:", error);
