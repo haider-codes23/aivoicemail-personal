@@ -10,7 +10,7 @@ import { AIConfigHeader } from "@/components/ai-config/AIConfigHeader";
 import { TabContentDisplay } from "@/components/ai-config/TabContentDisplay";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
-import { RefreshCw, Play } from "lucide-react";
+import { RefreshCw, Play, MessageSquareText } from "lucide-react";
 
 export default function AIConfig() {
   const { user } = useAuth();
@@ -20,6 +20,7 @@ export default function AIConfig() {
   const { userSettings, refetchSettings, userId } = useUserSettings();
   const [isHttpUpdateLoading, setIsHttpUpdateLoading] = useState(false);
   const [isSmsNotificationLoading, setIsSmsNotificationLoading] = useState(false);
+  const [isTestSmsLoading, setIsTestSmsLoading] = useState(false);
 
   useEffect(() => {
     const system = isPaused ? "normal" : "standard";
@@ -96,6 +97,43 @@ export default function AIConfig() {
     }
   };
 
+  const runTestSmsNotification = async () => {
+    if (!userSettings?.cheslin_phone_number || !userSettings?.sms_notification_phone_number) {
+      toast.error("Both Cheslin number and SMS notification number must be set");
+      return;
+    }
+    
+    setIsTestSmsLoading(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("test-sms-notification", {
+        body: {
+          phoneNumber: userSettings.sms_notification_phone_number,
+          cheslinNumber: userSettings.cheslin_phone_number,
+          message: "This is a test SMS from Cheslin"
+        }
+      });
+      
+      if (error) {
+        console.error("Error testing SMS notification:", error);
+        toast.error("Failed to send test SMS");
+        return;
+      }
+      
+      console.log("SMS test response:", data);
+      
+      if (data.success) {
+        toast.success("Test SMS sent successfully");
+      } else {
+        toast.error(`Failed to send test SMS: ${data.result?.error || 'Unknown error'}`);
+      }
+    } catch (error) {
+      console.error("Error invoking test-sms-notification:", error);
+      toast.error("Failed to send test SMS");
+    } finally {
+      setIsTestSmsLoading(false);
+    }
+  };
+
   return (
     <main className="flex-1 w-full md:ml-64 p-2 md:p-8 mt-14 md:mt-0 bg-white">
       <div className="max-w-4xl mx-auto space-y-3 md:space-y-8">
@@ -107,14 +145,14 @@ export default function AIConfig() {
         {/* Temporary Admin Buttons */}
         <div className="px-2 bg-slate-50 p-4 rounded-lg border border-slate-200">
           <h3 className="text-sm font-semibold mb-3">Temporary Admin Controls</h3>
-          <div className="flex flex-col sm:flex-row gap-2">
+          <div className="flex flex-col sm:flex-row gap-2 flex-wrap">
             <Button 
               onClick={runUpdateHttpExtension} 
               disabled={isHttpUpdateLoading}
               variant="outline"
               className="w-full sm:w-auto"
             >
-              <RefreshCw className={isHttpUpdateLoading ? "animate-spin" : ""} />
+              <RefreshCw className={`mr-2 h-4 w-4 ${isHttpUpdateLoading ? "animate-spin" : ""}`} />
               {isHttpUpdateLoading ? "Updating..." : "Update HTTP Extension"}
             </Button>
             <Button 
@@ -123,8 +161,17 @@ export default function AIConfig() {
               variant="outline"
               className="w-full sm:w-auto"
             >
-              <Play />
+              <Play className="mr-2 h-4 w-4" />
               {isSmsNotificationLoading ? "Creating..." : "Create SMS Notification Trigger"}
+            </Button>
+            <Button 
+              onClick={runTestSmsNotification} 
+              disabled={isTestSmsLoading || !userSettings?.cheslin_phone_number || !userSettings?.sms_notification_phone_number}
+              variant="outline"
+              className="w-full sm:w-auto"
+            >
+              <MessageSquareText className="mr-2 h-4 w-4" />
+              {isTestSmsLoading ? "Sending..." : "Test SMS Notification"}
             </Button>
           </div>
           <p className="text-xs text-slate-500 mt-2">These buttons are for troubleshooting database and edge function issues.</p>

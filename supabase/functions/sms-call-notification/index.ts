@@ -1,27 +1,26 @@
 
 import { serve } from "https://deno.land/std@0.170.0/http/server.ts";
-import { corsHeaders } from "./utils/cors.ts";
 
-// Get Twilio credentials from environment variables
-const TWILIO_ACCOUNT_SID = Deno.env.get("TWILIO_ACCOUNT_SID") || "";
-const TWILIO_AUTH_TOKEN = Deno.env.get("TWILIO_AUTH_TOKEN") || "";
+// CORS headers for cross-origin requests
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+};
 
-if (!TWILIO_ACCOUNT_SID || !TWILIO_AUTH_TOKEN) {
-  console.error("Missing Twilio credentials in environment variables");
+// Type definitions for the request payload
+interface CallRecord {
+  id: string;
+  call_id: string;
+  from_number: string;
+  cheslin_phone_number: string;
+  call_length?: number;
+  transcript?: string;
+  summary?: string;
+  created_at: string;
 }
 
-// Define types for the request payload
 interface RequestPayload {
-  record: {
-    id: string;
-    call_id: string;
-    from_number: string;
-    cheslin_phone_number: string;
-    call_length?: number;
-    transcript?: string;
-    summary?: string;
-    created_at: string;
-  };
+  record: CallRecord;
   notification_phone: string;
 }
 
@@ -32,6 +31,18 @@ serve(async (req: Request) => {
   }
 
   try {
+    // Get Twilio credentials from environment variables
+    const TWILIO_ACCOUNT_SID = Deno.env.get("TWILIO_ACCOUNT_SID");
+    const TWILIO_AUTH_TOKEN = Deno.env.get("TWILIO_AUTH_TOKEN");
+    
+    if (!TWILIO_ACCOUNT_SID || !TWILIO_AUTH_TOKEN) {
+      console.error("Missing Twilio credentials in environment variables");
+      return new Response(
+        JSON.stringify({ error: "Missing Twilio credentials" }),
+        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
     // Add CORS headers to all responses
     const headers = { ...corsHeaders, "Content-Type": "application/json" };
     
