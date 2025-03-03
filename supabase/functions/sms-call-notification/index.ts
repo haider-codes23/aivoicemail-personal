@@ -1,4 +1,3 @@
-
 // Follow this setup guide to integrate the Deno runtime into your application:
 // https://docs.supabase.com/reference/javascript/installing-and-importing#deno-runtime
 
@@ -74,31 +73,58 @@ serve(async (req) => {
   }
 
   try {
-    // Log raw request details for debugging
+    // Log detailed request information for debugging
     console.log(`${req.method} request received`);
+    console.log("Headers:", JSON.stringify(Object.fromEntries(req.headers.entries()), null, 2));
     
     // Get the raw request body as text first for debugging
-    const rawBody = await req.text();
+    let rawBody = await req.text();
     console.log("Raw request body:", rawBody);
+
+    // Check if the body is empty
+    if (!rawBody || rawBody.trim() === '') {
+      throw new Error("Request body is empty");
+    }
     
-    // Try to parse as JSON, with error handling
+    // Fix for potential header Content-Type issues
+    // Sometimes the body might be directly sent as JSON object string
+    // Other times it might be wrapped as {"record": {...}, "notification_phone": "..."}
     let body;
     try {
       body = JSON.parse(rawBody);
-      console.log("Parsed request body:", JSON.stringify(body, null, 2));
+      console.log("Successfully parsed JSON body:", JSON.stringify(body, null, 2));
     } catch (parseError) {
-      console.error("Error parsing JSON:", parseError.message);
-      return new Response(
-        JSON.stringify({ 
-          success: false, 
-          error: `Invalid JSON in request body: ${parseError.message}`,
-          rawBody: rawBody.substring(0, 200) + (rawBody.length > 200 ? '...' : '') // Include part of the raw body in the response
-        }),
-        { 
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-          status: 400
+      console.error("JSON parse error:", parseError);
+      
+      // If parsing fails, try to check if we're receiving a malformed string
+      // Sometimes we might be receiving: notification_phone=+123456789&record={...}
+      if (rawBody.includes('notification_phone=') && rawBody.includes('record=')) {
+        // This looks like URL-encoded form data, let's try to parse it
+        console.log("Detected URL-encoded form data, attempting to parse");
+        
+        const params = new URLSearchParams(rawBody);
+        const notificationPhone = params.get('notification_phone');
+        const recordStr = params.get('record');
+        
+        if (notificationPhone && recordStr) {
+          try {
+            const record = JSON.parse(recordStr);
+            body = {
+              notification_phone: notificationPhone,
+              record: record
+            };
+            console.log("Successfully parsed form data:", JSON.stringify(body, null, 2));
+          } catch (recordParseError) {
+            console.error("Failed to parse record JSON from form data:", recordParseError);
+            throw new Error(`Invalid JSON in 'record' parameter: ${recordParseError.message}`);
+          }
+        } else {
+          throw new Error("Missing required parameters in form data");
         }
-      );
+      } else {
+        // If it's not form data either, rethrow the original error
+        throw new Error(`Invalid JSON in request body: ${parseError.message}`);
+      }
     }
 
     // Check that we received required fields
