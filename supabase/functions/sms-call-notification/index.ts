@@ -1,140 +1,106 @@
 
-// Follow Deno's module system for imports
-import { serve } from "https://deno.land/std@0.177.0/http/server.ts";
+import { serve } from "https://deno.land/std@0.170.0/http/server.ts";
+import { corsHeaders } from "./utils/cors.ts";
 
-// CORS headers for cross-origin requests
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-};
+// Get Twilio credentials from environment variables
+const TWILIO_ACCOUNT_SID = Deno.env.get("TWILIO_ACCOUNT_SID") || "";
+const TWILIO_AUTH_TOKEN = Deno.env.get("TWILIO_AUTH_TOKEN") || "";
 
-// Send SMS using Twilio REST API directly
-async function sendTwilioSms(fromNumber, toNumber, body) {
-  const accountSid = Deno.env.get('TWILIO_ACCOUNT_SID');
-  const authToken = Deno.env.get('TWILIO_AUTH_TOKEN');
-  
-  if (!accountSid || !authToken) {
-    console.error('Twilio credentials missing:', { 
-      accountSid: !!accountSid, 
-      authToken: !!authToken 
-    });
-    throw new Error('Twilio credentials not found in environment variables');
-  }
-  
-  try {
-    console.log(`Sending SMS to ${toNumber} from ${fromNumber}`);
-    
-    // Use fetch to make a direct HTTP request to Twilio's REST API
-    const twilioEndpoint = `https://api.twilio.com/2010-04-01/Accounts/${accountSid}/Messages.json`;
-    
-    // Format the form data for Twilio's API
-    const formData = new URLSearchParams();
-    formData.append('To', toNumber);
-    formData.append('From', fromNumber);
-    formData.append('Body', body);
-    
-    // Make the request with proper authentication
-    const response = await fetch(twilioEndpoint, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/x-www-form-urlencoded',
-        'Authorization': `Basic ${btoa(`${accountSid}:${authToken}`)}`
-      },
-      body: formData
-    });
-    
-    const responseText = await response.text();
-    console.log('Twilio API response status:', response.status);
-    console.log('Twilio API response body:', responseText);
-    
-    if (!response.ok) {
-      throw new Error(`Twilio API error: Status ${response.status}, Response: ${responseText}`);
-    }
-    
-    let data;
-    try {
-      data = JSON.parse(responseText);
-    } catch (e) {
-      console.warn('Could not parse Twilio response as JSON:', responseText);
-      data = { rawResponse: responseText };
-    }
-    
-    console.log('Twilio message sent successfully');
-    return { success: true, data };
-  } catch (error) {
-    console.error('Error sending SMS via Twilio:', error);
-    throw error;
-  }
+if (!TWILIO_ACCOUNT_SID || !TWILIO_AUTH_TOKEN) {
+  console.error("Missing Twilio credentials in environment variables");
 }
 
-// Format the SMS message
-function formatSmsMessage(callRecord) {
-  const caller = callRecord.from_number || 'Unknown';
-  const duration = callRecord.call_length ? `${callRecord.call_length} minutes` : 'Unknown duration';
-  const isBooking = callRecord.reservation_success ? 'Yes' : 'No';
-  
-  let message = `New call from ${caller}\n`;
-  message += `Duration: ${duration}\n`;
-  message += `Booking Made: ${isBooking}\n\n`;
-  
-  if (callRecord.summary) {
-    message += `Summary: ${callRecord.summary.substring(0, 200)}${callRecord.summary.length > 200 ? '...' : ''}`;
-  }
-  
-  return message;
+// Define types for the request payload
+interface RequestPayload {
+  record: {
+    id: string;
+    call_id: string;
+    from_number: string;
+    cheslin_phone_number: string;
+    call_length?: number;
+    transcript?: string;
+    summary?: string;
+    created_at: string;
+  };
+  notification_phone: string;
 }
 
-serve(async (req) => {
+serve(async (req: Request) => {
   // Handle CORS preflight requests
-  if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: corsHeaders });
+  if (req.method === "OPTIONS") {
+    return new Response(null, { headers: corsHeaders });
   }
 
   try {
-    console.log('SMS notification function invoked');
-    const requestData = await req.json();
+    // Add CORS headers to all responses
+    const headers = { ...corsHeaders, "Content-Type": "application/json" };
     
-    console.log('Request data received:', JSON.stringify(requestData, null, 2));
+    // Parse the request body
+    const payload: RequestPayload = await req.json();
+    console.log("Received notification request:", JSON.stringify(payload));
     
-    const { record, user_id, notification_phone } = requestData;
+    // Extract information from the payload
+    const { record, notification_phone } = payload;
     
-    if (!record) {
-      throw new Error('No call record provided in request');
+    if (!record || !notification_phone) {
+      console.error("Missing required data in payload");
+      return new Response(
+        JSON.stringify({ error: "Missing required data" }),
+        { status: 400, headers }
+      );
     }
     
-    if (!notification_phone) {
-      throw new Error('No notification phone number provided');
+    // Construct the message
+    const callTime = new Date(record.created_at).toLocaleString();
+    const messageBody = `You received a new call at ${callTime} from ${record.from_number}. Check your Cheslin dashboard for details.`;
+    
+    console.log(`Sending SMS to ${notification_phone} with message: ${messageBody}`);
+    
+    // Format data for Twilio API
+    const formData = new URLSearchParams();
+    formData.append("To", notification_phone);
+    formData.append("From", record.cheslin_phone_number); // Use the Cheslin number as the From number
+    formData.append("Body", messageBody);
+    
+    // Call Twilio API directly
+    const twilioEndpoint = `https://api.twilio.com/2010-04-01/Accounts/${TWILIO_ACCOUNT_SID}/Messages.json`;
+    const credentials = btoa(`${TWILIO_ACCOUNT_SID}:${TWILIO_AUTH_TOKEN}`);
+    
+    const twilioResponse = await fetch(twilioEndpoint, {
+      method: "POST",
+      headers: {
+        "Authorization": `Basic ${credentials}`,
+        "Content-Type": "application/x-www-form-urlencoded",
+      },
+      body: formData,
+    });
+    
+    const twilioData = await twilioResponse.json();
+    
+    if (!twilioResponse.ok) {
+      console.error("Twilio API error:", twilioData);
+      return new Response(
+        JSON.stringify({ error: "Failed to send SMS", details: twilioData }),
+        { status: 500, headers }
+      );
     }
     
-    // Format the message based on the call details
-    const message = formatSmsMessage(record);
-    
-    // Use the Cheslin phone number from the call record as the sender
-    const fromNumber = record.cheslin_phone_number;
-    const toNumber = notification_phone;
-    
-    console.log(`Sending SMS notification: from=${fromNumber}, to=${toNumber}`);
-    const result = await sendTwilioSms(fromNumber, toNumber, message);
-    
-    return new Response(
-      JSON.stringify({ success: true, message: 'SMS notification sent successfully', data: result }),
-      {
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        status: 200,
-      }
-    );
-  } catch (error) {
-    console.error('Error in SMS notification function:', error);
+    console.log("SMS sent successfully:", twilioData.sid);
     
     return new Response(
       JSON.stringify({ 
-        success: false, 
-        error: error.message || 'Unknown error in SMS notification' 
+        success: true, 
+        message: "SMS notification sent",
+        twilioSid: twilioData.sid
       }),
-      {
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        status: 400,
-      }
+      { status: 200, headers }
+    );
+    
+  } catch (error) {
+    console.error("Error processing SMS notification:", error);
+    return new Response(
+      JSON.stringify({ error: error.message }),
+      { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   }
 });

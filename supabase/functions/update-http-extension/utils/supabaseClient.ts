@@ -1,13 +1,9 @@
 
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.7.1";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.38.4";
 
-export function createSupabaseClient() {
-  const supabaseUrl = Deno.env.get('SUPABASE_URL') || '';
-  const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '';
-  
-  if (!supabaseUrl || !supabaseKey) {
-    throw new Error('Missing Supabase URL or service role key');
-  }
-  
-  return createClient(supabaseUrl, supabaseKey);
-}
+// Get environment variables
+const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
+const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
+
+// Initialize Supabase client with service role key
+export const supabase = createClient(supabaseUrl, supabaseKey);
