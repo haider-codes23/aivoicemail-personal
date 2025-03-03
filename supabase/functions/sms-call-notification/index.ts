@@ -74,8 +74,8 @@ serve(async (req) => {
 
   try {
     // Log request details for debugging
-    console.log(`${req.method} request received with content-type: ${req.headers.get('content-type')}`);
-    
+    console.log(`${req.method} request received with content-type: ${req.headers.get('content-type')}`); // **LOG CONTENT-TYPE RIGHT HERE**
+
     // Get the raw request body as text first for debugging
     let rawBody = await req.text();
     console.log("Raw request body length:", rawBody.length);
