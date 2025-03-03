@@ -51,7 +51,6 @@ export function AdminControls({ userSettings }: AdminControlsProps) {
   const runCreateSmsNotificationTrigger = async () => {
     setIsSmsNotificationLoading(true);
     try {
-      // Call the edge function directly for better error handling
       const { data, error } = await supabase.functions.invoke("create-sms-notification-trigger");
       
       if (error) {
@@ -94,7 +93,6 @@ export function AdminControls({ userSettings }: AdminControlsProps) {
       console.log("HTTP extension test response:", data);
       
       if (data && typeof data === 'object' && 'success' in data) {
-        // Use type assertion with 'as unknown' first to avoid TypeScript error
         const response = data as unknown as HttpExtensionResponse;
         if (response.success) {
           toast.success("HTTP extension is working properly");
@@ -121,13 +119,12 @@ export function AdminControls({ userSettings }: AdminControlsProps) {
     
     setIsTestSmsLoading(true);
     try {
-      // Create a mock call record that resembles a real call from the database
       const mockCallRecord = {
         id: "test-call-" + Date.now(),
         user_id: userSettings.user_id || "",
         cheslin_phone_number: userSettings.cheslin_phone_number,
-        from_number: "+1234567890", // Mock caller number
-        call_length: 1.5, // Mock call duration in minutes
+        from_number: "+1234567890",
+        call_length: 1.5,
         transcript: "This is a test transcript.",
         summary: "This is a test summary.",
         reservation_success: false,
@@ -139,7 +136,6 @@ export function AdminControls({ userSettings }: AdminControlsProps) {
         notification_phone: userSettings.sms_notification_phone_number
       });
       
-      // Format the payload exactly like our CallRow component does
       const { data, error } = await supabase.functions.invoke("sms-call-notification", {
         body: {
           record: mockCallRecord,
