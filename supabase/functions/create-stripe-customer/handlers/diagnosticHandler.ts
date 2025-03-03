@@ -95,3 +95,69 @@ export function handleHttpPostFormatTest(): Response {
     }
   );
 }
+
+// Add a detailed test handler that shows the exact signature needed based on current error
+export function handleTriggerHelperTest(): Response {
+  // Based on the information provided that two formats are supported:
+  // 1. http_post(character varying, jsonb)
+  // 2. http_post(character varying, character varying, character varying)
+  
+  const helperInfo = {
+    message: "Database Trigger Helper for create-stripe-customer",
+    supported_formats: [
+      {
+        format_name: "Two argument format with JSON payload",
+        signature: "http_post(character varying, jsonb)",
+        trigger_example: `
+CREATE OR REPLACE FUNCTION handle_new_user()
+RETURNS TRIGGER AS $$
+BEGIN
+  -- Format 1: URL + JSON payload
+  PERFORM extensions.http_post(
+    'https://nbilomktthuilfrrvokw.supabase.co/functions/v1/create-stripe-customer',
+    jsonb_build_object(
+      'user', jsonb_build_object(
+        'id', NEW.id,
+        'email', NEW.email
+      )
+    )
+  );
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
+        `
+      },
+      {
+        format_name: "Three argument format with string headers and payload",
+        signature: "http_post(character varying, character varying, character varying)",
+        trigger_example: `
+CREATE OR REPLACE FUNCTION handle_new_user()
+RETURNS TRIGGER AS $$
+BEGIN
+  -- Format 2: URL + Headers string + Body string
+  PERFORM extensions.http_post(
+    'https://nbilomktthuilfrrvokw.supabase.co/functions/v1/create-stripe-customer',
+    'Authorization: Bearer ' || current_setting('supabase_functions.secret.service_role_key', true),
+    '{"user":{"id":"' || NEW.id || '","email":"' || NEW.email || '"}}'
+  );
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
+        `
+      }
+    ],
+    testing_endpoints: {
+      diagnostic: "/diagnostic - General environment info",
+      http_format: "/http-format - HTTP format recommendations",
+      test_customer: "/test-customer - Test customer creation (POST with user data)"
+    }
+  };
+  
+  return new Response(
+    JSON.stringify(helperInfo),
+    { 
+      status: 200, 
+      headers: { ...corsHeaders, "Content-Type": "application/json" } 
+    }
+  );
+}

@@ -7,7 +7,7 @@ import { createSupabaseClient } from "./services/supabaseClient.ts";
 import { checkExistingCustomer } from "./services/customerService.ts";
 import { handleExistingCustomer, handleStripeIntegration, handleDirectAPI } from "./handlers/customerHandler.ts";
 import { createSuccessResponse, createErrorResponse as createCustomerErrorResponse } from "./services/customerService.ts";
-import { handleDiagnostic, createTestCustomerResponse, handleHttpPostFormatTest } from "./handlers/diagnosticHandler.ts";
+import { handleDiagnostic, createTestCustomerResponse, handleHttpPostFormatTest, handleTriggerHelperTest } from "./handlers/diagnosticHandler.ts";
 
 serve(async (req) => {
   console.log("create-stripe-customer function invoked");
@@ -28,6 +28,12 @@ serve(async (req) => {
     if (url.pathname.endsWith("/http-format")) {
       console.log("HTTP format test endpoint called");
       return handleHttpPostFormatTest();
+    }
+    
+    // Add a new endpoint for trigger helper
+    if (url.pathname.endsWith("/trigger-helper")) {
+      console.log("Trigger helper endpoint called");
+      return handleTriggerHelperTest();
     }
     
     // Handle test customer creation for manual testing
