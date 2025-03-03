@@ -19,7 +19,7 @@ serve(async (req: Request) => {
     
     if (!phoneNumber || !cheslinNumber) {
       return new Response(
-        JSON.stringify({ error: "Missing required parameters: phoneNumber and cheslinNumber" }),
+        JSON.stringify({ success: false, error: "Missing required parameters: phoneNumber and cheslinNumber" }),
         { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
@@ -65,7 +65,7 @@ serve(async (req: Request) => {
   } catch (error) {
     console.error("Error in test SMS function:", error);
     return new Response(
-      JSON.stringify({ error: error.message }),
+      JSON.stringify({ success: false, error: error.message }),
       { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   }

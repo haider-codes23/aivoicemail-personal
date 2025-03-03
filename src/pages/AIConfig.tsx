@@ -12,6 +12,19 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { RefreshCw, Play, MessageSquareText, Activity } from "lucide-react";
 
+// Define interfaces for our RPC responses
+interface HttpExtensionResponse {
+  success: boolean;
+  message: string;
+  result?: any;
+}
+
+interface SmsNotificationTriggerResponse {
+  success: boolean;
+  message: string;
+  extension_exists?: boolean;
+}
+
 export default function AIConfig() {
   const { user } = useAuth();
   const [selectedTab, setSelectedTab] = useState("standard");
@@ -80,7 +93,7 @@ export default function AIConfig() {
   const runCreateSmsNotificationTrigger = async () => {
     setIsSmsNotificationLoading(true);
     try {
-      const { data, error } = await supabase.rpc("create_sms_notification_trigger");
+      const { data, error } = await supabase.rpc<SmsNotificationTriggerResponse>("create_sms_notification_trigger");
       
       if (error) {
         console.error("Error creating SMS notification trigger:", error);
@@ -90,10 +103,15 @@ export default function AIConfig() {
       
       console.log("SMS notification trigger response:", data);
       
-      if (data.success) {
-        toast.success("SMS notification trigger created successfully");
+      if (data && typeof data === 'object' && 'success' in data) {
+        if (data.success) {
+          toast.success("SMS notification trigger created successfully");
+        } else {
+          toast.error(`Failed to create SMS notification trigger: ${data.message}`);
+        }
       } else {
-        toast.error(`Failed to create SMS notification trigger: ${data.message}`);
+        toast.error("Invalid response format from server");
+        console.error("Invalid response format:", data);
       }
     } catch (error) {
       console.error("Error creating SMS notification trigger:", error);
@@ -106,7 +124,7 @@ export default function AIConfig() {
   const runTestHttpExtension = async () => {
     setIsTestHttpExtensionLoading(true);
     try {
-      const { data, error } = await supabase.rpc("test_http_extension");
+      const { data, error } = await supabase.rpc<HttpExtensionResponse>("test_http_extension");
       
       if (error) {
         console.error("Error testing HTTP extension:", error);
@@ -116,10 +134,15 @@ export default function AIConfig() {
       
       console.log("HTTP extension test response:", data);
       
-      if (data.success) {
-        toast.success("HTTP extension is working properly");
+      if (data && typeof data === 'object' && 'success' in data) {
+        if (data.success) {
+          toast.success("HTTP extension is working properly");
+        } else {
+          toast.error(`HTTP extension test failed: ${data.message}`);
+        }
       } else {
-        toast.error(`HTTP extension test failed: ${data.message}`);
+        toast.error("Invalid response format from server");
+        console.error("Invalid response format:", data);
       }
     } catch (error) {
       console.error("Error testing HTTP extension:", error);
