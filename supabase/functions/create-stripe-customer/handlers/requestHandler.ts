@@ -1,49 +1,55 @@
 
 import { corsHeaders } from "../utils/cors.ts";
-import { UserData } from "../types/index.ts";
 
-export async function parseRequestBody(req: Request): Promise<{user: UserData | null, error: string | null}> {
+export async function parseRequestBody(req: Request) {
   try {
-    const requestBody = await req.json();
-    console.log("Request body parsed successfully:", JSON.stringify(requestBody));
+    const contentType = req.headers.get('content-type') || '';
     
-    // Extract the user data from the request
-    const { user } = requestBody;
-    
-    console.log("User data received:", user ? JSON.stringify(user) : "undefined");
-    
-    if (!user || !user.id || !user.email) {
-      console.error("Missing required user data");
-      return {
-        user: null,
-        error: "Missing required user data"
+    if (!contentType.includes('application/json')) {
+      return { 
+        error: "Invalid content type. Expected application/json",
+        user: null
       };
     }
     
-    return {
-      user,
+    const body = await req.json();
+    console.log("Request body:", JSON.stringify(body));
+    
+    // Check if user object is provided in the request
+    if (!body.user || !body.user.id || !body.user.email) {
+      return { 
+        error: "Missing required user information (id and email) in request",
+        user: null
+      };
+    }
+    
+    return { 
+      user: body.user,
       error: null
     };
-  } catch (parseError) {
-    console.error("Error parsing request body:", parseError);
-    return {
-      user: null,
-      error: "Invalid JSON in request body"
+  } catch (error) {
+    console.error("Error parsing request body:", error);
+    return { 
+      error: `Error parsing request body: ${error.message}`, 
+      user: null
     };
   }
+}
+
+export function checkEnvironmentVariables(STRIPE_API_KEY: string | undefined) {
+  if (!STRIPE_API_KEY) {
+    console.error("STRIPE_API_KEY is not set");
+    return "Missing STRIPE_API_KEY environment variable";
+  }
+  return null;
 }
 
 export function createErrorResponse(message: string, status = 400): Response {
   return new Response(
     JSON.stringify({ error: message }),
-    { status, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+    { 
+      status: status, 
+      headers: { ...corsHeaders, "Content-Type": "application/json" } 
+    }
   );
-}
-
-export function checkEnvironmentVariables(STRIPE_API_KEY: string | undefined): string | null {
-  if (!STRIPE_API_KEY) {
-    console.error("Stripe API key not configured");
-    return "Stripe API key not configured";
-  }
-  return null;
 }

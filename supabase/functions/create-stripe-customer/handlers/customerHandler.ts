@@ -1,135 +1,146 @@
 
-import { corsHeaders } from "../utils/cors.ts";
 import { UserData, CustomerCreationResult } from "../types/index.ts";
-import * as customerService from "../services/customerService.ts";
+import { 
+  checkExistingCustomer, 
+  updateUserSettings, 
+  fetchUserProfile, 
+  generateCustomerName, 
+  createCustomerViaStripeIntegration, 
+  createCustomerViaStripeAPI,
+  checkOrCreateUserSettings
+} from "../services/customerService.ts";
+import { 
+  logCustomerCreationAttempt, 
+  logCustomerCreationSuccess, 
+  logCustomerCreationFailure 
+} from "../utils/logger.ts";
 
 export async function handleExistingCustomer(supabase: any, user: UserData, existingCustomerId: string): Promise<CustomerCreationResult> {
-  // Update user_settings with the existing Stripe customer ID if not already set
-  const updateSuccess = await customerService.updateUserSettings(supabase, user.id, existingCustomerId);
+  console.log(`Customer already exists for user ${user.id} with ID: ${existingCustomerId}, updating user_settings`);
   
-  if (!updateSuccess) {
+  const updated = await checkOrCreateUserSettings(supabase, user.id, existingCustomerId, user.email);
+  
+  if (!updated) {
     return {
       success: false,
       message: "Failed to update user settings with existing customer ID",
-      error: "Database update error"
+      error: "Database error"
     };
   }
   
   return {
     success: true,
-    message: "Stripe customer already exists and linked to user",
     customer_id: existingCustomerId,
-    method: "supabase_integration"
+    method: "existing_customer",
   };
 }
 
 export async function handleStripeIntegration(supabase: any, user: UserData): Promise<CustomerCreationResult> {
-  // Get user profile data
-  const profile = await customerService.fetchUserProfile(supabase, user.id);
+  console.log("Attempting to create customer using Supabase Stripe integration");
+  logCustomerCreationAttempt(user.id, user.email, "Supabase Stripe integration");
   
-  // Create enhanced user data with profile info
-  const userData: UserData = {
-    id: user.id,
-    email: user.email,
-    first_name: profile?.first_name,
-    last_name: profile?.last_name,
-    company_name: profile?.company_name
-  };
-  
-  // Generate customer name
-  const customerName = customerService.generateCustomerName(userData);
-  
-  // Try to create customer through Supabase integration
-  const customerId = await customerService.createCustomerViaStripeIntegration(
-    supabase, 
-    customerName,
-    userData.email
-  );
-  
-  if (!customerId) {
+  try {
+    const profile = await fetchUserProfile(supabase, user.id);
+    
+    // Combine user and profile data
+    const userData = {
+      ...user,
+      ...profile
+    };
+    
+    const customerName = generateCustomerName(userData);
+    
+    const customerId = await createCustomerViaStripeIntegration(supabase, customerName, user.email);
+    
+    if (customerId) {
+      logCustomerCreationSuccess(customerId, "Supabase Stripe integration");
+      
+      // Update user_settings with the new Stripe customer ID
+      const updated = await checkOrCreateUserSettings(supabase, user.id, customerId, user.email);
+      
+      if (!updated) {
+        return {
+          success: false,
+          message: "Failed to update user settings after customer creation",
+          error: "Database error",
+          customer_id: customerId
+        };
+      }
+      
+      return {
+        success: true,
+        customer_id: customerId,
+        method: "supabase_stripe_integration",
+      };
+    }
+    
+    logCustomerCreationFailure("No customer ID returned", "Supabase Stripe integration");
     return {
       success: false,
-      message: "Failed to create customer through Supabase integration",
-      error: "Stripe integration error"
+      message: "Failed to create customer using Supabase Stripe integration",
+      error: "No customer ID returned"
     };
-  }
-  
-  // Update user settings
-  const updateSuccess = await customerService.updateUserSettings(supabase, user.id, customerId);
-  
-  if (!updateSuccess) {
+  } catch (error) {
+    logCustomerCreationFailure(error, "Supabase Stripe integration");
     return {
       success: false,
-      message: "Customer created but failed to update user settings",
-      customer_id: customerId,
-      error: "Database update error"
+      message: "Exception during customer creation via Supabase Stripe integration",
+      error: error
     };
   }
-  
-  return {
-    success: true,
-    message: "Stripe customer created successfully through Supabase integration",
-    customer_id: customerId,
-    method: "supabase_integration"
-  };
 }
 
-export async function handleDirectAPI(
-  supabase: any, 
-  user: UserData, 
-  STRIPE_API_KEY: string
-): Promise<CustomerCreationResult> {
-  // Get user profile data
-  const profile = await customerService.fetchUserProfile(supabase, user.id);
+export async function handleDirectAPI(supabase: any, user: UserData, stripeApiKey: string): Promise<CustomerCreationResult> {
+  console.log("Attempting to create customer via direct API");
+  logCustomerCreationAttempt(user.id, user.email, "Direct Stripe API");
   
-  // Create enhanced user data with profile info
-  const userData: UserData = {
-    id: user.id,
-    email: user.email,
-    first_name: profile?.first_name,
-    last_name: profile?.last_name,
-    company_name: profile?.company_name
-  };
-  
-  // Generate customer name
-  const customerName = customerService.generateCustomerName(userData);
-  
-  // Create customer via direct Stripe API
-  const customerId = await customerService.createCustomerViaStripeAPI(
-    customerName,
-    userData.email,
-    STRIPE_API_KEY
-  );
-  
-  if (!customerId) {
+  try {
+    const profile = await fetchUserProfile(supabase, user.id);
+    
+    // Combine user and profile data
+    const userData = {
+      ...user,
+      ...profile
+    };
+    
+    const customerName = generateCustomerName(userData);
+    
+    const customerId = await createCustomerViaStripeAPI(customerName, user.email, stripeApiKey);
+    
+    if (customerId) {
+      logCustomerCreationSuccess(customerId, "Direct Stripe API");
+      
+      // Update user_settings with the new Stripe customer ID
+      const updated = await checkOrCreateUserSettings(supabase, user.id, customerId, user.email);
+      
+      if (!updated) {
+        return {
+          success: false,
+          message: "Failed to update user settings after customer creation",
+          error: "Database error",
+          customer_id: customerId
+        };
+      }
+      
+      return {
+        success: true,
+        customer_id: customerId,
+        method: "direct_stripe_api",
+      };
+    }
+    
+    logCustomerCreationFailure("No customer ID returned", "Direct Stripe API");
     return {
       success: false,
-      message: "Failed to create customer through direct Stripe API",
-      error: "Stripe API error"
+      message: "Failed to create customer using Direct Stripe API",
+      error: "No customer ID returned"
     };
-  }
-  
-  // Check if user_settings record exists and create/update as needed
-  const settingsSuccess = await customerService.checkOrCreateUserSettings(
-    supabase,
-    userData.id,
-    customerId,
-    userData.email
-  );
-  
-  if (!settingsSuccess) {
+  } catch (error) {
+    logCustomerCreationFailure(error, "Direct Stripe API");
     return {
       success: false,
-      message: "Customer created but failed to update user settings",
-      customer_id: customerId,
-      error: "Database update error"
+      message: "Exception during customer creation via Direct Stripe API",
+      error: error
     };
   }
-  
-  return {
-    success: true,
-    message: "Stripe customer created successfully through direct API",
-    customer_id: customerId,
-    method: "direct_api"
-  };
 }

@@ -9,8 +9,8 @@ export interface UserData {
 
 export interface CustomerCreationResult {
   success: boolean;
-  message: string;
   customer_id?: string;
   method?: string;
+  message?: string;
   error?: any;
 }

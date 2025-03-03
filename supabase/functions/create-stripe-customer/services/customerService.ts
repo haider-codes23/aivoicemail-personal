@@ -1,6 +1,7 @@
 
 import { corsHeaders } from "../utils/cors.ts";
 import { UserData, CustomerCreationResult } from "../types/index.ts";
+import { logUserSettingsUpdate } from "../utils/logger.ts";
 
 export async function checkExistingCustomer(supabase: any, email: string) {
   console.log(`Checking if customer already exists for email: ${email}`);
@@ -32,10 +33,12 @@ export async function updateUserSettings(supabase: any, userId: string, customer
 
   if (updateError) {
     console.error("Error updating user settings:", updateError);
+    logUserSettingsUpdate(userId, customerId, false);
     return false;
   }
   
   console.log("Successfully updated user_settings with Stripe customer ID");
+  logUserSettingsUpdate(userId, customerId, true);
   return true;
 }
 
@@ -138,7 +141,7 @@ export async function checkOrCreateUserSettings(supabase: any, userId: string, c
   console.log(`Checking if user_settings record exists for user ID: ${userId}`);
   const { data: userSettingsCheck, error: checkError } = await supabase
     .from("user_settings")
-    .select("user_id")
+    .select("user_id, stripe_customer_id")
     .eq("user_id", userId)
     .single();
   
@@ -159,17 +162,28 @@ export async function checkOrCreateUserSettings(supabase: any, userId: string, c
         
       if (insertError) {
         console.error("Error creating user_settings record:", insertError);
+        logUserSettingsUpdate(userId, customerId, false);
         return false;
       }
       
       console.log(`Successfully created user_settings with Stripe customer ID for user: ${userId}`);
+      logUserSettingsUpdate(userId, customerId, true);
       return true;
     } else {
       console.error("Error checking user_settings:", checkError);
       return false;
     }
   } else {
-    // Record exists, update it
+    // Record exists, check if stripe_customer_id is already set
+    if (userSettingsCheck.stripe_customer_id) {
+      console.log(`User ${userId} already has Stripe customer ID: ${userSettingsCheck.stripe_customer_id}`);
+      // If it's the same ID, no need to update
+      if (userSettingsCheck.stripe_customer_id === customerId) {
+        return true;
+      }
+    }
+    
+    // Update the record
     return await updateUserSettings(supabase, userId, customerId);
   }
 }
