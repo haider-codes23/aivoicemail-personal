@@ -5,6 +5,7 @@ import { CreditCard } from "lucide-react";
 import { useCallUsage } from "@/hooks/useCallUsage";
 import { useStripeBilling } from "@/hooks/useStripeBilling";
 import { useUserSettings } from "@/hooks/useUserSettings";
+import { useStripeCustomer } from "@/hooks/useStripeCustomer";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { useState } from "react";
@@ -13,6 +14,7 @@ export default function UsageBillingCard() {
   const { callUsage, isLoading: isLoadingUsage } = useCallUsage();
   const { openBillingPortal, isLoading: isLoadingBilling } = useStripeBilling();
   const { userSettings } = useUserSettings();
+  const { createOrGetStripeCustomer, isLoading: isLoadingCustomer } = useStripeCustomer();
   const { session } = useAuth();
   const { toast } = useToast();
   const [buttonText, setButtonText] = useState("Manage Billing");
@@ -30,6 +32,22 @@ export default function UsageBillingCard() {
     setButtonText("Connecting to Stripe...");
     
     try {
+      // First ensure we have a Stripe customer
+      if (!userSettings?.stripe_customer_id) {
+        setButtonText("Creating Stripe customer...");
+        const customerId = await createOrGetStripeCustomer();
+        if (!customerId) {
+          setButtonText("Manage Billing");
+          toast({
+            title: "Stripe Error",
+            description: "Failed to create Stripe customer",
+            variant: "destructive",
+          });
+          return;
+        }
+      }
+      
+      setButtonText("Opening billing portal...");
       await openBillingPortal();
       // No need to reset button text here as we will be redirected
     } catch (error) {
@@ -85,6 +103,19 @@ export default function UsageBillingCard() {
             </div>
           </div>
         )}
+        
+        {/* Stripe Customer Status */}
+        <div className="mt-4 space-y-2">
+          <h3 className="text-xs md:text-sm font-medium">Billing Status</h3>
+          <div className="rounded-md bg-slate-50 p-3">
+            <div className="flex items-center justify-between">
+              <span className="text-xs md:text-sm text-slate-700">Stripe Customer</span>
+              <span className="text-xs md:text-sm font-medium">
+                {userSettings?.stripe_customer_id ? "Connected" : "Not Set Up"}
+              </span>
+            </div>
+          </div>
+        </div>
       </CardContent>
       <CardFooter className="p-3 md:p-6 pt-0">
         <Button 
@@ -92,10 +123,10 @@ export default function UsageBillingCard() {
           size="sm"
           className="w-full"
           onClick={handleManageBilling}
-          disabled={isLoadingBilling || !session}
+          disabled={isLoadingBilling || isLoadingCustomer || !session}
         >
           <CreditCard className="mr-2 h-4 w-4" />
-          {isLoadingBilling ? "Connecting to Stripe..." : buttonText}
+          {isLoadingBilling || isLoadingCustomer ? "Processing..." : buttonText}
         </Button>
       </CardFooter>
     </Card>
