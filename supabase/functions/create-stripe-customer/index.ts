@@ -7,6 +7,7 @@ import { createSupabaseClient } from "./services/supabaseClient.ts";
 import { checkExistingCustomer } from "./services/customerService.ts";
 import { handleExistingCustomer, handleStripeIntegration, handleDirectAPI } from "./handlers/customerHandler.ts";
 import { createSuccessResponse, createErrorResponse as createCustomerErrorResponse } from "./services/customerService.ts";
+import { handleDiagnostic, createTestCustomerResponse } from "./handlers/diagnosticHandler.ts";
 
 serve(async (req) => {
   console.log("create-stripe-customer function invoked");
@@ -14,8 +15,28 @@ serve(async (req) => {
   // Handle CORS preflight requests
   const corsResponse = handleCors(req);
   if (corsResponse) return corsResponse;
-  
+
   try {
+    // Check for diagnostic requests
+    const url = new URL(req.url);
+    if (url.pathname.endsWith("/diagnostic")) {
+      console.log("Diagnostic endpoint called");
+      return handleDiagnostic();
+    }
+    
+    // Handle test customer creation for manual testing
+    if (url.pathname.endsWith("/test-customer") && req.method === "POST") {
+      console.log("Test customer endpoint called");
+      const { user, error: parseError } = await parseRequestBody(req);
+      if (parseError) {
+        return createErrorResponse(parseError);
+      }
+      
+      // For testing purposes, return success with a fake customer ID
+      const testCustomerId = `test_cus_${Date.now()}`;
+      return createTestCustomerResponse(user.id, user.email, testCustomerId);
+    }
+    
     // Log request details
     logRequestInfo(req);
     
@@ -26,16 +47,16 @@ serve(async (req) => {
     }
     
     // Get environment variables
-    const { STRIPE_API_KEY, SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY } = logEnvironmentCheck();
+    const { stripeApiKey, supabaseUrl, supabaseServiceKey } = logEnvironmentCheck();
     
     // Check if environment variables are set
-    const envError = checkEnvironmentVariables(STRIPE_API_KEY);
+    const envError = checkEnvironmentVariables(stripeApiKey);
     if (envError) {
       return createErrorResponse(envError, 500);
     }
 
     // Create Supabase client
-    const supabase = createSupabaseClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
+    const supabase = createSupabaseClient(supabaseUrl, supabaseServiceKey);
     
     // Check if Stripe integration tables exist
     console.log("Checking if Stripe integration tables exist");
@@ -74,7 +95,7 @@ serve(async (req) => {
     }
     
     // Fallback to direct API method
-    const apiResult = await handleDirectAPI(supabase, user, STRIPE_API_KEY);
+    const apiResult = await handleDirectAPI(supabase, user, stripeApiKey);
     
     if (apiResult.success) {
       return createSuccessResponse(apiResult.customer_id, apiResult.method);

@@ -1,6 +1,7 @@
 
 export function logRequestInfo(req: Request) {
   console.log(`Request method: ${req.method}`);
+  console.log(`Request URL: ${req.url}`);
   console.log(`Request headers: ${JSON.stringify(Object.fromEntries(req.headers))}`);
 }
 
@@ -26,6 +27,11 @@ export function logCustomerCreationSuccess(customerId: string, method: string) {
 
 export function logCustomerCreationFailure(error: any, method: string) {
   console.error(`Failed to create Stripe customer via ${method}:`, error);
+  
+  if (error && typeof error === 'object') {
+    if (error.message) console.error(`Error message: ${error.message}`);
+    if (error.stack) console.error(`Error stack: ${error.stack}`);
+  }
 }
 
 export function logUserSettingsUpdate(userId: string, customerId: string, success: boolean) {
@@ -33,5 +39,12 @@ export function logUserSettingsUpdate(userId: string, customerId: string, succes
     console.log(`Successfully updated user_settings for user ${userId} with Stripe customer ID: ${customerId}`);
   } else {
     console.error(`Failed to update user_settings for user ${userId} with Stripe customer ID: ${customerId}`);
+  }
+}
+
+export function logDebug(message: string, data?: any) {
+  console.log(`DEBUG: ${message}`);
+  if (data !== undefined) {
+    console.log(typeof data === 'object' ? JSON.stringify(data, null, 2) : data);
   }
 }
