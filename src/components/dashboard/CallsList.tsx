@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
@@ -66,12 +65,17 @@ function CallRow({ call }: CallRowProps) {
         cheslinPhone: call.cheslin_phone_number
       });
       
+      // Create a well-formed JSON payload
+      const payload = {
+        record: call,
+        notification_phone: userSettings.sms_notification_phone_number
+      };
+      
+      console.log('Sending payload:', JSON.stringify(payload, null, 2));
+      
       // Call the edge function with the updated payload structure
       const { data, error } = await supabase.functions.invoke('sms-call-notification', {
-        body: {
-          record: call,
-          notification_phone: userSettings.sms_notification_phone_number
-        }
+        body: payload
       });
       
       if (error) {

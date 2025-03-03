@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { RefreshCw, Play, MessageSquareText, Activity } from "lucide-react";
@@ -122,11 +121,29 @@ export function AdminControls({ userSettings }: AdminControlsProps) {
     
     setIsTestSmsLoading(true);
     try {
-      const { data, error } = await supabase.functions.invoke("test-sms-notification", {
+      // Create a mock call record that resembles a real call from the database
+      const mockCallRecord = {
+        id: "test-call-" + Date.now(),
+        user_id: userSettings.user_id || "",
+        cheslin_phone_number: userSettings.cheslin_phone_number,
+        from_number: "+1234567890", // Mock caller number
+        call_length: 1.5, // Mock call duration in minutes
+        transcript: "This is a test transcript.",
+        summary: "This is a test summary.",
+        reservation_success: false,
+        created_at: new Date().toISOString()
+      };
+      
+      console.log("Sending test SMS with payload:", {
+        record: mockCallRecord,
+        notification_phone: userSettings.sms_notification_phone_number
+      });
+      
+      // Format the payload exactly like our CallRow component does
+      const { data, error } = await supabase.functions.invoke("sms-call-notification", {
         body: {
-          phoneNumber: userSettings.sms_notification_phone_number,
-          cheslinNumber: userSettings.cheslin_phone_number,
-          message: "This is a test SMS from Cheslin"
+          record: mockCallRecord,
+          notification_phone: userSettings.sms_notification_phone_number
         }
       });
       
