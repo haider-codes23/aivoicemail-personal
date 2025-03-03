@@ -113,6 +113,26 @@ serve(async (req) => {
           }
         );
       }
+
+        // Check for record *AFTER* JSON parsing
+        if (contentType === 'application/json' || contentType?.startsWith('application/json;')) {
+            if (!body.record) {
+                console.error("Missing record in JSON request body", body);
+                return new Response(
+                    JSON.stringify({
+                        success: false,
+                        error: "No call record provided in request body (JSON)",
+                        receivedKeys: Object.keys(body)
+                    }),
+                    {
+                        headers: { ...corsHeaders, "Content-Type": "application/json" },
+                        status: 400
+                    }
+                );
+            }
+        }
+
+
     } else if (contentType === 'application/x-www-form-urlencoded') {
       console.log("Content-Type is URL-encoded, attempting URL-encoded parsing");
       // Parse as URL-encoded
@@ -186,24 +206,12 @@ serve(async (req) => {
     }
 
 
-    // Check that we received required fields (for JSON or URL-encoded with JSON record - if expected)
-    if (contentType === 'application/json' || contentType?.startsWith('application/json;') || (contentType === 'application/x-www-form-urlencoded' && params.has('record'))) {
-      if (!body.record) { // Only check for 'record' if we expect it (JSON or URL-encoded with record)
-        console.error("Missing record in request body", body);
-        return new Response(
-          JSON.stringify({ 
-            success: false, 
-            error: "No call record provided in request body",
-            receivedKeys: Object.keys(body)
-          }),
-          { 
-            headers: { ...corsHeaders, "Content-Type": "application/json" },
-            status: 400
-          }
-        );
-      }
-      callRecord = body.record; // Extract callRecord in these cases
-    }
+    // Check that we received required fields (now checked *after* content-type specific parsing)
+    if (contentType === 'application/json' || contentType?.startsWith('application/json;')) {
+      // `body.record` check is already done *within* the JSON block now
+    } else if (contentType === 'application/x-www-form-urlencoded') {
+        // For URL-encoded, 'record' is optional, notificationPhone is mandatory - already checked earlier in this block
+    }
 
 
     // Extract call information and notification number - notificationPhone is already extracted for URL-encoded
@@ -231,27 +239,31 @@ serve(async (req) => {
       );
     }
 
-    if (!callRecord?.id || !callRecord?.from_number) { // Check callRecord only if it was expected/parsed
-      console.error("Call record missing required fields", callRecord);
-      return new Response(
-        JSON.stringify({ 
-          success: false, 
-          error: "Call record missing required fields (id, from_number)",
-          callRecord: callRecord ? JSON.stringify(callRecord).substring(0, 200) : null
-        }),
-        { 
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-          status: 400
-        }
-      );
-    }
+    // Check callRecord *only if it's actually parsed and expected*
+    if (callRecord) { // Now just check if callRecord exists (could be from JSON or URL-encoded)
+        if (!callRecord.id || !callRecord.from_number) {
+            console.error("Call record missing required fields", callRecord);
+            return new Response(
+                JSON.stringify({
+                    success: false,
+                    error: "Call record missing required fields (id, from_number)",
+                    callRecord: callRecord ? JSON.stringify(callRecord).substring(0, 200) : null
+                }),
+                {
+                    headers: { ...corsHeaders, "Content-Type": "application/json" },
+                    status: 400
+                }
+            );
+        }
+    }
 
-    console.log(`Processing notification for call ${callRecord.id} to ${notificationPhone}`);
-    
+
+    console.log(`Processing notification for call ${callRecord?.id || 'no-record-id'} to ${notificationPhone}`);
+
     // Create a simple message with call details
-    const message = `New call received from ${callRecord.from_number}. ` +
-      `Duration: ${formatDuration(callRecord.call_length || 0)}. ` +
-      `Booking made: ${callRecord.reservation_success ? 'Yes' : 'No'}`;
+    const message = `New call received from ${callRecord?.from_number || 'unknown number'}. ` +
+      `Duration: ${formatDuration(callRecord?.call_length || 0)}. ` +
+      `Booking made: ${callRecord?.reservation_success ? 'Yes' : 'No'}`;
       
     console.log(`Sending message: ${message}`);
 
@@ -274,7 +286,7 @@ serve(async (req) => {
     return new Response(
       JSON.stringify({ 
         success: false, 
-        error: error.message,
+        error: error.message, 
         stack: error.stack?.split("\n").slice(0, 3).join("\n") || "No stack trace"
       }),
       { 
