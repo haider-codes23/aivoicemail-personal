@@ -8,6 +8,9 @@ import { NoPhoneNumberMessage } from "@/components/ai-config/NoPhoneNumberMessag
 import { toast } from "sonner";
 import { AIConfigHeader } from "@/components/ai-config/AIConfigHeader";
 import { TabContentDisplay } from "@/components/ai-config/TabContentDisplay";
+import { Button } from "@/components/ui/button";
+import { supabase } from "@/integrations/supabase/client";
+import { RefreshCw, Play } from "lucide-react";
 
 export default function AIConfig() {
   const { user } = useAuth();
@@ -15,6 +18,8 @@ export default function AIConfig() {
   const [activeSystem, setActiveSystem] = useState<"standard" | "normal" | null>(null);
   const { handleToggleAI, isLoading: isToggleLoading, isPaused } = useAISettings();
   const { userSettings, refetchSettings, userId } = useUserSettings();
+  const [isHttpUpdateLoading, setIsHttpUpdateLoading] = useState(false);
+  const [isSmsNotificationLoading, setIsSmsNotificationLoading] = useState(false);
 
   useEffect(() => {
     const system = isPaused ? "normal" : "standard";
@@ -49,6 +54,48 @@ export default function AIConfig() {
     setSelectedTab("normal");
   };
 
+  const runUpdateHttpExtension = async () => {
+    setIsHttpUpdateLoading(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("update-http-extension");
+      
+      if (error) {
+        console.error("Error updating HTTP extension:", error);
+        toast.error("Failed to update HTTP extension");
+        return;
+      }
+      
+      console.log("HTTP extension update response:", data);
+      toast.success("HTTP extension updated successfully");
+    } catch (error) {
+      console.error("Error invoking update-http-extension:", error);
+      toast.error("Failed to update HTTP extension");
+    } finally {
+      setIsHttpUpdateLoading(false);
+    }
+  };
+
+  const runCreateSmsNotificationTrigger = async () => {
+    setIsSmsNotificationLoading(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("create-sms-notification-trigger");
+      
+      if (error) {
+        console.error("Error creating SMS notification trigger:", error);
+        toast.error("Failed to create SMS notification trigger");
+        return;
+      }
+      
+      console.log("SMS notification trigger response:", data);
+      toast.success("SMS notification trigger created successfully");
+    } catch (error) {
+      console.error("Error invoking create-sms-notification-trigger:", error);
+      toast.error("Failed to create SMS notification trigger");
+    } finally {
+      setIsSmsNotificationLoading(false);
+    }
+  };
+
   return (
     <main className="flex-1 w-full md:ml-64 p-2 md:p-8 mt-14 md:mt-0 bg-white">
       <div className="max-w-4xl mx-auto space-y-3 md:space-y-8">
@@ -56,6 +103,32 @@ export default function AIConfig() {
           title="Settings" 
           description="Customize your AI assistant's behavior" 
         />
+
+        {/* Temporary Admin Buttons */}
+        <div className="px-2 bg-slate-50 p-4 rounded-lg border border-slate-200">
+          <h3 className="text-sm font-semibold mb-3">Temporary Admin Controls</h3>
+          <div className="flex flex-col sm:flex-row gap-2">
+            <Button 
+              onClick={runUpdateHttpExtension} 
+              disabled={isHttpUpdateLoading}
+              variant="outline"
+              className="w-full sm:w-auto"
+            >
+              <RefreshCw className={isHttpUpdateLoading ? "animate-spin" : ""} />
+              {isHttpUpdateLoading ? "Updating..." : "Update HTTP Extension"}
+            </Button>
+            <Button 
+              onClick={runCreateSmsNotificationTrigger} 
+              disabled={isSmsNotificationLoading}
+              variant="outline"
+              className="w-full sm:w-auto"
+            >
+              <Play />
+              {isSmsNotificationLoading ? "Creating..." : "Create SMS Notification Trigger"}
+            </Button>
+          </div>
+          <p className="text-xs text-slate-500 mt-2">These buttons are for troubleshooting database and edge function issues.</p>
+        </div>
 
         {!hasPhoneNumber && <NoPhoneNumberMessage />}
 

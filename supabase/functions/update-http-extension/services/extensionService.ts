@@ -1,26 +1,20 @@
 
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.38.4";
-
-// Get environment variables
-const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
-const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
-
-// Initialize Supabase client with service role key
-const supabase = createClient(supabaseUrl, supabaseKey);
+import { supabaseAdmin } from "../utils/supabaseClient.ts";
 
 export async function createHttpExtension() {
   try {
-    // Call the RPC function to create the HTTP extension
-    const { data, error } = await supabase.rpc("create_http_extension");
+    // Run a SQL query to create the HTTP extension
+    const { data, error } = await supabaseAdmin.rpc('create_http_extension');
     
     if (error) {
-      console.error("Error creating HTTP extension via RPC:", error);
+      console.error("Error creating HTTP extension:", error);
       throw error;
     }
     
-    return data;
+    console.log("HTTP extension created successfully:", data);
+    return { success: true, message: "HTTP extension created successfully", details: data };
   } catch (error) {
-    console.error("Error in createHttpExtension function:", error);
+    console.error("Error creating HTTP extension:", error);
     throw error;
   }
 }
