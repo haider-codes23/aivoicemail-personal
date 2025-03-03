@@ -52,7 +52,8 @@ export function AdminControls({ userSettings }: AdminControlsProps) {
   const runCreateSmsNotificationTrigger = async () => {
     setIsSmsNotificationLoading(true);
     try {
-      const { data, error } = await supabase.rpc("create_sms_notification_trigger");
+      // Call the edge function directly for better error handling
+      const { data, error } = await supabase.functions.invoke("create-sms-notification-trigger");
       
       if (error) {
         console.error("Error creating SMS notification trigger:", error);
@@ -63,12 +64,10 @@ export function AdminControls({ userSettings }: AdminControlsProps) {
       console.log("SMS notification trigger response:", data);
       
       if (data && typeof data === 'object' && 'success' in data) {
-        // Use type assertion with 'as unknown' first to avoid TypeScript error
-        const response = data as unknown as SmsNotificationTriggerResponse;
-        if (response.success) {
+        if (data.success) {
           toast.success("SMS notification trigger created successfully");
         } else {
-          toast.error(`Failed to create SMS notification trigger: ${response.message}`);
+          toast.error(`Failed to create SMS notification trigger: ${data.error || data.message || 'Unknown error'}`);
         }
       } else {
         toast.error("Invalid response format from server");
@@ -133,7 +132,7 @@ export function AdminControls({ userSettings }: AdminControlsProps) {
       
       if (error) {
         console.error("Error testing SMS notification:", error);
-        toast.error("Failed to send test SMS");
+        toast.error(`Failed to send test SMS: ${error.message}`);
         return;
       }
       
@@ -142,11 +141,11 @@ export function AdminControls({ userSettings }: AdminControlsProps) {
       if (data.success) {
         toast.success("Test SMS sent successfully");
       } else {
-        toast.error(`Failed to send test SMS: ${data.result?.error || 'Unknown error'}`);
+        toast.error(`Failed to send test SMS: ${data.error || data.result?.error || 'Unknown error'}`);
       }
     } catch (error) {
       console.error("Error invoking test-sms-notification:", error);
-      toast.error("Failed to send test SMS");
+      toast.error(`Failed to send test SMS: ${error instanceof Error ? error.message : 'Unknown error'}`);
     } finally {
       setIsTestSmsLoading(false);
     }

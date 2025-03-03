@@ -66,11 +66,10 @@ function CallRow({ call }: CallRowProps) {
         cheslinPhone: call.cheslin_phone_number
       });
       
-      // Call the edge function directly with a complete payload
+      // Call the edge function with the updated payload structure
       const { data, error } = await supabase.functions.invoke('sms-call-notification', {
         body: {
           record: call,
-          user_id: call.user_id,
           notification_phone: userSettings.sms_notification_phone_number
         }
       });
