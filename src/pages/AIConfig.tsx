@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useAISettings } from "@/hooks/useAISettings";
@@ -7,7 +8,6 @@ import { NoPhoneNumberMessage } from "@/components/ai-config/NoPhoneNumberMessag
 import { toast } from "sonner";
 import { AIConfigHeader } from "@/components/ai-config/AIConfigHeader";
 import { TabContentDisplay } from "@/components/ai-config/TabContentDisplay";
-import { AdminControls } from "@/components/ai-config/AdminControls";
 
 export default function AIConfig() {
   const { user } = useAuth();
@@ -56,9 +56,6 @@ export default function AIConfig() {
           title="Settings" 
           description="Customize your AI assistant's behavior" 
         />
-
-        {/* Admin Controls */}
-        <AdminControls userSettings={userSettings} />
 
         {!hasPhoneNumber && <NoPhoneNumberMessage />}
 
