@@ -10,7 +10,7 @@ import { AIConfigHeader } from "@/components/ai-config/AIConfigHeader";
 import { TabContentDisplay } from "@/components/ai-config/TabContentDisplay";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
-import { RefreshCw, Play, MessageSquareText } from "lucide-react";
+import { RefreshCw, Play, MessageSquareText, Activity } from "lucide-react";
 
 export default function AIConfig() {
   const { user } = useAuth();
@@ -21,6 +21,7 @@ export default function AIConfig() {
   const [isHttpUpdateLoading, setIsHttpUpdateLoading] = useState(false);
   const [isSmsNotificationLoading, setIsSmsNotificationLoading] = useState(false);
   const [isTestSmsLoading, setIsTestSmsLoading] = useState(false);
+  const [isTestHttpExtensionLoading, setIsTestHttpExtensionLoading] = useState(false);
 
   useEffect(() => {
     const system = isPaused ? "normal" : "standard";
@@ -79,21 +80,52 @@ export default function AIConfig() {
   const runCreateSmsNotificationTrigger = async () => {
     setIsSmsNotificationLoading(true);
     try {
-      const { data, error } = await supabase.functions.invoke("create-sms-notification-trigger");
+      const { data, error } = await supabase.rpc("create_sms_notification_trigger");
       
       if (error) {
         console.error("Error creating SMS notification trigger:", error);
-        toast.error("Failed to create SMS notification trigger");
+        toast.error(`Failed to create SMS notification trigger: ${error.message}`);
         return;
       }
       
       console.log("SMS notification trigger response:", data);
-      toast.success("SMS notification trigger created successfully");
+      
+      if (data.success) {
+        toast.success("SMS notification trigger created successfully");
+      } else {
+        toast.error(`Failed to create SMS notification trigger: ${data.message}`);
+      }
     } catch (error) {
-      console.error("Error invoking create-sms-notification-trigger:", error);
+      console.error("Error creating SMS notification trigger:", error);
       toast.error("Failed to create SMS notification trigger");
     } finally {
       setIsSmsNotificationLoading(false);
+    }
+  };
+
+  const runTestHttpExtension = async () => {
+    setIsTestHttpExtensionLoading(true);
+    try {
+      const { data, error } = await supabase.rpc("test_http_extension");
+      
+      if (error) {
+        console.error("Error testing HTTP extension:", error);
+        toast.error(`Failed to test HTTP extension: ${error.message}`);
+        return;
+      }
+      
+      console.log("HTTP extension test response:", data);
+      
+      if (data.success) {
+        toast.success("HTTP extension is working properly");
+      } else {
+        toast.error(`HTTP extension test failed: ${data.message}`);
+      }
+    } catch (error) {
+      console.error("Error testing HTTP extension:", error);
+      toast.error("Failed to test HTTP extension");
+    } finally {
+      setIsTestHttpExtensionLoading(false);
     }
   };
 
@@ -163,6 +195,15 @@ export default function AIConfig() {
             >
               <Play className="mr-2 h-4 w-4" />
               {isSmsNotificationLoading ? "Creating..." : "Create SMS Notification Trigger"}
+            </Button>
+            <Button 
+              onClick={runTestHttpExtension} 
+              disabled={isTestHttpExtensionLoading}
+              variant="outline"
+              className="w-full sm:w-auto"
+            >
+              <Activity className="mr-2 h-4 w-4" />
+              {isTestHttpExtensionLoading ? "Testing..." : "Test HTTP Extension"}
             </Button>
             <Button 
               onClick={runTestSmsNotification} 

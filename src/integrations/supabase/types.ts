@@ -370,6 +370,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      test_http_extension: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
     }
     Enums: {
       app_role: "admin" | "user"
