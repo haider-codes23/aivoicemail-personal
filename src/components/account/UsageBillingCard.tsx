@@ -30,6 +30,8 @@ export default function UsageBillingCard() {
     }
     
     setButtonText("Connecting to Stripe...");
+    console.log("Starting billing flow, session exists:", !!session);
+    console.log("Current user settings:", userSettings);
     
     try {
       // First ensure we have a Stripe customer
@@ -37,7 +39,10 @@ export default function UsageBillingCard() {
       
       if (!customerId) {
         setButtonText("Creating Stripe customer...");
+        console.log("No Stripe customer ID found, creating one...");
         customerId = await createOrGetStripeCustomer();
+        console.log("Stripe customer ID created:", customerId);
+        
         if (!customerId) {
           setButtonText("Manage Billing");
           toast({
@@ -47,13 +52,17 @@ export default function UsageBillingCard() {
           });
           return;
         }
+      } else {
+        console.log("Using existing Stripe customer ID:", customerId);
       }
       
       setButtonText("Opening billing portal...");
+      console.log("Opening billing portal...");
       const success = await openBillingPortal();
       
       if (!success) {
         setButtonText("Manage Billing");
+        console.log("Failed to open billing portal");
         // Toast is already shown in the openBillingPortal function
       }
       // No need to reset button text here as we will be redirected

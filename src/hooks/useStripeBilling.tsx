@@ -22,6 +22,7 @@ export function useStripeBilling() {
       }
 
       console.log("Calling create-stripe-billing-session function");
+      console.log("User session:", !!session, "Access token:", !!session.access_token);
       
       const { data, error } = await supabase.functions.invoke("create-stripe-billing-session", {
         body: {},
@@ -29,6 +30,8 @@ export function useStripeBilling() {
           Authorization: `Bearer ${session.access_token}`
         }
       });
+
+      console.log("Stripe billing session response:", { data, error });
 
       if (error) {
         console.error("Supabase function error:", error);
@@ -59,6 +62,11 @@ export function useStripeBilling() {
       return true;
     } catch (error) {
       console.error("Error opening billing portal:", error);
+      toast({
+        title: "Billing Portal Error",
+        description: error.message || "Unexpected error accessing billing portal",
+        variant: "destructive",
+      });
       setIsLoading(false);
       return false;
     }
@@ -78,12 +86,16 @@ export function useStripeBilling() {
         return false;
       }
 
+      console.log("Calling create-report-call-trigger function");
+
       const { data, error } = await supabase.functions.invoke("create-report-call-trigger", {
         body: {},
         headers: {
           Authorization: `Bearer ${session.access_token}`
         }
       });
+
+      console.log("Call reporting setup response:", data, error);
 
       if (error) {
         console.error("Error setting up call reporting:", error);
