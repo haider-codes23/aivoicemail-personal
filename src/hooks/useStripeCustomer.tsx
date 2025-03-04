@@ -26,20 +26,7 @@ export function useStripeCustomer() {
       // First check if the user already has a Stripe customer ID in user_settings
       if (userSettings?.stripe_customer_id) {
         console.log("User already has Stripe customer ID:", userSettings.stripe_customer_id);
-        
-        // Verify this customer exists in the stripe_customers table
-        const { data: customerData, error: customerError } = await supabase
-          .from('stripe_customers')
-          .select('id')
-          .eq('id', userSettings.stripe_customer_id)
-          .single();
-        
-        if (customerData) {
-          console.log("Verified stripe_customer exists in stripe_customers table");
-          return userSettings.stripe_customer_id;
-        }
-        
-        console.log("Customer ID in user_settings not found in stripe_customers table, will create new one");
+        return userSettings.stripe_customer_id;
       }
 
       // Get user profile data to use for customer creation
@@ -69,24 +56,23 @@ export function useStripeCustomer() {
         customerName = user.email?.split("@")[0] || "Customer";
       }
 
-      console.log("Creating Stripe customer with name:", customerName);
+      console.log("Creating Stripe customer via Edge Function with name:", customerName);
 
-      // Function to insert a new customer directly into stripe_customers table
-      // This will trigger Supabase's Stripe integration to create the customer in Stripe
-      const { data: newCustomer, error: insertError } = await supabase
-        .from('stripe_customers')
-        .insert([
-          { 
-            name: customerName,
-            email: user.email,
-            description: `Customer for ${user.email}`
-          }
-        ])
-        .select()
-        .single();
+      // Use the edge function to create a Stripe customer
+      const { data: newCustomer, error: createError } = await supabase.functions.invoke("create-stripe-customer", {
+        body: { 
+          name: customerName,
+          email: user.email,
+          description: `Customer for ${user.email}`,
+          userId: user.id
+        },
+        headers: {
+          Authorization: `Bearer ${session?.access_token}`
+        }
+      });
 
-      if (insertError) {
-        console.error("Error creating Stripe customer:", insertError);
+      if (createError) {
+        console.error("Error creating Stripe customer via edge function:", createError);
         toast({
           title: "Stripe Error",
           description: "Could not create Stripe customer",
@@ -98,21 +84,21 @@ export function useStripeCustomer() {
       console.log("Successfully created Stripe customer:", newCustomer);
       
       // Update user_settings with the new Stripe customer ID
-      if (newCustomer?.id) {
+      if (newCustomer?.customerId) {
         const { error: updateError } = await supabase
           .from("user_settings")
-          .update({ stripe_customer_id: newCustomer.id })
+          .update({ stripe_customer_id: newCustomer.customerId })
           .eq("user_id", user.id);
 
         if (updateError) {
           console.error("Error updating user settings with Stripe customer ID:", updateError);
         } else {
-          console.log("Updated user_settings with Stripe customer ID:", newCustomer.id);
+          console.log("Updated user_settings with Stripe customer ID:", newCustomer.customerId);
           // Refresh user settings to get the updated data
           await refetchSettings();
         }
         
-        return newCustomer.id;
+        return newCustomer.customerId;
       }
       
       return null;

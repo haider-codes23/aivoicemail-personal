@@ -33,9 +33,11 @@ export default function UsageBillingCard() {
     
     try {
       // First ensure we have a Stripe customer
-      if (!userSettings?.stripe_customer_id) {
+      let customerId = userSettings?.stripe_customer_id;
+      
+      if (!customerId) {
         setButtonText("Creating Stripe customer...");
-        const customerId = await createOrGetStripeCustomer();
+        customerId = await createOrGetStripeCustomer();
         if (!customerId) {
           setButtonText("Manage Billing");
           toast({
@@ -48,7 +50,12 @@ export default function UsageBillingCard() {
       }
       
       setButtonText("Opening billing portal...");
-      await openBillingPortal();
+      const success = await openBillingPortal();
+      
+      if (!success) {
+        setButtonText("Manage Billing");
+        // Toast is already shown in the openBillingPortal function
+      }
       // No need to reset button text here as we will be redirected
     } catch (error) {
       console.error("Billing portal error:", error);
