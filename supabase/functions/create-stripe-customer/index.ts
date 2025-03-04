@@ -52,7 +52,7 @@ serve(async (req) => {
     // Log request details
     logRequestInfo(req);
     
-    // Parse request body
+    // Parse request body with special handling for database trigger format
     const { user, error: parseError } = await parseRequestBody(req);
     if (parseError) {
       return createErrorResponse(parseError);
