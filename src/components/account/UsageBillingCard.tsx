@@ -89,21 +89,6 @@ export default function UsageBillingCard() {
           </p>
         </div>
         
-        {/* Credits Remaining */}
-        {userSettings?.credits_remaining !== undefined && (
-          <div className="mt-4 space-y-2">
-            <h3 className="text-xs md:text-sm font-medium">Credits</h3>
-            <div className="rounded-md bg-slate-50 p-3">
-              <div className="flex items-center justify-between">
-                <span className="text-xs md:text-sm text-slate-700">Remaining Credits</span>
-                <span className="text-xs md:text-sm font-medium">
-                  {userSettings.credits_remaining} mins
-                </span>
-              </div>
-            </div>
-          </div>
-        )}
-        
         {/* Stripe Customer Status */}
         <div className="mt-4 space-y-2">
           <h3 className="text-xs md:text-sm font-medium">Billing Status</h3>
