@@ -37,7 +37,8 @@ export function useStripeBilling() {
           description: error.message || "Error accessing billing portal",
           variant: "destructive",
         });
-        throw new Error(error.message || "Error accessing billing portal");
+        setIsLoading(false);
+        return false;
       }
       
       if (!data?.url) {
@@ -47,7 +48,8 @@ export function useStripeBilling() {
           description: "No billing portal URL returned",
           variant: "destructive",
         });
-        throw new Error("No billing portal URL returned");
+        setIsLoading(false);
+        return false;
       }
 
       console.log("Redirecting to Stripe billing portal:", data.url);
