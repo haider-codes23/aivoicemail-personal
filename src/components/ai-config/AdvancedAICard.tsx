@@ -47,27 +47,30 @@ export function AdvancedAICard({ isActive = false, onActivate, disabled = false 
             <p className="text-sm font-medium text-slate-700 mb-3">
               Integrates with your favorite CRM systems:
             </p>
-            <div className="flex justify-center space-x-4 py-3">
-              <div className="flex items-center justify-center bg-white p-3 rounded-lg shadow-sm border border-gray-100 w-24 h-20">
-                <img 
-                  src="/lovable-uploads/15379b12-f6c9-40b7-bc9e-18b0869453b8.png" 
-                  alt="CRM 1" 
-                  className="h-10 object-contain"
-                />
-              </div>
-              <div className="flex items-center justify-center bg-white p-3 rounded-lg shadow-sm border border-gray-100 w-24 h-20">
+            <div className="grid grid-cols-2 gap-4 py-3">
+              <div className="flex items-center justify-center bg-white p-4 rounded-xl shadow-sm border border-gray-100 aspect-[4/3]">
                 <img 
                   src="/lovable-uploads/3a5059f9-7718-4187-a506-dd90a21f8730.png" 
-                  alt="CRM 2" 
-                  className="h-10 object-contain"
+                  alt="OpenTable" 
+                  className="h-12 object-contain"
                 />
               </div>
-              <div className="flex items-center justify-center bg-white p-3 rounded-lg shadow-sm border border-gray-100 w-24 h-20">
+              <div className="flex items-center justify-center bg-white p-4 rounded-xl shadow-sm border border-gray-100 aspect-[4/3]">
                 <img 
-                  src="/lovable-uploads/f8169f81-5efb-4871-b9d8-de2aef806a20.png" 
-                  alt="CRM 3" 
-                  className="h-10 object-contain"
+                  src="/lovable-uploads/015e66ef-02d5-4482-9f52-07936b88f0e6.png" 
+                  alt="HubSpot" 
+                  className="h-12 object-contain"
                 />
+              </div>
+              <div className="flex items-center justify-center bg-white p-4 rounded-xl shadow-sm border border-gray-100 aspect-[4/3]">
+                <img 
+                  src="/lovable-uploads/cae02891-984b-4cb9-b369-63f2fd26cadf.png" 
+                  alt="CargoWise" 
+                  className="h-16 object-contain"
+                />
+              </div>
+              <div className="flex items-center justify-center bg-white p-4 rounded-xl shadow-sm border border-gray-100 aspect-[4/3]">
+                <span className="text-sm text-slate-600 font-medium">and many more...</span>
               </div>
             </div>
           </div>
