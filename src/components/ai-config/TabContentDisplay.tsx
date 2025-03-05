@@ -8,13 +8,15 @@ import { QueryObserverResult, RefetchOptions } from "@tanstack/react-query";
 
 interface TabContentDisplayProps {
   selectedTab: string;
-  activeSystem: "standard" | "normal" | null;
+  activeSystem: "standard" | "normal" | "advanced" | null;
   hasPhoneNumber: boolean;
   userSettings: UserSettings | null;
   userId: string;
   handleStandardActivation: () => Promise<void>;
   handleNormalActivation: () => void;
+  handleAdvancedActivation: () => Promise<void>;
   refetchSettings: (options?: RefetchOptions | undefined) => Promise<QueryObserverResult<UserSettings, Error>>;
+  isAdvancedAI?: boolean;
 }
 
 export function TabContentDisplay({
@@ -25,7 +27,9 @@ export function TabContentDisplay({
   userId,
   handleStandardActivation,
   handleNormalActivation,
-  refetchSettings
+  handleAdvancedActivation,
+  refetchSettings,
+  isAdvancedAI = false
 }: TabContentDisplayProps) {
   return (
     <>
@@ -33,7 +37,7 @@ export function TabContentDisplay({
         <NormalVoicemailCard
           isActive={activeSystem === "normal"}
           onActivate={handleNormalActivation}
-          disabled={!hasPhoneNumber}
+          disabled={!hasPhoneNumber || isAdvancedAI}
         />
       </div>
 
@@ -44,12 +48,16 @@ export function TabContentDisplay({
           userId={userId}
           onActivate={handleStandardActivation}
           onUpdateSettings={refetchSettings}
-          disabled={!hasPhoneNumber}
+          disabled={!hasPhoneNumber || isAdvancedAI}
         />
       </div>
 
       <div className={`${selectedTab === "advanced" ? "block" : "hidden"}`}>
-        <AdvancedAICard disabled={!hasPhoneNumber} />
+        <AdvancedAICard 
+          isActive={activeSystem === "advanced"}
+          onActivate={handleAdvancedActivation}
+          disabled={!hasPhoneNumber} 
+        />
       </div>
       
       <SmsNotificationsCard

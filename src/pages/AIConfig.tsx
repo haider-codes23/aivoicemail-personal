@@ -12,23 +12,37 @@ import { TabContentDisplay } from "@/components/ai-config/TabContentDisplay";
 export default function AIConfig() {
   const { user } = useAuth();
   const [selectedTab, setSelectedTab] = useState("standard");
-  const [activeSystem, setActiveSystem] = useState<"standard" | "normal" | null>(null);
+  const [activeSystem, setActiveSystem] = useState<"standard" | "normal" | "advanced" | null>(null);
   const { handleToggleAI, isLoading: isToggleLoading, isPaused } = useAISettings();
   const { userSettings, refetchSettings, userId } = useUserSettings();
 
   useEffect(() => {
-    const system = isPaused ? "normal" : "standard";
-    setActiveSystem(system);
-    setSelectedTab(system);
-  }, [isPaused]);
+    if (userSettings?.is_advanced_ai) {
+      setActiveSystem("advanced");
+      setSelectedTab("advanced");
+    } else if (isPaused) {
+      setActiveSystem("normal");
+      setSelectedTab("normal");
+    } else {
+      setActiveSystem("standard");
+      setSelectedTab("standard");
+    }
+  }, [isPaused, userSettings?.is_advanced_ai]);
 
   const hasPhoneNumber = !!userSettings?.cheslin_phone_number;
+  const isAdvancedAI = !!userSettings?.is_advanced_ai;
   
   const handleTabChange = (value: string) => {
     if (!hasPhoneNumber) {
       toast.error("Please set up your Cheslin voicemail number first to access these settings");
       return;
     }
+    
+    if (isAdvancedAI && (value === "normal" || value === "standard")) {
+      toast.info("You're using Advanced AI. To modify other settings, deactivate Advanced AI first.");
+      return;
+    }
+    
     setSelectedTab(value);
   };
 
@@ -37,6 +51,12 @@ export default function AIConfig() {
       toast.error("Please set up your Cheslin voicemail number first to access these settings");
       return;
     }
+    
+    if (isAdvancedAI) {
+      toast.info("You're using Advanced AI. To use Standard AI, deactivate Advanced AI first.");
+      return;
+    }
+    
     await handleToggleAI();
   };
 
@@ -45,8 +65,25 @@ export default function AIConfig() {
       toast.error("Please set up your Cheslin voicemail number first to access these settings");
       return;
     }
+    
+    if (isAdvancedAI) {
+      toast.info("You're using Advanced AI. To use Standard Voicemail, deactivate Advanced AI first.");
+      return;
+    }
+    
     setActiveSystem("normal");
     setSelectedTab("normal");
+  };
+  
+  const handleAdvancedActivation = async () => {
+    if (!hasPhoneNumber) {
+      toast.error("Please set up your Cheslin voicemail number first to access these settings");
+      return;
+    }
+    
+    setActiveSystem("advanced");
+    setSelectedTab("advanced");
+    await refetchSettings();
   };
 
   return (
@@ -75,7 +112,9 @@ export default function AIConfig() {
             userId={user?.id || ""}
             handleStandardActivation={handleStandardActivation}
             handleNormalActivation={handleNormalActivation}
+            handleAdvancedActivation={handleAdvancedActivation}
             refetchSettings={refetchSettings}
+            isAdvancedAI={isAdvancedAI}
           />
         </div>
       </div>

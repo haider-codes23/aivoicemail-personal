@@ -284,6 +284,7 @@ export type Database = {
           credits_remaining: number
           enable_sms_notifications: boolean | null
           id: string
+          is_advanced_ai: boolean | null
           is_paused: boolean | null
           knowledgebase_text: string | null
           normal_voicemail_id: string | null
@@ -313,6 +314,7 @@ export type Database = {
           credits_remaining?: number
           enable_sms_notifications?: boolean | null
           id?: string
+          is_advanced_ai?: boolean | null
           is_paused?: boolean | null
           knowledgebase_text?: string | null
           normal_voicemail_id?: string | null
@@ -342,6 +344,7 @@ export type Database = {
           credits_remaining?: number
           enable_sms_notifications?: boolean | null
           id?: string
+          is_advanced_ai?: boolean | null
           is_paused?: boolean | null
           knowledgebase_text?: string | null
           normal_voicemail_id?: string | null

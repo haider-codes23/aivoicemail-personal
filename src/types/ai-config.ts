@@ -7,6 +7,7 @@ export interface KeyValuePair {
 export interface UserSettings {
   cheslin_phone_number: string;
   is_paused: boolean;
+  is_advanced_ai: boolean;
   basic_capabilities_greeting: string;
   basic_capabilities_prompt: string;
   booking_service_description: string;

@@ -10,7 +10,7 @@ import {
 
 interface ConfigTabsProps {
   selectedTab: string;
-  activeSystem: "standard" | "normal" | null;
+  activeSystem: "standard" | "normal" | "advanced" | null;
   onTabChange: (value: string) => void;
   disabled?: boolean;
 }
@@ -36,7 +36,7 @@ export function ConfigTabs({ selectedTab, activeSystem, onTabChange, disabled }:
             <SelectItem value="standard" className={isHighlighted("standard") ? "font-semibold" : ""}>
               Standard AI
             </SelectItem>
-            <SelectItem value="advanced" className="text-slate-400">
+            <SelectItem value="advanced" className={isHighlighted("advanced") ? "font-semibold" : ""}>
               Advanced AI
             </SelectItem>
           </SelectContent>
@@ -64,7 +64,7 @@ export function ConfigTabs({ selectedTab, activeSystem, onTabChange, disabled }:
             <TabsTrigger 
               value="advanced" 
               disabled={disabled}
-              className="text-slate-400"
+              className={`${isHighlighted("advanced") ? "pulse-underline" : ""}`}
             >
               Advanced AI
             </TabsTrigger>
