@@ -76,14 +76,9 @@ export default function AIConfig() {
   };
   
   const handleAdvancedActivation = async () => {
-    if (!hasPhoneNumber) {
-      toast.error("Please set up your Cheslin voicemail number first to access these settings");
-      return;
-    }
-    
-    setActiveSystem("advanced");
-    setSelectedTab("advanced");
-    await refetchSettings();
+    // We no longer need functionality here since we redirect to booking
+    // This function is kept for consistency in the interface
+    return;
   };
 
   return (

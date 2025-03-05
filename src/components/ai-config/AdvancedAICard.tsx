@@ -3,7 +3,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 
 interface AdvancedAICardProps {
@@ -14,36 +13,12 @@ interface AdvancedAICardProps {
 
 export function AdvancedAICard({ isActive = false, onActivate, disabled = false }: AdvancedAICardProps) {
   const { user } = useAuth();
-  const [isActivating, setIsActivating] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
-  const handleActivate = async () => {
-    if (!user) {
-      toast.error("Please log in first");
-      return;
-    }
-
-    setIsActivating(true);
-    try {
-      // Update user settings to enable advanced AI
-      const { error } = await supabase
-        .from('user_settings')
-        .update({ is_advanced_ai: true })
-        .eq('user_id', user.id);
-
-      if (error) throw error;
-      
-      toast.success("Advanced AI activated successfully");
-      
-      // Call the onActivate handler if provided
-      if (onActivate) {
-        onActivate();
-      }
-    } catch (error) {
-      console.error('Error activating Advanced AI:', error);
-      toast.error("Failed to activate Advanced AI");
-    } finally {
-      setIsActivating(false);
-    }
+  const handleBookCall = () => {
+    // Redirect to the booking page
+    window.location.href = "/booking";
+    toast.success("Redirecting to book your expert onboarding call");
   };
 
   return (
@@ -67,22 +42,52 @@ export function AdvancedAICard({ isActive = false, onActivate, disabled = false 
             <li>Improved caller experience</li>
           </ul>
           
+          {/* CRM Integration Logos */}
+          <div className="pt-3 pb-2">
+            <p className="text-sm font-medium text-slate-700 mb-3">
+              Integrates with your favorite CRM systems:
+            </p>
+            <div className="flex flex-wrap gap-4 items-center">
+              <img 
+                src="/lovable-uploads/7e983b9a-c453-43a4-b697-db0cb1c61817.png" 
+                alt="Salesforce" 
+                className="h-6 object-contain"
+              />
+              <img 
+                src="/lovable-uploads/5406db72-11fb-46dd-9eea-d1d6393d1ddf.png" 
+                alt="HubSpot" 
+                className="h-6 object-contain"
+              />
+              <img 
+                src="/lovable-uploads/bd944d47-2029-427b-baed-3daa32cfef22.png" 
+                alt="Zoho" 
+                className="h-5 object-contain"
+              />
+            </div>
+          </div>
+          
           <div className="pt-2">
-            <Button
-              onClick={handleActivate}
-              disabled={isActivating || disabled || isActive}
-              variant={isActive ? "secondary" : "default"}
-              className={`w-full transition-all duration-200 ${
-                isActive ? "translate-x-2" : ""
-              }`}
-            >
-              {isActivating ? "Activating..." : isActive ? "Advanced AI Active" : "Activate Advanced AI"}
-            </Button>
-            
-            {isActive && (
-              <p className="text-sm text-green-600 mt-2 pl-1">
-                Your system is now using our advanced AI capabilities
-              </p>
+            {isActive ? (
+              <>
+                <Button
+                  variant="secondary"
+                  className="w-full transition-all duration-200 translate-x-2"
+                  disabled={true}
+                >
+                  Advanced AI Active
+                </Button>
+                <p className="text-sm text-green-600 mt-2 pl-1">
+                  Your system is now using our advanced AI capabilities
+                </p>
+              </>
+            ) : (
+              <Button
+                onClick={handleBookCall}
+                disabled={isLoading || disabled}
+                className="w-full transition-all duration-200"
+              >
+                {isLoading ? "Loading..." : "Book Expert Onboarding Call"}
+              </Button>
             )}
           </div>
         </div>
