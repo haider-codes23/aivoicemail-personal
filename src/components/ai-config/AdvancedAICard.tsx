@@ -47,22 +47,28 @@ export function AdvancedAICard({ isActive = false, onActivate, disabled = false 
             <p className="text-sm font-medium text-slate-700 mb-3">
               Integrates with your favorite CRM systems:
             </p>
-            <div className="flex flex-wrap gap-4 items-center">
-              <img 
-                src="/lovable-uploads/7e983b9a-c453-43a4-b697-db0cb1c61817.png" 
-                alt="Salesforce" 
-                className="h-6 object-contain"
-              />
-              <img 
-                src="/lovable-uploads/5406db72-11fb-46dd-9eea-d1d6393d1ddf.png" 
-                alt="HubSpot" 
-                className="h-6 object-contain"
-              />
-              <img 
-                src="/lovable-uploads/bd944d47-2029-427b-baed-3daa32cfef22.png" 
-                alt="Zoho" 
-                className="h-5 object-contain"
-              />
+            <div className="flex justify-center space-x-4 py-3">
+              <div className="flex items-center justify-center bg-white p-3 rounded-lg shadow-sm border border-gray-100 w-24 h-20">
+                <img 
+                  src="/lovable-uploads/7e983b9a-c453-43a4-b697-db0cb1c61817.png" 
+                  alt="Salesforce" 
+                  className="h-10 object-contain"
+                />
+              </div>
+              <div className="flex items-center justify-center bg-white p-3 rounded-lg shadow-sm border border-gray-100 w-24 h-20">
+                <img 
+                  src="/lovable-uploads/5406db72-11fb-46dd-9eea-d1d6393d1ddf.png" 
+                  alt="HubSpot" 
+                  className="h-10 object-contain"
+                />
+              </div>
+              <div className="flex items-center justify-center bg-white p-3 rounded-lg shadow-sm border border-gray-100 w-24 h-20">
+                <img 
+                  src="/lovable-uploads/bd944d47-2029-427b-baed-3daa32cfef22.png" 
+                  alt="Zoho" 
+                  className="h-8 object-contain"
+                />
+              </div>
             </div>
           </div>
           
