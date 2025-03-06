@@ -86,22 +86,22 @@ export function useStripeCustomer() {
       console.log("Successfully created Stripe customer:", newCustomer);
       
       // Update user_settings with the new Stripe customer ID
-      if (newCustomer?.customerId) {
+      if (newCustomer?.customer_id) {
         const { error: updateError } = await supabase
           .from("user_settings")
-          .update({ stripe_customer_id: newCustomer.customerId })
+          .update({ stripe_customer_id: newCustomer.customer_id })
           .eq("user_id", user.id);
 
         if (updateError) {
           console.error("Error updating user settings with Stripe customer ID:", updateError);
         } else {
-          console.log("Updated user_settings with Stripe customer ID:", newCustomer.customerId);
+          console.log("Updated user_settings with Stripe customer ID:", newCustomer.customer_id);
           // Refresh user settings to get the updated data
           await refetchSettings();
         }
         
         setIsLoading(false);
-        return newCustomer.customerId;
+        return newCustomer.customer_id;
       }
       
       setIsLoading(false);
