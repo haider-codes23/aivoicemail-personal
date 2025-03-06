@@ -60,8 +60,11 @@ export default function UsageBillingCard() {
       console.log("Opening billing portal...");
       await openBillingPortal();
       
-      // Note: We don't reset the button text here because we expect to be redirected
-      // If we reach this point without redirection, we'll handle it in the catch block
+      // If for some reason we don't get redirected, reset the button
+      setTimeout(() => {
+        setButtonText("Manage Billing");
+      }, 3000);
+      
     } catch (error) {
       console.error("Billing portal error:", error);
       setButtonText("Manage Billing");

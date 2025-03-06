@@ -20,6 +20,7 @@ export function useStripeCustomer() {
           description: "You must be logged in to access Stripe features",
           variant: "destructive",
         });
+        setIsLoading(false);
         return null;
       }
 
@@ -58,13 +59,13 @@ export function useStripeCustomer() {
 
       console.log("Creating Stripe customer via Edge Function with name:", customerName);
 
-      // Use the edge function to create a Stripe customer
+      // Use the edge function to create a Stripe customer with the correct format
       const { data: newCustomer, error: createError } = await supabase.functions.invoke("create-stripe-customer", {
         body: { 
-          name: customerName,
+          userId: user.id,
           email: user.email,
-          description: `Customer for ${user.email}`,
-          userId: user.id
+          name: customerName,
+          description: `Customer for ${user.email}`
         },
         headers: {
           Authorization: `Bearer ${session?.access_token}`
@@ -78,6 +79,7 @@ export function useStripeCustomer() {
           description: "Could not create Stripe customer",
           variant: "destructive",
         });
+        setIsLoading(false);
         return null;
       }
 
@@ -98,9 +100,11 @@ export function useStripeCustomer() {
           await refetchSettings();
         }
         
+        setIsLoading(false);
         return newCustomer.customerId;
       }
       
+      setIsLoading(false);
       return null;
     } catch (error) {
       console.error("Unexpected error in createOrGetStripeCustomer:", error);
@@ -109,9 +113,8 @@ export function useStripeCustomer() {
         description: "An unexpected error occurred",
         variant: "destructive",
       });
-      return null;
-    } finally {
       setIsLoading(false);
+      return null;
     }
   };
 
