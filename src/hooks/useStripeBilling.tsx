@@ -18,6 +18,7 @@ export function useStripeBilling() {
           description: "You must be logged in to access billing",
           variant: "destructive",
         });
+        setIsLoading(false);
         throw new Error("You must be logged in to access billing");
       }
 
@@ -57,7 +58,7 @@ export function useStripeBilling() {
 
       console.log("Redirecting to Stripe billing portal:", data.url);
       
-      // Redirect to the Stripe billing portal
+      // Use window.location.href for reliable redirection
       window.location.href = data.url;
       return true;
     } catch (error) {

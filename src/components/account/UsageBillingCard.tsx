@@ -58,19 +58,13 @@ export default function UsageBillingCard() {
       
       setButtonText("Opening billing portal...");
       console.log("Opening billing portal...");
-      const success = await openBillingPortal();
+      await openBillingPortal();
       
-      if (!success) {
-        setButtonText("Manage Billing");
-        console.log("Failed to open billing portal");
-        // Toast is already shown in the openBillingPortal function
-      }
-      // No need to reset button text here as we will be redirected
+      // Note: We don't reset the button text here because we expect to be redirected
+      // If we reach this point without redirection, we'll handle it in the catch block
     } catch (error) {
       console.error("Billing portal error:", error);
-      
       setButtonText("Manage Billing");
-      
       toast({
         title: "Billing Portal Error",
         description: error.message || "Could not connect to billing portal. Please try again later.",
