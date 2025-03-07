@@ -23,32 +23,26 @@ export function useStripeCustomer() {
         return null;
       }
 
-      console.log("Full userSettings object:", userSettings);
+      console.log("Checking for existing Stripe customer ID directly from database");
+      const { data: directSettings, error: directError } = await supabase
+        .from('user_settings')
+        .select('stripe_customer_id')
+        .eq('user_id', user.id)
+        .single();
+        
+      if (!directError && directSettings?.stripe_customer_id) {
+        console.log("Found Stripe customer ID directly from database:", directSettings.stripe_customer_id);
+        setIsLoading(false);
+        return directSettings.stripe_customer_id;
+      }
       
       if (userSettings?.stripe_customer_id) {
-        console.log("User already has Stripe customer ID:", userSettings.stripe_customer_id);
+        console.log("User already has Stripe customer ID in useUserSettings hook:", userSettings.stripe_customer_id);
         setIsLoading(false);
         return userSettings.stripe_customer_id;
       }
-      
-      if (!userSettings || Object.keys(userSettings).length === 0) {
-        console.log("UserSettings appears empty or incomplete. Fetching directly from database.");
-        const { data: directSettings, error: directError } = await supabase
-          .from('user_settings')
-          .select('stripe_customer_id')
-          .eq('user_id', user.id)
-          .single();
-          
-        if (!directError && directSettings?.stripe_customer_id) {
-          console.log("Found Stripe customer ID directly from database:", directSettings.stripe_customer_id);
-          setIsLoading(false);
-          return directSettings.stripe_customer_id;
-        } else if (directError) {
-          console.error("Error fetching user settings directly:", directError);
-        }
-      }
 
-      console.log("No existing Stripe customer ID found, proceeding to create one.");
+      console.log("No existing Stripe customer ID found in either source, proceeding to create one.");
       
       const { data: profile, error: profileError } = await supabase
         .from("profiles")
