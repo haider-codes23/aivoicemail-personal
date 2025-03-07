@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
@@ -24,14 +23,33 @@ export function useStripeCustomer() {
         return null;
       }
 
-      // First check if the user already has a Stripe customer ID in user_settings
+      console.log("Full userSettings object:", userSettings);
+      
       if (userSettings?.stripe_customer_id) {
         console.log("User already has Stripe customer ID:", userSettings.stripe_customer_id);
         setIsLoading(false);
         return userSettings.stripe_customer_id;
       }
+      
+      if (!userSettings || Object.keys(userSettings).length === 0) {
+        console.log("UserSettings appears empty or incomplete. Fetching directly from database.");
+        const { data: directSettings, error: directError } = await supabase
+          .from('user_settings')
+          .select('stripe_customer_id')
+          .eq('user_id', user.id)
+          .single();
+          
+        if (!directError && directSettings?.stripe_customer_id) {
+          console.log("Found Stripe customer ID directly from database:", directSettings.stripe_customer_id);
+          setIsLoading(false);
+          return directSettings.stripe_customer_id;
+        } else if (directError) {
+          console.error("Error fetching user settings directly:", directError);
+        }
+      }
 
-      // Get user profile data to use for customer creation
+      console.log("No existing Stripe customer ID found, proceeding to create one.");
+      
       const { data: profile, error: profileError } = await supabase
         .from("profiles")
         .select("first_name, last_name, company_name")
@@ -47,20 +65,17 @@ export function useStripeCustomer() {
         });
       }
 
-      // Create customer name based on available data
       let customerName = "";
       if (profile?.company_name) {
         customerName = profile.company_name;
       } else if (profile?.first_name && profile?.last_name) {
         customerName = `${profile.first_name} ${profile.last_name}`;
       } else {
-        // If no name is available, use the email as a fallback
         customerName = user.email?.split("@")[0] || "Customer";
       }
 
       console.log("Creating Stripe customer via Edge Function with name:", customerName);
 
-      // Use the edge function to create a Stripe customer with the correct format
       const { data: newCustomer, error: createError } = await supabase.functions.invoke("create-stripe-customer", {
         body: { 
           userId: user.id,
@@ -86,7 +101,6 @@ export function useStripeCustomer() {
 
       console.log("Successfully created Stripe customer:", newCustomer);
       
-      // Update user_settings with the new Stripe customer ID
       if (newCustomer?.customer_id) {
         const { error: updateError } = await supabase
           .from("user_settings")
@@ -97,7 +111,6 @@ export function useStripeCustomer() {
           console.error("Error updating user settings with Stripe customer ID:", updateError);
         } else {
           console.log("Updated user_settings with Stripe customer ID:", newCustomer.customer_id);
-          // Refresh user settings to get the updated data
           await refetchSettings();
         }
         
