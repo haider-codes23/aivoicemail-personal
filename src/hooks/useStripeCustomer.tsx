@@ -27,6 +27,7 @@ export function useStripeCustomer() {
       // First check if the user already has a Stripe customer ID in user_settings
       if (userSettings?.stripe_customer_id) {
         console.log("User already has Stripe customer ID:", userSettings.stripe_customer_id);
+        setIsLoading(false);
         return userSettings.stripe_customer_id;
       }
 
