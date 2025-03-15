@@ -103,7 +103,7 @@ serve(async (req) => {
             "globalPrompt": "",
             "modelOptions": {
               "modelType": "smart",
-              "temperature": "0.2",
+              "temperature": 0.2,
               "isSMSReturnNode": false,
               "skipUserResponse": false,
               "block_interruptions": false,
@@ -140,7 +140,7 @@ serve(async (req) => {
             "globalPrompt": "",
             "modelOptions": {
               "modelType": "smart",
-              "temperature": "0.2",
+              "temperature": 0.2,
               "isSMSReturnNode": false,
               "skipUserResponse": false,
               "block_interruptions": false,
@@ -158,7 +158,7 @@ serve(async (req) => {
             "globalPrompt": "",
             "modelOptions": {
               "modelType": "smart",
-              "temperature": "0.2",
+              "temperature": 0.2,
               "isSMSReturnNode": false,
               "skipUserResponse": false,
               "block_interruptions": false,
@@ -175,7 +175,7 @@ serve(async (req) => {
             "globalPrompt": "",
             "modelOptions": {
               "modelType": "smart",
-              "temperature": "0.2",
+              "temperature": 0.2,
               "isSMSReturnNode": false,
               "skipUserResponse": false,
               "block_interruptions": false,
@@ -212,7 +212,7 @@ serve(async (req) => {
         }
       ],
       "published_at": "2025-02-27T14:02:24.690Z",
-      "production_version_number": "2"
+      "production_version_number": 2
     };
     
     console.log("Making API call to Bland AI...");
