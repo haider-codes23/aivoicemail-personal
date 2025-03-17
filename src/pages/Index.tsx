@@ -3,6 +3,7 @@ import Hero from "@/components/Hero";
 import { LampContainer } from "@/components/ui/lamp";
 import ContactForm from "@/components/ContactForm";
 import Integration from "@/components/Integration";
+import PlatformShowcase from "@/components/PlatformShowcase";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Hotel, Truck, Home, Car, Wrench } from "lucide-react";
@@ -114,6 +115,8 @@ const Index = () => {
         </LampContainer>
       </div>
 
+      <PlatformShowcase />
+      
       <Integration />
 
       <section className="py-24 bg-slate-50">
