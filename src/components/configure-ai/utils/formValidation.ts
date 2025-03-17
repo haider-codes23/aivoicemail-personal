@@ -1,4 +1,3 @@
-
 import { KeyValuePair } from "../KeyValuePairInput";
 import { useToast } from "@/hooks/use-toast";
 
@@ -9,6 +8,7 @@ export interface FormData {
   canForwardCall: boolean;
   canGiveSupport: boolean;
   phoneNumber: string;
+  email: string;
   bookingRequiredInfo: string;
   bookingSystem: string;
   forwardingConditions: string;
@@ -21,12 +21,18 @@ export const validatePhoneNumber = (phoneNumber: string): boolean => {
   return phoneRegex.test(phoneNumber);
 };
 
+export const validateEmail = (email: string): boolean => {
+  // Basic email validation
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  return emailRegex.test(email);
+};
+
 export const validateFormData = (
   formData: FormData, 
   supportKeyValuePairs: KeyValuePair[],
   toast: ReturnType<typeof useToast>["toast"]
 ): boolean => {
-  if (!formData.businessName || !formData.serviceDescription || !formData.phoneNumber) {
+  if (!formData.businessName || !formData.serviceDescription || !formData.phoneNumber || !formData.email) {
     toast({
       title: "Missing information",
       description: "Please fill in all required fields.",
@@ -39,6 +45,15 @@ export const validateFormData = (
     toast({
       title: "Invalid phone number",
       description: "Please enter a valid phone number.",
+      variant: "destructive"
+    });
+    return false;
+  }
+
+  if (!validateEmail(formData.email)) {
+    toast({
+      title: "Invalid email",
+      description: "Please enter a valid email address.",
       variant: "destructive"
     });
     return false;

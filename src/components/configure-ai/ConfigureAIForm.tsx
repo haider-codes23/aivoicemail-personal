@@ -6,6 +6,7 @@ import AICapabilitiesForm from "./AICapabilitiesForm";
 import KeyValuePairInput, { KeyValuePair } from "./KeyValuePairInput";
 import BasicInfoSection from "./sections/BasicInfoSection";
 import PhoneNumberSection from "./sections/PhoneNumberSection";
+import EmailSection from "./sections/EmailSection";
 import SubmitButtonSection from "./sections/SubmitButtonSection";
 import { validateFormData, FormData } from "./utils/formValidation";
 
@@ -28,6 +29,7 @@ const ConfigureAIForm: React.FC<ConfigureAIFormProps> = ({ onSuccessfulSubmit })
     canForwardCall: false,
     canGiveSupport: false,
     phoneNumber: "",
+    email: "", // Added email field with default empty string
     bookingRequiredInfo: "",
     bookingSystem: "",
     forwardingConditions: "",
@@ -86,6 +88,7 @@ const ConfigureAIForm: React.FC<ConfigureAIFormProps> = ({ onSuccessfulSubmit })
           can_forward_call: formData.canForwardCall,
           can_give_support: formData.canGiveSupport,
           phone_number: formData.phoneNumber,
+          email: formData.email, // Added email field
           booking_required_info: formData.canMakeBooking ? formData.bookingRequiredInfo : null,
           booking_system: formData.canMakeBooking ? selectedBookingSystem : null,
           forwarding_conditions: formData.canForwardCall ? formData.forwardingConditions : null,
@@ -148,6 +151,11 @@ const ConfigureAIForm: React.FC<ConfigureAIFormProps> = ({ onSuccessfulSubmit })
         
         <PhoneNumberSection 
           phoneNumber={formData.phoneNumber}
+          onInputChange={handleInputChange}
+        />
+        
+        <EmailSection 
+          email={formData.email}
           onInputChange={handleInputChange}
         />
         
