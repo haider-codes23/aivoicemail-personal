@@ -22,19 +22,13 @@ const Footer = () => {
               <Link to="/terms">Terms of Service</Link>
             </Button>
             <Button variant="link" className="text-sm text-muted-foreground p-0 h-auto" asChild>
-              <a 
-                href="https://docs.google.com/document/d/12XlGM9ng9kBxBNdKgcej1SRTYCIq9eg-78fADukQ4Cg/edit?usp=sharing"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Privacy Policy
-              </a>
+              <Link to="/privacy">Privacy Policy</Link>
             </Button>
           </div>
         </div>
       </div>
     </footer>
   );
-};
+}
 
 export default Footer;
