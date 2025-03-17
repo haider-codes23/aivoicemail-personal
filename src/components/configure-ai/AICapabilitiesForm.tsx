@@ -1,0 +1,101 @@
+
+import React from "react";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import { Textarea } from "@/components/ui/textarea";
+import BookingSystemOptions from "./BookingSystemOptions";
+
+interface AICapability {
+  canMakeBooking: boolean;
+  canForwardCall: boolean;
+  canGiveSupport: boolean;
+  bookingRequiredInfo: string;
+}
+
+interface AICapabilitiesFormProps {
+  capabilities: AICapability;
+  selectedBookingSystem: string;
+  onCapabilityChange: (name: string, checked: boolean) => void;
+  onBookingInfoChange: (value: string) => void;
+  onBookingSystemChange: (value: string) => void;
+}
+
+const AICapabilitiesForm: React.FC<AICapabilitiesFormProps> = ({
+  capabilities,
+  selectedBookingSystem,
+  onCapabilityChange,
+  onBookingInfoChange,
+  onBookingSystemChange,
+}) => {
+  return (
+    <div className="space-y-4">
+      <Label className="text-base font-medium">What should the AI be allowed to do?</Label>
+      
+      <div className="space-y-4">
+        <div className="flex items-center justify-between">
+          <div>
+            <h4 className="font-medium">Make a booking</h4>
+            <p className="text-sm text-slate-500">Allow the AI to schedule appointments</p>
+          </div>
+          <Switch 
+            checked={capabilities.canMakeBooking}
+            onCheckedChange={(checked) => onCapabilityChange("canMakeBooking", checked)}
+          />
+        </div>
+        
+        {capabilities.canMakeBooking && (
+          <div className="ml-6 space-y-6 border-l-2 border-violet-100 pl-6">
+            <div className="space-y-2">
+              <Label htmlFor="bookingRequiredInfo" className="text-base">
+                Information required to make the booking
+              </Label>
+              <Textarea 
+                id="bookingRequiredInfo"
+                name="bookingRequiredInfo"
+                value={capabilities.bookingRequiredInfo}
+                onChange={(e) => onBookingInfoChange(e.target.value)}
+                placeholder="e.g. booking time, customer name, phone number"
+                className="min-h-[80px]"
+              />
+              <p className="text-xs text-slate-500">
+                Specify what information the AI should collect when making a booking
+              </p>
+            </div>
+            
+            <div className="space-y-3">
+              <Label className="text-base">Booking management system</Label>
+              <BookingSystemOptions 
+                selectedBookingSystem={selectedBookingSystem}
+                onBookingSystemChange={onBookingSystemChange}
+              />
+            </div>
+          </div>
+        )}
+        
+        <div className="flex items-center justify-between">
+          <div>
+            <h4 className="font-medium">Forward call to a human</h4>
+            <p className="text-sm text-slate-500">Transfer to a human in specific circumstances</p>
+          </div>
+          <Switch 
+            checked={capabilities.canForwardCall}
+            onCheckedChange={(checked) => onCapabilityChange("canForwardCall", checked)}
+          />
+        </div>
+        
+        <div className="flex items-center justify-between">
+          <div>
+            <h4 className="font-medium">Give customer support</h4>
+            <p className="text-sm text-slate-500">Answer customer questions and provide assistance</p>
+          </div>
+          <Switch 
+            checked={capabilities.canGiveSupport}
+            onCheckedChange={(checked) => onCapabilityChange("canGiveSupport", checked)}
+          />
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default AICapabilitiesForm;
