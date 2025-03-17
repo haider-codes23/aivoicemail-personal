@@ -8,7 +8,10 @@ import BasicInfoSection from "./sections/BasicInfoSection";
 import PhoneNumberSection from "./sections/PhoneNumberSection";
 import EmailSection from "./sections/EmailSection";
 import SubmitButtonSection from "./sections/SubmitButtonSection";
+import CreateAccountModal from "./CreateAccountModal";
+import TestCallMessage from "./TestCallMessage";
 import { validateFormData, FormData } from "./utils/formValidation";
+import { useAuth } from "@/contexts/AuthContext";
 
 interface ConfigureAIFormProps {
   onSuccessfulSubmit: () => void;
@@ -16,7 +19,11 @@ interface ConfigureAIFormProps {
 
 const ConfigureAIForm: React.FC<ConfigureAIFormProps> = ({ onSuccessfulSubmit }) => {
   const { toast } = useToast();
+  const { user } = useAuth();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showAccountModal, setShowAccountModal] = useState(false);
+  const [showTestCallMessage, setShowTestCallMessage] = useState(false);
+  const [configId, setConfigId] = useState<string | null>(null);
   const [selectedBookingSystem, setSelectedBookingSystem] = useState("");
   const [supportKeyValuePairs, setSupportKeyValuePairs] = useState<KeyValuePair[]>([
     { key: "What are your business hours?", value: "We are open Monday to Friday, 9 AM to 5 PM" }
@@ -29,7 +36,7 @@ const ConfigureAIForm: React.FC<ConfigureAIFormProps> = ({ onSuccessfulSubmit })
     canForwardCall: false,
     canGiveSupport: false,
     phoneNumber: "",
-    email: "", // Added email field with default empty string
+    email: "",
     bookingRequiredInfo: "",
     bookingSystem: "",
     forwardingConditions: "",
@@ -64,13 +71,7 @@ const ConfigureAIForm: React.FC<ConfigureAIFormProps> = ({ onSuccessfulSubmit })
     setSupportKeyValuePairs(newPairs);
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    
-    if (!validateFormData(formData, supportKeyValuePairs, toast)) {
-      return;
-    }
-    
+  const saveConfiguration = async () => {
     setIsSubmitting(true);
     
     try {
@@ -79,7 +80,7 @@ const ConfigureAIForm: React.FC<ConfigureAIFormProps> = ({ onSuccessfulSubmit })
         ? JSON.stringify(supportKeyValuePairs)
         : null;
       
-      const { error } = await supabase
+      const { data, error } = await supabase
         .from('free_configurations')
         .insert({
           business_name: formData.businessName,
@@ -88,25 +89,41 @@ const ConfigureAIForm: React.FC<ConfigureAIFormProps> = ({ onSuccessfulSubmit })
           can_forward_call: formData.canForwardCall,
           can_give_support: formData.canGiveSupport,
           phone_number: formData.phoneNumber,
-          email: formData.email, // Added email field
+          email: formData.email,
           booking_required_info: formData.canMakeBooking ? formData.bookingRequiredInfo : null,
           booking_system: formData.canMakeBooking ? selectedBookingSystem : null,
           forwarding_conditions: formData.canForwardCall ? formData.forwardingConditions : null,
           forwarding_phone_number: formData.canForwardCall ? formData.forwardingPhoneNumber : null,
-          support_key_value_pairs: supportData
-        });
+          support_key_value_pairs: supportData,
+          user_id: user ? user.id : null
+        })
+        .select('id')
+        .single();
         
       if (error) {
         console.error("Error submitting configuration:", error);
         throw error;
       }
       
-      onSuccessfulSubmit();
+      if (data) {
+        setConfigId(data.id);
+      }
+      
       toast({
         title: "Configuration saved",
         description: "Your AI voicemail replacement has been configured.",
         variant: "default"
       });
+      
+      // Check if user is already logged in
+      if (user) {
+        // User is already logged in, show test call message
+        setShowTestCallMessage(true);
+        onSuccessfulSubmit();
+      } else {
+        // Show login modal if user is not logged in
+        setShowAccountModal(true);
+      }
       
     } catch (error) {
       toast({
@@ -116,6 +133,35 @@ const ConfigureAIForm: React.FC<ConfigureAIFormProps> = ({ onSuccessfulSubmit })
       });
     } finally {
       setIsSubmitting(false);
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (!validateFormData(formData, supportKeyValuePairs, toast)) {
+      return;
+    }
+    
+    saveConfiguration();
+  };
+  
+  const handleAccountCreationComplete = () => {
+    setShowAccountModal(false);
+    setShowTestCallMessage(true);
+    onSuccessfulSubmit();
+    
+    // If the configuration has a user_id of null, update it with the new user id
+    if (configId && user) {
+      supabase
+        .from('free_configurations')
+        .update({ user_id: user.id })
+        .eq('id', configId)
+        .then(({ error }) => {
+          if (error) {
+            console.error("Error updating configuration with user ID:", error);
+          }
+        });
     }
   };
 
@@ -161,6 +207,14 @@ const ConfigureAIForm: React.FC<ConfigureAIFormProps> = ({ onSuccessfulSubmit })
         
         <SubmitButtonSection isSubmitting={isSubmitting} />
       </form>
+      
+      <CreateAccountModal 
+        isOpen={showAccountModal} 
+        onClose={() => setShowAccountModal(false)}
+        onComplete={handleAccountCreationComplete}
+      />
+      
+      {showTestCallMessage && <TestCallMessage />}
     </div>
   );
 };
