@@ -19,7 +19,7 @@ export default function PlatformShowcase() {
           </p>
         </motion.div>
 
-        <div className="mx-auto mt-16 max-w-5xl space-y-20">
+        <div className="mx-auto mt-16 max-w-6xl space-y-24">
           <motion.div 
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
