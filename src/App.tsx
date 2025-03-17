@@ -15,6 +15,8 @@ import RealEstateSolution from "./pages/RealEstateSolution";
 import HotelSolution from "./pages/HotelSolution";
 import CarRepairSolution from "./pages/CarRepairSolution";
 import TradesSolution from "./pages/TradesSolution";
+import Terms from "./pages/Terms";
+import Privacy from "./pages/Privacy";
 import "./App.css";
 
 // Create a client
@@ -43,6 +45,8 @@ function App() {
             <Route path="/hotel-solution" element={<HotelSolution />} />
             <Route path="/car-repair-solution" element={<CarRepairSolution />} />
             <Route path="/trades-solution" element={<TradesSolution />} />
+            <Route path="/terms" element={<Terms />} />
+            <Route path="/privacy" element={<Privacy />} />
             <Route
               path="/dashboard/*"
               element={

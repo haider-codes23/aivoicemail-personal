@@ -1,5 +1,6 @@
 
 import { Button } from "@/components/ui/button";
+import { Link } from "react-router-dom";
 
 const Footer = () => {
   return (
@@ -16,15 +17,20 @@ const Footer = () => {
               © {new Date().getFullYear()} Cheslin. All rights reserved.
             </p>
           </div>
-          <Button variant="link" className="text-sm text-muted-foreground p-0 h-auto" asChild>
-            <a 
-              href="https://docs.google.com/document/d/12XlGM9ng9kBxBNdKgcej1SRTYCIq9eg-78fADukQ4Cg/edit?usp=sharing"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Privacy Policy
-            </a>
-          </Button>
+          <div className="flex items-center gap-4">
+            <Button variant="link" className="text-sm text-muted-foreground p-0 h-auto" asChild>
+              <Link to="/terms">Terms of Service</Link>
+            </Button>
+            <Button variant="link" className="text-sm text-muted-foreground p-0 h-auto" asChild>
+              <a 
+                href="https://docs.google.com/document/d/12XlGM9ng9kBxBNdKgcej1SRTYCIq9eg-78fADukQ4Cg/edit?usp=sharing"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Privacy Policy
+              </a>
+            </Button>
+          </div>
         </div>
       </div>
     </footer>
