@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { BellRing, AlertCircle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { UserSettings } from "@/types/ai-config";
 import { toast } from "sonner";
 
 interface SmsNotificationsCardProps {
