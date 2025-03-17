@@ -93,6 +93,8 @@ export type Database = {
           can_give_support: boolean
           can_make_booking: boolean
           created_at: string
+          forwarding_conditions: string | null
+          forwarding_phone_number: string | null
           id: string
           phone_number: string
           service_description: string
@@ -106,6 +108,8 @@ export type Database = {
           can_give_support?: boolean
           can_make_booking?: boolean
           created_at?: string
+          forwarding_conditions?: string | null
+          forwarding_phone_number?: string | null
           id?: string
           phone_number: string
           service_description: string
@@ -119,6 +123,8 @@ export type Database = {
           can_give_support?: boolean
           can_make_booking?: boolean
           created_at?: string
+          forwarding_conditions?: string | null
+          forwarding_phone_number?: string | null
           id?: string
           phone_number?: string
           service_description?: string
