@@ -12,9 +12,7 @@ export default function PlatformShowcase() {
         duration: 0.8
       }} className="mx-auto max-w-2xl text-center">
           <h2 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">So Much Better Than Voicemail</h2>
-          <p className="mt-6 text-lg leading-8 text-slate-600">
-            Our intuitive dashboard gives you full control over your AI assistant with detailed analytics and real-time transcripts
-          </p>
+          <p className="mt-6 text-lg leading-8 text-slate-600">Build an AI that picks up the call when you miss it.</p>
         </motion.div>
 
         <div className="mx-auto mt-16 max-w-6xl space-y-24">
