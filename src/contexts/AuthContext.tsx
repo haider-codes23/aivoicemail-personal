@@ -18,6 +18,7 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [user, setUser] = useState<User | null>(null);
+  const [shouldRedirect, setShouldRedirect] = useState(true);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -35,15 +36,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setSession(session);
       setUser(session?.user ?? null);
       
-      // If the user signs in, redirect to dashboard
-      if (_event === 'SIGNED_IN' && session) {
+      // If the user signs in, redirect to dashboard only if shouldRedirect is true
+      if (_event === 'SIGNED_IN' && session && shouldRedirect) {
         navigate('/dashboard');
+      }
+      
+      // Reset shouldRedirect flag after each auth event to default (true)
+      if (_event !== 'INITIAL_SESSION') {
+        setShouldRedirect(true);
       }
     });
 
     // Clean up subscription on unmount
     return () => subscription.unsubscribe();
-  }, [navigate]);
+  }, [navigate, shouldRedirect]);
 
   const signIn = async (email: string, password: string) => {
     const { error } = await supabase.auth.signInWithPassword({
@@ -51,7 +57,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       password,
     });
     if (error) throw error;
-    navigate('/dashboard');
+    // Redirect handled by auth state change listener
   };
 
   const signInWithGoogle = async () => {
@@ -72,6 +78,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const signUp = async (email: string, password: string, firstName: string, lastName: string, companyName?: string, redirectAfterSignup = true) => {
+    // Set the redirect flag based on the parameter
+    setShouldRedirect(redirectAfterSignup);
+    
     const { error } = await supabase.auth.signUp({
       email,
       password,
@@ -86,10 +95,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     });
     if (error) throw error;
     
-    // Only navigate to dashboard if redirectAfterSignup is true
-    if (redirectAfterSignup) {
-      navigate('/dashboard');
-    }
+    // Redirection is now handled by the auth state change listener
   };
 
   const signOut = async () => {
