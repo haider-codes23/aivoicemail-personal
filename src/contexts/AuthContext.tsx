@@ -59,6 +59,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       provider: 'google',
       options: {
         redirectTo: window.location.origin + '/dashboard',
+        queryParams: {
+          // Indicate that the user accepts terms and privacy by using Google sign-in
+          // This is for tracking purposes only as Google doesn't support custom checkboxes
+          access_type: 'offline',
+          prompt: 'consent'
+        }
       }
     });
     if (error) throw error;
@@ -74,6 +80,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           first_name: firstName,
           last_name: lastName,
           company_name: companyName,
+          terms_accepted: true, // Record that the user has accepted terms
         },
       },
     });

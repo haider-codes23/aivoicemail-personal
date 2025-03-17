@@ -7,6 +7,8 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import { Toaster } from '@/components/ui/toaster';
 import { Separator } from '@/components/ui/separator';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Link } from 'react-router-dom';
 
 export default function Auth() {
   const [isLogin, setIsLogin] = useState(true);
@@ -17,12 +19,24 @@ export default function Auth() {
   const [companyName, setCompanyName] = useState('');
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
+  const [termsAccepted, setTermsAccepted] = useState(false);
   const { signIn, signUp, signInWithGoogle } = useAuth();
   const { toast } = useToast();
   const navigate = useNavigate();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    // Validate terms acceptance for sign up
+    if (!isLogin && !termsAccepted) {
+      toast({
+        variant: "destructive",
+        title: "Terms Required",
+        description: "You must accept the Terms of Service and Privacy Policy to create an account."
+      });
+      return;
+    }
+    
     setLoading(true);
     try {
       if (isLogin) {
@@ -179,6 +193,31 @@ export default function Auth() {
               required 
             />
           </div>
+
+          {!isLogin && (
+            <div className="flex items-center space-x-2">
+              <Checkbox 
+                id="terms" 
+                checked={termsAccepted}
+                onCheckedChange={(checked) => {
+                  setTermsAccepted(checked === true);
+                }}
+              />
+              <label
+                htmlFor="terms"
+                className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+              >
+                I accept the{" "}
+                <Link to="/terms" className="text-violet-600 hover:underline" target="_blank">
+                  Terms of Service
+                </Link>{" "}
+                and{" "}
+                <Link to="/privacy" className="text-violet-600 hover:underline" target="_blank">
+                  Privacy Policy
+                </Link>
+              </label>
+            </div>
+          )}
 
           <Button 
             type="submit" 
