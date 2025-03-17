@@ -22,7 +22,7 @@ const SubmitButtonSection: React.FC<SubmitButtonSectionProps> = ({
           Configuring your AI...
         </>
       ) : (
-        "Configure your AI"
+        "Test Your Configured AI"
       )}
     </Button>
   );
