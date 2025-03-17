@@ -26,7 +26,9 @@ const ConfigureAIForm: React.FC<ConfigureAIFormProps> = ({ onSuccessfulSubmit })
     canGiveSupport: false,
     phoneNumber: "",
     bookingRequiredInfo: "",
-    bookingSystem: ""
+    bookingSystem: "",
+    forwardingConditions: "",
+    forwardingPhoneNumber: ""
   });
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -80,6 +82,36 @@ const ConfigureAIForm: React.FC<ConfigureAIFormProps> = ({ onSuccessfulSubmit })
       return;
     }
     
+    // Validate forwarding fields if forwarding is enabled
+    if (formData.canForwardCall) {
+      if (!formData.forwardingConditions) {
+        toast({
+          title: "Missing forwarding conditions",
+          description: "Please specify when the AI should forward calls.",
+          variant: "destructive"
+        });
+        return;
+      }
+      
+      if (!formData.forwardingPhoneNumber) {
+        toast({
+          title: "Missing forwarding phone number",
+          description: "Please provide a phone number to forward calls to.",
+          variant: "destructive"
+        });
+        return;
+      }
+      
+      if (!validatePhoneNumber(formData.forwardingPhoneNumber)) {
+        toast({
+          title: "Invalid forwarding phone number",
+          description: "Please enter a valid phone number for forwarding.",
+          variant: "destructive"
+        });
+        return;
+      }
+    }
+    
     setIsSubmitting(true);
     
     try {
@@ -93,7 +125,9 @@ const ConfigureAIForm: React.FC<ConfigureAIFormProps> = ({ onSuccessfulSubmit })
           can_give_support: formData.canGiveSupport,
           phone_number: formData.phoneNumber,
           booking_required_info: formData.canMakeBooking ? formData.bookingRequiredInfo : null,
-          booking_system: formData.canMakeBooking ? selectedBookingSystem : null
+          booking_system: formData.canMakeBooking ? selectedBookingSystem : null,
+          forwarding_conditions: formData.canForwardCall ? formData.forwardingConditions : null,
+          forwarding_phone_number: formData.canForwardCall ? formData.forwardingPhoneNumber : null
         });
         
       if (error) {
@@ -153,12 +187,16 @@ const ConfigureAIForm: React.FC<ConfigureAIFormProps> = ({ onSuccessfulSubmit })
             canMakeBooking: formData.canMakeBooking,
             canForwardCall: formData.canForwardCall,
             canGiveSupport: formData.canGiveSupport,
-            bookingRequiredInfo: formData.bookingRequiredInfo
+            bookingRequiredInfo: formData.bookingRequiredInfo,
+            forwardingConditions: formData.forwardingConditions,
+            forwardingPhoneNumber: formData.forwardingPhoneNumber
           }}
           selectedBookingSystem={selectedBookingSystem}
           onCapabilityChange={handleSwitchChange}
           onBookingInfoChange={(value) => setFormData(prev => ({ ...prev, bookingRequiredInfo: value }))}
           onBookingSystemChange={handleBookingSystemChange}
+          onForwardingConditionsChange={(value) => setFormData(prev => ({ ...prev, forwardingConditions: value }))}
+          onForwardingPhoneNumberChange={(value) => setFormData(prev => ({ ...prev, forwardingPhoneNumber: value }))}
         />
         
         <div className="space-y-2">

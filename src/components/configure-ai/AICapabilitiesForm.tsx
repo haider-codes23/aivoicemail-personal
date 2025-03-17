@@ -3,6 +3,7 @@ import React from "react";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
+import { Input } from "@/components/ui/input";
 import BookingSystemOptions from "./BookingSystemOptions";
 
 interface AICapability {
@@ -10,6 +11,8 @@ interface AICapability {
   canForwardCall: boolean;
   canGiveSupport: boolean;
   bookingRequiredInfo: string;
+  forwardingConditions: string;
+  forwardingPhoneNumber: string;
 }
 
 interface AICapabilitiesFormProps {
@@ -18,6 +21,8 @@ interface AICapabilitiesFormProps {
   onCapabilityChange: (name: string, checked: boolean) => void;
   onBookingInfoChange: (value: string) => void;
   onBookingSystemChange: (value: string) => void;
+  onForwardingConditionsChange: (value: string) => void;
+  onForwardingPhoneNumberChange: (value: string) => void;
 }
 
 const AICapabilitiesForm: React.FC<AICapabilitiesFormProps> = ({
@@ -26,6 +31,8 @@ const AICapabilitiesForm: React.FC<AICapabilitiesFormProps> = ({
   onCapabilityChange,
   onBookingInfoChange,
   onBookingSystemChange,
+  onForwardingConditionsChange,
+  onForwardingPhoneNumberChange,
 }) => {
   return (
     <div className="space-y-4">
@@ -82,6 +89,44 @@ const AICapabilitiesForm: React.FC<AICapabilitiesFormProps> = ({
             onCheckedChange={(checked) => onCapabilityChange("canForwardCall", checked)}
           />
         </div>
+        
+        {capabilities.canForwardCall && (
+          <div className="ml-6 space-y-6 border-l-2 border-violet-100 pl-6">
+            <div className="space-y-2">
+              <Label htmlFor="forwardingConditions" className="text-base">
+                When should the AI Forward the call?
+              </Label>
+              <Textarea 
+                id="forwardingConditions"
+                name="forwardingConditions"
+                value={capabilities.forwardingConditions}
+                onChange={(e) => onForwardingConditionsChange(e.target.value)}
+                placeholder="e.g. when asked to, when the AI doesn't know the answer to a question"
+                className="min-h-[80px]"
+              />
+              <p className="text-xs text-slate-500">
+                Specify the conditions when the AI should forward the call to a human
+              </p>
+            </div>
+            
+            <div className="space-y-2">
+              <Label htmlFor="forwardingPhoneNumber" className="text-base">
+                Phone Number to forward the calls to
+              </Label>
+              <Input 
+                id="forwardingPhoneNumber"
+                name="forwardingPhoneNumber"
+                value={capabilities.forwardingPhoneNumber}
+                onChange={(e) => onForwardingPhoneNumberChange(e.target.value)}
+                placeholder="+1 (555) 123-4567"
+                type="tel"
+              />
+              <p className="text-xs text-slate-500">
+                Provide the phone number that will receive forwarded calls
+              </p>
+            </div>
+          </div>
+        )}
         
         <div className="flex items-center justify-between">
           <div>
