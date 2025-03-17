@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { CheckIcon, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import Navbar from "@/components/navbar/Navbar";
+import { Checkbox } from "@/components/ui/checkbox";
 
 export default function ConfigureAI() {
   const navigate = useNavigate();
@@ -24,8 +25,20 @@ export default function ConfigureAI() {
     canMakeBooking: false,
     canForwardCall: false,
     canGiveSupport: false,
-    phoneNumber: ""
+    phoneNumber: "",
+    bookingRequiredInfo: "",
+    bookingSystem: ""
   });
+
+  const bookingSystems = [
+    { id: "sevenRooms", label: "SevenRooms" },
+    { id: "openTable", label: "OpenTable" },
+    { id: "cargoWise", label: "CargoWise" },
+    { id: "googleCalendar", label: "Google Calendar" },
+    { id: "other", label: "Other" }
+  ];
+
+  const [selectedBookingSystem, setSelectedBookingSystem] = useState("");
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
@@ -34,6 +47,11 @@ export default function ConfigureAI() {
 
   const handleSwitchChange = (name: string, checked: boolean) => {
     setFormData(prev => ({ ...prev, [name]: checked }));
+  };
+  
+  const handleBookingSystemChange = (value: string) => {
+    setSelectedBookingSystem(value);
+    setFormData(prev => ({ ...prev, bookingSystem: value }));
   };
   
   const validatePhoneNumber = (phoneNumber: string) => {
@@ -63,6 +81,16 @@ export default function ConfigureAI() {
       return;
     }
     
+    // Validate booking fields if booking is enabled
+    if (formData.canMakeBooking && !formData.bookingRequiredInfo) {
+      toast({
+        title: "Missing booking information",
+        description: "Please specify what information is required to make a booking.",
+        variant: "destructive"
+      });
+      return;
+    }
+    
     setIsSubmitting(true);
     
     try {
@@ -74,7 +102,9 @@ export default function ConfigureAI() {
           can_make_booking: formData.canMakeBooking,
           can_forward_call: formData.canForwardCall,
           can_give_support: formData.canGiveSupport,
-          phone_number: formData.phoneNumber
+          phone_number: formData.phoneNumber,
+          booking_required_info: formData.canMakeBooking ? formData.bookingRequiredInfo : null,
+          booking_system: formData.canMakeBooking ? selectedBookingSystem : null
         });
         
       if (error) {
@@ -176,6 +206,52 @@ export default function ConfigureAI() {
                         onCheckedChange={(checked) => handleSwitchChange("canMakeBooking", checked)}
                       />
                     </div>
+                    
+                    {formData.canMakeBooking && (
+                      <div className="ml-6 space-y-6 border-l-2 border-violet-100 pl-6">
+                        <div className="space-y-2">
+                          <Label htmlFor="bookingRequiredInfo" className="text-base">
+                            Information required to make the booking
+                          </Label>
+                          <Textarea 
+                            id="bookingRequiredInfo"
+                            name="bookingRequiredInfo"
+                            value={formData.bookingRequiredInfo}
+                            onChange={handleInputChange}
+                            placeholder="e.g. booking time, customer name, phone number"
+                            className="min-h-[80px]"
+                          />
+                          <p className="text-xs text-slate-500">
+                            Specify what information the AI should collect when making a booking
+                          </p>
+                        </div>
+                        
+                        <div className="space-y-3">
+                          <Label className="text-base">Booking management system</Label>
+                          <div className="grid grid-cols-2 gap-3">
+                            {bookingSystems.map((system) => (
+                              <div key={system.id} className="flex items-center space-x-2">
+                                <Checkbox 
+                                  id={system.id}
+                                  checked={selectedBookingSystem === system.id}
+                                  onCheckedChange={() => {
+                                    if (selectedBookingSystem !== system.id) {
+                                      handleBookingSystemChange(system.id);
+                                    }
+                                  }}
+                                />
+                                <Label 
+                                  htmlFor={system.id}
+                                  className="text-sm font-normal cursor-pointer"
+                                >
+                                  {system.label}
+                                </Label>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                    )}
                     
                     <div className="flex items-center justify-between">
                       <div>

@@ -86,6 +86,8 @@ export type Database = {
       }
       free_configurations: {
         Row: {
+          booking_required_info: string | null
+          booking_system: string | null
           business_name: string
           can_forward_call: boolean
           can_give_support: boolean
@@ -97,6 +99,8 @@ export type Database = {
           user_id: string | null
         }
         Insert: {
+          booking_required_info?: string | null
+          booking_system?: string | null
           business_name: string
           can_forward_call?: boolean
           can_give_support?: boolean
@@ -108,6 +112,8 @@ export type Database = {
           user_id?: string | null
         }
         Update: {
+          booking_required_info?: string | null
+          booking_system?: string | null
           business_name?: string
           can_forward_call?: boolean
           can_give_support?: boolean
