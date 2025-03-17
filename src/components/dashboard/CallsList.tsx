@@ -1,12 +1,10 @@
+
 import { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { Button } from "@/components/ui/button";
-import { ChevronDown, ChevronUp, Phone, MessageSquare } from "lucide-react";
+import { ChevronDown, ChevronUp, Phone } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { supabase } from "@/integrations/supabase/client";
 import { DatabaseCall } from "@/types/calls";
-import { toast } from "sonner";
 
 interface CallRowProps {
   call: DatabaseCall;
@@ -29,74 +27,6 @@ function formatDuration(minutes: number): string {
 
 function CallRow({ call }: CallRowProps) {
   const [isOpen, setIsOpen] = useState(false);
-  const [isSendingSms, setIsSendingSms] = useState(false);
-
-  const handleSendSmsNotification = async (e: React.MouseEvent) => {
-    e.stopPropagation();
-    
-    setIsSendingSms(true);
-    try {
-      // First get the user's notification preferences
-      const { data: userSettings, error: settingsError } = await supabase
-        .from('user_settings')
-        .select('sms_notification_phone_number, enable_sms_notifications')
-        .eq('user_id', call.user_id)
-        .single();
-        
-      if (settingsError) {
-        console.error('Error fetching user settings:', settingsError);
-        throw new Error('Could not retrieve notification settings');
-      }
-      
-      if (!userSettings.enable_sms_notifications) {
-        toast.warning('SMS notifications are not enabled. Enable them in your Account settings.');
-        return;
-      }
-      
-      if (!userSettings.sms_notification_phone_number) {
-        toast.warning('No notification phone number set. Add one in your Account settings.');
-        return;
-      }
-      
-      console.log('Calling SMS notification function with:', {
-        callId: call.id,
-        userId: call.user_id,
-        phone: userSettings.sms_notification_phone_number,
-        cheslinPhone: call.cheslin_phone_number
-      });
-      
-      // Create a well-formed JSON payload
-      const payload = {
-        record: call,
-        notification_phone: userSettings.sms_notification_phone_number
-      };
-      
-      console.log('Sending payload:', JSON.stringify(payload, null, 2));
-      
-      // Call the edge function with the updated payload structure
-      const { data, error } = await supabase.functions.invoke('sms-call-notification', {
-        body: payload
-      });
-      
-      if (error) {
-        console.error('Error invoking edge function:', error);
-        throw new Error(error.message || 'Error sending SMS notification');
-      }
-      
-      console.log('SMS notification response:', data);
-      
-      if (data && data.success) {
-        toast.success('SMS notification sent successfully');
-      } else {
-        throw new Error(data?.error || 'Failed to send SMS notification');
-      }
-    } catch (error) {
-      console.error('Error sending SMS notification:', error);
-      toast.error(error instanceof Error ? error.message : 'Failed to send SMS notification');
-    } finally {
-      setIsSendingSms(false);
-    }
-  };
 
   return (
     <Collapsible open={isOpen} onOpenChange={setIsOpen}>
@@ -135,18 +65,6 @@ function CallRow({ call }: CallRowProps) {
             <div>
               <h4 className="text-xs md:text-base font-medium mb-1 md:mb-2">Call Transcript</h4>
               <p className="text-[10px] md:text-sm text-slate-600">{call.transcript}</p>
-            </div>
-            <div className="pt-2 md:pt-3">
-              <Button 
-                variant="outline" 
-                size="sm"
-                className="text-[10px] md:text-xs"
-                onClick={handleSendSmsNotification}
-                disabled={isSendingSms}
-              >
-                <MessageSquare className="h-3 w-3 md:h-4 md:w-4 mr-1 md:mr-2" />
-                {isSendingSms ? 'Sending...' : 'Send SMS Notification'}
-              </Button>
             </div>
           </div>
         </div>
