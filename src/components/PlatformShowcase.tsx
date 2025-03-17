@@ -19,10 +19,10 @@ export default function PlatformShowcase() {
           </p>
         </motion.div>
 
-        <div className="mx-auto mt-16 grid max-w-5xl grid-cols-1 gap-8 lg:gap-16 sm:mt-20 lg:grid-cols-2">
+        <div className="mx-auto mt-16 max-w-5xl space-y-20">
           <motion.div 
-            initial={{ opacity: 0, x: -20 }}
-            whileInView={{ opacity: 1, x: 0 }}
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.1 }}
             className="flex flex-col gap-6"
           >
@@ -37,8 +37,8 @@ export default function PlatformShowcase() {
           </motion.div>
 
           <motion.div 
-            initial={{ opacity: 0, x: 20 }}
-            whileInView={{ opacity: 1, x: 0 }}
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.2 }}
             className="flex flex-col gap-6"
           >
