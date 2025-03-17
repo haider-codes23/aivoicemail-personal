@@ -1,21 +1,16 @@
-
 import { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { ChevronDown, ChevronUp, Phone } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { DatabaseCall } from "@/types/calls";
-
 interface CallRowProps {
   call: DatabaseCall;
 }
-
 function formatDuration(minutes: number): string {
   if (!minutes) return '0m';
-  
   const wholeMinutes = Math.floor(minutes);
   const remainingSeconds = Math.round((minutes - wholeMinutes) * 60);
-  
   if (wholeMinutes === 0) {
     return `${remainingSeconds}s`;
   } else if (remainingSeconds === 0) {
@@ -24,12 +19,11 @@ function formatDuration(minutes: number): string {
     return `${wholeMinutes}m ${remainingSeconds}s`;
   }
 }
-
-function CallRow({ call }: CallRowProps) {
+function CallRow({
+  call
+}: CallRowProps) {
   const [isOpen, setIsOpen] = useState(false);
-
-  return (
-    <Collapsible open={isOpen} onOpenChange={setIsOpen}>
+  return <Collapsible open={isOpen} onOpenChange={setIsOpen}>
       <CollapsibleTrigger className="w-full">
         <div className="border rounded-lg p-2 md:p-4 hover:bg-slate-50">
           <div className="flex items-center justify-between">
@@ -43,14 +37,10 @@ function CallRow({ call }: CallRowProps) {
               </div>
             </div>
             <div className="flex items-center gap-2 md:gap-4">
-              <span className={cn("px-1.5 md:px-2 py-0.5 md:py-1 rounded-full text-[10px] md:text-sm", 
-                call.reservation_success ? "bg-green-100 text-green-800" : "bg-slate-100 text-slate-800")}>
+              <span className={cn("px-1.5 md:px-2 py-0.5 md:py-1 rounded-full text-[10px] md:text-sm", call.reservation_success ? "bg-green-100 text-green-800" : "bg-slate-100 text-slate-800")}>
                 {call.reservation_success ? 'Booking' : 'No Booking'}
               </span>
-              {isOpen ? 
-                <ChevronUp className="h-4 w-4 md:h-5 md:w-5" /> : 
-                <ChevronDown className="h-4 w-4 md:h-5 md:w-5" />
-              }
+              {isOpen ? <ChevronUp className="h-4 w-4 md:h-5 md:w-5" /> : <ChevronDown className="h-4 w-4 md:h-5 md:w-5" />}
             </div>
           </div>
         </div>
@@ -69,28 +59,23 @@ function CallRow({ call }: CallRowProps) {
           </div>
         </div>
       </CollapsibleContent>
-    </Collapsible>
-  );
+    </Collapsible>;
 }
-
 interface CallsListProps {
   calls: DatabaseCall[];
 }
-
-export function CallsList({ calls }: CallsListProps) {
-  return (
-    <Card>
+export function CallsList({
+  calls
+}: CallsListProps) {
+  return <Card>
       <CardHeader className="p-3 md:p-6">
         <CardTitle className="text-base md:text-xl">Recent Calls</CardTitle>
-        <CardDescription className="text-xs md:text-sm">
-          Your latest AI phone call interactions
-        </CardDescription>
+        <CardDescription className="text-xs md:text-sm">Recent calls handled by your AI</CardDescription>
       </CardHeader>
       <CardContent className="p-3 md:p-6">
         <div className="space-y-2 md:space-y-4">
           {calls?.map(call => <CallRow key={call.id} call={call} />)}
         </div>
       </CardContent>
-    </Card>
-  );
+    </Card>;
 }
