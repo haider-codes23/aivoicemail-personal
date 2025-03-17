@@ -98,6 +98,7 @@ export type Database = {
           id: string
           phone_number: string
           service_description: string
+          support_key_value_pairs: Json | null
           user_id: string | null
         }
         Insert: {
@@ -113,6 +114,7 @@ export type Database = {
           id?: string
           phone_number: string
           service_description: string
+          support_key_value_pairs?: Json | null
           user_id?: string | null
         }
         Update: {
@@ -128,6 +130,7 @@ export type Database = {
           id?: string
           phone_number?: string
           service_description?: string
+          support_key_value_pairs?: Json | null
           user_id?: string | null
         }
         Relationships: []

@@ -5,6 +5,7 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import BookingSystemOptions from "./BookingSystemOptions";
+import KeyValuePairInput, { KeyValuePair } from "./KeyValuePairInput";
 
 interface AICapability {
   canMakeBooking: boolean;
@@ -18,21 +19,29 @@ interface AICapability {
 interface AICapabilitiesFormProps {
   capabilities: AICapability;
   selectedBookingSystem: string;
+  supportKeyValuePairs: KeyValuePair[];
   onCapabilityChange: (name: string, checked: boolean) => void;
   onBookingInfoChange: (value: string) => void;
   onBookingSystemChange: (value: string) => void;
   onForwardingConditionsChange: (value: string) => void;
   onForwardingPhoneNumberChange: (value: string) => void;
+  onSupportKeyValuePairAdd: () => void;
+  onSupportKeyValuePairRemove: (index: number) => void;
+  onSupportKeyValuePairUpdate: (index: number, field: 'key' | 'value', value: string) => void;
 }
 
 const AICapabilitiesForm: React.FC<AICapabilitiesFormProps> = ({
   capabilities,
   selectedBookingSystem,
+  supportKeyValuePairs,
   onCapabilityChange,
   onBookingInfoChange,
   onBookingSystemChange,
   onForwardingConditionsChange,
   onForwardingPhoneNumberChange,
+  onSupportKeyValuePairAdd,
+  onSupportKeyValuePairRemove,
+  onSupportKeyValuePairUpdate,
 }) => {
   return (
     <div className="space-y-4">
@@ -138,6 +147,17 @@ const AICapabilitiesForm: React.FC<AICapabilitiesFormProps> = ({
             onCheckedChange={(checked) => onCapabilityChange("canGiveSupport", checked)}
           />
         </div>
+        
+        {capabilities.canGiveSupport && (
+          <div className="ml-6 space-y-6 border-l-2 border-violet-100 pl-6">
+            <KeyValuePairInput
+              keyValuePairs={supportKeyValuePairs}
+              onAdd={onSupportKeyValuePairAdd}
+              onRemove={onSupportKeyValuePairRemove}
+              onUpdate={onSupportKeyValuePairUpdate}
+            />
+          </div>
+        )}
       </div>
     </div>
   );

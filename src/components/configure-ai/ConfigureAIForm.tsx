@@ -8,6 +8,7 @@ import { Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import AICapabilitiesForm from "./AICapabilitiesForm";
 import { supabase } from "@/integrations/supabase/client";
+import { KeyValuePair } from "./KeyValuePairInput";
 
 interface ConfigureAIFormProps {
   onSuccessfulSubmit: () => void;
@@ -17,6 +18,9 @@ const ConfigureAIForm: React.FC<ConfigureAIFormProps> = ({ onSuccessfulSubmit })
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [selectedBookingSystem, setSelectedBookingSystem] = useState("");
+  const [supportKeyValuePairs, setSupportKeyValuePairs] = useState<KeyValuePair[]>([
+    { key: "What are your business hours?", value: "We are open Monday to Friday, 9 AM to 5 PM" }
+  ]);
   
   const [formData, setFormData] = useState({
     businessName: "",
@@ -43,6 +47,20 @@ const ConfigureAIForm: React.FC<ConfigureAIFormProps> = ({ onSuccessfulSubmit })
   const handleBookingSystemChange = (value: string) => {
     setSelectedBookingSystem(value);
     setFormData(prev => ({ ...prev, bookingSystem: value }));
+  };
+  
+  const handleSupportKeyValuePairAdd = () => {
+    setSupportKeyValuePairs([...supportKeyValuePairs, { key: "", value: "" }]);
+  };
+  
+  const handleSupportKeyValuePairRemove = (index: number) => {
+    setSupportKeyValuePairs(supportKeyValuePairs.filter((_, i) => i !== index));
+  };
+  
+  const handleSupportKeyValuePairUpdate = (index: number, field: 'key' | 'value', value: string) => {
+    const newPairs = [...supportKeyValuePairs];
+    newPairs[index] = { ...newPairs[index], [field]: value };
+    setSupportKeyValuePairs(newPairs);
   };
   
   const validatePhoneNumber = (phoneNumber: string) => {
@@ -112,6 +130,19 @@ const ConfigureAIForm: React.FC<ConfigureAIFormProps> = ({ onSuccessfulSubmit })
       }
     }
     
+    // Validate support key-value pairs if support is enabled
+    if (formData.canGiveSupport) {
+      const hasEmptyPairs = supportKeyValuePairs.some(pair => !pair.key.trim() || !pair.value.trim());
+      if (hasEmptyPairs) {
+        toast({
+          title: "Incomplete support information",
+          description: "Please fill in all customer support questions and answers.",
+          variant: "destructive"
+        });
+        return;
+      }
+    }
+    
     setIsSubmitting(true);
     
     try {
@@ -127,7 +158,8 @@ const ConfigureAIForm: React.FC<ConfigureAIFormProps> = ({ onSuccessfulSubmit })
           booking_required_info: formData.canMakeBooking ? formData.bookingRequiredInfo : null,
           booking_system: formData.canMakeBooking ? selectedBookingSystem : null,
           forwarding_conditions: formData.canForwardCall ? formData.forwardingConditions : null,
-          forwarding_phone_number: formData.canForwardCall ? formData.forwardingPhoneNumber : null
+          forwarding_phone_number: formData.canForwardCall ? formData.forwardingPhoneNumber : null,
+          support_key_value_pairs: formData.canGiveSupport ? supportKeyValuePairs : null
         });
         
       if (error) {
@@ -192,11 +224,15 @@ const ConfigureAIForm: React.FC<ConfigureAIFormProps> = ({ onSuccessfulSubmit })
             forwardingPhoneNumber: formData.forwardingPhoneNumber
           }}
           selectedBookingSystem={selectedBookingSystem}
+          supportKeyValuePairs={supportKeyValuePairs}
           onCapabilityChange={handleSwitchChange}
           onBookingInfoChange={(value) => setFormData(prev => ({ ...prev, bookingRequiredInfo: value }))}
           onBookingSystemChange={handleBookingSystemChange}
           onForwardingConditionsChange={(value) => setFormData(prev => ({ ...prev, forwardingConditions: value }))}
           onForwardingPhoneNumberChange={(value) => setFormData(prev => ({ ...prev, forwardingPhoneNumber: value }))}
+          onSupportKeyValuePairAdd={handleSupportKeyValuePairAdd}
+          onSupportKeyValuePairRemove={handleSupportKeyValuePairRemove}
+          onSupportKeyValuePairUpdate={handleSupportKeyValuePairUpdate}
         />
         
         <div className="space-y-2">
