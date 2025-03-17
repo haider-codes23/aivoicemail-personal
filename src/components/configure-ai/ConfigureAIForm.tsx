@@ -25,6 +25,7 @@ const ConfigureAIForm: React.FC<ConfigureAIFormProps> = ({ onSuccessfulSubmit })
   const [showTestCallMessage, setShowTestCallMessage] = useState(false);
   const [configId, setConfigId] = useState<string | null>(null);
   const [selectedBookingSystem, setSelectedBookingSystem] = useState("");
+  const [tempFormData, setTempFormData] = useState<FormData | null>(null);
   const [supportKeyValuePairs, setSupportKeyValuePairs] = useState<KeyValuePair[]>([
     { key: "What are your business hours?", value: "We are open Monday to Friday, 9 AM to 5 PM" }
   ]);
@@ -80,50 +81,51 @@ const ConfigureAIForm: React.FC<ConfigureAIFormProps> = ({ onSuccessfulSubmit })
         ? JSON.stringify(supportKeyValuePairs)
         : null;
       
-      const { data, error } = await supabase
-        .from('free_configurations')
-        .insert({
-          business_name: formData.businessName,
-          service_description: formData.serviceDescription,
-          can_make_booking: formData.canMakeBooking,
-          can_forward_call: formData.canForwardCall,
-          can_give_support: formData.canGiveSupport,
-          phone_number: formData.phoneNumber,
-          email: formData.email,
-          booking_required_info: formData.canMakeBooking ? formData.bookingRequiredInfo : null,
-          booking_system: formData.canMakeBooking ? selectedBookingSystem : null,
-          forwarding_conditions: formData.canForwardCall ? formData.forwardingConditions : null,
-          forwarding_phone_number: formData.canForwardCall ? formData.forwardingPhoneNumber : null,
-          support_key_value_pairs: supportData,
-          user_id: user ? user.id : null
-        })
-        .select('id')
-        .single();
-        
-      if (error) {
-        console.error("Error submitting configuration:", error);
-        throw error;
-      }
-      
-      if (data) {
-        setConfigId(data.id);
-      }
-      
-      toast({
-        title: "Configuration saved",
-        description: "Your AI voicemail replacement has been configured.",
-        variant: "default"
-      });
-      
-      // Check if user is already logged in
       if (user) {
-        // User is already logged in, show test call message
+        // If user is logged in, save configuration with user_id
+        const { data, error } = await supabase
+          .from('free_configurations')
+          .insert({
+            business_name: formData.businessName,
+            service_description: formData.serviceDescription,
+            can_make_booking: formData.canMakeBooking,
+            can_forward_call: formData.canForwardCall,
+            can_give_support: formData.canGiveSupport,
+            phone_number: formData.phoneNumber,
+            email: formData.email,
+            booking_required_info: formData.canMakeBooking ? formData.bookingRequiredInfo : null,
+            booking_system: formData.canMakeBooking ? selectedBookingSystem : null,
+            forwarding_conditions: formData.canForwardCall ? formData.forwardingConditions : null,
+            forwarding_phone_number: formData.canForwardCall ? formData.forwardingPhoneNumber : null,
+            support_key_value_pairs: supportData,
+            user_id: user.id
+          })
+          .select('id')
+          .single();
+          
+        if (error) {
+          console.error("Error submitting configuration:", error);
+          throw error;
+        }
+        
+        if (data) {
+          setConfigId(data.id);
+        }
+        
+        // User is already logged in, show test call message directly
         setShowTestCallMessage(true);
         onSuccessfulSubmit();
       } else {
-        // Show login modal if user is not logged in
+        // If user is not logged in, store form data temporarily and show account modal
+        setTempFormData({...formData});
         setShowAccountModal(true);
       }
+      
+      toast({
+        title: "Configuration received",
+        description: user ? "Your AI voicemail replacement has been configured." : "Please create an account to complete configuration.",
+        variant: "default"
+      });
       
     } catch (error) {
       toast({
@@ -146,23 +148,57 @@ const ConfigureAIForm: React.FC<ConfigureAIFormProps> = ({ onSuccessfulSubmit })
     saveConfiguration();
   };
   
-  const handleAccountCreationComplete = () => {
+  const handleAccountCreationComplete = async () => {
     setShowAccountModal(false);
+    
+    // Now user is logged in, save the configuration data
+    if (tempFormData && user) {
+      try {
+        // Convert KeyValuePair[] to a plain object for proper JSON serialization
+        const supportData = tempFormData.canGiveSupport 
+          ? JSON.stringify(supportKeyValuePairs)
+          : null;
+        
+        const { data, error } = await supabase
+          .from('free_configurations')
+          .insert({
+            business_name: tempFormData.businessName,
+            service_description: tempFormData.serviceDescription,
+            can_make_booking: tempFormData.canMakeBooking,
+            can_forward_call: tempFormData.canForwardCall,
+            can_give_support: tempFormData.canGiveSupport,
+            phone_number: tempFormData.phoneNumber,
+            email: tempFormData.email,
+            booking_required_info: tempFormData.canMakeBooking ? tempFormData.bookingRequiredInfo : null,
+            booking_system: tempFormData.canMakeBooking ? selectedBookingSystem : null,
+            forwarding_conditions: tempFormData.canForwardCall ? tempFormData.forwardingConditions : null,
+            forwarding_phone_number: tempFormData.canForwardCall ? tempFormData.forwardingPhoneNumber : null,
+            support_key_value_pairs: supportData,
+            user_id: user.id
+          })
+          .select('id')
+          .single();
+          
+        if (error) {
+          console.error("Error submitting configuration after account creation:", error);
+          throw error;
+        }
+        
+        if (data) {
+          setConfigId(data.id);
+        }
+        
+      } catch (error) {
+        toast({
+          title: "Configuration save failed",
+          description: "There was a problem saving your configuration. Please try again.",
+          variant: "destructive"
+        });
+      }
+    }
+    
     setShowTestCallMessage(true);
     onSuccessfulSubmit();
-    
-    // If the configuration has a user_id of null, update it with the new user id
-    if (configId && user) {
-      supabase
-        .from('free_configurations')
-        .update({ user_id: user.id })
-        .eq('id', configId)
-        .then(({ error }) => {
-          if (error) {
-            console.error("Error updating configuration with user ID:", error);
-          }
-        });
-    }
   };
 
   return (
@@ -220,3 +256,4 @@ const ConfigureAIForm: React.FC<ConfigureAIFormProps> = ({ onSuccessfulSubmit })
 };
 
 export default ConfigureAIForm;
+

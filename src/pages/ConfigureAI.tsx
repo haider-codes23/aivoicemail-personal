@@ -9,7 +9,7 @@ export default function ConfigureAI() {
   const [formSubmitted, setFormSubmitted] = useState(false);
 
   const handleSuccessfulSubmit = () => {
-    // We don't want to show the SuccessMessage immediately anymore
+    // We don't need to show the SuccessMessage anymore
     // since we'll be showing the test call message in the form
     // setFormSubmitted(true);
   };
