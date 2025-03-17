@@ -26,13 +26,11 @@ export default function PlatformShowcase() {
             transition={{ duration: 0.8, delay: 0.1 }}
             className="flex flex-col gap-6"
           >
-            <div className="glass rounded-2xl p-4 md:p-6 shadow-lg overflow-hidden">
-              <img 
-                src="/lovable-uploads/5f5ef15f-95b9-4db4-aa69-5e6533b26190.png" 
-                alt="AI configuration dashboard" 
-                className="w-full h-auto rounded-lg"
-              />
-            </div>
+            <img 
+              src="/lovable-uploads/5f5ef15f-95b9-4db4-aa69-5e6533b26190.png" 
+              alt="AI configuration dashboard" 
+              className="w-full h-auto rounded-2xl shadow-xl"
+            />
             <h3 className="text-xl font-semibold text-slate-900 text-center">
               Configure your AI's Capabilities
             </h3>
@@ -44,13 +42,11 @@ export default function PlatformShowcase() {
             transition={{ duration: 0.8, delay: 0.2 }}
             className="flex flex-col gap-6"
           >
-            <div className="glass rounded-2xl p-4 md:p-6 shadow-lg overflow-hidden">
-              <img 
-                src="/lovable-uploads/40b48f1a-4623-47e4-ade6-82e747b82cb4.png" 
-                alt="Call transcripts and notifications" 
-                className="w-full h-auto rounded-lg"
-              />
-            </div>
+            <img 
+              src="/lovable-uploads/40b48f1a-4623-47e4-ade6-82e747b82cb4.png" 
+              alt="Call transcripts and notifications" 
+              className="w-full h-auto rounded-2xl shadow-xl"
+            />
             <h3 className="text-xl font-semibold text-slate-900 text-center">
               Stay in the loop with call transcripts and notifications
             </h3>
