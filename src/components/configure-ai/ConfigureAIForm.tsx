@@ -1,14 +1,13 @@
 
 import React, { useState } from "react";
-import { Label } from "@/components/ui/label";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Button } from "@/components/ui/button";
-import { Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import AICapabilitiesForm from "./AICapabilitiesForm";
 import { supabase } from "@/integrations/supabase/client";
-import { KeyValuePair } from "./KeyValuePairInput";
+import AICapabilitiesForm from "./AICapabilitiesForm";
+import KeyValuePairInput, { KeyValuePair } from "./KeyValuePairInput";
+import BasicInfoSection from "./sections/BasicInfoSection";
+import PhoneNumberSection from "./sections/PhoneNumberSection";
+import SubmitButtonSection from "./sections/SubmitButtonSection";
+import { validateFormData, FormData } from "./utils/formValidation";
 
 interface ConfigureAIFormProps {
   onSuccessfulSubmit: () => void;
@@ -22,7 +21,7 @@ const ConfigureAIForm: React.FC<ConfigureAIFormProps> = ({ onSuccessfulSubmit })
     { key: "What are your business hours?", value: "We are open Monday to Friday, 9 AM to 5 PM" }
   ]);
   
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<FormData>({
     businessName: "",
     serviceDescription: "",
     canMakeBooking: false,
@@ -62,90 +61,22 @@ const ConfigureAIForm: React.FC<ConfigureAIFormProps> = ({ onSuccessfulSubmit })
     newPairs[index] = { ...newPairs[index], [field]: value };
     setSupportKeyValuePairs(newPairs);
   };
-  
-  const validatePhoneNumber = (phoneNumber: string) => {
-    // Basic phone number validation
-    const phoneRegex = /^\+?[0-9\s\-\(\)]+$/;
-    return phoneRegex.test(phoneNumber);
-  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    if (!formData.businessName || !formData.serviceDescription || !formData.phoneNumber) {
-      toast({
-        title: "Missing information",
-        description: "Please fill in all required fields.",
-        variant: "destructive"
-      });
+    if (!validateFormData(formData, supportKeyValuePairs, toast)) {
       return;
-    }
-    
-    if (!validatePhoneNumber(formData.phoneNumber)) {
-      toast({
-        title: "Invalid phone number",
-        description: "Please enter a valid phone number.",
-        variant: "destructive"
-      });
-      return;
-    }
-    
-    // Validate booking fields if booking is enabled
-    if (formData.canMakeBooking && !formData.bookingRequiredInfo) {
-      toast({
-        title: "Missing booking information",
-        description: "Please specify what information is required to make a booking.",
-        variant: "destructive"
-      });
-      return;
-    }
-    
-    // Validate forwarding fields if forwarding is enabled
-    if (formData.canForwardCall) {
-      if (!formData.forwardingConditions) {
-        toast({
-          title: "Missing forwarding conditions",
-          description: "Please specify when the AI should forward calls.",
-          variant: "destructive"
-        });
-        return;
-      }
-      
-      if (!formData.forwardingPhoneNumber) {
-        toast({
-          title: "Missing forwarding phone number",
-          description: "Please provide a phone number to forward calls to.",
-          variant: "destructive"
-        });
-        return;
-      }
-      
-      if (!validatePhoneNumber(formData.forwardingPhoneNumber)) {
-        toast({
-          title: "Invalid forwarding phone number",
-          description: "Please enter a valid phone number for forwarding.",
-          variant: "destructive"
-        });
-        return;
-      }
-    }
-    
-    // Validate support key-value pairs if support is enabled
-    if (formData.canGiveSupport) {
-      const hasEmptyPairs = supportKeyValuePairs.some(pair => !pair.key.trim() || !pair.value.trim());
-      if (hasEmptyPairs) {
-        toast({
-          title: "Incomplete support information",
-          description: "Please fill in all customer support questions and answers.",
-          variant: "destructive"
-        });
-        return;
-      }
     }
     
     setIsSubmitting(true);
     
     try {
+      // Convert KeyValuePair[] to a plain object for proper JSON serialization
+      const supportData = formData.canGiveSupport 
+        ? JSON.stringify(supportKeyValuePairs)
+        : null;
+      
       const { error } = await supabase
         .from('free_configurations')
         .insert({
@@ -159,7 +90,7 @@ const ConfigureAIForm: React.FC<ConfigureAIFormProps> = ({ onSuccessfulSubmit })
           booking_system: formData.canMakeBooking ? selectedBookingSystem : null,
           forwarding_conditions: formData.canForwardCall ? formData.forwardingConditions : null,
           forwarding_phone_number: formData.canForwardCall ? formData.forwardingPhoneNumber : null,
-          support_key_value_pairs: formData.canGiveSupport ? supportKeyValuePairs : null
+          support_key_value_pairs: supportData
         });
         
       if (error) {
@@ -188,31 +119,11 @@ const ConfigureAIForm: React.FC<ConfigureAIFormProps> = ({ onSuccessfulSubmit })
   return (
     <div className="bg-white shadow-lg rounded-lg p-6 md:p-8">
       <form onSubmit={handleSubmit} className="space-y-6">
-        <div className="space-y-2">
-          <Label htmlFor="businessName" className="text-base">Business Name</Label>
-          <Input 
-            id="businessName"
-            name="businessName"
-            value={formData.businessName}
-            onChange={handleInputChange}
-            placeholder="Enter your business name"
-            className="w-full"
-            required
-          />
-        </div>
-        
-        <div className="space-y-2">
-          <Label htmlFor="serviceDescription" className="text-base">What service/good do you provide?</Label>
-          <Textarea 
-            id="serviceDescription"
-            name="serviceDescription"
-            value={formData.serviceDescription}
-            onChange={handleInputChange}
-            placeholder="Describe your services or products..."
-            className="min-h-[100px]"
-            required
-          />
-        </div>
+        <BasicInfoSection 
+          businessName={formData.businessName}
+          serviceDescription={formData.serviceDescription}
+          onInputChange={handleInputChange}
+        />
         
         <AICapabilitiesForm
           capabilities={{
@@ -235,37 +146,12 @@ const ConfigureAIForm: React.FC<ConfigureAIFormProps> = ({ onSuccessfulSubmit })
           onSupportKeyValuePairUpdate={handleSupportKeyValuePairUpdate}
         />
         
-        <div className="space-y-2">
-          <Label htmlFor="phoneNumber" className="text-base">What's your phone number?</Label>
-          <Input 
-            id="phoneNumber"
-            name="phoneNumber"
-            value={formData.phoneNumber}
-            onChange={handleInputChange}
-            placeholder="+1 (555) 123-4567"
-            type="tel"
-            className="w-full"
-            required
-          />
-          <p className="text-xs text-slate-500">
-            We'll use this to contact you about your AI configuration
-          </p>
-        </div>
+        <PhoneNumberSection 
+          phoneNumber={formData.phoneNumber}
+          onInputChange={handleInputChange}
+        />
         
-        <Button 
-          type="submit" 
-          className="w-full py-6 text-lg bg-violet-600 hover:bg-violet-700"
-          disabled={isSubmitting}
-        >
-          {isSubmitting ? (
-            <>
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              Configuring your AI...
-            </>
-          ) : (
-            "Configure your AI"
-          )}
-        </Button>
+        <SubmitButtonSection isSubmitting={isSubmitting} />
       </form>
     </div>
   );
