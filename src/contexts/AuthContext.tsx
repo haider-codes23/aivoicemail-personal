@@ -8,7 +8,7 @@ interface AuthContextType {
   session: Session | null;
   user: User | null;
   signIn: (email: string, password: string) => Promise<void>;
-  signUp: (email: string, password: string, firstName: string, lastName: string, companyName?: string) => Promise<void>;
+  signUp: (email: string, password: string, firstName: string, lastName: string, companyName?: string, redirectAfterSignup?: boolean) => Promise<void>;
   signOut: () => Promise<void>;
   signInWithGoogle: () => Promise<void>;
 }
@@ -71,7 +71,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     // No need to navigate here as the redirect will be handled by Supabase
   };
 
-  const signUp = async (email: string, password: string, firstName: string, lastName: string, companyName?: string) => {
+  const signUp = async (email: string, password: string, firstName: string, lastName: string, companyName?: string, redirectAfterSignup = true) => {
     const { error } = await supabase.auth.signUp({
       email,
       password,
@@ -85,7 +85,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       },
     });
     if (error) throw error;
-    navigate('/dashboard');
+    
+    // Only navigate to dashboard if redirectAfterSignup is true
+    if (redirectAfterSignup) {
+      navigate('/dashboard');
+    }
   };
 
   const signOut = async () => {

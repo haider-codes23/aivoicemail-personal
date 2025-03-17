@@ -45,7 +45,8 @@ const CreateAccountModal: React.FC<CreateAccountModalProps> = ({
     
     setLoading(true);
     try {
-      await signUp(email, password, firstName, lastName, companyName);
+      // Pass false to prevent redirect to dashboard
+      await signUp(email, password, firstName, lastName, companyName, false);
       toast({
         title: "Account created",
         description: "Your account has been created successfully."
