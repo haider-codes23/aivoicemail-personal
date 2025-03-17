@@ -84,6 +84,42 @@ export type Database = {
         }
         Relationships: []
       }
+      free_configurations: {
+        Row: {
+          business_name: string
+          can_forward_call: boolean
+          can_give_support: boolean
+          can_make_booking: boolean
+          created_at: string
+          id: string
+          phone_number: string
+          service_description: string
+          user_id: string | null
+        }
+        Insert: {
+          business_name: string
+          can_forward_call?: boolean
+          can_give_support?: boolean
+          can_make_booking?: boolean
+          created_at?: string
+          id?: string
+          phone_number: string
+          service_description: string
+          user_id?: string | null
+        }
+        Update: {
+          business_name?: string
+          can_forward_call?: boolean
+          can_give_support?: boolean
+          can_make_booking?: boolean
+          created_at?: string
+          id?: string
+          phone_number?: string
+          service_description?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       mock_calls: {
         Row: {
           call_length: number | null
