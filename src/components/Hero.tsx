@@ -29,7 +29,7 @@ export default function Hero() {
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-violet-500 to-fuchsia-500">Take Bookings 24/7</span> with an AI Voicemail Replacement.
             </h1>
             <p className="mx-auto max-w-[700px] text-slate-900 text-sm md:text-lg lg:text-xl">
-              Turn missed calls into <span className="text-violet-600 font-medium">more bookings</span> with an AI Voicemail system that speaks to the caller, takes bookings and handles the call just like you would.
+              Redirect missed calls to an AI that speaks to the caller, takes bookings and handles the call just like you would. Fully Configurable and Observable.
             </p>
           </div>
           
