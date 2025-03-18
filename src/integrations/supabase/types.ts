@@ -84,6 +84,63 @@ export type Database = {
         }
         Relationships: []
       }
+      free_configurations: {
+        Row: {
+          booking_required_info: string | null
+          booking_system: string | null
+          business_name: string
+          can_forward_call: boolean
+          can_give_support: boolean
+          can_make_booking: boolean
+          can_speak_different_language: boolean
+          created_at: string
+          email: string | null
+          forwarding_conditions: string | null
+          forwarding_phone_number: string | null
+          id: string
+          phone_number: string
+          service_description: string
+          support_key_value_pairs: Json | null
+          user_id: string | null
+        }
+        Insert: {
+          booking_required_info?: string | null
+          booking_system?: string | null
+          business_name: string
+          can_forward_call?: boolean
+          can_give_support?: boolean
+          can_make_booking?: boolean
+          can_speak_different_language?: boolean
+          created_at?: string
+          email?: string | null
+          forwarding_conditions?: string | null
+          forwarding_phone_number?: string | null
+          id?: string
+          phone_number: string
+          service_description: string
+          support_key_value_pairs?: Json | null
+          user_id?: string | null
+        }
+        Update: {
+          booking_required_info?: string | null
+          booking_system?: string | null
+          business_name?: string
+          can_forward_call?: boolean
+          can_give_support?: boolean
+          can_make_booking?: boolean
+          can_speak_different_language?: boolean
+          created_at?: string
+          email?: string | null
+          forwarding_conditions?: string | null
+          forwarding_phone_number?: string | null
+          id?: string
+          phone_number?: string
+          service_description?: string
+          support_key_value_pairs?: Json | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       mock_calls: {
         Row: {
           call_length: number | null

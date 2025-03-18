@@ -19,16 +19,40 @@ serve(async (req) => {
 
   try {
     // Parse request body
+    const reqBody = await req.text();
+    console.log("Raw request body:", reqBody);
+    
+    let parsedBody;
+    try {
+      parsedBody = JSON.parse(reqBody);
+      console.log("Successfully parsed request body");
+    } catch (parseError) {
+      console.error("Failed to parse request body:", parseError);
+      return new Response(
+        JSON.stringify({ error: "Invalid request body format" }),
+        { 
+          status: 400, 
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' } 
+        }
+      );
+    }
+    
     const { 
       userId, 
       serviceDescription, 
       requiredInfo, 
       openingHours 
-    } = await req.json();
+    } = parsedBody;
 
-    console.log("Received update request for userId:", userId);
+    console.log("Received update request with parameters:", { 
+      userId, 
+      serviceDescriptionLength: serviceDescription?.length, 
+      requiredInfoLength: requiredInfo?.length, 
+      openingHoursLength: openingHours?.length 
+    });
     
     if (!userId) {
+      console.error("Missing userId parameter");
       return new Response(
         JSON.stringify({ error: "Missing userId parameter" }),
         { 
@@ -40,24 +64,44 @@ serve(async (req) => {
 
     // Initialize Supabase client
     const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
+    console.log("Supabase client initialized");
     
     // Get user settings
+    console.log("Fetching user settings for userId:", userId);
     const { data: userSettings, error: userError } = await supabase
       .from('user_settings')
       .select('cheslin_phone_number, basic_capabilities_greeting, basic_knowledgebase_id, pathway_id')
       .eq('user_id', userId)
       .single();
     
-    if (userError || !userSettings) {
+    if (userError) {
       console.error("Error fetching user settings:", userError);
       return new Response(
-        JSON.stringify({ error: "Failed to retrieve user settings" }),
+        JSON.stringify({ error: "Failed to retrieve user settings", details: userError }),
         { 
           status: 500, 
           headers: { ...corsHeaders, 'Content-Type': 'application/json' } 
         }
       );
     }
+    
+    if (!userSettings) {
+      console.error("No user settings found for userId:", userId);
+      return new Response(
+        JSON.stringify({ error: "No user settings found" }),
+        { 
+          status: 404, 
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' } 
+        }
+      );
+    }
+
+    console.log("Retrieved user settings:", {
+      cheslin_phone_number: userSettings.cheslin_phone_number,
+      has_greeting: !!userSettings.basic_capabilities_greeting,
+      has_knowledgebase: !!userSettings.basic_knowledgebase_id,
+      pathway_id: userSettings.pathway_id
+    });
 
     // Check if user has a pathway_id
     if (!userSettings.pathway_id) {
@@ -80,7 +124,7 @@ serve(async (req) => {
           "id": "1",
           "data": {
             "name": "Start",
-            "prompt": "==== Context ====\nAt this step, we are initiating the conversation with the customer. Here is a description of the services that our business provides: ${serviceDescription}. Your opening hours are ${openingHours}.\n==== Instructions ====\nWe need to greet them warmly and offer assistance in a friendly and casual manner. Think of how you'd naturally start a phone conversation with someone who just called in.\nBegin with a simple greeting: '${userSettings.basic_capabilities_greeting}'\n==== Tone, Style and language ====\nSpeak to the customer in whatever language they speak to you in, or ask for. Avoid using overly formal language or lengthy introductions. We want to make the customer feel comfortable and welcomed right away. Use a friendly tone that reflects midwestern hospitality, being polite but not overly formal.\nRemember to keep the conversation flowing naturally. If there's a brief pause, you might include a small 'uh' or 'um' to keep it casual. But don't overdo it. The goal is to make the customer feel at ease and open to sharing how we can assist them.",
+            "prompt": `==== Context ====\nAt this step, we are initiating the conversation with the customer. Here is a description of the services that our business provides: ${serviceDescription}. Your opening hours are ${openingHours}.\n==== Instructions ====\nWe need to greet them warmly and offer assistance in a friendly and casual manner. Think of how you'd naturally start a phone conversation with someone who just called in.\nBegin with a simple greeting: '${userSettings.basic_capabilities_greeting}'\n==== Tone, Style and language ====\nSpeak to the customer in whatever language they speak to you in, or ask for. Avoid using overly formal language or lengthy introductions. We want to make the customer feel comfortable and welcomed right away. Use a friendly tone that reflects midwestern hospitality, being polite but not overly formal.\nRemember to keep the conversation flowing naturally. If there's a brief pause, you might include a small 'uh' or 'um' to keep it casual. But don't overdo it. The goal is to make the customer feel at ease and open to sharing how we can assist them.`,
             "isStart": true,
             "modelOptions": {
               "modelType": "smart",
@@ -97,7 +141,7 @@ serve(async (req) => {
           "id": "f6f62ea3-926a-4c31-8fb7-e0858a43edbf",
           "data": {
             "name": "Booking Information Collection",
-            "prompt": "==== Context ====\nNow that the customer wants to make a booking, we need to gather the necessary information to schedule their service.\n==== Instructions ====\nProceed in a friendly and efficient manner, asking for the following details: ${requiredInfo}.\nStart by saying something like 'Alright, I can help with that. Could I get your name?'. Use short, direct questions to collect each piece of information. For example, 'And what's the best phone number to reach you at?', 'Uh, and when would you like to come by?'.\nIf the customer provides partial information, politely ask for the missing details. For instance, if they give a date but not a time, you might say 'And what time works best for you?'.\n==== Tone and Style ====\nRemember to keep the tone conversational and casual, inserting an occasional 'uh' or 'um' naturally. Avoid being repetitive or robotic. Use variations in your acknowledgements, like 'Alright', 'Gotcha', 'Okay'. The goal is to collect all the necessary booking information without making the customer feel rushed or uncomfortable.",
+            "prompt": `==== Context ====\nNow that the customer wants to make a booking, we need to gather the necessary information to schedule their service.\n==== Instructions ====\nProceed in a friendly and efficient manner, asking for the following details: ${requiredInfo}.\nStart by saying something like 'Alright, I can help with that. Could I get your name?'. Use short, direct questions to collect each piece of information. For example, 'And what's the best phone number to reach you at?', 'Uh, and when would you like to come by?'.\nIf the customer provides partial information, politely ask for the missing details. For instance, if they give a date but not a time, you might say 'And what time works best for you?'.\n==== Tone and Style ====\nRemember to keep the tone conversational and casual, inserting an occasional 'uh' or 'um' naturally. Avoid being repetitive or robotic. Use variations in your acknowledgements, like 'Alright', 'Gotcha', 'Okay'. The goal is to collect all the necessary booking information without making the customer feel rushed or uncomfortable.`,
             "isStart": false,
             "modelOptions": {
               "modelType": "smart",
@@ -239,49 +283,94 @@ serve(async (req) => {
       "production_version_number":2
     };
 
+    console.log("Prepared payload with dynamic values - payload size:", JSON.stringify(payload).length);
+
     // Use the user's pathway_id instead of hardcoded ID
     const pathwayId = userSettings.pathway_id;
     const url = `https://api.bland.ai/v1/pathway/${pathwayId}`;
     
-    console.log(`Making request to ${url}`);
+    console.log(`Making request to Bland AI at: ${url}`);
     
-    const response = await fetch(url, {
-      method: "POST",
-      headers: {
-        "authorization": BLAND_AI_API_KEY,
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify(payload)
-    });
+    // Log API key presence (not the actual key for security)
+    console.log("API key available:", !!BLAND_AI_API_KEY);
+    
+    // Make the request
+    try {
+      const response = await fetch(url, {
+        method: "POST",
+        headers: {
+          "authorization": BLAND_AI_API_KEY,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(payload)
+      });
 
-    // Get response data
-    const responseData = await response.json();
-    
-    if (!response.ok) {
-      console.error("Bland AI API error:", responseData);
+      console.log("Bland AI response status:", response.status);
+      
+      // Get full text response for debugging
+      const responseText = await response.text();
+      console.log("Bland AI raw response:", responseText);
+      
+      // Parse the response
+      let responseData;
+      try {
+        responseData = JSON.parse(responseText);
+        console.log("Successfully parsed Bland AI response");
+      } catch (parseError) {
+        console.error("Failed to parse Bland AI response:", parseError);
+        return new Response(
+          JSON.stringify({ 
+            error: "Invalid response from Bland AI API", 
+            raw_response: responseText
+          }),
+          { 
+            status: 500, 
+            headers: { ...corsHeaders, 'Content-Type': 'application/json' } 
+          }
+        );
+      }
+      
+      if (!response.ok) {
+        console.error("Bland AI API error:", responseData);
+        return new Response(
+          JSON.stringify({ error: "Failed to update Bland AI pathway", details: responseData }),
+          { 
+            status: response.status, 
+            headers: { ...corsHeaders, 'Content-Type': 'application/json' } 
+          }
+        );
+      }
+
+      console.log("Successfully updated Bland AI pathway");
+      
+      // Return success response
       return new Response(
-        JSON.stringify({ error: "Failed to update Bland AI pathway", details: responseData }),
+        JSON.stringify({ success: true, data: responseData }),
+        { 
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' } 
+        }
+      );
+    } catch (fetchError) {
+      console.error("Fetch error when calling Bland AI:", fetchError);
+      return new Response(
+        JSON.stringify({ 
+          error: "Failed to communicate with Bland AI", 
+          details: fetchError.message 
+        }),
         { 
           status: 500, 
           headers: { ...corsHeaders, 'Content-Type': 'application/json' } 
         }
       );
     }
-
-    console.log("Successfully updated Bland AI pathway");
-    
-    // Return success response
-    return new Response(
-      JSON.stringify({ success: true, data: responseData }),
-      { 
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' } 
-      }
-    );
   } catch (error) {
-    console.error("Error in update-bland-booking-pathway:", error);
+    console.error("Unhandled error in update-bland-booking-pathway:", error);
     
     return new Response(
-      JSON.stringify({ error: error.message || "An unknown error occurred" }),
+      JSON.stringify({ 
+        error: error.message || "An unknown error occurred",
+        stack: error.stack
+      }),
       { 
         status: 500, 
         headers: { ...corsHeaders, 'Content-Type': 'application/json' } 
