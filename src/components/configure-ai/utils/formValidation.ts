@@ -116,26 +116,5 @@ export const validateFormData = (
     }
   }
   
-  // Validate language selection if language capability is enabled
-  if (formData.canSpeakDifferentLanguage) {
-    if (!formData.voice) {
-      toast({
-        title: "Missing voice selection",
-        description: "Please select a voice for your AI.",
-        variant: "destructive"
-      });
-      return false;
-    }
-    
-    if (!formData.language) {
-      toast({
-        title: "Missing language selection",
-        description: "Please select a default language for your AI.",
-        variant: "destructive"
-      });
-      return false;
-    }
-  }
-  
   return true;
 };

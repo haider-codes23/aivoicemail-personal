@@ -6,7 +6,6 @@ import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import BookingSystemOptions from "./BookingSystemOptions";
 import KeyValuePairInput, { KeyValuePair } from "./KeyValuePairInput";
-import { VoiceLanguageSettings } from "@/components/ai-config/VoiceLanguageSettings";
 
 interface AICapability {
   canMakeBooking: boolean;
@@ -177,20 +176,6 @@ const AICapabilitiesForm: React.FC<AICapabilitiesFormProps> = ({
             onCheckedChange={(checked) => onCapabilityChange("canSpeakDifferentLanguage", checked)}
           />
         </div>
-        
-        {capabilities.canSpeakDifferentLanguage && (
-          <div className="ml-6 space-y-6 border-l-2 border-violet-100 pl-6">
-            <VoiceLanguageSettings
-              voice={capabilities.voice || "Sarah"}
-              setVoice={(value) => onVoiceChange && onVoiceChange(value)}
-              language={capabilities.language || "English"}
-              setLanguage={(value) => onLanguageChange && onLanguageChange(value)}
-            />
-            <p className="text-xs text-slate-500">
-              Select the default voice and language for your AI. It will still be able to detect and respond in other languages when needed.
-            </p>
-          </div>
-        )}
       </div>
     </div>
   );

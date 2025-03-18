@@ -1,3 +1,4 @@
+
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 
 const corsHeaders = {
@@ -20,8 +21,7 @@ serve(async (req) => {
       bookingRequiredInfo,
       forwardingConditions,
       supportKeyValuePairs,
-      voice,
-      language
+      canSpeakDifferentLanguage
     } = await req.json();
     
     console.log('Received request to make test call:', phoneNumber);
@@ -71,19 +71,16 @@ serve(async (req) => {
       "information required for booking": bookingRequiredInfo || "",
       "call forwarding conditions": forwardingConditions || "",
       "support information": supportInfoText || "",
-      "voice preference": voice || "",
-      "language preference": language || ""
+      "can speak different language": canSpeakDifferentLanguage ? "true" : "false"
     };
 
     console.log('Prepared request data:', requestData);
 
-    // We'll use the requested voice if it's provided, otherwise default to June
-    const selectedVoice = voice || "June";
+    // Default voice to June
+    const selectedVoice = "June";
     
-    // Determine the language setting based on the provided language
-    // If babel is requested or no language is specified, use babel (multilingual)
-    // Otherwise, use the specific language
-    const languageSetting = !language || language.toLowerCase() === "babel" ? "babel" : language;
+    // Use babel language setting (multilingual) if speaking different languages is enabled
+    const languageSetting = canSpeakDifferentLanguage ? "babel" : "English";
 
     const response = await fetch('https://api.bland.ai/v1/calls', {
       method: 'POST',

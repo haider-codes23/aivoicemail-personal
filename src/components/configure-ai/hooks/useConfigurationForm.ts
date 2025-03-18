@@ -50,14 +50,6 @@ export function useConfigurationForm(onSuccessfulSubmit: () => void) {
     setFormData(prev => ({ ...prev, bookingSystem: value }));
   };
   
-  const handleVoiceChange = (value: string) => {
-    setFormData(prev => ({ ...prev, voice: value }));
-  };
-  
-  const handleLanguageChange = (value: string) => {
-    setFormData(prev => ({ ...prev, language: value }));
-  };
-  
   const handleSupportKeyValuePairAdd = () => {
     setSupportKeyValuePairs([...supportKeyValuePairs, { key: "", value: "" }]);
   };
@@ -99,8 +91,8 @@ export function useConfigurationForm(onSuccessfulSubmit: () => void) {
             forwarding_conditions: formData.canForwardCall ? formData.forwardingConditions : null,
             forwarding_phone_number: formData.canForwardCall ? formData.forwardingPhoneNumber : null,
             support_key_value_pairs: supportData,
-            voice: formData.canSpeakDifferentLanguage ? formData.voice : null,
-            language: formData.canSpeakDifferentLanguage ? formData.language : null,
+            voice: formData.canSpeakDifferentLanguage ? "Sarah" : null,  // Default voice
+            language: formData.canSpeakDifferentLanguage ? "English" : null,  // Default language
             user_id: user.id
           })
           .select('id')
@@ -178,8 +170,8 @@ export function useConfigurationForm(onSuccessfulSubmit: () => void) {
             forwarding_conditions: tempFormData.canForwardCall ? tempFormData.forwardingConditions : null,
             forwarding_phone_number: tempFormData.canForwardCall ? tempFormData.forwardingPhoneNumber : null,
             support_key_value_pairs: supportData,
-            voice: tempFormData.canSpeakDifferentLanguage ? tempFormData.voice : null,
-            language: tempFormData.canSpeakDifferentLanguage ? tempFormData.language : null,
+            voice: tempFormData.canSpeakDifferentLanguage ? "Sarah" : null,  // Default voice
+            language: tempFormData.canSpeakDifferentLanguage ? "English" : null,  // Default language
             user_id: user.id
           })
           .select('id')
@@ -217,8 +209,6 @@ export function useConfigurationForm(onSuccessfulSubmit: () => void) {
     handleInputChange,
     handleSwitchChange,
     handleBookingSystemChange,
-    handleVoiceChange,
-    handleLanguageChange,
     handleSupportKeyValuePairAdd,
     handleSupportKeyValuePairRemove,
     handleSupportKeyValuePairUpdate,
