@@ -11,7 +11,7 @@ export default function PlatformShowcase() {
       }} transition={{
         duration: 0.8
       }} className="mx-auto max-w-2xl text-center">
-          <h2 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">So Much Better Than Voicemail</h2>
+          <h2 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">Leave Voicemail Behind</h2>
           <p className="mt-6 text-lg leading-8 text-slate-600">Build an AI that picks up the call when you miss it.</p>
         </motion.div>
 
