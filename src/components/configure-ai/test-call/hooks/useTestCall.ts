@@ -15,11 +15,14 @@ export const useTestCall = () => {
   const [configData, setConfigData] = useState<any>(null);
   const [isFetchingConfig, setIsFetchingConfig] = useState(true);
   const [attemptedFetch, setAttemptedFetch] = useState(false);
+  
+  console.log("useTestCall initialized, user:", user?.id);
 
   // Fetch latest configuration data when component mounts or user changes
   useEffect(() => {
     const fetchLatestConfig = async () => {
       if (!user) {
+        console.log("No user found, skipping config fetch");
         setIsFetchingConfig(false);
         return;
       }
@@ -44,7 +47,7 @@ export const useTestCall = () => {
         }
         
         if (data && data.length > 0) {
-          console.log("Latest configuration data:", data[0]);
+          console.log("Latest configuration data found:", data[0]);
           setConfigData(data[0]);
         } else {
           console.log("No configuration found for user:", user.id);
@@ -68,9 +71,12 @@ export const useTestCall = () => {
     setErrorMessage(null);
     
     try {
+      console.log("Starting test call process");
+      
       // Fetch the user's profile and configuration
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) {
+        console.log("Not logged in, cannot make test call");
         toast({
           title: "Not logged in",
           description: "Please log in to make a test call",
@@ -80,6 +86,8 @@ export const useTestCall = () => {
         setIsCallingApi(false);
         return;
       }
+      
+      console.log("Authenticated user found:", user.id);
 
       // If no configuration data, fetch it again
       let configToUse = configData;
@@ -120,11 +128,14 @@ export const useTestCall = () => {
         console.log("Fetched configuration data:", data[0]);
         configToUse = data[0];
         setConfigData(data[0]);
+      } else {
+        console.log("Using already loaded configuration:", configToUse);
       }
 
       // Use phone number from free_configurations
       const phoneNumber = configToUse?.phone_number;
       if (!phoneNumber) {
+        console.log("No phone number found in config data");
         toast({
           title: "No phone number found",
           description: "Please add your phone number when configuring the AI",
