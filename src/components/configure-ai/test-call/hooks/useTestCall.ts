@@ -14,14 +14,18 @@ export const useTestCall = () => {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [configData, setConfigData] = useState<any>(null);
   const [isFetchingConfig, setIsFetchingConfig] = useState(true);
+  const [attemptedFetch, setAttemptedFetch] = useState(false);
 
-  // Fetch latest configuration data when component mounts
+  // Fetch latest configuration data when component mounts or user changes
   useEffect(() => {
     const fetchLatestConfig = async () => {
       if (!user) {
         setIsFetchingConfig(false);
         return;
       }
+      
+      setIsFetchingConfig(true);
+      setAttemptedFetch(true);
       
       try {
         console.log("Fetching configuration for user:", user.id);
@@ -30,8 +34,7 @@ export const useTestCall = () => {
           .select('*')
           .eq('user_id', user.id)
           .order('created_at', { ascending: false })
-          .limit(1)
-          .maybeSingle();
+          .limit(1);
           
         if (error) {
           console.error("Error fetching configuration:", error);
@@ -40,12 +43,12 @@ export const useTestCall = () => {
           return;
         }
         
-        console.log("Latest configuration data:", data);
-        
-        if (data) {
-          setConfigData(data);
+        if (data && data.length > 0) {
+          console.log("Latest configuration data:", data[0]);
+          setConfigData(data[0]);
         } else {
           console.log("No configuration found for user:", user.id);
+          setConfigData(null);
         }
       } catch (err) {
         console.error("Error in fetchLatestConfig:", err);
@@ -58,6 +61,7 @@ export const useTestCall = () => {
     fetchLatestConfig();
   }, [user]);
   
+  // This function handles the actual test call
   const handleTestCall = async () => {
     setIsLoading(true);
     setIsCallingApi(true);
@@ -86,8 +90,7 @@ export const useTestCall = () => {
           .select('*')
           .eq('user_id', user.id)
           .order('created_at', { ascending: false })
-          .limit(1)
-          .maybeSingle();
+          .limit(1);
           
         if (error) {
           console.error("Error fetching configuration:", error);
@@ -101,7 +104,7 @@ export const useTestCall = () => {
           return;
         }
         
-        if (!data) {
+        if (!data || data.length === 0) {
           console.error("No configuration found in database");
           toast({
             title: "No configuration found",
@@ -114,9 +117,9 @@ export const useTestCall = () => {
           return;
         }
         
-        console.log("Fetched configuration data:", data);
-        configToUse = data;
-        setConfigData(data);
+        console.log("Fetched configuration data:", data[0]);
+        configToUse = data[0];
+        setConfigData(data[0]);
       }
 
       // Use phone number from free_configurations
@@ -193,6 +196,7 @@ export const useTestCall = () => {
     isLoading,
     isCallingApi,
     isFetchingConfig,
+    attemptedFetch,
     handleTestCall
   };
 };

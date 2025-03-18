@@ -15,6 +15,7 @@ const TestCallMessage: React.FC = () => {
     isLoading,
     isCallingApi,
     isFetchingConfig,
+    attemptedFetch,
     handleTestCall
   } = useTestCall();
 
@@ -40,7 +41,7 @@ const TestCallMessage: React.FC = () => {
             configData={configData}
           />
           
-          {!configData && (
+          {attemptedFetch && !configData && (
             <ConfigurationWarning 
               message="No configuration found. Please complete the form above to configure your AI before testing."
             />
