@@ -29,10 +29,10 @@ const TestCallMessage: React.FC = () => {
         return;
       }
       
-      // Get the phone number from user settings
+      // Get the user settings and configuration data
       const { data: userSettings } = await supabase
         .from('user_settings')
-        .select('sms_notification_phone_number')
+        .select('sms_notification_phone_number, user_id')
         .eq('user_id', user.id)
         .single();
       
@@ -48,9 +48,46 @@ const TestCallMessage: React.FC = () => {
         return;
       }
       
-      // Call the Supabase Edge Function to initiate the call
-      const { data, error } = await supabase.functions.invoke('bland-ai-call', {
-        body: { phoneNumber }
+      // Get the latest configuration for this user to send with the test call
+      const { data: configData } = await supabase
+        .from('free_configurations')
+        .select('*')
+        .eq('user_id', user.id)
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .single();
+      
+      if (!configData) {
+        // If no configuration exists, just make a basic call
+        const { data, error } = await supabase.functions.invoke('bland-ai-test-call', {
+          body: { phoneNumber }
+        });
+        
+        if (error) {
+          throw new Error(error.message);
+        }
+        
+        toast({
+          title: "Test call dispatched",
+          description: "You should receive a call shortly",
+          variant: "default"
+        });
+        
+        setIsLoading(false);
+        return;
+      }
+      
+      // Call the new Edge Function with configuration data
+      const { data, error } = await supabase.functions.invoke('bland-ai-test-call', {
+        body: { 
+          phoneNumber,
+          businessName: configData.business_name,
+          serviceDescription: configData.service_description,
+          forwardingPhoneNumber: configData.forwarding_phone_number,
+          bookingRequiredInfo: configData.booking_required_info,
+          forwardingConditions: configData.forwarding_conditions,
+          supportKeyValuePairs: configData.support_key_value_pairs
+        }
       });
       
       if (error) {
@@ -59,7 +96,7 @@ const TestCallMessage: React.FC = () => {
       
       toast({
         title: "Test call dispatched",
-        description: "You should receive a call shortly",
+        description: "You should receive a call shortly with your configured AI settings",
         variant: "default"
       });
       
