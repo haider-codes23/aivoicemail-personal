@@ -13,6 +13,8 @@ serve(async (req) => {
   }
 
   try {
+    console.log('Received request to make test call');
+    
     const { 
       phoneNumber,
       businessName,
@@ -24,16 +26,21 @@ serve(async (req) => {
       canSpeakDifferentLanguage
     } = await req.json();
     
-    console.log('Received request to make test call:', phoneNumber);
-    console.log('Business name:', businessName);
+    console.log('Request details:', {
+      phoneNumber,
+      businessName: businessName || '[not provided]',
+      canSpeakDifferentLanguage: canSpeakDifferentLanguage || false
+    });
 
     // Ensure phone number is in correct format
     if (!phoneNumber || !phoneNumber.startsWith('+')) {
+      console.error('Invalid phone number format:', phoneNumber);
       throw new Error('Invalid phone number format. Must start with +');
     }
 
     const BLAND_AI_API_KEY = Deno.env.get('BLAND_AI_API_KEY');
     if (!BLAND_AI_API_KEY) {
+      console.error('BLAND_AI_API_KEY is not set in environment variables');
       throw new Error('BLAND_AI_API_KEY is not set');
     }
 
@@ -82,6 +89,8 @@ serve(async (req) => {
     // Use babel language setting (multilingual) if speaking different languages is enabled
     const languageSetting = canSpeakDifferentLanguage ? "babel" : "English";
 
+    console.log('Making API call to Bland AI with voice:', selectedVoice, 'and language:', languageSetting);
+    
     const response = await fetch('https://api.bland.ai/v1/calls', {
       method: 'POST',
       headers: {
@@ -109,14 +118,23 @@ serve(async (req) => {
       }),
     });
 
-    if (!response.ok) {
-      const error = await response.text();
-      console.error('Bland AI API error:', error);
-      throw new Error(`Bland AI API error: ${error}`);
+    const responseText = await response.text();
+    console.log('Bland AI raw response:', responseText);
+    
+    let data;
+    try {
+      data = JSON.parse(responseText);
+    } catch (e) {
+      console.error('Error parsing Bland AI response:', e);
+      throw new Error(`Invalid response from Bland AI: ${responseText}`);
     }
 
-    const data = await response.json();
-    console.log('Bland AI test call initiated:', data);
+    if (!response.ok) {
+      console.error('Bland AI API error:', data);
+      throw new Error(`Bland AI API error: ${JSON.stringify(data)}`);
+    }
+
+    console.log('Bland AI test call initiated successfully:', data);
 
     return new Response(
       JSON.stringify({ success: true, data }),
@@ -129,7 +147,7 @@ serve(async (req) => {
     );
 
   } catch (error) {
-    console.error('Error:', error);
+    console.error('Error in bland-ai-test-call function:', error);
     return new Response(
       JSON.stringify({ 
         success: false, 
