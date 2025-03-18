@@ -1,14 +1,11 @@
 
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { Button } from "@/components/ui/button";
-import { Phone, ArrowRight, PhoneCall, Loader2, AlertCircle } from "lucide-react";
-import { motion } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
 
-const TestCallMessage: React.FC = () => {
+export const useTestCall = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const { user } = useAuth();
@@ -185,79 +182,12 @@ const TestCallMessage: React.FC = () => {
     }
   };
 
-  return (
-    <motion.div 
-      initial={{ opacity: 0, y: 20 }} 
-      animate={{ opacity: 1, y: 0 }} 
-      transition={{ duration: 0.5 }} 
-      className="mt-8 bg-violet-50 border border-violet-200 rounded-lg p-6 text-center"
-    >
-      <div className="mx-auto w-12 h-12 bg-violet-100 rounded-full flex items-center justify-center mb-4">
-        <Phone className="w-6 h-6 text-violet-600" />
-      </div>
-      <h2 className="text-xl font-semibold text-violet-800 mb-2">Send a test call from a limited version of your configured AI</h2>
-      <p className="text-violet-700 mb-4">This demo uses a lightweight version of Cheslin. Go to your dashboard to configure it with production-ready conversational pathways and add booking management system integration.</p>
-      
-      {errorMessage && (
-        <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-md text-red-800 flex items-start">
-          <AlertCircle className="w-5 h-5 mr-2 mt-0.5 flex-shrink-0" />
-          <span className="text-sm">{errorMessage}</span>
-        </div>
-      )}
-      
-      {isFetchingConfig ? (
-        <div className="flex justify-center items-center p-4">
-          <Loader2 className="h-5 w-5 animate-spin text-violet-600 mr-2" />
-          <span className="text-violet-600">Loading your configuration...</span>
-        </div>
-      ) : (
-        <>
-          <div className="flex flex-col sm:flex-row justify-center gap-4 mt-4">
-            <Button 
-              onClick={handleTestCall} 
-              className="bg-green-600 hover:bg-green-700 group" 
-              disabled={isLoading || !configData}
-            >
-              {isCallingApi ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Dispatching call...
-                </>
-              ) : (
-                <>
-                  <PhoneCall className="mr-2 h-4 w-4 group-hover:animate-pulse" />
-                  Dispatch a test call to your phone
-                </>
-              )}
-            </Button>
-            
-            <Button onClick={() => navigate("/dashboard")} className="bg-violet-600 hover:bg-violet-700 group">
-              Go to your dashboard to set up the full version
-              <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
-            </Button>
-          </div>
-          
-          {!configData && (
-            <div className="mt-4 p-3 bg-amber-50 border border-amber-200 rounded-md text-amber-800 flex items-start">
-              <AlertCircle className="w-5 h-5 mr-2 mt-0.5 flex-shrink-0" />
-              <div className="text-sm text-left">
-                <strong>No configuration found.</strong> Please complete the form above to configure your AI before testing.
-              </div>
-            </div>
-          )}
-          
-          {configData && !configData.phone_number && (
-            <div className="mt-4 p-3 bg-amber-50 border border-amber-200 rounded-md text-amber-800 flex items-start">
-              <AlertCircle className="w-5 h-5 mr-2 mt-0.5 flex-shrink-0" />
-              <div className="text-sm text-left">
-                <strong>Before you can test:</strong> No phone number found in your configuration. Please go back and add your phone number to the configuration form.
-              </div>
-            </div>
-          )}
-        </>
-      )}
-    </motion.div>
-  );
+  return {
+    configData,
+    errorMessage,
+    isLoading,
+    isCallingApi,
+    isFetchingConfig,
+    handleTestCall
+  };
 };
-
-export default TestCallMessage;
