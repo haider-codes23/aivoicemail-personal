@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -6,19 +5,21 @@ import { Phone, ArrowRight, PhoneCall, Loader2 } from "lucide-react";
 import { motion } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-
 const TestCallMessage: React.FC = () => {
   const navigate = useNavigate();
-  const { toast } = useToast();
+  const {
+    toast
+  } = useToast();
   const [isLoading, setIsLoading] = useState(false);
-
   const handleTestCall = async () => {
     setIsLoading(true);
-    
     try {
       // Fetch the user's phone number from the database
-      const { data: { user } } = await supabase.auth.getUser();
-      
+      const {
+        data: {
+          user
+        }
+      } = await supabase.auth.getUser();
       if (!user) {
         toast({
           title: "Not logged in",
@@ -28,16 +29,12 @@ const TestCallMessage: React.FC = () => {
         setIsLoading(false);
         return;
       }
-      
+
       // Get the user settings and configuration data
-      const { data: userSettings } = await supabase
-        .from('user_settings')
-        .select('sms_notification_phone_number, user_id')
-        .eq('user_id', user.id)
-        .single();
-      
+      const {
+        data: userSettings
+      } = await supabase.from('user_settings').select('sms_notification_phone_number, user_id').eq('user_id', user.id).single();
       const phoneNumber = userSettings?.sms_notification_phone_number;
-      
       if (!phoneNumber) {
         toast({
           title: "No phone number found",
@@ -47,39 +44,41 @@ const TestCallMessage: React.FC = () => {
         setIsLoading(false);
         return;
       }
-      
+
       // Get the latest configuration for this user to send with the test call
-      const { data: configData } = await supabase
-        .from('free_configurations')
-        .select('*')
-        .eq('user_id', user.id)
-        .order('created_at', { ascending: false })
-        .limit(1)
-        .single();
-      
+      const {
+        data: configData
+      } = await supabase.from('free_configurations').select('*').eq('user_id', user.id).order('created_at', {
+        ascending: false
+      }).limit(1).single();
       if (!configData) {
         // If no configuration exists, just make a basic call
-        const { data, error } = await supabase.functions.invoke('bland-ai-test-call', {
-          body: { phoneNumber }
+        const {
+          data,
+          error
+        } = await supabase.functions.invoke('bland-ai-test-call', {
+          body: {
+            phoneNumber
+          }
         });
-        
         if (error) {
           throw new Error(error.message);
         }
-        
         toast({
           title: "Test call dispatched",
           description: "You should receive a call shortly",
           variant: "default"
         });
-        
         setIsLoading(false);
         return;
       }
-      
+
       // Call the new Edge Function with configuration data
-      const { data, error } = await supabase.functions.invoke('bland-ai-test-call', {
-        body: { 
+      const {
+        data,
+        error
+      } = await supabase.functions.invoke('bland-ai-test-call', {
+        body: {
           phoneNumber,
           businessName: configData.business_name,
           serviceDescription: configData.service_description,
@@ -90,17 +89,14 @@ const TestCallMessage: React.FC = () => {
           canSpeakDifferentLanguage: configData.can_speak_different_language
         }
       });
-      
       if (error) {
         throw new Error(error.message);
       }
-      
       toast({
         title: "Test call dispatched",
         description: "You should receive a call shortly with your configured AI settings",
         variant: "default"
       });
-      
     } catch (error) {
       console.error("Error making test call:", error);
       toast({
@@ -112,7 +108,6 @@ const TestCallMessage: React.FC = () => {
       setIsLoading(false);
     }
   };
-
   return <motion.div initial={{
     opacity: 0,
     y: 20
@@ -125,28 +120,18 @@ const TestCallMessage: React.FC = () => {
       <div className="mx-auto w-12 h-12 bg-violet-100 rounded-full flex items-center justify-center mb-4">
         <Phone className="w-6 h-6 text-violet-600" />
       </div>
-      <h2 className="text-xl font-semibold text-violet-800 mb-2">
-        Sending you a test call from a limited version of your configured AI
-      </h2>
+      <h2 className="text-xl font-semibold text-violet-800 mb-2">Send a test call from a limited version of your configured AI</h2>
       <p className="text-violet-700 mb-4">This demo uses a lightweight version of Cheslin. Go to your dashboard to configure it with production-ready conversational pathways and add booking management system integration.</p>
       
       <div className="flex flex-col sm:flex-row justify-center gap-4 mt-4">
-        <Button 
-          onClick={handleTestCall} 
-          className="bg-green-600 hover:bg-green-700 group"
-          disabled={isLoading}
-        >
-          {isLoading ? (
-            <>
+        <Button onClick={handleTestCall} className="bg-green-600 hover:bg-green-700 group" disabled={isLoading}>
+          {isLoading ? <>
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
               Dispatching call...
-            </>
-          ) : (
-            <>
+            </> : <>
               <PhoneCall className="mr-2 h-4 w-4 group-hover:animate-pulse" />
               Dispatch a test call to your phone
-            </>
-          )}
+            </>}
         </Button>
         
         <Button onClick={() => navigate("/dashboard")} className="bg-violet-600 hover:bg-violet-700 group">
