@@ -114,7 +114,7 @@ export const useTestCallExecution = (
         canSpeakDifferentLanguage: configToUse.can_speak_different_language
       });
       
-      const { data, error } = await supabase.functions.invoke('bland-ai-test-call', {
+      const { data, error: invokeError } = await supabase.functions.invoke('bland-ai-test-call', {
         body: {
           phoneNumber,
           businessName: configToUse.business_name,
@@ -124,15 +124,20 @@ export const useTestCallExecution = (
           forwardingConditions: configToUse.forwarding_conditions,
           supportKeyValuePairs: configToUse.support_key_value_pairs,
           canSpeakDifferentLanguage: configToUse.can_speak_different_language,
-          // We don't send voice and language as they're not in the database
-          voice: "Sarah", // Default voice
-          language: "English" // Default language
+          // Default voice and language 
+          voice: "Sarah",
+          language: "English"
         }
       });
       
-      if (error) {
-        console.error("Error making configured test call:", error);
-        throw new Error(error.message);
+      if (invokeError) {
+        console.error("Error invoking edge function:", invokeError);
+        throw new Error(`Edge function error: ${invokeError.message}`);
+      }
+      
+      if (!data || data.error) {
+        console.error("Error from bland-ai-test-call edge function:", data?.error);
+        throw new Error(data?.error || "Unknown error from edge function");
       }
       
       console.log("Test call response:", data);
@@ -145,12 +150,21 @@ export const useTestCallExecution = (
     } catch (error) {
       console.error("Error making test call:", error);
       const errorMsg = error instanceof Error ? error.message : "An unexpected error occurred";
+      
+      // Show more user-friendly error message
+      let userErrorMsg = errorMsg;
+      if (errorMsg.includes("BLAND_AI_API_KEY is not set")) {
+        userErrorMsg = "Server configuration issue. Please contact support.";
+      } else if (errorMsg.includes("Edge Function")) {
+        userErrorMsg = "Service temporarily unavailable. Please try again later.";
+      }
+      
       toast({
         title: "Failed to make test call",
-        description: errorMsg,
+        description: userErrorMsg,
         variant: "destructive"
       });
-      setErrorMessage(`Failed to make test call: ${errorMsg}`);
+      setErrorMessage(`Failed to make test call: ${userErrorMsg}`);
     } finally {
       setIsLoading(false);
       setIsCallingApi(false);

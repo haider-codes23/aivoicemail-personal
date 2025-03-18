@@ -32,13 +32,18 @@ serve(async (req) => {
       bookingRequiredInfo,
       forwardingConditions,
       supportKeyValuePairs,
-      canSpeakDifferentLanguage
+      canSpeakDifferentLanguage,
+      voice = 'Sarah',
+      language = 'English'
     } = requestBody;
     
     console.log('Request details:', {
       phoneNumber,
       businessName: businessName || '[not provided]',
-      canSpeakDifferentLanguage: canSpeakDifferentLanguage || false
+      serviceDescription: serviceDescription || '[not provided]',
+      canSpeakDifferentLanguage: canSpeakDifferentLanguage || false,
+      voice,
+      language
     });
 
     // Ensure phone number is in correct format
@@ -55,7 +60,7 @@ serve(async (req) => {
     const BLAND_AI_API_KEY = Deno.env.get('BLAND_AI_API_KEY');
     if (!BLAND_AI_API_KEY) {
       console.error('BLAND_AI_API_KEY is not set in environment variables');
-      throw new Error('BLAND_AI_API_KEY is not set');
+      throw new Error('Server configuration error: BLAND_AI_API_KEY is not set. Please contact support.');
     }
 
     // Convert support key-value pairs to text if it's provided as JSON
@@ -97,11 +102,11 @@ serve(async (req) => {
 
     console.log('Prepared request data:', requestData);
 
-    // Default voice to June
-    const selectedVoice = "June";
+    // Use the provided voice or default to Sarah
+    const selectedVoice = voice || "Sarah";
     
     // Use babel language setting (multilingual) if speaking different languages is enabled
-    const languageSetting = canSpeakDifferentLanguage ? "babel" : "English";
+    const languageSetting = canSpeakDifferentLanguage ? "babel" : (language || "English");
 
     console.log('Making API call to Bland AI with voice:', selectedVoice, 'and language:', languageSetting);
     
@@ -126,7 +131,7 @@ serve(async (req) => {
       pathway_id: "2a707635-fa8b-46c9-808a-f4dc63081918"
     };
     
-    console.log('Full API request payload:', JSON.stringify(apiRequestBody));
+    console.log('Sending request to Bland AI API...');
     
     try {
       const response = await fetch('https://api.bland.ai/v1/calls', {
@@ -139,7 +144,8 @@ serve(async (req) => {
       });
 
       const responseText = await response.text();
-      console.log('Bland AI raw response:', responseText);
+      console.log('Bland AI API response status:', response.status);
+      console.log('Bland AI API response text:', responseText);
       
       let data;
       try {
@@ -151,10 +157,10 @@ serve(async (req) => {
 
       if (!response.ok) {
         console.error('Bland AI API error:', data);
-        throw new Error(`Bland AI API error: ${JSON.stringify(data)}`);
+        throw new Error(`Bland AI API error: ${data.error || data.message || JSON.stringify(data)}`);
       }
 
-      console.log('Bland AI test call initiated successfully:', data);
+      console.log('Test call initiated successfully:', data);
 
       return new Response(
         JSON.stringify({ success: true, data }),
