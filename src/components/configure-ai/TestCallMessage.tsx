@@ -121,7 +121,7 @@ const TestCallMessage: React.FC = () => {
         return;
       }
 
-      // Call the Edge Function with configuration data
+      // Call the Edge Function with configuration data - handle the case where voice/language aren't in the config
       console.log("Making test call with configuration:", {
         phoneNumber,
         businessName: configData.business_name,

@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
@@ -68,13 +67,11 @@ export function useConfigurationForm(onSuccessfulSubmit: () => void) {
     setIsSubmitting(true);
     
     try {
-      // Convert KeyValuePair[] to a plain object for proper JSON serialization
       const supportData = formData.canGiveSupport 
         ? JSON.stringify(supportKeyValuePairs)
         : null;
       
       if (user) {
-        // If user is logged in, save configuration with user_id
         const { data, error } = await supabase
           .from('free_configurations')
           .insert({
@@ -91,8 +88,6 @@ export function useConfigurationForm(onSuccessfulSubmit: () => void) {
             forwarding_conditions: formData.canForwardCall ? formData.forwardingConditions : null,
             forwarding_phone_number: formData.canForwardCall ? formData.forwardingPhoneNumber : null,
             support_key_value_pairs: supportData,
-            voice: formData.canSpeakDifferentLanguage ? "Sarah" : null,  // Default voice
-            language: formData.canSpeakDifferentLanguage ? "English" : null,  // Default language
             user_id: user.id
           })
           .select('id')
@@ -107,11 +102,9 @@ export function useConfigurationForm(onSuccessfulSubmit: () => void) {
           setConfigId(data.id);
         }
         
-        // User is already logged in, show test call message directly
         setShowTestCallMessage(true);
         onSuccessfulSubmit();
       } else {
-        // If user is not logged in, store form data temporarily and show account modal
         setTempFormData({...formData});
         setShowAccountModal(true);
       }
@@ -146,10 +139,8 @@ export function useConfigurationForm(onSuccessfulSubmit: () => void) {
   const handleAccountCreationComplete = async () => {
     setShowAccountModal(false);
     
-    // Now user is logged in, save the configuration data
     if (tempFormData && user) {
       try {
-        // Convert KeyValuePair[] to a plain object for proper JSON serialization
         const supportData = tempFormData.canGiveSupport 
           ? JSON.stringify(supportKeyValuePairs)
           : null;
@@ -170,8 +161,6 @@ export function useConfigurationForm(onSuccessfulSubmit: () => void) {
             forwarding_conditions: tempFormData.canForwardCall ? tempFormData.forwardingConditions : null,
             forwarding_phone_number: tempFormData.canForwardCall ? tempFormData.forwardingPhoneNumber : null,
             support_key_value_pairs: supportData,
-            voice: tempFormData.canSpeakDifferentLanguage ? "Sarah" : null,  // Default voice
-            language: tempFormData.canSpeakDifferentLanguage ? "English" : null,  // Default language
             user_id: user.id
           })
           .select('id')
