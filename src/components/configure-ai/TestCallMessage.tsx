@@ -52,7 +52,7 @@ const TestCallMessage: React.FC = () => {
     setErrorMessage(null);
     
     try {
-      // Fetch the user's phone number from the database
+      // Fetch the user's profile and configuration
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) {
         toast({
@@ -64,64 +64,58 @@ const TestCallMessage: React.FC = () => {
         return;
       }
 
-      // Get the user settings - this is where the user's phone number is stored
-      const { data: userSettings, error: settingsError } = await supabase
-        .from('user_settings')
-        .select('sms_notification_phone_number, user_id')
-        .eq('user_id', user.id)
-        .maybeSingle();
-      
-      if (settingsError) {
-        console.error("Error fetching user settings:", settingsError);
-        toast({
-          title: "Failed to fetch user settings",
-          description: settingsError.message,
-          variant: "destructive"
-        });
-        setIsLoading(false);
-        setErrorMessage("Failed to fetch your phone number. Please add it in account settings.");
-        return;
+      // If no configuration data, fetch it
+      if (!configData) {
+        const { data, error } = await supabase
+          .from('free_configurations')
+          .select('*')
+          .eq('user_id', user.id)
+          .order('created_at', { ascending: false })
+          .limit(1)
+          .maybeSingle();
+          
+        if (error) {
+          console.error("Error fetching configuration:", error);
+          toast({
+            title: "Failed to fetch configuration",
+            description: error.message,
+            variant: "destructive"
+          });
+          setIsLoading(false);
+          return;
+        }
+        
+        if (!data) {
+          toast({
+            title: "No configuration found",
+            description: "Please configure your AI first",
+            variant: "destructive"
+          });
+          setIsLoading(false);
+          setErrorMessage("No configuration found. Please configure your AI first.");
+          return;
+        }
+        
+        setConfigData(data);
       }
 
-      const phoneNumber = userSettings?.sms_notification_phone_number;
+      // Use phone number from free_configurations
+      const phoneNumber = configData?.phone_number;
       if (!phoneNumber) {
         toast({
           title: "No phone number found",
-          description: "Please add your phone number in account settings first",
+          description: "Please add your phone number when configuring the AI",
           variant: "destructive"
         });
         setIsLoading(false);
-        setErrorMessage("No phone number found. Please add your phone number in account settings.");
+        setErrorMessage("No phone number found. Please add your phone number when configuring the AI.");
         return;
       }
 
-      console.log("User phone number:", phoneNumber);
+      console.log("Using phone number from configuration:", phoneNumber);
       console.log("Configuration data for test call:", configData);
 
-      // If no configuration exists, just make a basic call
-      if (!configData) {
-        console.log("No configuration found, making basic call");
-        const { data, error } = await supabase.functions.invoke('bland-ai-test-call', {
-          body: {
-            phoneNumber
-          }
-        });
-        
-        if (error) {
-          console.error("Error making basic test call:", error);
-          throw new Error(error.message);
-        }
-        
-        toast({
-          title: "Test call dispatched",
-          description: "You should receive a call shortly",
-          variant: "default"
-        });
-        setIsLoading(false);
-        return;
-      }
-
-      // Call the Edge Function with configuration data - handle the case where voice/language aren't in the config
+      // Call the Edge Function with configuration data from configData
       console.log("Making test call with configuration:", {
         phoneNumber,
         businessName: configData.business_name,
@@ -209,19 +203,11 @@ const TestCallMessage: React.FC = () => {
         </Button>
       </div>
       
-      {!userSettings?.sms_notification_phone_number && (
+      {!configData?.phone_number && (
         <div className="mt-4 p-3 bg-amber-50 border border-amber-200 rounded-md text-amber-800 flex items-start">
           <AlertCircle className="w-5 h-5 mr-2 mt-0.5 flex-shrink-0" />
           <div className="text-sm text-left">
-            <strong>Before you can test:</strong> Add your phone number in 
-            <Button 
-              variant="link" 
-              className="px-1 py-0 text-amber-800 underline" 
-              onClick={() => navigate("/account")}
-            >
-              account settings
-            </Button>
-            first.
+            <strong>Before you can test:</strong> No phone number found in your configuration. Please go back and add your phone number to the configuration form.
           </div>
         </div>
       )}
