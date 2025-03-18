@@ -37,7 +37,7 @@ export default function Hero() {
             <Button 
               size="lg" 
               className="bg-violet-600 hover:bg-violet-700 text-white relative z-20 cursor-pointer px-6 md:px-8 py-5 md:py-6 text-base md:text-lg"
-              onClick={() => navigate('/configure-ai')}
+              onClick={() => navigate('/auth')}
             >
               Get Started
               <ArrowRightIcon className="ml-2 h-4 w-4 md:h-5 md:w-5" />

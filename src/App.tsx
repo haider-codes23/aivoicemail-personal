@@ -17,7 +17,6 @@ import CarRepairSolution from "./pages/CarRepairSolution";
 import TradesSolution from "./pages/TradesSolution";
 import Terms from "./pages/Terms";
 import Privacy from "./pages/Privacy";
-import ConfigureAI from "./pages/ConfigureAI";
 import "./App.css";
 
 // Create a client
@@ -40,7 +39,6 @@ function App() {
             <Route path="/auth" element={<Auth />} />
             <Route path="/booking" element={<BookingPage />} />
             <Route path="/features" element={<Features />} />
-            <Route path="/configure-ai" element={<ConfigureAI />} />
             <Route path="/restaurant-solution" element={<RestaurantSolution />} />
             <Route path="/freight-solution" element={<FreightSolution />} />
             <Route path="/real-estate-solution" element={<RealEstateSolution />} />
