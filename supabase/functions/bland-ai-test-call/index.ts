@@ -1,4 +1,3 @@
-
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 
 const corsHeaders = {
@@ -20,7 +19,9 @@ serve(async (req) => {
       forwardingPhoneNumber,
       bookingRequiredInfo,
       forwardingConditions,
-      supportKeyValuePairs
+      supportKeyValuePairs,
+      voice,
+      language
     } = await req.json();
     
     console.log('Received request to make test call:', phoneNumber);
@@ -69,10 +70,20 @@ serve(async (req) => {
       "phone number to forward to": forwardingPhoneNumber || "",
       "information required for booking": bookingRequiredInfo || "",
       "call forwarding conditions": forwardingConditions || "",
-      "support information": supportInfoText || ""
+      "support information": supportInfoText || "",
+      "voice preference": voice || "",
+      "language preference": language || ""
     };
 
     console.log('Prepared request data:', requestData);
+
+    // We'll use the requested voice if it's provided, otherwise default to June
+    const selectedVoice = voice || "June";
+    
+    // Determine the language setting based on the provided language
+    // If babel is requested or no language is specified, use babel (multilingual)
+    // Otherwise, use the specific language
+    const languageSetting = !language || language.toLowerCase() === "babel" ? "babel" : language;
 
     const response = await fetch('https://api.bland.ai/v1/calls', {
       method: 'POST',
@@ -82,7 +93,7 @@ serve(async (req) => {
       },
       body: JSON.stringify({
         phone_number: phoneNumber,
-        voice: "June",
+        voice: selectedVoice,
         wait_for_greeting: false,
         record: true,
         amd: false,
@@ -92,7 +103,7 @@ serve(async (req) => {
         block_interruptions: true,
         max_duration: 12,
         model: "base",
-        language: "babel",
+        language: languageSetting,
         background_track: "office",
         endpoint: "https://api.bland.ai",
         voicemail_action: "hangup",

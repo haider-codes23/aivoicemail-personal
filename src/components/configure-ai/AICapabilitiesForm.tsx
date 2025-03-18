@@ -6,14 +6,18 @@ import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import BookingSystemOptions from "./BookingSystemOptions";
 import KeyValuePairInput, { KeyValuePair } from "./KeyValuePairInput";
+import { VoiceLanguageSettings } from "@/components/ai-config/VoiceLanguageSettings";
 
 interface AICapability {
   canMakeBooking: boolean;
   canForwardCall: boolean;
   canGiveSupport: boolean;
+  canSpeakDifferentLanguage: boolean;
   bookingRequiredInfo: string;
   forwardingConditions: string;
   forwardingPhoneNumber: string;
+  voice: string;
+  language: string;
 }
 
 interface AICapabilitiesFormProps {
@@ -28,6 +32,8 @@ interface AICapabilitiesFormProps {
   onSupportKeyValuePairAdd: () => void;
   onSupportKeyValuePairRemove: (index: number) => void;
   onSupportKeyValuePairUpdate: (index: number, field: 'key' | 'value', value: string) => void;
+  onVoiceChange?: (value: string) => void;
+  onLanguageChange?: (value: string) => void;
 }
 
 const AICapabilitiesForm: React.FC<AICapabilitiesFormProps> = ({
@@ -42,6 +48,8 @@ const AICapabilitiesForm: React.FC<AICapabilitiesFormProps> = ({
   onSupportKeyValuePairAdd,
   onSupportKeyValuePairRemove,
   onSupportKeyValuePairUpdate,
+  onVoiceChange,
+  onLanguageChange,
 }) => {
   return (
     <div className="space-y-4">
@@ -156,6 +164,31 @@ const AICapabilitiesForm: React.FC<AICapabilitiesFormProps> = ({
               onRemove={onSupportKeyValuePairRemove}
               onUpdate={onSupportKeyValuePairUpdate}
             />
+          </div>
+        )}
+        
+        <div className="flex items-center justify-between">
+          <div>
+            <h4 className="font-medium">Speak a different language when asked to</h4>
+            <p className="text-sm text-slate-500">AI will detect and respond in multiple languages</p>
+          </div>
+          <Switch 
+            checked={capabilities.canSpeakDifferentLanguage}
+            onCheckedChange={(checked) => onCapabilityChange("canSpeakDifferentLanguage", checked)}
+          />
+        </div>
+        
+        {capabilities.canSpeakDifferentLanguage && (
+          <div className="ml-6 space-y-6 border-l-2 border-violet-100 pl-6">
+            <VoiceLanguageSettings
+              voice={capabilities.voice || "Sarah"}
+              setVoice={(value) => onVoiceChange && onVoiceChange(value)}
+              language={capabilities.language || "English"}
+              setLanguage={(value) => onLanguageChange && onLanguageChange(value)}
+            />
+            <p className="text-xs text-slate-500">
+              Select the default voice and language for your AI. It will still be able to detect and respond in other languages when needed.
+            </p>
           </div>
         )}
       </div>

@@ -1,3 +1,4 @@
+
 import { KeyValuePair } from "../KeyValuePairInput";
 import { useToast } from "@/hooks/use-toast";
 
@@ -7,12 +8,15 @@ export interface FormData {
   canMakeBooking: boolean;
   canForwardCall: boolean;
   canGiveSupport: boolean;
+  canSpeakDifferentLanguage: boolean;
   phoneNumber: string;
   email: string;
   bookingRequiredInfo: string;
   bookingSystem: string;
   forwardingConditions: string;
   forwardingPhoneNumber: string;
+  voice?: string;
+  language?: string;
 }
 
 export const validatePhoneNumber = (phoneNumber: string): boolean => {
@@ -106,6 +110,27 @@ export const validateFormData = (
       toast({
         title: "Incomplete support information",
         description: "Please fill in all customer support questions and answers.",
+        variant: "destructive"
+      });
+      return false;
+    }
+  }
+  
+  // Validate language selection if language capability is enabled
+  if (formData.canSpeakDifferentLanguage) {
+    if (!formData.voice) {
+      toast({
+        title: "Missing voice selection",
+        description: "Please select a voice for your AI.",
+        variant: "destructive"
+      });
+      return false;
+    }
+    
+    if (!formData.language) {
+      toast({
+        title: "Missing language selection",
+        description: "Please select a default language for your AI.",
         variant: "destructive"
       });
       return false;

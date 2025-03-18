@@ -25,12 +25,15 @@ export function useConfigurationForm(onSuccessfulSubmit: () => void) {
     canMakeBooking: false,
     canForwardCall: false,
     canGiveSupport: false,
+    canSpeakDifferentLanguage: false,
     phoneNumber: "",
     email: "",
     bookingRequiredInfo: "",
     bookingSystem: "",
     forwardingConditions: "",
-    forwardingPhoneNumber: ""
+    forwardingPhoneNumber: "",
+    voice: "Sarah",
+    language: "English"
   });
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -45,6 +48,14 @@ export function useConfigurationForm(onSuccessfulSubmit: () => void) {
   const handleBookingSystemChange = (value: string) => {
     setSelectedBookingSystem(value);
     setFormData(prev => ({ ...prev, bookingSystem: value }));
+  };
+  
+  const handleVoiceChange = (value: string) => {
+    setFormData(prev => ({ ...prev, voice: value }));
+  };
+  
+  const handleLanguageChange = (value: string) => {
+    setFormData(prev => ({ ...prev, language: value }));
   };
   
   const handleSupportKeyValuePairAdd = () => {
@@ -80,6 +91,7 @@ export function useConfigurationForm(onSuccessfulSubmit: () => void) {
             can_make_booking: formData.canMakeBooking,
             can_forward_call: formData.canForwardCall,
             can_give_support: formData.canGiveSupport,
+            can_speak_different_language: formData.canSpeakDifferentLanguage,
             phone_number: formData.phoneNumber,
             email: formData.email,
             booking_required_info: formData.canMakeBooking ? formData.bookingRequiredInfo : null,
@@ -87,6 +99,8 @@ export function useConfigurationForm(onSuccessfulSubmit: () => void) {
             forwarding_conditions: formData.canForwardCall ? formData.forwardingConditions : null,
             forwarding_phone_number: formData.canForwardCall ? formData.forwardingPhoneNumber : null,
             support_key_value_pairs: supportData,
+            voice: formData.canSpeakDifferentLanguage ? formData.voice : null,
+            language: formData.canSpeakDifferentLanguage ? formData.language : null,
             user_id: user.id
           })
           .select('id')
@@ -156,6 +170,7 @@ export function useConfigurationForm(onSuccessfulSubmit: () => void) {
             can_make_booking: tempFormData.canMakeBooking,
             can_forward_call: tempFormData.canForwardCall,
             can_give_support: tempFormData.canGiveSupport,
+            can_speak_different_language: tempFormData.canSpeakDifferentLanguage,
             phone_number: tempFormData.phoneNumber,
             email: tempFormData.email,
             booking_required_info: tempFormData.canMakeBooking ? tempFormData.bookingRequiredInfo : null,
@@ -163,6 +178,8 @@ export function useConfigurationForm(onSuccessfulSubmit: () => void) {
             forwarding_conditions: tempFormData.canForwardCall ? tempFormData.forwardingConditions : null,
             forwarding_phone_number: tempFormData.canForwardCall ? tempFormData.forwardingPhoneNumber : null,
             support_key_value_pairs: supportData,
+            voice: tempFormData.canSpeakDifferentLanguage ? tempFormData.voice : null,
+            language: tempFormData.canSpeakDifferentLanguage ? tempFormData.language : null,
             user_id: user.id
           })
           .select('id')
@@ -200,6 +217,8 @@ export function useConfigurationForm(onSuccessfulSubmit: () => void) {
     handleInputChange,
     handleSwitchChange,
     handleBookingSystemChange,
+    handleVoiceChange,
+    handleLanguageChange,
     handleSupportKeyValuePairAdd,
     handleSupportKeyValuePairRemove,
     handleSupportKeyValuePairUpdate,

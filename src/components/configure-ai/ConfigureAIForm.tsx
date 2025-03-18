@@ -23,6 +23,8 @@ const ConfigureAIForm: React.FC<ConfigureAIFormProps> = ({ onSuccessfulSubmit })
     handleInputChange,
     handleSwitchChange,
     handleBookingSystemChange,
+    handleVoiceChange,
+    handleLanguageChange,
     handleSupportKeyValuePairAdd,
     handleSupportKeyValuePairRemove,
     handleSupportKeyValuePairUpdate,
@@ -45,9 +47,12 @@ const ConfigureAIForm: React.FC<ConfigureAIFormProps> = ({ onSuccessfulSubmit })
             canMakeBooking: formData.canMakeBooking,
             canForwardCall: formData.canForwardCall,
             canGiveSupport: formData.canGiveSupport,
+            canSpeakDifferentLanguage: formData.canSpeakDifferentLanguage,
             bookingRequiredInfo: formData.bookingRequiredInfo,
             forwardingConditions: formData.forwardingConditions,
-            forwardingPhoneNumber: formData.forwardingPhoneNumber
+            forwardingPhoneNumber: formData.forwardingPhoneNumber,
+            voice: formData.voice,
+            language: formData.language
           }}
           selectedBookingSystem={selectedBookingSystem}
           supportKeyValuePairs={supportKeyValuePairs}
@@ -59,6 +64,8 @@ const ConfigureAIForm: React.FC<ConfigureAIFormProps> = ({ onSuccessfulSubmit })
           onSupportKeyValuePairAdd={handleSupportKeyValuePairAdd}
           onSupportKeyValuePairRemove={handleSupportKeyValuePairRemove}
           onSupportKeyValuePairUpdate={handleSupportKeyValuePairUpdate}
+          onVoiceChange={handleVoiceChange}
+          onLanguageChange={handleLanguageChange}
         />
         
         <PhoneNumberSection 
