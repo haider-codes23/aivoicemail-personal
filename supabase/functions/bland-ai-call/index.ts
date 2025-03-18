@@ -34,24 +34,16 @@ serve(async (req) => {
       },
       body: JSON.stringify({
         phone_number: phoneNumber,
-        voice: "June",
+        pathway_id: 'b3c7c66d-7888-4882-8889-7b842eaa2aaf',
+        voice: "70f05206-71ab-4b39-b238-ed1bf17b365a",
+        reduce_latency: true,
+        temperature: 0.7,
+        end_of_speech_timeout: 2,
         wait_for_greeting: false,
-        record: true,
-        amd: false,
-        answered_by_enabled: false,
-        noise_cancellation: true,
-        interruption_threshold: 100,
         block_interruptions: true,
-        max_duration: 12,
-        model: "base",
-        language: "babel",
+        noise_cancellation: true,
         background_track: "office",
-        endpoint: "https://api.bland.ai",
-        voicemail_action: "hangup",
-        request_data: {
-          "business name": "",
-        },
-        pathway_id: "2a707635-fa8b-46c9-808a-f4dc63081918"
+        timezone: "Europe/London",
       }),
     });
 
