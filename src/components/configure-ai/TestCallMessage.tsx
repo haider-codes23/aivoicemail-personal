@@ -1,17 +1,49 @@
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Phone, ArrowRight, PhoneCall, Loader2, AlertCircle } from "lucide-react";
 import { motion } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/contexts/AuthContext";
 
 const TestCallMessage: React.FC = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { user } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [configData, setConfigData] = useState<any>(null);
+
+  // Fetch latest configuration data when component mounts
+  useEffect(() => {
+    const fetchLatestConfig = async () => {
+      if (!user) return;
+      
+      try {
+        const { data, error } = await supabase
+          .from('free_configurations')
+          .select('*')
+          .eq('user_id', user.id)
+          .order('created_at', { ascending: false })
+          .limit(1)
+          .maybeSingle();
+          
+        if (error) {
+          console.error("Error fetching configuration:", error);
+          return;
+        }
+        
+        setConfigData(data);
+        console.log("Latest configuration data:", data);
+      } catch (err) {
+        console.error("Error in fetchLatestConfig:", err);
+      }
+    };
+    
+    fetchLatestConfig();
+  }, [user]);
   
   const handleTestCall = async () => {
     setIsLoading(true);
@@ -30,12 +62,12 @@ const TestCallMessage: React.FC = () => {
         return;
       }
 
-      // Get the user settings and configuration data
+      // Get the user settings - this is where the user's phone number is stored
       const { data: userSettings, error: settingsError } = await supabase
         .from('user_settings')
         .select('sms_notification_phone_number, user_id')
         .eq('user_id', user.id)
-        .single();
+        .maybeSingle();
       
       if (settingsError) {
         console.error("Error fetching user settings:", settingsError);
@@ -61,28 +93,8 @@ const TestCallMessage: React.FC = () => {
         return;
       }
 
-      // Get the latest configuration for this user to send with the test call
-      const { data: configData, error: configError } = await supabase
-        .from('free_configurations')
-        .select('*')
-        .eq('user_id', user.id)
-        .order('created_at', { ascending: false })
-        .limit(1)
-        .single();
-      
-      if (configError && configError.code !== 'PGRST116') { // Code PGRST116 means no rows returned
-        console.error("Error fetching configuration:", configError);
-        toast({
-          title: "Failed to fetch configuration",
-          description: configError.message,
-          variant: "destructive"
-        });
-        setIsLoading(false);
-        setErrorMessage("Failed to fetch your AI configuration.");
-        return;
-      }
-
-      console.log("Configuration data:", configData);
+      console.log("User phone number:", phoneNumber);
+      console.log("Configuration data for test call:", configData);
 
       // If no configuration exists, just make a basic call
       if (!configData) {
@@ -194,6 +206,23 @@ const TestCallMessage: React.FC = () => {
           <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
         </Button>
       </div>
+      
+      {!userSettings?.sms_notification_phone_number && (
+        <div className="mt-4 p-3 bg-amber-50 border border-amber-200 rounded-md text-amber-800 flex items-start">
+          <AlertCircle className="w-5 h-5 mr-2 mt-0.5 flex-shrink-0" />
+          <div className="text-sm text-left">
+            <strong>Before you can test:</strong> Add your phone number in 
+            <Button 
+              variant="link" 
+              className="px-1 py-0 text-amber-800 underline" 
+              onClick={() => navigate("/account")}
+            >
+              account settings
+            </Button>
+            first.
+          </div>
+        </div>
+      )}
     </motion.div>
   );
 };

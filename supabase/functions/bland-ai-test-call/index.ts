@@ -18,7 +18,7 @@ serve(async (req) => {
     let requestBody;
     try {
       requestBody = await req.json();
-      console.log('Successfully parsed request body');
+      console.log('Successfully parsed request body:', JSON.stringify(requestBody));
     } catch (error) {
       console.error('Failed to parse request body:', error);
       throw new Error('Invalid request body - could not parse JSON');

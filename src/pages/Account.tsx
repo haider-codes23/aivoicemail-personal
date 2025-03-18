@@ -3,6 +3,7 @@ import Sidebar from "@/components/dashboard/Sidebar";
 import PersonalInformationCard from "@/components/account/PersonalInformationCard";
 import CheslinNumberCard from "@/components/account/CheslinNumberCard";
 import UsageBillingCard from "@/components/account/UsageBillingCard";
+import { SmsNotificationsCard } from "@/components/account/SMSNotificationsCard";
 import { useUserSettings } from "@/hooks/useUserSettings";
 
 export default function Account() {
@@ -22,6 +23,12 @@ export default function Account() {
           <div className="space-y-3 md:space-y-6 px-2">
             <PersonalInformationCard />
             <CheslinNumberCard />
+            <SmsNotificationsCard 
+              userId={userId || ''}
+              currentPhoneNumber={userSettings?.sms_notification_phone_number || null}
+              enableSmsNotifications={userSettings?.enable_sms_notifications || false}
+              onUpdateSettings={refetchSettings}
+            />
             <UsageBillingCard />
           </div>
         </div>
