@@ -1,7 +1,8 @@
+
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Phone, ArrowRight, PhoneCall, Loader2 } from "lucide-react";
+import { Phone, ArrowRight, PhoneCall, Loader2, AlertCircle } from "lucide-react";
 import { motion } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
@@ -10,9 +11,12 @@ const TestCallMessage: React.FC = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   
   const handleTestCall = async () => {
     setIsLoading(true);
+    setErrorMessage(null);
+    
     try {
       // Fetch the user's phone number from the database
       const { data: { user } } = await supabase.auth.getUser();
@@ -41,6 +45,7 @@ const TestCallMessage: React.FC = () => {
           variant: "destructive"
         });
         setIsLoading(false);
+        setErrorMessage("Failed to fetch your phone number. Please add it in account settings.");
         return;
       }
 
@@ -52,6 +57,7 @@ const TestCallMessage: React.FC = () => {
           variant: "destructive"
         });
         setIsLoading(false);
+        setErrorMessage("No phone number found. Please add your phone number in account settings.");
         return;
       }
 
@@ -72,6 +78,7 @@ const TestCallMessage: React.FC = () => {
           variant: "destructive"
         });
         setIsLoading(false);
+        setErrorMessage("Failed to fetch your AI configuration.");
         return;
       }
 
@@ -135,11 +142,13 @@ const TestCallMessage: React.FC = () => {
       });
     } catch (error) {
       console.error("Error making test call:", error);
+      const errorMsg = error instanceof Error ? error.message : "An unexpected error occurred";
       toast({
         title: "Failed to make test call",
-        description: error.message || "An unexpected error occurred",
+        description: errorMsg,
         variant: "destructive"
       });
+      setErrorMessage(`Failed to make test call: ${errorMsg}`);
     } finally {
       setIsLoading(false);
     }
@@ -157,6 +166,13 @@ const TestCallMessage: React.FC = () => {
       </div>
       <h2 className="text-xl font-semibold text-violet-800 mb-2">Send a test call from a limited version of your configured AI</h2>
       <p className="text-violet-700 mb-4">This demo uses a lightweight version of Cheslin. Go to your dashboard to configure it with production-ready conversational pathways and add booking management system integration.</p>
+      
+      {errorMessage && (
+        <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-md text-red-800 flex items-start">
+          <AlertCircle className="w-5 h-5 mr-2 mt-0.5 flex-shrink-0" />
+          <span className="text-sm">{errorMessage}</span>
+        </div>
+      )}
       
       <div className="flex flex-col sm:flex-row justify-center gap-4 mt-4">
         <Button onClick={handleTestCall} className="bg-green-600 hover:bg-green-700 group" disabled={isLoading}>

@@ -15,6 +15,15 @@ serve(async (req) => {
   try {
     console.log('Received request to make test call');
     
+    let requestBody;
+    try {
+      requestBody = await req.json();
+      console.log('Successfully parsed request body');
+    } catch (error) {
+      console.error('Failed to parse request body:', error);
+      throw new Error('Invalid request body - could not parse JSON');
+    }
+    
     const { 
       phoneNumber,
       businessName,
@@ -24,7 +33,7 @@ serve(async (req) => {
       forwardingConditions,
       supportKeyValuePairs,
       canSpeakDifferentLanguage
-    } = await req.json();
+    } = requestBody;
     
     console.log('Request details:', {
       phoneNumber,
@@ -33,7 +42,12 @@ serve(async (req) => {
     });
 
     // Ensure phone number is in correct format
-    if (!phoneNumber || !phoneNumber.startsWith('+')) {
+    if (!phoneNumber) {
+      console.error('Missing phone number');
+      throw new Error('Phone number is required');
+    }
+    
+    if (!phoneNumber.startsWith('+')) {
       console.error('Invalid phone number format:', phoneNumber);
       throw new Error('Invalid phone number format. Must start with +');
     }
@@ -91,60 +105,70 @@ serve(async (req) => {
 
     console.log('Making API call to Bland AI with voice:', selectedVoice, 'and language:', languageSetting);
     
-    const response = await fetch('https://api.bland.ai/v1/calls', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${BLAND_AI_API_KEY}`,
-      },
-      body: JSON.stringify({
-        phone_number: phoneNumber,
-        voice: selectedVoice,
-        wait_for_greeting: false,
-        record: true,
-        amd: false,
-        answered_by_enabled: false,
-        noise_cancellation: true,
-        interruption_threshold: 100,
-        block_interruptions: true,
-        max_duration: 12,
-        model: "base",
-        language: languageSetting,
-        background_track: "office",
-        endpoint: "https://api.bland.ai",
-        voicemail_action: "hangup",
-        request_data: requestData,
-        pathway_id: "2a707635-fa8b-46c9-808a-f4dc63081918"
-      }),
-    });
-
-    const responseText = await response.text();
-    console.log('Bland AI raw response:', responseText);
+    // Prepare API request body
+    const apiRequestBody = {
+      phone_number: phoneNumber,
+      voice: selectedVoice,
+      wait_for_greeting: false,
+      record: true,
+      amd: false,
+      answered_by_enabled: false,
+      noise_cancellation: true,
+      interruption_threshold: 100,
+      block_interruptions: true,
+      max_duration: 12,
+      model: "base",
+      language: languageSetting,
+      background_track: "office",
+      endpoint: "https://api.bland.ai",
+      voicemail_action: "hangup",
+      request_data: requestData,
+      pathway_id: "2a707635-fa8b-46c9-808a-f4dc63081918"
+    };
     
-    let data;
+    console.log('Full API request payload:', JSON.stringify(apiRequestBody));
+    
     try {
-      data = JSON.parse(responseText);
-    } catch (e) {
-      console.error('Error parsing Bland AI response:', e);
-      throw new Error(`Invalid response from Bland AI: ${responseText}`);
-    }
+      const response = await fetch('https://api.bland.ai/v1/calls', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${BLAND_AI_API_KEY}`,
+        },
+        body: JSON.stringify(apiRequestBody),
+      });
 
-    if (!response.ok) {
-      console.error('Bland AI API error:', data);
-      throw new Error(`Bland AI API error: ${JSON.stringify(data)}`);
-    }
-
-    console.log('Bland AI test call initiated successfully:', data);
-
-    return new Response(
-      JSON.stringify({ success: true, data }),
-      { 
-        headers: { 
-          ...corsHeaders,
-          'Content-Type': 'application/json'
-        }
+      const responseText = await response.text();
+      console.log('Bland AI raw response:', responseText);
+      
+      let data;
+      try {
+        data = JSON.parse(responseText);
+      } catch (e) {
+        console.error('Error parsing Bland AI response:', e);
+        throw new Error(`Invalid response from Bland AI: ${responseText}`);
       }
-    );
+
+      if (!response.ok) {
+        console.error('Bland AI API error:', data);
+        throw new Error(`Bland AI API error: ${JSON.stringify(data)}`);
+      }
+
+      console.log('Bland AI test call initiated successfully:', data);
+
+      return new Response(
+        JSON.stringify({ success: true, data }),
+        { 
+          headers: { 
+            ...corsHeaders,
+            'Content-Type': 'application/json'
+          }
+        }
+      );
+    } catch (error) {
+      console.error('Error making API request to Bland AI:', error);
+      throw new Error(`Failed to connect to Bland AI: ${error.message}`);
+    }
 
   } catch (error) {
     console.error('Error in bland-ai-test-call function:', error);
