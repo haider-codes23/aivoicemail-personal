@@ -61,9 +61,6 @@ export function useSaveConfiguration({
       if (data) {
         console.log("Configuration saved successfully with ID:", data.id);
         setConfigId(data.id);
-        
-        // Force a page reload to ensure the latest configuration is used
-        window.location.reload();
       }
       
       onSuccess();
