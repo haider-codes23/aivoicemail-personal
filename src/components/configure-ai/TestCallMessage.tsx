@@ -1,10 +1,80 @@
-import React from "react";
+
+import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Phone, ArrowRight } from "lucide-react";
+import { Phone, ArrowRight, PhoneCall, Loader2 } from "lucide-react";
 import { motion } from "framer-motion";
+import { supabase } from "@/integrations/supabase/client";
+import { useToast } from "@/hooks/use-toast";
+
 const TestCallMessage: React.FC = () => {
   const navigate = useNavigate();
+  const { toast } = useToast();
+  const [isLoading, setIsLoading] = useState(false);
+
+  const handleTestCall = async () => {
+    setIsLoading(true);
+    
+    try {
+      // Fetch the user's phone number from the database
+      const { data: { user } } = await supabase.auth.getUser();
+      
+      if (!user) {
+        toast({
+          title: "Not logged in",
+          description: "Please log in to make a test call",
+          variant: "destructive"
+        });
+        setIsLoading(false);
+        return;
+      }
+      
+      // Get the phone number from user settings
+      const { data: userSettings } = await supabase
+        .from('user_settings')
+        .select('sms_notification_phone_number')
+        .eq('user_id', user.id)
+        .single();
+      
+      const phoneNumber = userSettings?.sms_notification_phone_number;
+      
+      if (!phoneNumber) {
+        toast({
+          title: "No phone number found",
+          description: "Please add your phone number in account settings first",
+          variant: "destructive"
+        });
+        setIsLoading(false);
+        return;
+      }
+      
+      // Call the Supabase Edge Function to initiate the call
+      const { data, error } = await supabase.functions.invoke('bland-ai-call', {
+        body: { phoneNumber }
+      });
+      
+      if (error) {
+        throw new Error(error.message);
+      }
+      
+      toast({
+        title: "Test call dispatched",
+        description: "You should receive a call shortly",
+        variant: "default"
+      });
+      
+    } catch (error) {
+      console.error("Error making test call:", error);
+      toast({
+        title: "Failed to make test call",
+        description: error.message || "An unexpected error occurred",
+        variant: "destructive"
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   return <motion.div initial={{
     opacity: 0,
     y: 20
@@ -21,10 +91,31 @@ const TestCallMessage: React.FC = () => {
         Sending you a test call from a limited version of your configured AI
       </h2>
       <p className="text-violet-700 mb-4">This demo uses a lightweight version of Cheslin. Go to your dashboard to configure it with production-ready conversational pathways and add booking management system integration.</p>
-      <Button onClick={() => navigate("/dashboard")} className="mt-2 bg-violet-600 hover:bg-violet-700 group">
-        Go to your dashboard to set up the full version
-        <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
-      </Button>
+      
+      <div className="flex flex-col sm:flex-row justify-center gap-4 mt-4">
+        <Button 
+          onClick={handleTestCall} 
+          className="bg-green-600 hover:bg-green-700 group"
+          disabled={isLoading}
+        >
+          {isLoading ? (
+            <>
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              Dispatching call...
+            </>
+          ) : (
+            <>
+              <PhoneCall className="mr-2 h-4 w-4 group-hover:animate-pulse" />
+              Dispatch a test call to your phone
+            </>
+          )}
+        </Button>
+        
+        <Button onClick={() => navigate("/dashboard")} className="bg-violet-600 hover:bg-violet-700 group">
+          Go to your dashboard to set up the full version
+          <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
+        </Button>
+      </div>
     </motion.div>;
 };
 export default TestCallMessage;
