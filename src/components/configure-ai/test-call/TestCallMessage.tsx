@@ -1,6 +1,5 @@
 
-import React, { useState, useEffect } from "react";
-import { Phone } from "lucide-react";
+import React from "react";
 import { motion } from "framer-motion";
 import { useTestCall } from "./hooks/useTestCall";
 import TestCallHeader from "./TestCallHeader";

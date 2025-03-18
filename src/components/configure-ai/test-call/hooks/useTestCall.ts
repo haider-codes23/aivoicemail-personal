@@ -41,7 +41,12 @@ export const useTestCall = () => {
         }
         
         console.log("Latest configuration data:", data);
-        setConfigData(data);
+        
+        if (data) {
+          setConfigData(data);
+        } else {
+          console.log("No configuration found for user:", user.id);
+        }
       } catch (err) {
         console.error("Error in fetchLatestConfig:", err);
         setErrorMessage(`Error fetching configuration: ${err instanceof Error ? err.message : String(err)}`);
