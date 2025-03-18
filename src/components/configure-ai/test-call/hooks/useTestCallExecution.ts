@@ -157,6 +157,10 @@ export const useTestCallExecution = (
         userErrorMsg = "Server configuration issue. Please contact support.";
       } else if (errorMsg.includes("Edge Function")) {
         userErrorMsg = "Service temporarily unavailable. Please try again later.";
+      } else if (errorMsg.includes("Bland AI API error")) {
+        userErrorMsg = "Error connecting to phone service. Please try again later.";
+      } else if (errorMsg.includes("Failed to connect")) {
+        userErrorMsg = "Network issue connecting to phone service. Please try again later.";
       }
       
       toast({

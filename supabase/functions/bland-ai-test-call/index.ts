@@ -49,18 +49,54 @@ serve(async (req) => {
     // Ensure phone number is in correct format
     if (!phoneNumber) {
       console.error('Missing phone number');
-      throw new Error('Phone number is required');
+      return new Response(
+        JSON.stringify({ 
+          success: false, 
+          error: 'Phone number is required' 
+        }),
+        { 
+          status: 400,
+          headers: { 
+            ...corsHeaders,
+            'Content-Type': 'application/json'
+          }
+        }
+      );
     }
     
     if (!phoneNumber.startsWith('+')) {
       console.error('Invalid phone number format:', phoneNumber);
-      throw new Error('Invalid phone number format. Must start with +');
+      return new Response(
+        JSON.stringify({ 
+          success: false, 
+          error: 'Invalid phone number format. Must start with +' 
+        }),
+        { 
+          status: 400,
+          headers: { 
+            ...corsHeaders,
+            'Content-Type': 'application/json'
+          }
+        }
+      );
     }
 
     const BLAND_AI_API_KEY = Deno.env.get('BLAND_AI_API_KEY');
     if (!BLAND_AI_API_KEY) {
       console.error('BLAND_AI_API_KEY is not set in environment variables');
-      throw new Error('Server configuration error: BLAND_AI_API_KEY is not set. Please contact support.');
+      return new Response(
+        JSON.stringify({ 
+          success: false, 
+          error: 'Server configuration error: BLAND_AI_API_KEY is not set' 
+        }),
+        { 
+          status: 500,
+          headers: { 
+            ...corsHeaders,
+            'Content-Type': 'application/json'
+          }
+        }
+      );
     }
 
     // Convert support key-value pairs to text if it's provided as JSON
@@ -152,12 +188,36 @@ serve(async (req) => {
         data = JSON.parse(responseText);
       } catch (e) {
         console.error('Error parsing Bland AI response:', e);
-        throw new Error(`Invalid response from Bland AI: ${responseText}`);
+        return new Response(
+          JSON.stringify({ 
+            success: false, 
+            error: `Invalid response from Bland AI: ${responseText}` 
+          }),
+          { 
+            status: 502,
+            headers: { 
+              ...corsHeaders,
+              'Content-Type': 'application/json'
+            }
+          }
+        );
       }
 
       if (!response.ok) {
         console.error('Bland AI API error:', data);
-        throw new Error(`Bland AI API error: ${data.error || data.message || JSON.stringify(data)}`);
+        return new Response(
+          JSON.stringify({ 
+            success: false, 
+            error: `Bland AI API error: ${data.error || data.message || JSON.stringify(data)}` 
+          }),
+          { 
+            status: 502,
+            headers: { 
+              ...corsHeaders,
+              'Content-Type': 'application/json'
+            }
+          }
+        );
       }
 
       console.log('Test call initiated successfully:', data);
@@ -173,7 +233,19 @@ serve(async (req) => {
       );
     } catch (error) {
       console.error('Error making API request to Bland AI:', error);
-      throw new Error(`Failed to connect to Bland AI: ${error.message}`);
+      return new Response(
+        JSON.stringify({ 
+          success: false, 
+          error: `Failed to connect to Bland AI: ${error.message}` 
+        }),
+        { 
+          status: 503,
+          headers: { 
+            ...corsHeaders,
+            'Content-Type': 'application/json'
+          }
+        }
+      );
     }
 
   } catch (error) {
@@ -181,7 +253,7 @@ serve(async (req) => {
     return new Response(
       JSON.stringify({ 
         success: false, 
-        error: error.message 
+        error: error.message || 'An unexpected error occurred' 
       }),
       { 
         status: 400,
