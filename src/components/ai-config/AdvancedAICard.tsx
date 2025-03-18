@@ -1,28 +1,28 @@
-
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
-
 interface AdvancedAICardProps {
   isActive?: boolean;
   onActivate?: () => void;
   disabled?: boolean;
 }
-
-export function AdvancedAICard({ isActive = false, onActivate, disabled = false }: AdvancedAICardProps) {
-  const { user } = useAuth();
+export function AdvancedAICard({
+  isActive = false,
+  onActivate,
+  disabled = false
+}: AdvancedAICardProps) {
+  const {
+    user
+  } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
-
   const handleBookCall = () => {
     // Redirect to the booking page
     window.location.href = "/booking";
     toast.success("Redirecting to book your expert onboarding call");
   };
-
-  return (
-    <Card>
+  return <Card>
       <CardHeader className="p-4 md:p-6">
         <CardTitle className="text-lg md:text-xl">Advanced AI Agent</CardTitle>
         <CardDescription className="text-xs md:text-sm">
@@ -49,25 +49,13 @@ export function AdvancedAICard({ isActive = false, onActivate, disabled = false 
             </p>
             <div className="grid grid-cols-2 gap-4 py-3">
               <div className="flex items-center justify-center bg-white p-4 rounded-xl shadow-sm border border-gray-100 aspect-[4/3]">
-                <img 
-                  src="/lovable-uploads/3a5059f9-7718-4187-a506-dd90a21f8730.png" 
-                  alt="OpenTable" 
-                  className="h-12 object-contain"
-                />
+                <img src="/lovable-uploads/3a5059f9-7718-4187-a506-dd90a21f8730.png" alt="OpenTable" className="h-12 object-contain" />
               </div>
               <div className="flex items-center justify-center bg-white p-4 rounded-xl shadow-sm border border-gray-100 aspect-[4/3]">
-                <img 
-                  src="/lovable-uploads/015e66ef-02d5-4482-9f52-07936b88f0e6.png" 
-                  alt="HubSpot" 
-                  className="h-12 object-contain"
-                />
+                <img src="/lovable-uploads/015e66ef-02d5-4482-9f52-07936b88f0e6.png" alt="HubSpot" className="h-12 object-contain" />
               </div>
               <div className="flex items-center justify-center bg-white p-4 rounded-xl shadow-sm border border-gray-100 aspect-[4/3]">
-                <img 
-                  src="/lovable-uploads/cae02891-984b-4cb9-b369-63f2fd26cadf.png" 
-                  alt="CargoWise" 
-                  className="h-16 object-contain"
-                />
+                <img src="/lovable-uploads/cae02891-984b-4cb9-b369-63f2fd26cadf.png" alt="CargoWise" className="h-16 object-contain" />
               </div>
               <div className="flex items-center justify-center bg-white p-4 rounded-xl shadow-sm border border-gray-100 aspect-[4/3]">
                 <span className="text-sm text-slate-600 font-medium">and many more...</span>
@@ -76,31 +64,16 @@ export function AdvancedAICard({ isActive = false, onActivate, disabled = false 
           </div>
           
           <div className="pt-2">
-            {isActive ? (
-              <>
-                <Button
-                  variant="secondary"
-                  className="w-full transition-all duration-200 translate-x-2"
-                  disabled={true}
-                >
+            {isActive ? <>
+                <Button variant="secondary" className="w-full transition-all duration-200 translate-x-2" disabled={true}>
                   Advanced AI Active
                 </Button>
-                <p className="text-sm text-green-600 mt-2 pl-1">
-                  Your system is now using our advanced AI capabilities
-                </p>
-              </>
-            ) : (
-              <Button
-                onClick={handleBookCall}
-                disabled={isLoading || disabled}
-                className="w-full transition-all duration-200"
-              >
+                <p className="text-sm text-green-600 mt-2 pl-1">Your system is now using our advanced AI capabilities. Toggling to Standard AI and Voicemail may be disabled for stability. Your Cheslin contact will be happy to make any changes you would like.</p>
+              </> : <Button onClick={handleBookCall} disabled={isLoading || disabled} className="w-full transition-all duration-200">
                 {isLoading ? "Loading..." : "Book Expert Onboarding Call"}
-              </Button>
-            )}
+              </Button>}
           </div>
         </div>
       </CardContent>
-    </Card>
-  );
+    </Card>;
 }
