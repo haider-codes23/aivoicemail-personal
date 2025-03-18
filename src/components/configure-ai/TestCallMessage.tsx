@@ -13,6 +13,7 @@ const TestCallMessage: React.FC = () => {
   const { toast } = useToast();
   const { user } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
+  const [isCallingApi, setIsCallingApi] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [configData, setConfigData] = useState<any>(null);
   const [isFetchingConfig, setIsFetchingConfig] = useState(true);
@@ -57,6 +58,7 @@ const TestCallMessage: React.FC = () => {
   
   const handleTestCall = async () => {
     setIsLoading(true);
+    setIsCallingApi(true);
     setErrorMessage(null);
     
     try {
@@ -69,6 +71,7 @@ const TestCallMessage: React.FC = () => {
           variant: "destructive"
         });
         setIsLoading(false);
+        setIsCallingApi(false);
         return;
       }
 
@@ -92,6 +95,7 @@ const TestCallMessage: React.FC = () => {
             variant: "destructive"
           });
           setIsLoading(false);
+          setIsCallingApi(false);
           return;
         }
         
@@ -103,6 +107,7 @@ const TestCallMessage: React.FC = () => {
             variant: "destructive"
           });
           setIsLoading(false);
+          setIsCallingApi(false);
           setErrorMessage("No configuration found. Please configure your AI first.");
           return;
         }
@@ -121,6 +126,7 @@ const TestCallMessage: React.FC = () => {
           variant: "destructive"
         });
         setIsLoading(false);
+        setIsCallingApi(false);
         setErrorMessage("No phone number found. Please add your phone number when configuring the AI.");
         return;
       }
@@ -145,7 +151,10 @@ const TestCallMessage: React.FC = () => {
           bookingRequiredInfo: configToUse.booking_required_info,
           forwardingConditions: configToUse.forwarding_conditions,
           supportKeyValuePairs: configToUse.support_key_value_pairs,
-          canSpeakDifferentLanguage: configToUse.can_speak_different_language
+          canSpeakDifferentLanguage: configToUse.can_speak_different_language,
+          // We don't send voice and language as they're not in the database
+          voice: "Sarah", // Default voice
+          language: "English" // Default language
         }
       });
       
@@ -172,6 +181,7 @@ const TestCallMessage: React.FC = () => {
       setErrorMessage(`Failed to make test call: ${errorMsg}`);
     } finally {
       setIsLoading(false);
+      setIsCallingApi(false);
     }
   };
 
@@ -203,8 +213,12 @@ const TestCallMessage: React.FC = () => {
       ) : (
         <>
           <div className="flex flex-col sm:flex-row justify-center gap-4 mt-4">
-            <Button onClick={handleTestCall} className="bg-green-600 hover:bg-green-700 group" disabled={isLoading || !configData}>
-              {isLoading ? (
+            <Button 
+              onClick={handleTestCall} 
+              className="bg-green-600 hover:bg-green-700 group" 
+              disabled={isLoading || !configData}
+            >
+              {isCallingApi ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                   Dispatching call...

@@ -1,17 +1,13 @@
 
-import React, { useState } from "react";
+import React from "react";
 import { motion } from "framer-motion";
 import Navbar from "@/components/navbar/Navbar";
 import ConfigureAIForm from "@/components/configure-ai/ConfigureAIForm";
-import SuccessMessage from "@/components/configure-ai/SuccessMessage";
 
 export default function ConfigureAI() {
-  const [formSubmitted, setFormSubmitted] = useState(false);
-
   const handleSuccessfulSubmit = () => {
-    // We don't need to show the SuccessMessage anymore
-    // since we'll be showing the test call message in the form
-    // setFormSubmitted(true);
+    console.log("Form submitted successfully");
+    // Test call message is now handled within the form component
   };
 
   return (
@@ -29,11 +25,7 @@ export default function ConfigureAI() {
             Configure and Test an AI Voicemail Replacement for your Business, for Free
           </h1>
           
-          {formSubmitted ? (
-            <SuccessMessage />
-          ) : (
-            <ConfigureAIForm onSuccessfulSubmit={handleSuccessfulSubmit} />
-          )}
+          <ConfigureAIForm onSuccessfulSubmit={handleSuccessfulSubmit} />
         </motion.div>
       </div>
     </div>

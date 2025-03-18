@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
@@ -67,11 +68,13 @@ export function useConfigurationForm(onSuccessfulSubmit: () => void) {
     setIsSubmitting(true);
     
     try {
+      console.log("Attempting to save configuration");
       const supportData = formData.canGiveSupport 
         ? JSON.stringify(supportKeyValuePairs)
         : null;
       
       if (user) {
+        console.log("User is logged in, saving configuration for user:", user.id);
         const { data, error } = await supabase
           .from('free_configurations')
           .insert({
@@ -99,12 +102,14 @@ export function useConfigurationForm(onSuccessfulSubmit: () => void) {
         }
         
         if (data) {
+          console.log("Configuration saved successfully with ID:", data.id);
           setConfigId(data.id);
         }
         
         setShowTestCallMessage(true);
         onSuccessfulSubmit();
       } else {
+        console.log("User not logged in, showing account modal");
         setTempFormData({...formData});
         setShowAccountModal(true);
       }
@@ -116,6 +121,7 @@ export function useConfigurationForm(onSuccessfulSubmit: () => void) {
       });
       
     } catch (error) {
+      console.error("Failed to save configuration:", error);
       toast({
         title: "Submission failed",
         description: "There was a problem saving your configuration. Please try again.",
@@ -128,8 +134,10 @@ export function useConfigurationForm(onSuccessfulSubmit: () => void) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    console.log("Form submitted with data:", formData);
     
     if (!validateFormData(formData, supportKeyValuePairs, toast)) {
+      console.log("Form validation failed");
       return;
     }
     
@@ -141,6 +149,7 @@ export function useConfigurationForm(onSuccessfulSubmit: () => void) {
     
     if (tempFormData && user) {
       try {
+        console.log("Account created, saving temp form data for user:", user.id);
         const supportData = tempFormData.canGiveSupport 
           ? JSON.stringify(supportKeyValuePairs)
           : null;
@@ -172,10 +181,12 @@ export function useConfigurationForm(onSuccessfulSubmit: () => void) {
         }
         
         if (data) {
+          console.log("Configuration saved successfully after account creation with ID:", data.id);
           setConfigId(data.id);
         }
         
       } catch (error) {
+        console.error("Failed to save configuration after account creation:", error);
         toast({
           title: "Configuration save failed",
           description: "There was a problem saving your configuration. Please try again.",
