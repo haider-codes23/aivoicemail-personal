@@ -87,8 +87,7 @@ const TestCallMessage: React.FC = () => {
           bookingRequiredInfo: configData.booking_required_info,
           forwardingConditions: configData.forwarding_conditions,
           supportKeyValuePairs: configData.support_key_value_pairs,
-          voice: configData.voice,
-          language: configData.language
+          canSpeakDifferentLanguage: configData.can_speak_different_language
         }
       });
       
