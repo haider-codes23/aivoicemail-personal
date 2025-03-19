@@ -143,7 +143,7 @@ serve(async (req) => {
             "name": "Booking Information Collection",
             "prompt": `==== Context ====\nNow that the customer wants to make a booking, we need to gather the necessary information to schedule their service.\n==== Instructions ====\nProceed in a friendly and efficient manner, asking for the following details: ${requiredInfo}.\nStart by saying something like 'Alright, I can help with that. Could I get your name?'. Use short, direct questions to collect each piece of information. For example, 'And what's the best phone number to reach you at?', 'Uh, and when would you like to come by?'.\nIf the customer provides partial information, politely ask for the missing details. For instance, if they give a date but not a time, you might say 'And what time works best for you?'.\n==== Tone and Style ====\nRemember to keep the tone conversational and casual, inserting an occasional 'uh' or 'um' naturally. Avoid being repetitive or robotic. Use variations in your acknowledgements, like 'Alright', 'Gotcha', 'Okay'. The goal is to collect all the necessary booking information without making the customer feel rushed or uncomfortable.`,
             "isStart": false,
-            "condition": 'You must make sure you have gathered all of the following information from the user: ${requiredInfo}.',
+            "condition": `You must make sure you have gathered all of the following information from the user: ${requiredInfo}.`,
             "modelOptions": {
               "modelType": "smart",
               "temperature": 0.2,
@@ -195,6 +195,7 @@ serve(async (req) => {
             "prompt": "Answer the customer's question in one line. If you don't have the information, let them know that you're not sure.",
             "isGlobal": true,
             "globalLabel": "The user has a question",
+            "condition": "The user hasn't asked a follow up question, explicit or implied",
             "modelOptions": {
               "modelType": "smart",
               "temperature": 0.2,
