@@ -34,7 +34,7 @@ const faqs = [
   },
   {
     question: "Can I customize the AI's greeting message?",
-    answer: "Yes! In the AI Configuration page under Basic Capabilities, you can customize the opening greeting message. You can use variables like %COMPANY_NAME% that will be automatically replaced with your actual company details."
+    answer: "Yes! You can change the greeting message on both the voicemail and standard AI settings in the settings page and update it immediately."
   },
   {
     question: "How do I get help with setting up my AI assistant?",
