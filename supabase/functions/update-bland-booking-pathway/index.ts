@@ -237,8 +237,7 @@ serve(async (req) => {
             }
           },
           "type": "Default"
-        },
-        {}
+        }
       ],
       "edges": [
         {
