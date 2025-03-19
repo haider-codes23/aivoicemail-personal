@@ -80,8 +80,7 @@ serve(async (req) => {
             }
           },
           "type": "End Call"
-        },
-        {}
+        }
       ],
       "edges": [
         {
