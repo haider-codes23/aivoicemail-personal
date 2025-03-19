@@ -12,7 +12,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { BasicCapabilitiesForm } from "./BasicCapabilitiesForm";
-import { BookingSettingsForm } from "./BookingSettingsForm";
+import { BookingSettingsForm } from "./booking-form/BookingSettingsForm";
 import { CustomerSupportForm } from "./CustomerSupportForm";
 
 interface KeyValuePair {
