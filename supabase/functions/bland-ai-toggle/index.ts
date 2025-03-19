@@ -48,7 +48,12 @@ serve(async (req) => {
         'authorization': apiKey
       },
       body: JSON.stringify({
-        pathway_id: pathwayId
+        pathway_id: pathwayId,
+        block_interruptions: true,
+        background_track: "office",
+        voice: "June",
+        webhook: "https://nbilomktthuilfrrvokw.supabase.co/functions/v1/webhook-receiver",
+        language: "babel"
       })
     });
 
