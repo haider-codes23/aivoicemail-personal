@@ -1,29 +1,13 @@
-
 import { useState, useEffect } from "react";
 import { CardContent } from "@/components/ui/card";
 import { KeyValuePairInput } from "../KeyValuePairInput";
 import { FileUpload } from "../FileUpload";
 import { FormActions } from "./FormActions";
 import { useValidation } from "./ValidationContext";
-import { KeyValuePair, removeFileFromStorage } from "../services/knowledgeBaseService";
+import { removeFileFromStorage } from "../services/knowledgeBaseService";
 import { QueryObserverResult, RefetchOptions } from "@tanstack/react-query";
 import { toast } from "sonner";
-
-interface UserSettings {
-  cheslin_phone_number: string;
-  is_paused: boolean;
-  basic_capabilities_greeting: string;
-  basic_capabilities_prompt: string;
-  booking_service_description: string;
-  booking_required_info: string;
-  booking_opening_hours: string;
-  booking_notification_phone: string;
-  booking_notification_email: string;
-  support_key_value_pairs: KeyValuePair[] | null;
-  support_files_paths: string[] | null;
-  knowledgebase_text: string | null;
-  basic_knowledgebase_id: string | null;
-}
+import { KeyValuePair, UserSettings } from "@/types/ai-config";
 
 interface CustomerSupportFormContentProps {
   initialKeyValuePairs: KeyValuePair[] | null;

@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -6,24 +5,7 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { QueryObserverResult, RefetchOptions } from "@tanstack/react-query";
-
-interface UserSettings {
-  cheslin_phone_number: string;
-  is_paused: boolean;
-  basic_capabilities_greeting: string;
-  basic_capabilities_prompt: string;
-  booking_service_description: string;
-  booking_required_info: string;
-  booking_opening_hours: string;
-  booking_notification_phone: string;
-  booking_notification_email: string;
-  support_key_value_pairs: Array<{ key: string; value: string }> | null;
-  support_files_paths: string[] | null;
-  simple_ai_prompt: string;
-  pathway_id: string | null;
-  basic_knowledgebase_id: string | null;
-  knowledgebase_text: string | null;
-}
+import { UserSettings } from "@/types/ai-config";
 
 interface BasicCapabilitiesFormProps {
   greeting: string;
