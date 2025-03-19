@@ -17,16 +17,16 @@ import {
 
 const faqs = [
   {
-    question: "How do I configure my AI assistant's voice and language?",
-    answer: "You can configure your AI assistant's voice and language preferences in the AI Configuration page under the Voice & Language section. Select from various voice options and supported languages to create the perfect experience for your callers."
+    question: "What languages can my AI assistant speak?",
+    answer: "Our AI assistant can communicate in most languages when prompted by callers. The AI will automatically detect the caller's language and respond appropriately, making it versatile for businesses with diverse customer bases."
   },
   {
     question: "What information can I provide to my AI assistant to help with customer support?",
     answer: "In the Customer Support section of the AI Configuration page, you can add question-answer pairs that your AI will use when responding to callers. Add common questions and their detailed answers to help your AI provide accurate information about your business."
   },
   {
-    question: "How can I set up my AI to take bookings?",
-    answer: "Navigate to the Receive Bookings section in AI Configuration. There, you can provide details about your service, required booking information, and your opening hours. Make sure to also configure notification settings so you'll be alerted when new bookings are made."
+    question: "How do I set up booking integrations with my AI assistant?",
+    answer: "Booking integrations are available on our Advanced AI tier. These integrations connect your AI with your booking management system and must be configured with assistance from our team. To set this up, please use the 'Book a Call with an Expert' button below to schedule a configuration session."
   },
   {
     question: "How do I view my call history and analytics?",
