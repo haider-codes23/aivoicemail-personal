@@ -1,3 +1,4 @@
+
 import Sidebar from "@/components/dashboard/Sidebar";
 import { Button } from "@/components/ui/button";
 import {
@@ -16,24 +17,28 @@ import {
 
 const faqs = [
   {
-    question: "How do I configure my AI assistant's voice?",
-    answer: "You can configure your AI assistant's voice in the AI Configuration page. Simply select your preferred voice from the dropdown menu in the Voice & Language section."
+    question: "How do I configure my AI assistant's voice and language?",
+    answer: "You can configure your AI assistant's voice and language preferences in the AI Configuration page under the Voice & Language section. Select from various voice options and supported languages to create the perfect experience for your callers."
+  },
+  {
+    question: "What information can I provide to my AI assistant to help with customer support?",
+    answer: "In the Customer Support section of the AI Configuration page, you can add question-answer pairs that your AI will use when responding to callers. Add common questions and their detailed answers to help your AI provide accurate information about your business."
+  },
+  {
+    question: "How can I set up my AI to take bookings?",
+    answer: "Navigate to the Receive Bookings section in AI Configuration. There, you can provide details about your service, required booking information, and your opening hours. Make sure to also configure notification settings so you'll be alerted when new bookings are made."
+  },
+  {
+    question: "How do I view my call history and analytics?",
+    answer: "You can access your call history and analytics on the Dashboard page. The dashboard displays charts showing your call volume over time and a detailed list of recent calls, including duration, caller information, and call status."
   },
   {
     question: "Can I customize the AI's greeting message?",
-    answer: "Yes! In the AI Configuration page, you can customize the opening greeting message. You can use variables like %COMPANY_NAME% which will be replaced with your actual company name."
+    answer: "Yes! In the AI Configuration page under Basic Capabilities, you can customize the opening greeting message. You can use variables like %COMPANY_NAME% that will be automatically replaced with your actual company details."
   },
   {
-    question: "How do I add custom variables?",
-    answer: "In the AI Configuration page, scroll to the Custom Variables section. Click 'Add Variable' and enter your variable name and value. These can be used in messages using the %VARIABLE_NAME% format."
-  },
-  {
-    question: "What languages are supported?",
-    answer: "Our AI assistant currently supports multiple languages including English, Spanish, French, and German. You can select your preferred language in the AI Configuration page."
-  },
-  {
-    question: "How can I get help with configuration?",
-    answer: "You can book a guided reconfiguration session with one of our experts who will help you set up and optimize your AI assistant for your specific needs."
+    question: "How do I get help with setting up my AI assistant?",
+    answer: "You can book a guided setup session with one of our experts who will help you configure and optimize your AI assistant for your specific business needs. Use the 'Book a Call with an Expert' button below to schedule a session."
   }
 ];
 
