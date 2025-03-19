@@ -16,6 +16,12 @@ export function useUserSettings() {
     queryKey: ['userSettings'],
     queryFn: async () => {
       try {
+        console.log('Loading user settings for user:', user?.id);
+        
+        if (!user?.id) {
+          throw new Error('No user ID available');
+        }
+        
         const { data, error } = await supabase
           .from('user_settings')
           .select(`
@@ -45,11 +51,16 @@ export function useUserSettings() {
             subscription_status,
             voicemail_greeting
           `)
-          .eq('user_id', user?.id)
+          .eq('user_id', user.id)
           .single();
 
-        if (error) throw error;
+        if (error) {
+          console.error('Error fetching user settings:', error);
+          throw error;
+        }
 
+        console.log('Loaded user settings:', data);
+        
         const keyValuePairs = data.support_key_value_pairs
           ? Object.entries(data.support_key_value_pairs as Record<string, string>).map(
               ([key, value]) => ({ key, value })
@@ -108,7 +119,8 @@ export function useUserSettings() {
         } as UserSettings;
       }
     },
-    enabled: !!user?.id
+    enabled: !!user?.id,
+    staleTime: 30000 // Reduce refetches on quick page navigations
   });
 
   return {

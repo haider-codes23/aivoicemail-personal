@@ -31,6 +31,11 @@ export function TabContentDisplay({
   refetchSettings,
   isAdvancedAI = false
 }: TabContentDisplayProps) {
+  // Make sure we have userSettings before rendering the content
+  if (!userSettings) {
+    return null;
+  }
+  
   return (
     <>
       <div className={`${selectedTab === "normal" ? "block" : "hidden"}`}>

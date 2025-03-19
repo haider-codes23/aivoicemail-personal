@@ -14,23 +14,27 @@ export default function AIConfig() {
   const [selectedTab, setSelectedTab] = useState("standard");
   const [activeSystem, setActiveSystem] = useState<"standard" | "normal" | "advanced" | null>(null);
   const { handleToggleAI, isLoading: isToggleLoading, isPaused } = useAISettings();
-  const { userSettings, refetchSettings, userId } = useUserSettings();
+  const { userSettings, refetchSettings, userId, isLoading: isSettingsLoading } = useUserSettings();
 
+  // Wait for both settings to load before determining the active system
   useEffect(() => {
-    if (userSettings?.is_advanced_ai) {
-      setActiveSystem("advanced");
-      setSelectedTab("advanced");
-    } else if (isPaused) {
-      setActiveSystem("normal");
-      setSelectedTab("normal");
-    } else {
-      setActiveSystem("standard");
-      setSelectedTab("standard");
+    if (!isSettingsLoading && userSettings) {
+      if (userSettings?.is_advanced_ai) {
+        setActiveSystem("advanced");
+        setSelectedTab("advanced");
+      } else if (isPaused) {
+        setActiveSystem("normal");
+        setSelectedTab("normal");
+      } else {
+        setActiveSystem("standard");
+        setSelectedTab("standard");
+      }
     }
-  }, [isPaused, userSettings?.is_advanced_ai]);
+  }, [isPaused, userSettings?.is_advanced_ai, isSettingsLoading, userSettings]);
 
-  const hasPhoneNumber = !!userSettings?.cheslin_phone_number;
-  const isAdvancedAI = !!userSettings?.is_advanced_ai;
+  // Only consider having a phone number if settings have loaded and the number exists
+  const hasPhoneNumber = !isSettingsLoading && !!userSettings?.cheslin_phone_number;
+  const isAdvancedAI = !isSettingsLoading && !!userSettings?.is_advanced_ai;
   
   const handleTabChange = (value: string) => {
     if (!hasPhoneNumber) {
@@ -80,6 +84,25 @@ export default function AIConfig() {
     // This function is kept for consistency in the interface
     return;
   };
+
+  // Show a loading state while the settings are being fetched
+  if (isSettingsLoading) {
+    return (
+      <main className="flex-1 w-full md:ml-64 p-2 md:p-8 mt-14 md:mt-0 bg-white">
+        <div className="max-w-4xl mx-auto space-y-3 md:space-y-8">
+          <AIConfigHeader 
+            title="Settings" 
+            description="Customizing your AI assistant's behavior" 
+          />
+          <div className="flex items-center justify-center py-12">
+            <div className="animate-pulse text-center">
+              <p className="text-gray-500">Loading your settings...</p>
+            </div>
+          </div>
+        </div>
+      </main>
+    );
+  }
 
   return (
     <main className="flex-1 w-full md:ml-64 p-2 md:p-8 mt-14 md:mt-0 bg-white">
