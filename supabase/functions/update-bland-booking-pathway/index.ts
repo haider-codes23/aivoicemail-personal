@@ -131,7 +131,7 @@ serve(async (req) => {
               "temperature": 0.2,
               "isSMSReturnNode": false,
               "skipUserResponse": false,
-              "block_interruptions": false,
+              "block_interruptions": true,
               "disableSilenceRepeat": false
             }
           },
@@ -149,7 +149,7 @@ serve(async (req) => {
               "temperature": 0.2,
               "isSMSReturnNode": false,
               "skipUserResponse": false,
-              "block_interruptions": false,
+              "block_interruptions": true,
               "disableSilenceRepeat": false
             }
           },
@@ -166,7 +166,7 @@ serve(async (req) => {
               "temperature": 0.2,
               "isSMSReturnNode": false,
               "skipUserResponse": false,
-              "block_interruptions": false,
+              "block_interruptions": true,
               "disableSilenceRepeat": false
             }
           },
@@ -182,7 +182,7 @@ serve(async (req) => {
               "modelType": "smart",
               "temperature": 0.2,
               "skipUserResponse": false,
-              "block_interruptions": false
+              "block_interruptions": true
             }
           },
           "type": "End Call"
@@ -201,7 +201,7 @@ serve(async (req) => {
               "temperature": 0.2,
               "isSMSReturnNode": false,
               "skipUserResponse": false,
-              "block_interruptions": false,
+              "block_interruptions": true,
               "disableSilenceRepeat": false
             },
             "enableGlobalAutoReturn": false
@@ -218,7 +218,7 @@ serve(async (req) => {
               "temperature": 0.2,
               "isSMSReturnNode": false,
               "skipUserResponse": false,
-              "block_interruptions": false,
+              "block_interruptions": true,
               "disableSilenceRepeat": false
             }
           },
@@ -234,7 +234,7 @@ serve(async (req) => {
               "temperature": 0.2,
               "isSMSReturnNode": false,
               "skipUserResponse": false,
-              "block_interruptions": false,
+              "block_interruptions": true,
               "disableSilenceRepeat": false
             }
           },
