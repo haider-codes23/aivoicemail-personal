@@ -53,7 +53,7 @@ serve(async (req) => {
           "id": "randomnode_1710288752186",
           "data": {
             "name": "End call",
-            "prompt": "Do not say anything more. Hang up.",
+            "prompt": "Do not say anything more.",
             "modelOptions": {
               "modelType": "smart",
               "temperature": 0.2,
@@ -69,7 +69,7 @@ serve(async (req) => {
           "id": "randomnode_1710288871721",
           "data": {
             "name": "New Node",
-            "prompt": "Do not say anything more. Hang up.",
+            "prompt": "Do not say anything more.",
             "modelOptions": {
               "modelType": "smart",
               "temperature": 0.2,
