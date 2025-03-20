@@ -51,7 +51,7 @@ serve(async (req) => {
         pathway_id: pathwayId,
         block_interruptions: true,
         background_track: "office",
-        voice: "Paige",
+        voice: "Bonnie",
         webhook: "https://nbilomktthuilfrrvokw.supabase.co/functions/v1/webhook-receiver",
         language: "babel"
       })
