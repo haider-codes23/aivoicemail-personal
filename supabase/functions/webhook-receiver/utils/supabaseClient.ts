@@ -20,24 +20,20 @@ export function createSupabaseClient() {
   }
   
   console.log(`🔍 DIAGNOSTIC: Using URL: ${finalUrl}`);
-  return createClientWithOptions(finalUrl, supabaseServiceKey);
-}
-
-// Create client with timeout options to avoid hanging connections
-function createClientWithOptions(url: string, key: string) {
+  
   try {
-    console.log('🔍 DIAGNOSTIC: Creating Supabase client with explicit options');
+    console.log('🔍 DIAGNOSTIC: Creating Supabase client with auth headers');
     
-    // Force set timeout options to avoid hanging connections
-    const options = {
+    // Create client with explicit auth headers
+    const client = createClient(finalUrl, supabaseServiceKey, {
       auth: {
         persistSession: false,
         autoRefreshToken: false
       },
       global: {
         headers: {
-          'apikey': key,
-          'Authorization': `Bearer ${key}`,
+          'apikey': supabaseServiceKey,
+          'Authorization': `Bearer ${supabaseServiceKey}`,
           'X-Client-Info': 'webhook-receiver'
         },
         fetch: (url: string, options: RequestInit) => {
@@ -48,13 +44,25 @@ function createClientWithOptions(url: string, key: string) {
           // Set 30 second timeout for all requests
           const timeout = setTimeout(() => timeoutController.abort(), 30000);
           
+          // Ensure headers are properly applied to each request
+          options.headers = {
+            ...options.headers,
+            'apikey': supabaseServiceKey,
+            'Authorization': `Bearer ${supabaseServiceKey}`,
+          };
+          
+          console.log('🔍 DIAGNOSTIC: Request headers:', JSON.stringify(Object.fromEntries(
+            Object.entries(options.headers as Record<string, string>).map(([k, v]) => 
+              [k, k.toLowerCase() === 'authorization' ? '[REDACTED]' : v]
+            )
+          )));
+          
           return fetch(url, { ...options, signal })
             .finally(() => clearTimeout(timeout));
         }
       }
-    };
+    });
     
-    const client = createClient(url, key, options);
     console.log('✅ SUCCESS: Supabase client created successfully');
     return client;
   } catch (error) {

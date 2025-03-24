@@ -4,25 +4,37 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.7.1';
 
 export function createSupabaseClient() {
   const supabaseUrl = Deno.env.get('SUPABASE_URL') || 'https://nbilomktthuilfrrvokw.supabase.co';
-  const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '';
+  const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '';
   
-  if (!supabaseKey) {
+  if (!supabaseServiceKey) {
     console.error('Supabase service role key not found in environment variables');
     throw new Error('Supabase configuration missing');
   }
   
-  // Create with explicit headers to ensure authentication works
-  return createClient(supabaseUrl, supabaseKey, {
+  // Create client with explicit headers to ensure authentication works
+  const client = createClient(supabaseUrl, supabaseServiceKey, {
     auth: {
       persistSession: false,
       autoRefreshToken: false
     },
     global: {
       headers: {
-        'apikey': supabaseKey,
-        'Authorization': `Bearer ${supabaseKey}`,
+        'apikey': supabaseServiceKey,
+        'Authorization': `Bearer ${supabaseServiceKey}`,
         'X-Client-Info': 'sms-call-notification'
+      },
+      fetch: (url: string, options: RequestInit) => {
+        // Ensure headers are properly applied to each request
+        options.headers = {
+          ...options.headers,
+          'apikey': supabaseServiceKey,
+          'Authorization': `Bearer ${supabaseServiceKey}`,
+        };
+        
+        return fetch(url, options);
       }
     }
   });
+  
+  return client;
 }
