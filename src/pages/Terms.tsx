@@ -1,4 +1,3 @@
-
 import Navbar from "@/components/navbar/Navbar";
 import Footer from "@/components/Footer";
 import { Link } from "react-router-dom";
@@ -326,7 +325,22 @@ export default function Terms() {
             formation (including non-contractual disputes or claims).
           </p>
 
-          <h2 className="text-2xl font-semibold mt-8 mb-4">14. Entire Agreement</h2>
+          <h2 className="text-2xl font-semibold mt-8 mb-4">14. Promotional Rights and Case Studies</h2>
+          <p>
+            By using the Cheslin Service, the User grants Cheslin Labs the right to use the User's logo, brand name, 
+            and details of the User's usage of the Service for Cheslin Labs' own promotional purposes. This includes, 
+            but is not limited to, featuring the User's logo and use-case details on the Cheslin website as a case study, 
+            in marketing materials, presentations, and other promotional content. Cheslin Labs agrees to use such materials 
+            in a professional manner that positively represents the User's brand.
+          </p>
+          <p>
+            If a User wishes to restrict or modify how their logo or brand name is used for promotional purposes, they must 
+            submit such a request in writing to Cheslin Labs. While Cheslin Labs will make reasonable efforts to accommodate 
+            such requests, it reserves the right to maintain existing promotional materials that include the User's information. 
+            This promotional right survives the termination of this Agreement.
+          </p>
+
+          <h2 className="text-2xl font-semibold mt-8 mb-4">15. Entire Agreement</h2>
           <p>
             These Terms of Service, together with the Cheslin Labs Privacy Policy, the Data Processing Agreement (if 
             applicable), and any other documents expressly incorporated by reference herein, constitute the entire 
@@ -335,7 +349,7 @@ export default function Terms() {
             the subject matter hereof.
           </p>
 
-          <h2 className="text-2xl font-semibold mt-8 mb-4">15. Contact Information</h2>
+          <h2 className="text-2xl font-semibold mt-8 mb-4">16. Contact Information</h2>
           <p>
             If you have any questions, concerns, or requests regarding these Terms of Service or the Cheslin Service, 
             please contact Cheslin Labs at: <a href="mailto:tom@usecheslin.com" className="text-violet-600 hover:text-violet-700">tom@usecheslin.com</a>.
