@@ -11,31 +11,23 @@ export function createSupabaseClient() {
   console.log(`🔍 DIAGNOSTIC: URL available: ${supabaseUrl ? 'Yes' : 'No'}`);
   console.log(`🔍 DIAGNOSTIC: Service key available: ${supabaseServiceKey ? 'Yes' : 'No'}`);
   
-  if (!supabaseUrl || !supabaseServiceKey) {
-    // Add more detailed logging about environment variables
-    console.error('🚨 CRITICAL ERROR: Missing Supabase credentials');
-    console.error(`🚨 CRITICAL ERROR: URL: ${supabaseUrl ? '[MASKED]' : '[MISSING]'}`);
-    console.error(`🚨 CRITICAL ERROR: Key: ${supabaseServiceKey ? '[PRESENT]' : '[MISSING]'}`);
-    
-    // Try fallback to hardcoded URL (only for URL, never for key)
-    const fallbackUrl = 'https://nbilomktthuilfrrvokw.supabase.co';
-    console.log(`🔍 DIAGNOSTIC: Attempting fallback to hardcoded URL: ${fallbackUrl}`);
-    
-    // Only use the hardcoded URL if the key is available
-    if (supabaseServiceKey && !supabaseUrl) {
-      console.log('✅ SUCCESS: Using fallback URL with available service key');
-      return createClientWithOptions(fallbackUrl, supabaseServiceKey);
-    }
-    
-    throw new Error('Missing Supabase credentials');
+  // Always use the hardcoded URL as fallback
+  const finalUrl = supabaseUrl || 'https://nbilomktthuilfrrvokw.supabase.co';
+  
+  if (!supabaseServiceKey) {
+    console.error('🚨 CRITICAL ERROR: Missing Supabase service role key');
+    throw new Error('Missing Supabase service role key');
   }
   
-  return createClientWithOptions(supabaseUrl, supabaseServiceKey);
+  console.log(`🔍 DIAGNOSTIC: Using URL: ${finalUrl}`);
+  return createClientWithOptions(finalUrl, supabaseServiceKey);
 }
 
 // Create client with timeout options to avoid hanging connections
 function createClientWithOptions(url: string, key: string) {
   try {
+    console.log('🔍 DIAGNOSTIC: Creating Supabase client with explicit options');
+    
     // Force set timeout options to avoid hanging connections
     const options = {
       auth: {
@@ -43,6 +35,11 @@ function createClientWithOptions(url: string, key: string) {
         autoRefreshToken: false
       },
       global: {
+        headers: {
+          'apikey': key,
+          'Authorization': `Bearer ${key}`,
+          'X-Client-Info': 'webhook-receiver'
+        },
         fetch: (url: string, options: RequestInit) => {
           // Add timeout to all fetch requests
           const timeoutController = new AbortController();
@@ -50,12 +47,6 @@ function createClientWithOptions(url: string, key: string) {
 
           // Set 30 second timeout for all requests
           const timeout = setTimeout(() => timeoutController.abort(), 30000);
-          
-          // Add the X-Client-Info header
-          options.headers = {
-            ...options.headers,
-            'X-Client-Info': 'webhook-receiver'
-          };
           
           return fetch(url, { ...options, signal })
             .finally(() => clearTimeout(timeout));
