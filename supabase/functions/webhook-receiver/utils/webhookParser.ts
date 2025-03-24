@@ -15,6 +15,14 @@ export function extractReservationSuccess(webhookData: any): boolean {
     return bookingStatus;
   }
   
+  // Check new format with user_wants_to_book_appointment
+  if (webhookData.analysis && 
+      webhookData.analysis.user_wants_to_book_appointment !== undefined) {
+    const bookingStatus = Boolean(webhookData.analysis.user_wants_to_book_appointment);
+    console.log('🔍 DIAGNOSTIC: Found booking status in analysis.user_wants_to_book_appointment:', bookingStatus);
+    return bookingStatus;
+  }
+  
   // Fall back to the old format if available
   if (webhookData.variables && 
       webhookData.variables.reservation_success !== undefined) {
@@ -35,6 +43,7 @@ export function extractCallData(webhookData: any) {
   
   const {
     call_id,
+    c_id, // Some webhook providers use c_id instead of call_id
     call_length,
     to: cheslin_phone_number,
     from: from_number,
@@ -45,9 +54,12 @@ export function extractCallData(webhookData: any) {
     concatenated_transcript: transcript,
   } = webhookData;
 
+  // Use c_id as a fallback if call_id is not available
+  const finalCallId = call_id || c_id;
+
   // Log missing required fields with WARNING level
-  if (!call_id) {
-    console.warn('⚠️ WARNING: call_id missing from webhook data');
+  if (!finalCallId) {
+    console.warn('⚠️ WARNING: call_id and c_id missing from webhook data');
   }
   if (!cheslin_phone_number) {
     console.warn('⚠️ WARNING: cheslin_phone_number (to) missing from webhook data');
@@ -63,11 +75,11 @@ export function extractCallData(webhookData: any) {
   const reservationSuccess = extractReservationSuccess(webhookData);
   
   const callData = {
-    call_id,
+    call_id: finalCallId,
     cheslin_phone_number,
     from_number,
     call_length: call_length || 0,
-    created_at,
+    created_at: created_at || new Date().toISOString(),
     transcript: transcript || '',
     summary: summary || '',
     reservation_success: reservationSuccess,
@@ -93,14 +105,16 @@ export function extractCallData(webhookData: any) {
 export function validateWebhookData(webhookData: any): boolean {
   console.log('🔍 DIAGNOSTIC: Validating webhook data');
   
-  const { call_id, to: cheslin_phone_number, from: from_number } = webhookData;
+  const call_id = webhookData.call_id || webhookData.c_id;
+  const cheslin_phone_number = webhookData.to;
+  const from_number = webhookData.from;
   
   let isValid = true;
   let validationErrors = [];
   
   if (!call_id) {
-    console.error('🚨 ERROR: Validation failed: missing call_id');
-    validationErrors.push('missing call_id');
+    console.error('🚨 ERROR: Validation failed: missing call_id and c_id');
+    validationErrors.push('missing call_id and c_id');
     isValid = false;
   }
   

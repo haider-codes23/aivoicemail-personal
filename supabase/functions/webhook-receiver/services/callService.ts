@@ -89,6 +89,8 @@ export async function createCallViaRPC(callData: any) {
     if (error) {
       console.error('🚨 ERROR: RPC insertion failed:', error.message);
       console.error('🚨 ERROR: RPC error details:', error.code, error.details);
+      console.error('🚨 ERROR: RPC error hint:', error.hint || 'No hint available');
+      console.error('🚨 ERROR: Full error object:', JSON.stringify(error));
       throw error;
     }
     
@@ -135,25 +137,58 @@ export async function createCallDirectly(callData: any) {
     
     // Proceed with insertion if no record exists
     console.log('🔍 DIAGNOSTIC: No existing record found, proceeding with insertion');
+    
+    // Log the schema of the calls table to debug column mismatches
+    console.log('🔍 DIAGNOSTIC: Attempting to fetch calls table schema');
+    try {
+      const { data: tableInfo, error: tableError } = await supabaseClient
+        .from('calls')
+        .select('*')
+        .limit(1);
+        
+      if (tableError) {
+        console.error('🚨 ERROR: Could not fetch table schema:', tableError.message);
+      } else {
+        console.log('📊 DATA: Calls table schema keys:', tableInfo.length > 0 ? Object.keys(tableInfo[0]) : 'No records found');
+      }
+    } catch (schemaError) {
+      console.error('⚠️ WARNING: Error fetching table schema:', schemaError.message);
+    }
+    
+    // Ensure all required fields are present
+    const requiredFields = ['call_id', 'cheslin_phone_number', 'from_number'];
+    const missingFields = requiredFields.filter(field => !callData[field]);
+    if (missingFields.length > 0) {
+      console.error(`🚨 ERROR: Missing required fields: ${missingFields.join(', ')}`);
+      throw new Error(`Missing required fields: ${missingFields.join(', ')}`);
+    }
+    
+    // Prepare insertion data with explicit nulls for undefined values
+    const insertData = {
+      call_id: callData.call_id,
+      cheslin_phone_number: callData.cheslin_phone_number,
+      from_number: callData.from_number,
+      call_length: callData.call_length || 0,
+      created_at: callData.created_at || new Date().toISOString(),
+      transcript: callData.transcript || '',
+      summary: callData.summary || '',
+      reservation_success: typeof callData.reservation_success === 'boolean' ? callData.reservation_success : false,
+      variables: callData.variables || {},
+      metadata: callData.metadata || {}
+    };
+    
+    console.log('📊 DATA: Final insert data:', JSON.stringify(insertData));
+    
     const { data, error } = await supabaseClient
       .from('calls')
-      .insert({
-        call_id: callData.call_id,
-        cheslin_phone_number: callData.cheslin_phone_number,
-        from_number: callData.from_number,
-        call_length: callData.call_length,
-        created_at: callData.created_at,
-        transcript: callData.transcript,
-        summary: callData.summary,
-        reservation_success: callData.reservation_success,
-        variables: callData.variables,
-        metadata: callData.metadata
-      })
+      .insert(insertData)
       .select();
     
     if (error) {
       console.error('🚨 ERROR: Direct insert failed:', error.message);
       console.error('🚨 ERROR: Insert error details:', error.code, error.details);
+      console.error('🚨 ERROR: Insert error hint:', error.hint || 'No hint available');
+      console.error('🚨 ERROR: Full error object:', JSON.stringify(error));
       
       // Additional debugging for constraint violations
       if (error.code === '23505') { // Unique violation
