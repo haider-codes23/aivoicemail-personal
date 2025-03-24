@@ -28,6 +28,7 @@ export async function createCallViaRPC(callData: any) {
       
       if (funcError) {
         console.warn('⚠️ WARNING: Could not verify RPC function existence:', funcError.message);
+        console.warn('⚠️ WARNING: Raw error object:', JSON.stringify(funcError));
       } else {
         console.log('📊 DATA: Available database functions:', JSON.stringify(functions));
         const rpcExists = functions && functions.some((f: any) => f.name === 'insert_call_directly');
