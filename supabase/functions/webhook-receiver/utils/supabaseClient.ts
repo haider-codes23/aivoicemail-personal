@@ -37,7 +37,7 @@ export function createSupabaseClient() {
           'Content-Type': 'application/json',
           'X-Client-Info': 'webhook-receiver'
         },
-        fetch: (url: string, options: RequestInit) => {
+        fetch: (url: string, options: RequestInit = {}) => {
           // Add timeout to all fetch requests
           const timeoutController = new AbortController();
           const { signal } = timeoutController;
