@@ -3,10 +3,20 @@ import { createSupabaseClient } from "../utils/supabaseClient.ts";
 
 // Store the raw webhook call data in the database
 export async function storeWebhookCall(webhookData: any) {
-  const supabaseClient = createSupabaseClient();
   console.log('🔍 DIAGNOSTIC: Storing webhook data in webhook_calls table');
+  let supabaseClient;
   
   try {
+    // Try to create the client
+    try {
+      supabaseClient = createSupabaseClient();
+      console.log('✅ SUCCESS: Supabase client created');
+    } catch (clientError) {
+      console.error('🚨 CRITICAL ERROR: Failed to create Supabase client:', clientError.message);
+      console.error('Stack trace:', clientError.stack);
+      throw new Error(`Failed to create Supabase client: ${clientError.message}`);
+    }
+    
     // First, let's verify we can connect to the database by testing a simple query
     try {
       console.log('🔍 DIAGNOSTIC: Testing database connection with simple query');
@@ -59,7 +69,15 @@ export async function storeWebhookCall(webhookData: any) {
 
 // Update webhook call as processed
 export async function markWebhookAsProcessed(webhookId: string) {
-  const supabaseClient = createSupabaseClient();
+  let supabaseClient;
+  
+  try {
+    supabaseClient = createSupabaseClient();
+  } catch (clientError) {
+    console.error('🚨 CRITICAL ERROR: Failed to create Supabase client in markWebhookAsProcessed:', clientError.message);
+    throw clientError;
+  }
+  
   console.log(`🔍 DIAGNOSTIC: Marking webhook ${webhookId} as processed`);
   
   try {

@@ -3,6 +3,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
 // Initialize Supabase client
 export function createSupabaseClient() {
+  // Getting environment variables properly in Deno
   const supabaseUrl = Deno.env.get('SUPABASE_URL') || '';
   const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '';
   
@@ -11,12 +12,29 @@ export function createSupabaseClient() {
   console.log(`🔍 DIAGNOSTIC: Service key available: ${supabaseServiceKey ? 'Yes' : 'No'}`);
   
   if (!supabaseUrl || !supabaseServiceKey) {
+    // Add more detailed logging about environment variables
     console.error('🚨 CRITICAL ERROR: Missing Supabase credentials');
     console.error(`🚨 CRITICAL ERROR: URL: ${supabaseUrl ? '[MASKED]' : '[MISSING]'}`);
     console.error(`🚨 CRITICAL ERROR: Key: ${supabaseServiceKey ? '[PRESENT]' : '[MISSING]'}`);
+    
+    // Try fallback to hardcoded URL (only for URL, never for key)
+    const fallbackUrl = 'https://nbilomktthuilfrrvokw.supabase.co';
+    console.log(`🔍 DIAGNOSTIC: Attempting fallback to hardcoded URL: ${fallbackUrl}`);
+    
+    // Only use the hardcoded URL if the key is available
+    if (supabaseServiceKey && !supabaseUrl) {
+      console.log('✅ SUCCESS: Using fallback URL with available service key');
+      return createClientWithOptions(fallbackUrl, supabaseServiceKey);
+    }
+    
     throw new Error('Missing Supabase credentials');
   }
   
+  return createClientWithOptions(supabaseUrl, supabaseServiceKey);
+}
+
+// Create client with timeout options to avoid hanging connections
+function createClientWithOptions(url: string, key: string) {
   try {
     // Force set timeout options to avoid hanging connections
     const options = {
@@ -45,7 +63,7 @@ export function createSupabaseClient() {
       }
     };
     
-    const client = createClient(supabaseUrl, supabaseServiceKey, options);
+    const client = createClient(url, key, options);
     console.log('✅ SUCCESS: Supabase client created successfully');
     return client;
   } catch (error) {

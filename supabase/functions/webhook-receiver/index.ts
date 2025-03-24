@@ -4,6 +4,8 @@ import { corsHeaders } from "./utils/corsHeaders.ts";
 import { processWebhook } from "./controllers/webhookController.ts";
 
 console.log('🚀 Webhook receiver function starting...');
+console.log('🔍 DIAGNOSTIC: Environment check - SUPABASE_URL available:', !!Deno.env.get('SUPABASE_URL'));
+console.log('🔍 DIAGNOSTIC: Environment check - SUPABASE_SERVICE_ROLE_KEY available:', !!Deno.env.get('SUPABASE_SERVICE_ROLE_KEY'));
 
 serve(async (req) => {
   try {
