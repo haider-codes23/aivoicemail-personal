@@ -62,7 +62,49 @@ export async function createCallViaRPC(callData: any) {
       p_summary: rpcParams.p_summary ? `[${rpcParams.p_summary.length} chars]` : null
     }));
     
-    // Call the RPC function with explicit authentication
+    // Check if parameters are properly JSON serializable
+    try {
+      JSON.stringify(rpcParams);
+      console.log('✅ SUCCESS: RPC params are JSON serializable');
+    } catch (serializeError) {
+      console.error('🚨 ERROR: RPC params are not JSON serializable:', serializeError.message);
+      
+      // Sanitize the parameters to ensure they're serializable
+      if (rpcParams.p_variables && typeof rpcParams.p_variables !== 'object') {
+        console.log('🔍 DIAGNOSTIC: Converting p_variables to object');
+        try {
+          rpcParams.p_variables = typeof rpcParams.p_variables === 'string' 
+            ? JSON.parse(rpcParams.p_variables) 
+            : { value: String(rpcParams.p_variables) };
+        } catch (e) {
+          console.warn('⚠️ WARNING: Failed to parse p_variables, setting to empty object');
+          rpcParams.p_variables = {};
+        }
+      }
+      
+      if (rpcParams.p_metadata && typeof rpcParams.p_metadata !== 'object') {
+        console.log('🔍 DIAGNOSTIC: Converting p_metadata to object');
+        try {
+          rpcParams.p_metadata = typeof rpcParams.p_metadata === 'string' 
+            ? JSON.parse(rpcParams.p_metadata) 
+            : { value: String(rpcParams.p_metadata) };
+        } catch (e) {
+          console.warn('⚠️ WARNING: Failed to parse p_metadata, setting to empty object');
+          rpcParams.p_metadata = {};
+        }
+      }
+      
+      // Verify again
+      try {
+        JSON.stringify(rpcParams);
+        console.log('✅ SUCCESS: RPC params are now JSON serializable after sanitization');
+      } catch (serializeError2) {
+        console.error('🚨 ERROR: RPC params still not JSON serializable after sanitization');
+        throw new Error(`Cannot serialize RPC params: ${serializeError2.message}`);
+      }
+    }
+    
+    // Call the RPC function with explicit Content-Type header
     const { data, error } = await supabaseClient.rpc(
       'insert_call_directly',
       rpcParams

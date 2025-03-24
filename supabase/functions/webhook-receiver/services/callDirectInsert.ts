@@ -70,6 +70,42 @@ export async function createCallDirectly(callData: any) {
       }
     }
     
+    // Check if variables and metadata are properly JSON serializable
+    try {
+      // Sanitize variables if needed
+      if (insertPayload.variables && typeof insertPayload.variables !== 'object') {
+        console.log('🔍 DIAGNOSTIC: Converting variables to proper JSON format');
+        try {
+          insertPayload.variables = typeof insertPayload.variables === 'string' 
+            ? JSON.parse(insertPayload.variables) 
+            : { value: String(insertPayload.variables) };
+        } catch (e) {
+          console.warn('⚠️ WARNING: Failed to parse variables, setting to empty object');
+          insertPayload.variables = {};
+        }
+      }
+      
+      // Sanitize metadata if needed
+      if (insertPayload.metadata && typeof insertPayload.metadata !== 'object') {
+        console.log('🔍 DIAGNOSTIC: Converting metadata to proper JSON format');
+        try {
+          insertPayload.metadata = typeof insertPayload.metadata === 'string' 
+            ? JSON.parse(insertPayload.metadata) 
+            : { value: String(insertPayload.metadata) };
+        } catch (e) {
+          console.warn('⚠️ WARNING: Failed to parse metadata, setting to empty object');
+          insertPayload.metadata = {};
+        }
+      }
+      
+      // Verify entire payload is serializable
+      JSON.stringify(insertPayload);
+      console.log('✅ SUCCESS: Insert payload is JSON serializable');
+    } catch (serializeError) {
+      console.error('🚨 ERROR: Insert payload not JSON serializable:', serializeError.message);
+      throw new Error(`Cannot serialize insert payload: ${serializeError.message}`);
+    }
+    
     console.log('📊 DATA: Final insert payload (excluding large fields):', JSON.stringify({
       ...insertPayload,
       transcript: insertPayload.transcript ? `[${insertPayload.transcript.length} chars]` : null,

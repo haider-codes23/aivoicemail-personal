@@ -45,12 +45,32 @@ export async function storeWebhookCall(webhookData: any) {
     
     // Extra logging to debug insert parameters
     console.log('📊 DATA: Inserting webhook data with keys:', Object.keys(webhookData));
-    const insertPayload = {
-      call_data: webhookData,
-      processed: false
-    };
     
-    console.log('📊 DATA: Insert payload:', JSON.stringify(insertPayload));
+    // Ensure the webhook data is properly serialized as JSON
+    let insertPayload;
+    try {
+      // First try to stringify and parse the data to ensure it's JSON-compatible
+      const serialized = JSON.stringify({
+        call_data: webhookData,
+        processed: false
+      });
+      insertPayload = JSON.parse(serialized);
+      console.log('📊 DATA: Successfully serialized webhook data');
+    } catch (serializeError) {
+      console.error('🚨 ERROR: Failed to serialize webhook data:', serializeError.message);
+      // Create a sanitized version with only simple data types
+      insertPayload = {
+        call_data: { 
+          error: "Data could not be serialized",
+          keys_present: Object.keys(webhookData),
+          sample: JSON.stringify(webhookData).substring(0, 200) + "..."
+        },
+        processed: false
+      };
+      console.log('📊 DATA: Using fallback payload due to serialization error');
+    }
+    
+    console.log('📊 DATA: Insert payload (preview):', JSON.stringify(insertPayload).substring(0, 200) + "...");
     
     const { data: webhookCall, error: webhookError } = await supabaseClient
       .from('webhook_calls')

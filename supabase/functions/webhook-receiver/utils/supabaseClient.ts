@@ -22,9 +22,9 @@ export function createSupabaseClient() {
   console.log(`🔍 DIAGNOSTIC: Using URL: ${finalUrl}`);
   
   try {
-    console.log('🔍 DIAGNOSTIC: Creating Supabase client with explicit authentication headers');
+    console.log('🔍 DIAGNOSTIC: Creating Supabase client with explicit Content-Type header');
     
-    // Create client with explicit auth headers
+    // Create client with explicit auth headers and Content-Type
     const client = createClient(finalUrl, supabaseServiceKey, {
       auth: {
         persistSession: false,
@@ -34,6 +34,7 @@ export function createSupabaseClient() {
         headers: {
           'apikey': supabaseServiceKey,
           'Authorization': `Bearer ${supabaseServiceKey}`,
+          'Content-Type': 'application/json',
           'X-Client-Info': 'webhook-receiver'
         },
         fetch: (url: string, options: RequestInit) => {
@@ -50,6 +51,7 @@ export function createSupabaseClient() {
             ...headersObj,
             'apikey': supabaseServiceKey,
             'Authorization': `Bearer ${supabaseServiceKey}`,
+            'Content-Type': 'application/json', // Explicitly set Content-Type for all requests
           };
           
           console.log('🔍 DIAGNOSTIC: Outgoing request headers:', JSON.stringify(Object.entries(mergedHeaders)

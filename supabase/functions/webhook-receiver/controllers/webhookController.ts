@@ -43,14 +43,32 @@ function validateWebhookData(webhookData: any): boolean {
 export async function processWebhook(req: Request): Promise<Response> {
   console.log('🔍 DIAGNOSTIC: Received webhook request');
   console.log('🔍 DIAGNOSTIC: Request method:', req.method);
+  console.log('🔍 DIAGNOSTIC: Request content-type:', req.headers.get('content-type'));
   console.log('🔍 DIAGNOSTIC: Request headers:', JSON.stringify(Object.fromEntries([...req.headers])));
   
   try {
     // Get the webhook payload
     let webhookData;
     try {
-      webhookData = await req.json();
-      console.log('🔍 DIAGNOSTIC: Webhook payload parsed successfully');
+      // Check if we have the correct content type for JSON parsing
+      const contentType = req.headers.get('content-type');
+      if (!contentType || !contentType.includes('application/json')) {
+        console.warn('⚠️ WARNING: Request Content-Type is not application/json:', contentType);
+        console.log('🔍 DIAGNOSTIC: Will attempt to parse JSON anyway');
+      }
+      
+      const text = await req.text();
+      console.log('🔍 DIAGNOSTIC: Raw request body:', text.substring(0, 500) + (text.length > 500 ? '...' : ''));
+      
+      try {
+        webhookData = JSON.parse(text);
+        console.log('🔍 DIAGNOSTIC: Successfully parsed JSON webhook payload');
+      } catch (jsonError) {
+        console.error('🚨 ERROR: Failed to parse JSON:', jsonError.message);
+        console.log('🔍 DIAGNOSTIC: First 100 chars of payload:', text.substring(0, 100));
+        throw new Error(`Invalid JSON in request body: ${jsonError.message}`);
+      }
+      
       const webhookPreview = { ...webhookData };
       // Remove large fields for log preview
       delete webhookPreview.transcript;
