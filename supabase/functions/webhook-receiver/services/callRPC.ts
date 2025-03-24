@@ -5,16 +5,43 @@ import { createSupabaseClient } from "../utils/supabaseClient.ts";
 export async function createCallViaRPC(callData: any) {
   const supabaseClient = createSupabaseClient();
   console.log('🔍 DIAGNOSTIC: Creating call record via RPC');
-  console.log('📊 DATA: RPC input parameters:', JSON.stringify({
+  
+  // Log RPC input parameters but exclude large fields
+  const logParams = {
     call_id: callData.call_id,
     cheslin_phone_number: callData.cheslin_phone_number,
     from_number: callData.from_number,
     call_length: callData.call_length,
     created_at: callData.created_at,
-    // Excluding large fields
-  }));
+    reservation_success: callData.reservation_success
+  };
+  
+  console.log('📊 DATA: RPC input parameters:', JSON.stringify(logParams));
   
   try {
+    // First, check if the RPC function exists
+    try {
+      const { data: functions, error: funcError } = await supabaseClient.rpc(
+        'list_database_functions',
+        {}
+      ).select('name');
+      
+      if (funcError) {
+        console.warn('⚠️ WARNING: Could not verify RPC function existence:', funcError.message);
+      } else {
+        console.log('📊 DATA: Available database functions:', JSON.stringify(functions));
+        const rpcExists = functions && functions.some((f: any) => f.name === 'insert_call_directly');
+        if (!rpcExists) {
+          console.error('🚨 ERROR: RPC function "insert_call_directly" not found in database');
+          throw new Error('RPC function not found');
+        }
+      }
+    } catch (checkError) {
+      console.warn('⚠️ WARNING: Error checking RPC function existence:', checkError.message);
+      // Continue even if check fails, the actual RPC call will fail if the function doesn't exist
+    }
+    
+    // Call the RPC function
     const { data, error } = await supabaseClient.rpc(
       'insert_call_directly',
       {

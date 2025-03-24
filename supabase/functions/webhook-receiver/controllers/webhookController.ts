@@ -12,21 +12,22 @@ import {
 
 // Process the webhook call data and create a call record
 export async function processWebhook(req: Request): Promise<Response> {
+  console.log('🔍 DIAGNOSTIC: Received webhook request');
+  console.log('🔍 DIAGNOSTIC: Request method:', req.method);
+  console.log('🔍 DIAGNOSTIC: Headers:', JSON.stringify(Object.fromEntries([...req.headers])));
+  
   try {
-    console.log('🔍 DIAGNOSTIC: Received webhook request');
-    
     // Get the webhook payload
     let webhookData;
     try {
       webhookData = await req.json();
       console.log('🔍 DIAGNOSTIC: Webhook payload parsed successfully');
-      console.log('🔍 DIAGNOSTIC: Webhook payload preview:', JSON.stringify({
-        call_id: webhookData.call_id,
-        to: webhookData.to,
-        from: webhookData.from,
-        call_length: webhookData.call_length,
-        // Excluding large fields from logs
-      }));
+      const webhookPreview = { ...webhookData };
+      // Remove large fields for log preview
+      delete webhookPreview.transcript;
+      delete webhookPreview.concatenated_transcript;
+      delete webhookPreview.summary;
+      console.log('🔍 DIAGNOSTIC: Webhook payload preview:', JSON.stringify(webhookPreview).substring(0, 500) + '...');
     } catch (parseError) {
       console.error('🚨 CRITICAL ERROR: Failed to parse webhook payload:', parseError);
       return new Response(

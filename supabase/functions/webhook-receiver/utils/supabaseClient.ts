@@ -33,6 +33,12 @@ export function createSupabaseClient() {
           // Set 30 second timeout for all requests
           const timeout = setTimeout(() => timeoutController.abort(), 30000);
           
+          // Add the X-Client-Info header
+          options.headers = {
+            ...options.headers,
+            'X-Client-Info': 'webhook-receiver'
+          };
+          
           return fetch(url, { ...options, signal })
             .finally(() => clearTimeout(timeout));
         }

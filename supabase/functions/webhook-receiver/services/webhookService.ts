@@ -7,6 +7,21 @@ export async function storeWebhookCall(webhookData: any) {
   console.log('🔍 DIAGNOSTIC: Storing webhook data in webhook_calls table');
   
   try {
+    // First, let's verify we can connect to the database by testing a simple query
+    const { data: testData, error: testError } = await supabaseClient
+      .from('webhook_calls')
+      .select('id')
+      .limit(1);
+    
+    if (testError) {
+      console.error('🚨 ERROR: Database connectivity test failed:', testError.message);
+      console.error('🚨 ERROR: Error details:', testError.code, testError.details);
+      throw new Error(`Database connection failed: ${testError.message}`);
+    }
+    
+    console.log('✅ SUCCESS: Database connection test successful');
+    
+    // Now proceed with the actual insert
     const { data: webhookCall, error: webhookError } = await supabaseClient
       .from('webhook_calls')
       .insert({
@@ -19,6 +34,9 @@ export async function storeWebhookCall(webhookData: any) {
     if (webhookError) {
       console.error('🚨 ERROR: Failed to store webhook data:', webhookError.message);
       console.error('🚨 ERROR: Error details:', webhookError.code, webhookError.details);
+      
+      // Log webhook data structure for debugging
+      console.log('📊 DATA: Webhook data structure:', Object.keys(webhookData));
       throw webhookError;
     }
 
