@@ -18,7 +18,28 @@ export function createSupabaseClient() {
   }
   
   try {
-    const client = createClient(supabaseUrl, supabaseServiceKey);
+    // Force set timeout options to avoid hanging connections
+    const options = {
+      auth: {
+        persistSession: false,
+        autoRefreshToken: false
+      },
+      global: {
+        fetch: (url: string, options: RequestInit) => {
+          // Add timeout to all fetch requests
+          const timeoutController = new AbortController();
+          const { signal } = timeoutController;
+
+          // Set 30 second timeout for all requests
+          const timeout = setTimeout(() => timeoutController.abort(), 30000);
+          
+          return fetch(url, { ...options, signal })
+            .finally(() => clearTimeout(timeout));
+        }
+      }
+    };
+    
+    const client = createClient(supabaseUrl, supabaseServiceKey, options);
     console.log('✅ SUCCESS: Supabase client created successfully');
     return client;
   } catch (error) {

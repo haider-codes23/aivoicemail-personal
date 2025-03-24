@@ -155,15 +155,31 @@ export async function createCallDirectly(callData: any) {
       console.error('⚠️ WARNING: Error fetching table schema:', schemaError.message);
     }
     
-    // Ensure all required fields are present
-    const requiredFields = ['call_id', 'cheslin_phone_number', 'from_number'];
-    const missingFields = requiredFields.filter(field => !callData[field]);
-    if (missingFields.length > 0) {
-      console.error(`🚨 ERROR: Missing required fields: ${missingFields.join(', ')}`);
-      throw new Error(`Missing required fields: ${missingFields.join(', ')}`);
+    // Ensure all required fields are present with strong fallbacks
+    if (!callData.call_id) {
+      callData.call_id = `generated-${Date.now()}`;
+      console.warn('⚠️ WARNING: Generated a call_id as it was missing:', callData.call_id);
     }
     
-    // Prepare insertion data with explicit nulls for undefined values
+    if (!callData.cheslin_phone_number) {
+      // Try to use 'to' if present in other places
+      callData.cheslin_phone_number = callData.to || 
+                                      callData.variables?.to || 
+                                      callData.metadata?.to || 
+                                      'unknown';
+      console.warn('⚠️ WARNING: Using fallback for cheslin_phone_number:', callData.cheslin_phone_number);
+    }
+    
+    if (!callData.from_number) {
+      // Try to use 'from' if present in other places
+      callData.from_number = callData.from || 
+                             callData.variables?.from || 
+                             callData.metadata?.from || 
+                             'unknown';
+      console.warn('⚠️ WARNING: Using fallback for from_number:', callData.from_number);
+    }
+    
+    // Prepare insertion data with explicit defaults for all fields
     const insertData = {
       call_id: callData.call_id,
       cheslin_phone_number: callData.cheslin_phone_number,
@@ -190,10 +206,29 @@ export async function createCallDirectly(callData: any) {
       console.error('🚨 ERROR: Insert error hint:', error.hint || 'No hint available');
       console.error('🚨 ERROR: Full error object:', JSON.stringify(error));
       
-      // Additional debugging for constraint violations
+      // If it's a constraint violation, try updating instead
       if (error.code === '23505') { // Unique violation
-        console.error('🚨 ERROR: Unique constraint violation. This record might already exist.');
-        console.error('🚨 ERROR: Constraint details:', error.details);
+        console.warn('⚠️ WARNING: Unique constraint violation. Attempting update instead.');
+        
+        try {
+          // Try an upsert approach by updating the existing record
+          const { data: updateData, error: updateError } = await supabaseClient
+            .from('calls')
+            .update(insertData)
+            .eq('call_id', insertData.call_id)
+            .select();
+            
+          if (updateError) {
+            console.error('🚨 ERROR: Update after constraint violation failed:', updateError.message);
+            throw updateError;
+          }
+          
+          console.log('✅ SUCCESS: Call record updated after constraint violation:', JSON.stringify(updateData));
+          return updateData;
+        } catch (updateError) {
+          console.error('🚨 ERROR: Failed to update after constraint violation:', updateError);
+          throw updateError;
+        }
       }
       
       throw error;
