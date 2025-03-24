@@ -5,7 +5,9 @@ import {
   storeWebhookCall, 
   markWebhookAsProcessed, 
   createCallViaRPC, 
-  createCallDirectly 
+  createCallDirectly,
+  validateCallData,
+  logCallData
 } from "../services/callService.ts";
 
 // Process the webhook call data and create a call record
@@ -76,14 +78,15 @@ export async function processWebhook(req: Request): Promise<Response> {
       console.log('🔍 DIAGNOSTIC: Extracting call data from webhook...');
       const callData = extractCallData(webhookData);
       console.log('✅ SUCCESS: Call data extracted with call_id:', callData.call_id);
-      console.log('📊 DATA: Call data summary:', JSON.stringify({
-        call_id: callData.call_id,
-        cheslin_phone_number: callData.cheslin_phone_number,
-        from_number: callData.from_number,
-        call_length: callData.call_length,
-        created_at: callData.created_at,
-        reservation_success: callData.reservation_success,
-      }));
+      
+      // Additional call data validation
+      if (!validateCallData(callData)) {
+        console.error('🚨 ERROR: Call data validation failed');
+        throw new Error('Invalid call data after extraction');
+      }
+      
+      // Log call data for debugging
+      logCallData(callData);
 
       // First attempt: Use RPC for insertion
       let callRecordCreated = false;
