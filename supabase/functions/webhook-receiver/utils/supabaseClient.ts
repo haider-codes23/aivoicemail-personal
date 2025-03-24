@@ -45,6 +45,9 @@ export function createSupabaseClient() {
           // Set 30 second timeout for all requests
           const timeout = setTimeout(() => timeoutController.abort(), 30000);
           
+          // Debug the request - extremely valuable for debugging
+          console.log(`🔍 FETCH DEBUG: ${options.method || 'GET'} ${url}`);
+          
           // Ensure headers are properly applied to each request
           const headersObj = options.headers || {};
           const mergedHeaders = {
@@ -54,15 +57,53 @@ export function createSupabaseClient() {
             'Content-Type': 'application/json', // Explicitly set Content-Type for all requests
           };
           
-          console.log('🔍 DIAGNOSTIC: Outgoing request headers:', JSON.stringify(Object.entries(mergedHeaders)
-            .filter(([k]) => k.toLowerCase() !== 'authorization')
-            .reduce((acc, [k, v]) => ({ ...acc, [k]: v }), {})));
+          // Remove Authorization from logged headers for security
+          const sanitizedHeaders = { ...mergedHeaders };
+          delete sanitizedHeaders['Authorization'];
+          delete sanitizedHeaders['apikey'];
+          
+          console.log('🔍 FETCH DEBUG: Headers:', JSON.stringify(sanitizedHeaders));
+          
+          // If there's a body, log a preview (truncated for large payloads)
+          if (options.body) {
+            let bodyPreview = typeof options.body === 'string' 
+              ? options.body 
+              : '[Non-string body]';
+              
+            if (bodyPreview.length > 200) {
+              bodyPreview = bodyPreview.substring(0, 200) + '...';
+            }
+            
+            console.log('🔍 FETCH DEBUG: Request body preview:', bodyPreview);
+          }
           
           return fetch(url, { 
             ...options, 
             headers: mergedHeaders,
             signal 
-          }).finally(() => clearTimeout(timeout));
+          })
+          .then(response => {
+            // Log response status
+            console.log(`🔍 FETCH DEBUG: Response status: ${response.status}`);
+            
+            // Clone the response to log it without consuming it
+            if (!response.ok) {
+              console.error(`🚨 FETCH ERROR: Response not OK (${response.status})`);
+              // Clone the response to read its text without consuming the original
+              response.clone().text().then(text => {
+                console.error('🚨 FETCH ERROR: Response body:', text.substring(0, 500));
+              }).catch(err => {
+                console.error('🚨 FETCH ERROR: Could not read response body:', err);
+              });
+            }
+            
+            return response;
+          })
+          .catch(error => {
+            console.error('🚨 FETCH ERROR:', error.message);
+            throw error;
+          })
+          .finally(() => clearTimeout(timeout));
         }
       }
     });

@@ -72,6 +72,13 @@ export async function storeWebhookCall(webhookData: any) {
     
     console.log('📊 DATA: Insert payload (preview):', JSON.stringify(insertPayload).substring(0, 200) + "...");
     
+    // Log complete headers for debugging
+    console.log('🔍 DIAGNOSTIC: Supabase client request headers:', JSON.stringify(
+      supabaseClient.rest.headers,
+      null,
+      2
+    ));
+    
     const { data: webhookCall, error: webhookError } = await supabaseClient
       .from('webhook_calls')
       .insert(insertPayload)
@@ -86,6 +93,11 @@ export async function storeWebhookCall(webhookData: any) {
       // Log webhook data structure for debugging
       console.log('📊 DATA: Webhook data structure:', Object.keys(webhookData));
       throw webhookError;
+    }
+
+    if (!webhookCall) {
+      console.error('🚨 ERROR: No webhook data returned after insert');
+      throw new Error('Insert did not return expected data');
     }
 
     console.log('✅ SUCCESS: Webhook data stored with ID:', webhookCall?.id);
