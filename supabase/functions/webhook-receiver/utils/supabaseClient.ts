@@ -11,7 +11,7 @@ export function createSupabaseClient() {
   console.log(`🔍 DIAGNOSTIC: URL available: ${supabaseUrl ? 'Yes' : 'No'}`);
   console.log(`🔍 DIAGNOSTIC: Service key available: ${supabaseServiceKey ? 'Yes' : 'No'}`);
   
-  // Always use the hardcoded URL as fallback
+  // Use hardcoded URL as fallback
   const finalUrl = supabaseUrl || 'https://nbilomktthuilfrrvokw.supabase.co';
   
   if (!supabaseServiceKey) {
@@ -22,7 +22,7 @@ export function createSupabaseClient() {
   console.log(`🔍 DIAGNOSTIC: Using URL: ${finalUrl}`);
   
   try {
-    console.log('🔍 DIAGNOSTIC: Creating Supabase client with auth headers');
+    console.log('🔍 DIAGNOSTIC: Creating Supabase client with explicit authentication headers');
     
     // Create client with explicit auth headers
     const client = createClient(finalUrl, supabaseServiceKey, {
@@ -45,20 +45,22 @@ export function createSupabaseClient() {
           const timeout = setTimeout(() => timeoutController.abort(), 30000);
           
           // Ensure headers are properly applied to each request
-          options.headers = {
-            ...options.headers,
+          const headersObj = options.headers || {};
+          const mergedHeaders = {
+            ...headersObj,
             'apikey': supabaseServiceKey,
             'Authorization': `Bearer ${supabaseServiceKey}`,
           };
           
-          console.log('🔍 DIAGNOSTIC: Request headers:', JSON.stringify(Object.fromEntries(
-            Object.entries(options.headers as Record<string, string>).map(([k, v]) => 
-              [k, k.toLowerCase() === 'authorization' ? '[REDACTED]' : v]
-            )
-          )));
+          console.log('🔍 DIAGNOSTIC: Outgoing request headers:', JSON.stringify(Object.entries(mergedHeaders)
+            .filter(([k]) => k.toLowerCase() !== 'authorization')
+            .reduce((acc, [k, v]) => ({ ...acc, [k]: v }), {})));
           
-          return fetch(url, { ...options, signal })
-            .finally(() => clearTimeout(timeout));
+          return fetch(url, { 
+            ...options, 
+            headers: mergedHeaders,
+            signal 
+          }).finally(() => clearTimeout(timeout));
         }
       }
     });

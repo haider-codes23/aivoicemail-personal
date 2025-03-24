@@ -6,7 +6,7 @@ export async function createCallViaRPC(callData: any) {
   const supabaseClient = createSupabaseClient();
   console.log('🔍 DIAGNOSTIC: Creating call record via RPC');
   
-  // Log RPC input parameters but exclude large fields
+  // Log RPC input parameters but exclude large fields for readability
   const logParams = {
     call_id: callData.call_id,
     cheslin_phone_number: callData.cheslin_phone_number,
@@ -42,21 +42,30 @@ export async function createCallViaRPC(callData: any) {
       // Continue even if check fails, the actual RPC call will fail if the function doesn't exist
     }
     
-    // Call the RPC function
+    // Create the params object for the RPC call
+    const rpcParams = {
+      p_call_id: callData.call_id,
+      p_cheslin_phone_number: callData.cheslin_phone_number,
+      p_from_number: callData.from_number,
+      p_call_length: callData.call_length,
+      p_created_at: callData.created_at,
+      p_transcript: callData.transcript,
+      p_summary: callData.summary,
+      p_reservation_success: callData.reservation_success,
+      p_variables: callData.variables,
+      p_metadata: callData.metadata
+    };
+    
+    console.log('📊 DATA: RPC params (excluding large fields):', JSON.stringify({
+      ...rpcParams,
+      p_transcript: rpcParams.p_transcript ? `[${rpcParams.p_transcript.length} chars]` : null,
+      p_summary: rpcParams.p_summary ? `[${rpcParams.p_summary.length} chars]` : null
+    }));
+    
+    // Call the RPC function with explicit authentication
     const { data, error } = await supabaseClient.rpc(
       'insert_call_directly',
-      {
-        p_call_id: callData.call_id,
-        p_cheslin_phone_number: callData.cheslin_phone_number,
-        p_from_number: callData.from_number,
-        p_call_length: callData.call_length,
-        p_created_at: callData.created_at,
-        p_transcript: callData.transcript,
-        p_summary: callData.summary,
-        p_reservation_success: callData.reservation_success,
-        p_variables: callData.variables,
-        p_metadata: callData.metadata
-      }
+      rpcParams
     );
     
     if (error) {

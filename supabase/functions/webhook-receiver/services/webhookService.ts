@@ -45,17 +45,16 @@ export async function storeWebhookCall(webhookData: any) {
     
     // Extra logging to debug insert parameters
     console.log('📊 DATA: Inserting webhook data with keys:', Object.keys(webhookData));
-    console.log('📊 DATA: Insert payload:', JSON.stringify({
+    const insertPayload = {
       call_data: webhookData,
       processed: false
-    }));
+    };
+    
+    console.log('📊 DATA: Insert payload:', JSON.stringify(insertPayload));
     
     const { data: webhookCall, error: webhookError } = await supabaseClient
       .from('webhook_calls')
-      .insert({
-        call_data: webhookData,
-        processed: false
-      })
+      .insert(insertPayload)
       .select()
       .single();
 
@@ -107,6 +106,7 @@ export async function markWebhookAsProcessed(webhookId: string) {
     }
 
     console.log(`✅ SUCCESS: Webhook ${webhookId} marked as processed, result:`, JSON.stringify(data));
+    return data;
   } catch (error) {
     console.error('🚨 CRITICAL ERROR: Exception in markWebhookAsProcessed:', error.message);
     console.error('Stack trace:', error.stack);

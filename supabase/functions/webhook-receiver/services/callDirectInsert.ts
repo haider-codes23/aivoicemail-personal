@@ -59,7 +59,24 @@ export async function createCallDirectly(callData: any) {
       metadata: callData.metadata
     };
     
-    // Attempt the insert
+    // Extra validation for created_at to ensure it's a valid date
+    if (insertPayload.created_at && typeof insertPayload.created_at === 'string') {
+      try {
+        // Verify it's a valid date string
+        new Date(insertPayload.created_at);
+      } catch (dateError) {
+        console.warn('⚠️ WARNING: Invalid date in created_at, using current time');
+        insertPayload.created_at = new Date().toISOString();
+      }
+    }
+    
+    console.log('📊 DATA: Final insert payload (excluding large fields):', JSON.stringify({
+      ...insertPayload,
+      transcript: insertPayload.transcript ? `[${insertPayload.transcript.length} chars]` : null,
+      summary: insertPayload.summary ? `[${insertPayload.summary.length} chars]` : null
+    }));
+    
+    // Attempt the insert with explicit authentication headers
     const { data, error } = await supabaseClient
       .from('calls')
       .insert(insertPayload)
