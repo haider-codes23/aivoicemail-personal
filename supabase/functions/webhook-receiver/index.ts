@@ -13,11 +13,30 @@ serve(async (req) => {
       return new Response(null, { headers: corsHeaders });
     }
     
-    // Log the endpoint being called
+    // Log the endpoint being called and request details
     console.log(`🔍 DIAGNOSTIC: Processing ${req.method} request to ${new URL(req.url).pathname}`);
+    console.log('🔍 DIAGNOSTIC: Request headers:', JSON.stringify(Object.fromEntries([...req.headers])));
     
-    // Process the webhook request
-    return await processWebhook(req);
+    // Process the webhook request with enhanced logging
+    try {
+      return await processWebhook(req);
+    } catch (processingError) {
+      console.error('🚨 CRITICAL ERROR: Error in processWebhook:', processingError.message);
+      console.error('Stack trace:', processingError.stack);
+      
+      return new Response(
+        JSON.stringify({ 
+          success: false, 
+          message: 'Error processing webhook', 
+          error: processingError.message,
+          stack: processingError.stack
+        }),
+        { 
+          status: 500, 
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+        }
+      );
+    }
   } catch (error) {
     console.error('🚨 CRITICAL ERROR: Unhandled exception in webhook-receiver:', error.message);
     console.error('Stack trace:', error.stack);
@@ -26,7 +45,8 @@ serve(async (req) => {
       JSON.stringify({ 
         success: false, 
         message: 'Internal server error', 
-        error: error.message 
+        error: error.message,
+        stack: error.stack
       }),
       { 
         status: 500, 

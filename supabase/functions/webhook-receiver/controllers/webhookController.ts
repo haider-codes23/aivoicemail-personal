@@ -1,20 +1,49 @@
 
 import { corsHeaders } from "../utils/corsHeaders.ts";
-import { extractCallData, validateWebhookData } from "../utils/webhookParser.ts";
+import { extractCallData } from "../utils/webhookParser.ts";
 import { 
   storeWebhookCall, 
-  markWebhookAsProcessed, 
-  createCallViaRPC, 
-  createCallDirectly,
+  markWebhookAsProcessed
+} from "../services/webhookService.ts";
+import {
   validateCallData,
   logCallData
-} from "../services/callService.ts";
+} from "../services/callDataValidator.ts";
+import {
+  createCallViaRPC
+} from "../services/callRPC.ts";
+import {
+  createCallDirectly
+} from "../services/callDirectInsert.ts";
+
+// Validate the webhook data structure
+function validateWebhookData(webhookData: any): boolean {
+  if (!webhookData) {
+    console.error('🚨 ERROR: Webhook data is null or undefined');
+    return false;
+  }
+
+  // Check if it has basic structure we expect
+  if (typeof webhookData !== 'object') {
+    console.error('🚨 ERROR: Webhook data is not an object:', typeof webhookData);
+    return false;
+  }
+
+  // Basic validation - check for call_id which should be present in all valid webhook data
+  if (!webhookData.call_id) {
+    console.error('🚨 ERROR: Webhook data missing required field: call_id');
+    return false;
+  }
+
+  console.log('✅ SUCCESS: Webhook data passed validation');
+  return true;
+}
 
 // Process the webhook call data and create a call record
 export async function processWebhook(req: Request): Promise<Response> {
   console.log('🔍 DIAGNOSTIC: Received webhook request');
   console.log('🔍 DIAGNOSTIC: Request method:', req.method);
-  console.log('🔍 DIAGNOSTIC: Headers:', JSON.stringify(Object.fromEntries([...req.headers])));
+  console.log('🔍 DIAGNOSTIC: Request headers:', JSON.stringify(Object.fromEntries([...req.headers])));
   
   try {
     // Get the webhook payload

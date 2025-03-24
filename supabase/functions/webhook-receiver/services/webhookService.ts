@@ -8,20 +8,28 @@ export async function storeWebhookCall(webhookData: any) {
   
   try {
     // First, let's verify we can connect to the database by testing a simple query
-    const { data: testData, error: testError } = await supabaseClient
-      .from('webhook_calls')
-      .select('id')
-      .limit(1);
-    
-    if (testError) {
-      console.error('🚨 ERROR: Database connectivity test failed:', testError.message);
-      console.error('🚨 ERROR: Error details:', testError.code, testError.details);
-      throw new Error(`Database connection failed: ${testError.message}`);
+    try {
+      console.log('🔍 DIAGNOSTIC: Testing database connection with simple query');
+      const { data: testData, error: testError } = await supabaseClient
+        .from('webhook_calls')
+        .select('id')
+        .limit(1);
+      
+      if (testError) {
+        console.error('🚨 ERROR: Database connectivity test failed:', testError.message);
+        console.error('🚨 ERROR: Error details:', testError.code, testError.details);
+        throw new Error(`Database connection failed: ${testError.message}`);
+      }
+      
+      console.log('✅ SUCCESS: Database connection test successful');
+    } catch (testError) {
+      console.error('🚨 CRITICAL ERROR: Database connection test threw exception:', testError.message);
+      console.error('Stack trace:', testError.stack);
+      throw new Error(`Database connection test exception: ${testError.message}`);
     }
     
-    console.log('✅ SUCCESS: Database connection test successful');
-    
     // Now proceed with the actual insert
+    console.log('🔍 DIAGNOSTIC: Performing insert into webhook_calls table');
     const { data: webhookCall, error: webhookError } = await supabaseClient
       .from('webhook_calls')
       .insert({
@@ -40,7 +48,7 @@ export async function storeWebhookCall(webhookData: any) {
       throw webhookError;
     }
 
-    console.log('✅ SUCCESS: Webhook data stored with ID:', webhookCall.id);
+    console.log('✅ SUCCESS: Webhook data stored with ID:', webhookCall?.id);
     return webhookCall;
   } catch (error) {
     console.error('🚨 CRITICAL ERROR: Exception in storeWebhookCall:', error.message);
