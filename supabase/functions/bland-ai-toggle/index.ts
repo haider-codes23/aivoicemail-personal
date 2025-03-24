@@ -20,7 +20,7 @@ serve(async (req) => {
       throw new Error('API key not configured');
     }
 
-    const { phoneNumber, pathwayId } = await req.json();
+    const { phoneNumber, pathwayId, enable } = await req.json();
     
     if (!phoneNumber) {
       console.error('No phone number provided in request');
@@ -34,28 +34,40 @@ serve(async (req) => {
       originalPhone: phoneNumber,
       formattedPhone,
       pathwayId,
+      enable: enable !== false, // Default to true if not explicitly set to false
       hasApiKey: !!apiKey
     });
 
-    // Make request to Bland AI
+    // Make request to Bland AI toggle endpoint
     const url = `https://api.bland.ai/v1/inbound/${formattedPhone}`;
     console.log('Request URL:', url);
+    
+    // Determine if we're enabling or disabling based on the "enable" parameter
+    const method = enable === false ? 'DELETE' : 'POST';
+    console.log(`Using HTTP method: ${method} to ${enable === false ? 'disable' : 'enable'} the number`);
 
-    const response = await fetch(url, {
-      method: 'POST',
+    // Only include body for POST requests
+    const requestOptions: RequestInit = {
+      method,
       headers: {
         'Content-Type': 'application/json',
         'authorization': apiKey
-      },
-      body: JSON.stringify({
+      }
+    };
+    
+    // Only add body for POST requests (enable functionality)
+    if (method === 'POST') {
+      requestOptions.body = JSON.stringify({
         pathway_id: pathwayId,
         block_interruptions: true,
         background_track: "office",
         voice: "Bonnie",
         webhook: "https://nbilomktthuilfrrvokw.supabase.co/functions/v1/webhook-receiver",
         language: "babel"
-      })
-    });
+      });
+    }
+
+    const response = await fetch(url, requestOptions);
 
     const responseText = await response.text();
     console.log('Bland AI raw response:', responseText);
@@ -75,7 +87,11 @@ serve(async (req) => {
 
     console.log('Parsed response:', parsedResponse);
 
-    return new Response(JSON.stringify(parsedResponse), {
+    return new Response(JSON.stringify({
+      success: true,
+      message: enable === false ? 'AI agent disabled successfully' : 'AI agent enabled successfully',
+      data: parsedResponse
+    }), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       status: 200,
     });

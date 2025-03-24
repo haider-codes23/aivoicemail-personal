@@ -27,7 +27,7 @@ serve(async (req) => {
 
     // Get the webhook payload
     const webhookData = await req.json();
-    console.log('Webhook data received:', JSON.stringify(webhookData));
+    console.log('Webhook data received:', JSON.stringify(webhookData, null, 2));
 
     // Store raw webhook data first
     const { data: webhookCall, error: webhookError } = await supabaseClient
@@ -63,83 +63,101 @@ serve(async (req) => {
 
       // Validate required fields
       if (!call_id || !cheslin_phone_number || !from_number) {
-        throw new Error('Missing required fields in webhook data');
+        throw new Error(`Missing required fields in webhook data:
+          call_id: ${!!call_id},
+          cheslin_phone_number: ${!!cheslin_phone_number},
+          from_number: ${!!from_number}`);
       }
 
       // Extract reservation success from analysis field if it exists
       const reservationSuccess = extractReservationSuccess(webhookData);
       console.log('Extracted reservation success:', reservationSuccess);
 
-      console.log('Creating call record with data:', {
+      // Log the full payload we're about to send to the database
+      const callPayload = {
         call_id,
         cheslin_phone_number,
         from_number,
+        call_length,
         created_at,
-        reservationSuccess
-      });
+        transcript,
+        summary,
+        reservation_success: reservationSuccess,
+        variables,
+        metadata
+      };
+      
+      console.log('Creating call record with data:', JSON.stringify(callPayload, null, 2));
 
-      // Direct SQL insert to bypass potential trigger problems
-      // This is a more direct approach that avoids potential issues with RLS or triggers
-      const { data: insertedCall, error: insertError } = await supabaseClient.rpc(
-        'insert_call_directly',
-        {
-          p_call_id: call_id,
-          p_cheslin_phone_number: cheslin_phone_number,
-          p_from_number: from_number,
-          p_call_length: call_length,
-          p_created_at: created_at,
-          p_transcript: transcript,
-          p_summary: summary,
-          p_reservation_success: reservationSuccess,
-          p_variables: variables,
-          p_metadata: metadata
-        }
-      );
-
-      // If RPC fails, fall back to regular insert
-      if (insertError) {
-        console.warn('RPC insert failed, falling back to regular insert:', insertError);
+      // First attempt: Use RPC for insertion
+      let insertError = null;
+      let callRecordCreated = false;
+      
+      try {
+        const { data: insertedCall, error } = await supabaseClient.rpc(
+          'insert_call_directly',
+          {
+            p_call_id: call_id,
+            p_cheslin_phone_number: cheslin_phone_number,
+            p_from_number: from_number,
+            p_call_length: call_length || 0,
+            p_created_at: created_at,
+            p_transcript: transcript || '',
+            p_summary: summary || '',
+            p_reservation_success: reservationSuccess,
+            p_variables: variables || {},
+            p_metadata: metadata || {}
+          }
+        );
         
-        const { error: callError } = await supabaseClient
-          .from('calls')
-          .insert({
-            call_id,
-            cheslin_phone_number,
-            from_number,
-            call_length,
-            created_at,
-            transcript,
-            summary,
-            reservation_success: reservationSuccess,
-            variables,
-            metadata
-          });
+        if (error) {
+          console.error('RPC insertion failed:', error);
+          insertError = error;
+        } else {
+          console.log('Call record created via RPC:', insertedCall);
+          callRecordCreated = true;
+        }
+      } catch (rpcError) {
+        console.error('RPC call threw an exception:', rpcError);
+        insertError = rpcError;
+      }
 
-        if (callError) {
-          console.error('Error creating call record:', callError);
+      // Second attempt: Use direct insertion if RPC failed
+      if (!callRecordCreated) {
+        console.warn('RPC insert failed, falling back to direct insertion');
+        try {
+          const { data: directInsert, error: directError } = await supabaseClient
+            .from('calls')
+            .insert({
+              call_id,
+              cheslin_phone_number,
+              from_number,
+              call_length: call_length || 0,
+              created_at,
+              transcript: transcript || '',
+              summary: summary || '',
+              reservation_success: reservationSuccess,
+              variables: variables || {},
+              metadata: metadata || {}
+            })
+            .select();
           
-          await supabaseClient
-            .from('webhook_calls')
-            .update({ processed: false })
-            .eq('id', webhookCall.id);
-            
-          console.log('Failed to process webhook completely');
+          if (directError) {
+            console.error('Direct insert also failed:', directError);
+            throw directError;
+          }
           
-          return new Response(
-            JSON.stringify({ 
-              success: true, 
-              warning: "Webhook stored but call record creation failed",
-              error: callError 
-            }),
-            {
-              headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-              status: 202, // Accepted but with issues
-            }
-          );
+          console.log('Call record created via direct insert:', directInsert);
+          callRecordCreated = true;
+        } catch (directInsertError) {
+          console.error('Direct insert threw an exception:', directInsertError);
+          throw new Error(`Both RPC and direct insert failed. Last error: ${directInsertError.message}`);
         }
       }
 
-      console.log('Call record created successfully');
+      if (!callRecordCreated) {
+        throw new Error(`Failed to create call record: ${insertError?.message || 'Unknown error'}`);
+      }
 
       // Mark webhook call as processed
       await supabaseClient
