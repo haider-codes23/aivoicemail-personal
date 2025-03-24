@@ -1,3 +1,4 @@
+
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
@@ -43,21 +44,21 @@ export function AdvancedAICard({
           </ul>
           
           {/* CRM Integration Logos */}
-          <div className="pt-3 pb-2">
-            <p className="text-sm font-medium text-slate-700 mb-3">
+          <div className="pt-2 pb-1">
+            <p className="text-sm font-medium text-slate-700 mb-2">
               Integrates with your favorite CRM systems:
             </p>
-            <div className="grid grid-cols-2 gap-4 py-3">
-              <div className="flex items-center justify-center bg-white p-4 rounded-xl shadow-sm border border-gray-100 aspect-[4/3]">
-                <img src="/lovable-uploads/3a5059f9-7718-4187-a506-dd90a21f8730.png" alt="OpenTable" className="h-12 object-contain" />
+            <div className="grid grid-cols-2 gap-3 py-2">
+              <div className="flex items-center justify-center bg-white p-3 rounded-lg shadow-sm border border-gray-100 h-16">
+                <img src="/lovable-uploads/3a5059f9-7718-4187-a506-dd90a21f8730.png" alt="OpenTable" className="h-10 object-contain" />
               </div>
-              <div className="flex items-center justify-center bg-white p-4 rounded-xl shadow-sm border border-gray-100 aspect-[4/3]">
-                <img src="/lovable-uploads/015e66ef-02d5-4482-9f52-07936b88f0e6.png" alt="HubSpot" className="h-12 object-contain" />
+              <div className="flex items-center justify-center bg-white p-3 rounded-lg shadow-sm border border-gray-100 h-16">
+                <img src="/lovable-uploads/015e66ef-02d5-4482-9f52-07936b88f0e6.png" alt="HubSpot" className="h-10 object-contain" />
               </div>
-              <div className="flex items-center justify-center bg-white p-4 rounded-xl shadow-sm border border-gray-100 aspect-[4/3]">
-                <img src="/lovable-uploads/cae02891-984b-4cb9-b369-63f2fd26cadf.png" alt="CargoWise" className="h-16 object-contain" />
+              <div className="flex items-center justify-center bg-white p-3 rounded-lg shadow-sm border border-gray-100 h-16">
+                <img src="/lovable-uploads/cae02891-984b-4cb9-b369-63f2fd26cadf.png" alt="CargoWise" className="h-10 object-contain" />
               </div>
-              <div className="flex items-center justify-center bg-white p-4 rounded-xl shadow-sm border border-gray-100 aspect-[4/3]">
+              <div className="flex items-center justify-center bg-white p-3 rounded-lg shadow-sm border border-gray-100 h-16">
                 <span className="text-sm text-slate-600 font-medium">and many more...</span>
               </div>
             </div>
