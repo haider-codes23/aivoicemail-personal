@@ -21,6 +21,7 @@ export function createSupabaseClient() {
       headers: {
         'apikey': supabaseServiceKey,
         'Authorization': `Bearer ${supabaseServiceKey}`,
+        'Content-Type': 'application/json',
         'X-Client-Info': 'sms-call-notification'
       },
       fetch: (url: string, options: RequestInit) => {
@@ -29,8 +30,10 @@ export function createSupabaseClient() {
           ...options.headers,
           'apikey': supabaseServiceKey,
           'Authorization': `Bearer ${supabaseServiceKey}`,
+          'Content-Type': 'application/json',
         };
         
+        console.log(`SUPABASE REQUEST: ${options.method || 'GET'} ${url.split('/').slice(-2).join('/')}`);
         return fetch(url, options);
       }
     }

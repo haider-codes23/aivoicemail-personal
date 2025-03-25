@@ -104,6 +104,8 @@ export async function validateDatabaseAccess(supabaseClient: any): Promise<boole
     };
     
     console.log('🔍 DIAGNOSTIC: Testing database insertion capability...');
+    console.log('🔍 DIAGNOSTIC: Test payload:', JSON.stringify(testPayload));
+    
     const { data: insertData, error: insertError } = await supabaseClient
       .from('webhook_calls')
       .insert(testPayload)

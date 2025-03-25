@@ -14,7 +14,7 @@ export function createSupabaseClient() {
   console.log('🔍 DIAGNOSTIC: Creating Supabase client with URL:', supabaseUrl);
   console.log('🔍 DIAGNOSTIC: Service key available:', !!supabaseServiceKey);
   
-  // Create a new client with explicit headers for authorization
+  // Create a new client with explicit headers for authorization and content type
   const supabase = createClient(supabaseUrl, supabaseServiceKey, {
     auth: {
       persistSession: false,
@@ -24,18 +24,24 @@ export function createSupabaseClient() {
       headers: {
         'apikey': supabaseServiceKey,
         'Authorization': `Bearer ${supabaseServiceKey}`,
+        'Content-Type': 'application/json',
         'X-Client-Info': 'webhook-receiver'
       },
       fetch: (url: string, options: RequestInit) => {
-        // Explicitly add auth headers to each request
+        // Explicitly add auth headers and content type to each request
         options.headers = {
           ...options.headers,
           'apikey': supabaseServiceKey,
           'Authorization': `Bearer ${supabaseServiceKey}`,
+          'Content-Type': 'application/json',
         };
         
         // Log details about the request for debugging
         console.log(`🔍 SUPABASE REQUEST: ${options.method || 'GET'} ${url.split('/').slice(-2).join('/')}`);
+        console.log(`🔍 SUPABASE REQUEST HEADERS:`, JSON.stringify(Object.fromEntries(
+          Object.entries(options.headers as Record<string, string>)
+            .filter(([key]) => !key.toLowerCase().includes('key'))
+        )));
         
         return fetch(url, options);
       }
@@ -67,6 +73,7 @@ export async function testDatabaseConnection() {
     
     if (error) {
       console.error('🚨 ERROR: Database connection test failed:', error.message);
+      console.error('🚨 ERROR CODE:', error.code);
       console.error('🚨 ERROR DETAILS:', JSON.stringify(error));
       return { success: false, error: error.message };
     }
