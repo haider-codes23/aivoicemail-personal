@@ -7,45 +7,10 @@ import { storeWebhookCall, markWebhookAsProcessed } from "./webhookService.ts";
 import { validateWebhookData } from "../utils/validators/webhookDataValidator.ts";
 
 /**
- * Core webhook processing logic, extracted from the controller
+ * Core webhook processing logic with improved error handling and flow
  */
 export async function processWebhookData(webhookData: any) {
-  // CRITICAL FIX: Ensure webhook storage completes correctly before proceeding
-  let webhookCall;
-  try {
-    console.log('🔍 DIAGNOSTIC: Attempting to store raw webhook data...');
-    webhookCall = await storeWebhookCall(webhookData);
-    
-    // Check if webhookCall is null or undefined
-    if (!webhookCall) {
-      console.error('🚨 ERROR: storeWebhookCall returned null or undefined');
-      throw new Error('Failed to store webhook data: No record returned');
-    }
-    
-    // Check if the webhookCall is actually an array (common Supabase response format)
-    if (Array.isArray(webhookCall)) {
-      console.log('🔍 DIAGNOSTIC: webhookCall is an array, extracting first item');
-      if (webhookCall.length === 0) {
-        console.error('🚨 ERROR: storeWebhookCall returned empty array');
-        throw new Error('Failed to store webhook data: Empty array returned');
-      }
-      webhookCall = webhookCall[0];
-    }
-    
-    if (!webhookCall.id) {
-      console.error('🚨 ERROR: storeWebhookCall returned record without id:', JSON.stringify(webhookCall));
-      throw new Error('Failed to store webhook data: No ID in returned record');
-    }
-    
-    console.log('✅ SUCCESS: Raw webhook data stored with ID:', webhookCall.id);
-  } catch (webhookStoreError) {
-    console.error('🚨 CRITICAL ERROR: Failed to store webhook data:', webhookStoreError);
-    console.error('Stack trace:', webhookStoreError.stack);
-    throw new Error(`Failed to store webhook data: ${webhookStoreError.message}`);
-  }
-
-  // Process the webhook data
-  // Validate the webhook data
+  // STEP 1: Validate the webhook data first
   console.log('🔍 DIAGNOSTIC: Validating webhook data...');
   if (!validateWebhookData(webhookData)) {
     console.error('🚨 ERROR: Validation failed: Invalid webhook data structure');
@@ -53,12 +18,25 @@ export async function processWebhookData(webhookData: any) {
   }
   console.log('✅ SUCCESS: Webhook data validation passed');
 
-  // Extract call data from webhook
+  // STEP 2: Store the webhook data
+  console.log('🔍 DIAGNOSTIC: Storing raw webhook data...');
+  let webhookRecord;
+  try {
+    webhookRecord = await storeWebhookCall(webhookData);
+    if (!webhookRecord?.id) {
+      throw new Error('Failed to store webhook: No ID returned');
+    }
+    console.log('✅ SUCCESS: Raw webhook data stored with ID:', webhookRecord.id);
+  } catch (error) {
+    console.error('🚨 CRITICAL ERROR: Failed to store webhook data:', error.message);
+    throw new Error(`Failed to store webhook data: ${error.message}`);
+  }
+
+  // STEP 3: Extract and validate call data
   console.log('🔍 DIAGNOSTIC: Extracting call data from webhook...');
   const callData = extractCallData(webhookData);
   console.log('✅ SUCCESS: Call data extracted with call_id:', callData.call_id);
   
-  // Additional call data validation
   if (!validateCallData(callData)) {
     console.error('🚨 ERROR: Call data validation failed');
     throw new Error('Invalid call data after extraction');
@@ -67,81 +45,59 @@ export async function processWebhookData(webhookData: any) {
   // Log call data for debugging
   logCallData(callData);
 
-  // First attempt: Use RPC for insertion
-  let callRecordCreated = false;
+  // STEP 4: Create call record with proper fallback strategy
+  console.log('🔍 DIAGNOSTIC: Creating call record...');
   let callRecord = null;
   
+  // First attempt: RPC
   try {
     console.log('🔍 DIAGNOSTIC: Attempting to create call record via RPC...');
     callRecord = await createCallViaRPC(callData);
     
     if (callRecord) {
-      console.log('✅ SUCCESS: Call record created via RPC with result:', JSON.stringify(callRecord));
-      callRecordCreated = true;
+      console.log('✅ SUCCESS: Call record created via RPC');
     } else {
-      console.warn('⚠️ WARNING: RPC call returned null/undefined result');
-      console.log('🔍 DIAGNOSTIC: Full callData for debugging:', JSON.stringify(callData));
+      console.warn('⚠️ WARNING: RPC call returned no result, falling back to direct insert');
     }
   } catch (rpcError) {
+    // Log error but continue to fallback
     console.error('🚨 ERROR: RPC call failed:', rpcError.message);
-    console.error('🚨 ERROR: RPC error details:', typeof rpcError, rpcError.code);
-    console.error('Stack trace:', rpcError.stack);
-    
-    // Second attempt: Use direct insertion if RPC failed
     console.warn('⚠️ WARNING: Falling back to direct insertion');
+  }
+  
+  // Second attempt: Direct insertion (if needed)
+  if (!callRecord) {
     try {
       console.log('🔍 DIAGNOSTIC: Attempting direct insertion into calls table...');
       callRecord = await createCallDirectly(callData);
       
       if (callRecord) {
-        console.log('✅ SUCCESS: Call record created via direct insertion:', JSON.stringify(callRecord));
-        callRecordCreated = true;
+        console.log('✅ SUCCESS: Call record created via direct insertion');
       } else {
-        console.warn('⚠️ WARNING: Direct insert returned null/undefined');
-        console.log('🔍 DIAGNOSTIC: Full callData for debugging:', JSON.stringify(callData));
+        throw new Error('Direct insert returned no result');
       }
-    } catch (directInsertError) {
-      console.error('🚨 ERROR: Direct insert failed:', directInsertError.message);
-      console.error('🚨 ERROR: Direct insert error details:', typeof directInsertError, directInsertError.code);
-      console.error('Stack trace:', directInsertError.stack);
-      
-      // Log the full callData to help debugging
-      console.log('📊 DATA DUMP: Full callData that failed to insert:', JSON.stringify(callData));
-      
-      throw new Error(`Both RPC and direct insert failed. Last error: ${directInsertError.message}`);
+    } catch (directError) {
+      console.error('🚨 ERROR: Direct insert failed:', directError.message);
+      throw new Error(`Call record creation failed: ${directError.message}`);
     }
   }
 
-  if (!callRecordCreated) {
-    console.error('🚨 ERROR: Call record creation failed without throwing an exception');
-    console.log('📊 DATA DUMP: Full callData that failed to insert:', JSON.stringify(callData));
+  // Final verification
+  if (!callRecord) {
+    console.error('🚨 ERROR: Call record creation failed without exception');
     throw new Error('Failed to create call record');
   }
 
-  // Mark webhook call as processed - CRITICAL FIX: Add extensive null checking and array handling
+  // STEP 5: Mark webhook as processed
   try {
-    if (webhookCall) {
-      // Support both array response and direct object response formats
-      const webhookId = webhookCall.id;
-      
-      if (webhookId) {
-        console.log('🔍 DIAGNOSTIC: Marking webhook call as processed, ID:', webhookId);
-        await markWebhookAsProcessed(webhookId);
-        console.log('✅ SUCCESS: Webhook marked as processed');
-      } else {
-        console.warn('⚠️ WARNING: Cannot mark webhook as processed: webhookCall.id is null');
-        console.log('🔍 DIAGNOSTIC: webhookCall value:', JSON.stringify(webhookCall));
-      }
-    } else {
-      console.warn('⚠️ WARNING: Cannot mark webhook as processed: webhookCall is null');
-      // Important: This should not happen if the earlier validation passed!
-    }
+    console.log('🔍 DIAGNOSTIC: Marking webhook as processed, ID:', webhookRecord.id);
+    await markWebhookAsProcessed(webhookRecord.id);
+    console.log('✅ SUCCESS: Webhook marked as processed');
   } catch (markError) {
-    console.error('⚠️ WARNING: Failed to mark webhook as processed:', markError.message);
-    console.error('Stack trace:', markError.stack);
-    // Continue even if marking fails
+    // Log but don't fail the overall process
+    console.warn('⚠️ WARNING: Failed to mark webhook as processed:', markError.message);
   }
 
   console.log('✅ SUCCESS: Webhook processing completed successfully');
-  return { success: true };
+  return { success: true, callRecord };
 }
