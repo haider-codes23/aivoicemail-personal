@@ -19,10 +19,10 @@ export function validateWebhookData(webhookData: any): boolean {
   // Basic validation - check for call_id which should be present in all valid webhook data
   if (!webhookData.call_id) {
     console.error('🚨 ERROR: Webhook data missing required field: call_id');
+    console.log('🔍 DIAGNOSTIC: Webhook data keys:', Object.keys(webhookData));
     return false;
   }
 
   console.log('✅ SUCCESS: Webhook data passed validation');
   return true;
 }
-

@@ -22,6 +22,16 @@ export async function processWebhookData(webhookData: any) {
       throw new Error('Failed to store webhook data: No record returned');
     }
     
+    // Check if the webhookCall is actually an array (common Supabase response format)
+    if (Array.isArray(webhookCall)) {
+      console.log('🔍 DIAGNOSTIC: webhookCall is an array, extracting first item');
+      if (webhookCall.length === 0) {
+        console.error('🚨 ERROR: storeWebhookCall returned empty array');
+        throw new Error('Failed to store webhook data: Empty array returned');
+      }
+      webhookCall = webhookCall[0];
+    }
+    
     if (!webhookCall.id) {
       console.error('🚨 ERROR: storeWebhookCall returned record without id:', JSON.stringify(webhookCall));
       throw new Error('Failed to store webhook data: No ID in returned record');
@@ -108,15 +118,22 @@ export async function processWebhookData(webhookData: any) {
     throw new Error('Failed to create call record');
   }
 
-  // Mark webhook call as processed - CRITICAL FIX: Add extensive null checking
+  // Mark webhook call as processed - CRITICAL FIX: Add extensive null checking and array handling
   try {
-    if (webhookCall && webhookCall.id) {
-      console.log('🔍 DIAGNOSTIC: Marking webhook call as processed, ID:', webhookCall.id);
-      await markWebhookAsProcessed(webhookCall.id);
-      console.log('✅ SUCCESS: Webhook marked as processed');
+    if (webhookCall) {
+      // Support both array response and direct object response formats
+      const webhookId = webhookCall.id;
+      
+      if (webhookId) {
+        console.log('🔍 DIAGNOSTIC: Marking webhook call as processed, ID:', webhookId);
+        await markWebhookAsProcessed(webhookId);
+        console.log('✅ SUCCESS: Webhook marked as processed');
+      } else {
+        console.warn('⚠️ WARNING: Cannot mark webhook as processed: webhookCall.id is null');
+        console.log('🔍 DIAGNOSTIC: webhookCall value:', JSON.stringify(webhookCall));
+      }
     } else {
-      console.warn('⚠️ WARNING: Cannot mark webhook as processed: webhookCall or webhookCall.id is null');
-      console.log('🔍 DIAGNOSTIC: webhookCall value:', JSON.stringify(webhookCall));
+      console.warn('⚠️ WARNING: Cannot mark webhook as processed: webhookCall is null');
       // Important: This should not happen if the earlier validation passed!
     }
   } catch (markError) {
@@ -128,4 +145,3 @@ export async function processWebhookData(webhookData: any) {
   console.log('✅ SUCCESS: Webhook processing completed successfully');
   return { success: true };
 }
-
