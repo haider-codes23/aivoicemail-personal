@@ -24,7 +24,7 @@ export function createSupabaseClient() {
   try {
     console.log('🔍 DIAGNOSTIC: Creating Supabase client with explicit Content-Type header');
     
-    // Create client with explicit auth headers and Content-Type
+    // Create client with explicit headers and return a properly formatted result when using .select()
     const client = createClient(finalUrl, supabaseServiceKey, {
       auth: {
         persistSession: false,
@@ -94,6 +94,27 @@ export function createSupabaseClient() {
                 console.error('🚨 FETCH ERROR: Response body:', text.substring(0, 500));
               }).catch(err => {
                 console.error('🚨 FETCH ERROR: Could not read response body:', err);
+              });
+            } else {
+              // On successful responses, also log structure (for debugging .select() issues)
+              response.clone().text().then(text => {
+                try {
+                  const parsed = JSON.parse(text);
+                  console.log('🔍 FETCH DEBUG: Response data structure:', 
+                    Object.keys(parsed).length ? Object.keys(parsed) : 'empty object');
+                  
+                  // Specifically check for data property
+                  if (parsed.data === null) {
+                    console.warn('⚠️ WARNING: Response has null data property');
+                  } else if (parsed.data) {
+                    console.log('🔍 FETCH DEBUG: Data property exists with', 
+                      Array.isArray(parsed.data) ? `${parsed.data.length} items` : 'object');
+                  }
+                } catch (e) {
+                  console.log('🔍 FETCH DEBUG: Response is not JSON');
+                }
+              }).catch(() => {
+                console.log('🔍 FETCH DEBUG: Could not preview response');
               });
             }
             

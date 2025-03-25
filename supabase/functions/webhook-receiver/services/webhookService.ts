@@ -72,36 +72,81 @@ export async function storeWebhookCall(webhookData: any) {
     
     console.log('📊 DATA: Insert payload (preview):', JSON.stringify(insertPayload).substring(0, 200) + "...");
     
-    // Log complete headers for debugging
-    console.log('🔍 DIAGNOSTIC: Supabase client request headers:', JSON.stringify(
-      supabaseClient.rest.headers,
-      null,
-      2
-    ));
-    
-    const { data: webhookCall, error: webhookError } = await supabaseClient
-      .from('webhook_calls')
-      .insert(insertPayload)
-      .select()
-      .single();
-
-    if (webhookError) {
-      console.error('🚨 ERROR: Failed to store webhook data:', webhookError.message);
-      console.error('🚨 ERROR: Error details:', webhookError.code, webhookError.details);
-      console.error('🚨 ERROR: Raw error object:', JSON.stringify(webhookError));
+    // Insert and explicitly call .select() to return the inserted row
+    // This is crucial because we need the ID for later use
+    let result;
+    try {
+      console.log('🔍 DIAGNOSTIC: Running INSERT with explicit .single() call');
+      result = await supabaseClient
+        .from('webhook_calls')
+        .insert(insertPayload)
+        .select()
+        .single();
+        
+      console.log('🔍 DIAGNOSTIC: Insert completed with result:', JSON.stringify(result));
       
-      // Log webhook data structure for debugging
-      console.log('📊 DATA: Webhook data structure:', Object.keys(webhookData));
-      throw webhookError;
+      if (result.error) {
+        console.error('🚨 ERROR: Failed to store webhook data:', result.error.message);
+        console.error('🚨 ERROR: Error details:', result.error.code, result.error.details);
+        console.error('🚨 ERROR: Raw error object:', JSON.stringify(result.error));
+        throw result.error;
+      }
+      
+      // Check if data is present in response
+      if (!result.data) {
+        console.error('🚨 ERROR: No data returned after insert. Result:', JSON.stringify(result));
+        throw new Error('Insert did not return expected data');
+      }
+      
+      console.log('✅ SUCCESS: Webhook data stored with ID:', result.data.id);
+      return result.data;
+      
+    } catch (insertError) {
+      console.error('🚨 ERROR: Insert operation threw exception:', insertError.message);
+      console.error('🚨 ERROR: Insert request result:', JSON.stringify(result || 'No result'));
+      console.error('Stack trace:', insertError.stack);
+      
+      // Try fallback approach - insert without select and then fetch
+      try {
+        console.log('🔍 DIAGNOSTIC: Attempting fallback insert without .select()');
+        
+        // First insert the data
+        const { error: insertErr } = await supabaseClient
+          .from('webhook_calls')
+          .insert(insertPayload);
+          
+        if (insertErr) {
+          console.error('🚨 ERROR: Fallback insert failed:', insertErr.message);
+          throw insertErr;
+        }
+        
+        // Then use a separate query to get the latest record
+        const { data: latestRecord, error: fetchErr } = await supabaseClient
+          .from('webhook_calls')
+          .select('*')
+          .order('received_at', { ascending: false })
+          .limit(1)
+          .single();
+          
+        if (fetchErr) {
+          console.error('🚨 ERROR: Failed to fetch latest record:', fetchErr.message);
+          throw fetchErr;
+        }
+        
+        if (!latestRecord) {
+          console.error('🚨 ERROR: No record found after fallback insert');
+          throw new Error('Fallback insert did not return expected data');
+        }
+        
+        console.log('✅ SUCCESS: Webhook data stored with fallback method, ID:', latestRecord.id);
+        return latestRecord;
+      } catch (fallbackError) {
+        console.error('🚨 CRITICAL ERROR: Fallback insert also failed:', fallbackError.message);
+        console.error('Stack trace:', fallbackError.stack);
+        throw fallbackError;
+      }
     }
-
-    if (!webhookCall) {
-      console.error('🚨 ERROR: No webhook data returned after insert');
-      throw new Error('Insert did not return expected data');
-    }
-
-    console.log('✅ SUCCESS: Webhook data stored with ID:', webhookCall?.id);
-    return webhookCall;
+    
   } catch (error) {
     console.error('🚨 CRITICAL ERROR: Exception in storeWebhookCall:', error.message);
     console.error('Stack trace:', error.stack);
