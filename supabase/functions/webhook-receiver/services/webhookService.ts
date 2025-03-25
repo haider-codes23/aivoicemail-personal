@@ -25,7 +25,7 @@ function serializeWebhookData(webhookData: any) {
   }
 }
 
-// Store the raw webhook call data in the database - simplified approach
+// Store the webhook call data in the database with improved error handling
 export async function storeWebhookCall(webhookData: any) {
   console.log('🔍 DIAGNOSTIC: Storing webhook data in webhook_calls table');
   const supabaseClient = createSupabaseClient();
@@ -57,12 +57,37 @@ export async function storeWebhookCall(webhookData: any) {
       throw error;
     }
     
+    // Handle case where insert succeeds but no data is returned
+    if (!data || data.length === 0) {
+      console.log('⚠️ WARNING: Insert succeeded but returned no data, fetching manually');
+      
+      // Get the most recently inserted record as a fallback
+      const { data: fetchedData, error: fetchError } = await supabaseClient
+        .from('webhook_calls')
+        .select('*')
+        .order('received_at', { ascending: false })
+        .limit(1);
+      
+      if (fetchError) {
+        console.error('🚨 ERROR: Failed to fetch the inserted webhook data:', fetchError.message);
+        throw new Error('Insert succeeded but could not retrieve the data');
+      }
+      
+      if (!fetchedData || fetchedData.length === 0) {
+        console.error('🚨 ERROR: Could not retrieve the inserted webhook data');
+        throw new Error('Insert succeeded but no data could be found');
+      }
+      
+      console.log('✅ SUCCESS: Retrieved webhook data manually after insert');
+      return normalizeWebhookResponse(fetchedData);
+    }
+    
     // Normalize the response to handle array or direct object
     const normalizedData = normalizeWebhookResponse(data);
     
     if (!normalizedData) {
-      console.error('🚨 ERROR: Insert succeeded but returned no data');
-      throw new Error('Insert did not return expected data');
+      console.error('🚨 ERROR: Insert succeeded but returned invalid data format');
+      throw new Error('Insert returned data in an unexpected format');
     }
     
     console.log('✅ SUCCESS: Webhook data stored with ID:', normalizedData.id);
@@ -74,7 +99,7 @@ export async function storeWebhookCall(webhookData: any) {
   }
 }
 
-// Update webhook call as processed - simplified
+// Update webhook call as processed with improved error handling
 export async function markWebhookAsProcessed(webhookId: string) {
   console.log(`🔍 DIAGNOSTIC: Marking webhook ${webhookId} as processed`);
   const supabaseClient = createSupabaseClient();
@@ -89,6 +114,12 @@ export async function markWebhookAsProcessed(webhookId: string) {
     if (error) {
       console.error(`🚨 ERROR: Failed to mark webhook ${webhookId} as processed:`, error.message);
       throw error;
+    }
+
+    // Handle case where update succeeds but no data is returned
+    if (!data || data.length === 0) {
+      console.log(`⚠️ WARNING: Update succeeded for webhook ${webhookId} but returned no data`);
+      return { id: webhookId, processed: true };
     }
 
     console.log(`✅ SUCCESS: Webhook ${webhookId} marked as processed`);

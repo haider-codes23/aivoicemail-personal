@@ -29,7 +29,7 @@ export function createSupabaseClient() {
   }
   
   try {
-    // Create client with simplified headers and fetch implementation
+    // Create client with improved error handling and logging
     supabaseClientInstance = createClient(finalUrl, supabaseServiceKey, {
       auth: {
         persistSession: false,
@@ -43,11 +43,36 @@ export function createSupabaseClient() {
           'X-Client-Info': 'webhook-receiver'
         },
         fetch: (url: string, options: RequestInit = {}) => {
-          // Add timeout to all fetch requests - simplified
+          // Add timeout to all fetch requests
           const controller = new AbortController();
           const timeout = setTimeout(() => controller.abort(), 30000);
           
-          console.log(`🔍 FETCH: ${options.method || 'GET'} ${url}`);
+          // Add consistent logging for all requests
+          const method = options.method || 'GET';
+          console.log(`🔍 FETCH DEBUG: ${method} ${url}`);
+          
+          // Log request payload for debugging if present
+          if (options.body) {
+            try {
+              const bodyPreview = typeof options.body === 'string' 
+                ? options.body.substring(0, 500) 
+                : 'Non-string body';
+              console.log(`🔍 FETCH DEBUG: Request body preview: ${bodyPreview}...`);
+            } catch (err) {
+              console.log('⚠️ WARNING: Could not log request body');
+            }
+          }
+          
+          // Log request headers for debugging
+          try {
+            const headersObj = options.headers ? { ...options.headers } : {};
+            // Remove sensitive info from logged headers
+            if (headersObj['Authorization']) headersObj['Authorization'] = 'Bearer ***';
+            if (headersObj['apikey']) headersObj['apikey'] = '***';
+            console.log(`🔍 FETCH DEBUG: Headers: ${JSON.stringify(headersObj)}`);
+          } catch (err) {
+            console.log('⚠️ WARNING: Could not log request headers');
+          }
           
           // Apply consistent headers to each request
           const mergedHeaders = {
@@ -63,12 +88,23 @@ export function createSupabaseClient() {
             signal: controller.signal 
           })
           .then(response => {
-            // Log response status - reduced verbosity
-            console.log(`🔍 FETCH: Response status: ${response.status}`);
+            // Log response status
+            console.log(`🔍 FETCH DEBUG: Response status: ${response.status}`);
             
-            // Only log errors for non-OK responses
+            // Clone the response to log its content without consuming it
+            const clonedResponse = response.clone();
+            
+            // Log response body for non-success responses to help debugging
             if (!response.ok) {
-              console.error(`🚨 FETCH ERROR: Response not OK (${response.status})`);
+              clonedResponse.text().then(text => {
+                try {
+                  console.error(`🚨 FETCH ERROR: Response not OK (${response.status}), body: ${text.substring(0, 500)}...`);
+                } catch (err) {
+                  console.error(`🚨 FETCH ERROR: Response not OK (${response.status}), could not log body`);
+                }
+              }).catch(err => {
+                console.error(`🚨 FETCH ERROR: Response not OK (${response.status}), could not read body`);
+              });
             }
             
             return response;
