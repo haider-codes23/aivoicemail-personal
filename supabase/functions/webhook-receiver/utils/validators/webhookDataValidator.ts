@@ -46,6 +46,18 @@ export function validateWebhookData(webhookData: any): boolean {
     console.log('✅ SUCCESS: Found id (alternative call ID):', webhookData.id);
     hasValidCallId = true;
   }
+  else if (webhookData.callID) {
+    console.log('✅ SUCCESS: Found callID (alternative call ID):', webhookData.callID);
+    hasValidCallId = true;
+  }
+  else if (webhookData.variables?.call_id) {
+    console.log('✅ SUCCESS: Found variables.call_id (nested call ID):', webhookData.variables.call_id);
+    hasValidCallId = true;
+  }
+  else if (webhookData.variables?.callID) {
+    console.log('✅ SUCCESS: Found variables.callID (nested call ID):', webhookData.variables.callID);
+    hasValidCallId = true;
+  }
   
   if (!hasValidCallId) {
     console.error('🚨 ERROR: Webhook data missing any valid call ID field');
@@ -65,4 +77,70 @@ export function validateWebhookData(webhookData: any): boolean {
 
   console.log('✅ SUCCESS: Webhook data passed validation');
   return true;
+}
+
+// Add a new function to validate database connection and permissions
+export async function validateDatabaseAccess(supabaseClient: any): Promise<boolean> {
+  console.log('🔍 DIAGNOSTIC: Validating database access permissions...');
+  
+  try {
+    // Test basic database access with a simple select
+    const { data: testData, error: testError } = await supabaseClient
+      .from('webhook_calls')
+      .select('id')
+      .limit(1);
+    
+    if (testError) {
+      console.error('🚨 ERROR: Database access test failed:', testError.message);
+      console.error('🚨 ERROR CODE:', testError.code);
+      console.error('🚨 ERROR DETAILS:', testError.details);
+      return false;
+    }
+    
+    // Test data insertion capability with a test record that we'll delete afterward
+    const testPayload = {
+      call_data: { test: true, timestamp: new Date().toISOString() },
+      processed: false
+    };
+    
+    console.log('🔍 DIAGNOSTIC: Testing database insertion capability...');
+    const { data: insertData, error: insertError } = await supabaseClient
+      .from('webhook_calls')
+      .insert(testPayload)
+      .select();
+    
+    if (insertError) {
+      console.error('🚨 ERROR: Database insertion test failed:', insertError.message);
+      console.error('🚨 ERROR CODE:', insertError.code);
+      console.error('🚨 ERROR DETAILS:', insertError.details);
+      return false;
+    }
+    
+    // Clean up the test record if insertion succeeded
+    if (insertData && insertData.length > 0) {
+      const testId = insertData[0].id;
+      console.log('🔍 DIAGNOSTIC: Test record inserted successfully, ID:', testId);
+      
+      // Delete the test record
+      const { error: deleteError } = await supabaseClient
+        .from('webhook_calls')
+        .delete()
+        .eq('id', testId);
+      
+      if (deleteError) {
+        console.warn('⚠️ WARNING: Could not delete test record:', deleteError.message);
+      } else {
+        console.log('✅ SUCCESS: Test record deleted successfully');
+      }
+    } else {
+      console.warn('⚠️ WARNING: Test record appears to have been inserted but no data returned');
+    }
+    
+    console.log('✅ SUCCESS: Database access validation passed');
+    return true;
+  } catch (error) {
+    console.error('🚨 CRITICAL ERROR: Database access validation failed with exception:', error.message);
+    console.error('Stack trace:', error.stack);
+    return false;
+  }
 }

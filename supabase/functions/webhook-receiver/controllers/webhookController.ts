@@ -2,7 +2,8 @@
 import { corsHeaders } from "../utils/corsHeaders.ts";
 import { parseWebhookPayload } from "../utils/requestParser.ts";
 import { processWebhookData } from "../services/webhookProcessor.ts";
-import { testDatabaseConnection } from "../utils/supabaseClient.ts";
+import { testDatabaseConnection, createSupabaseClient } from "../utils/supabaseClient.ts";
+import { validateDatabaseAccess } from "../utils/validators/webhookDataValidator.ts";
 
 // Process the webhook call data and create a call record
 export async function processWebhook(req: Request): Promise<Response> {
@@ -33,6 +34,27 @@ export async function processWebhook(req: Request): Promise<Response> {
     }
     
     console.log('✅ SUCCESS: Database connectivity test passed');
+    
+    // Additional deep permission validation
+    const supabase = createSupabaseClient();
+    const permissionCheck = await validateDatabaseAccess(supabase);
+    
+    if (!permissionCheck) {
+      console.error('🚨 CRITICAL ERROR: Database permission validation failed');
+      return new Response(
+        JSON.stringify({ 
+          success: false, 
+          message: "Database permission validation failed",
+          error: "The service account does not have sufficient permissions for required operations"
+        }),
+        {
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          status: 500,
+        }
+      );
+    }
+    
+    console.log('✅ SUCCESS: Database permission validation passed');
     
     // Get the webhook payload with enhanced error handling
     let webhookData;
@@ -71,6 +93,33 @@ export async function processWebhook(req: Request): Promise<Response> {
         success: result.success,
         callRecordId: result.callRecord?.id
       }));
+      
+      // Verify the call record was actually created by doing a direct fetch
+      if (result.callRecord?.id) {
+        console.log('🔍 DIAGNOSTIC: Verifying call record exists in database...');
+        const { data: verifyData, error: verifyError } = await supabase
+          .from('calls')
+          .select('id')
+          .eq('id', result.callRecord.id)
+          .single();
+          
+        if (verifyError || !verifyData) {
+          console.error('🚨 ERROR: Call record verification failed - record not found in database');
+          console.error('🔬 VERIFICATION ERROR:', verifyError ? verifyError.message : 'No data returned');
+          
+          return new Response(JSON.stringify({ 
+            success: false,
+            message: "Call record creation reported success but verification failed",
+            reported_id: result.callRecord.id,
+            verification_failed: true
+          }), {
+            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+            status: 500,
+          });
+        }
+        
+        console.log('✅ SUCCESS: Call record verified in database');
+      }
       
       return new Response(JSON.stringify({ 
         success: true,
