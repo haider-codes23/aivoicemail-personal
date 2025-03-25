@@ -1,46 +1,62 @@
 
-/**
- * Utilities for parsing incoming webhook requests
- */
-
-/**
- * Parse the webhook payload from a request
- */
-export async function parseWebhookPayload(req: Request) {
-  console.log('🔍 DIAGNOSTIC: Parsing webhook payload from request');
-  console.log('🔍 DIAGNOSTIC: Request content-type:', req.headers.get('content-type'));
+// Parse and extract data from the webhook request
+export async function parseWebhookPayload(req: Request): Promise<any> {
+  console.log('🔍 DIAGNOSTIC [parseWebhookPayload]: Starting webhook payload parsing');
+  console.log('🔍 TIMESTAMP:', new Date().toISOString());
   
   try {
-    // Check if we have the correct content type for JSON parsing
-    const contentType = req.headers.get('content-type');
-    if (!contentType || !contentType.includes('application/json')) {
-      console.warn('⚠️ WARNING: Request Content-Type is not application/json:', contentType);
-      console.log('🔍 DIAGNOSTIC: Will attempt to parse JSON anyway');
-    }
+    // Extract content type and log it
+    const contentType = req.headers.get('content-type') || '';
+    console.log(`🔍 DIAGNOSTIC: Content-Type: ${contentType}`);
     
-    const text = await req.text();
-    console.log('🔍 DIAGNOSTIC: Raw request body:', text.substring(0, 500) + (text.length > 500 ? '...' : ''));
+    // Get the raw request body text for detailed logging
+    const rawBody = await req.text();
+    console.log(`🔍 DIAGNOSTIC: Raw body length: ${rawBody.length} characters`);
+    
+    // Log a safe preview of the body
+    const bodyPreview = rawBody.length > 1000 
+      ? `${rawBody.substring(0, 1000)}...` 
+      : rawBody;
+    console.log(`🔍 DIAGNOSTIC: Raw body preview: ${bodyPreview}`);
     
     try {
-      const webhookData = JSON.parse(text);
-      console.log('🔍 DIAGNOSTIC: Successfully parsed JSON webhook payload');
+      // Try to parse as JSON with detailed error handling
+      console.log('🔍 DIAGNOSTIC: Attempting to parse body as JSON');
+      const parsedData = JSON.parse(rawBody);
+      console.log('✅ SUCCESS: Successfully parsed request body as JSON');
+      console.log('📊 PARSED DATA KEYS:', Object.keys(parsedData));
       
-      const webhookPreview = { ...webhookData };
-      // Remove large fields for log preview
-      delete webhookPreview.transcript;
-      delete webhookPreview.concatenated_transcript;
-      delete webhookPreview.summary;
-      console.log('🔍 DIAGNOSTIC: Webhook payload preview:', JSON.stringify(webhookPreview).substring(0, 500) + '...');
+      // Validate basic structure
+      if (!parsedData || typeof parsedData !== 'object') {
+        console.error('🚨 ERROR: Parsed data is not an object:', typeof parsedData);
+        throw new Error('Invalid JSON: Not an object');
+      }
       
-      return webhookData;
-    } catch (jsonError) {
-      console.error('🚨 ERROR: Failed to parse JSON:', jsonError.message);
-      console.log('🔍 DIAGNOSTIC: First 100 chars of payload:', text.substring(0, 100));
-      throw new Error(`Invalid JSON in request body: ${jsonError.message}`);
+      return parsedData;
+    } catch (parseError) {
+      console.error('🚨 ERROR: JSON parsing failed:', parseError.message);
+      console.error('🔬 PARSE ERROR TYPE:', parseError.constructor.name);
+      
+      // Try alternative parsing methods based on content type
+      if (contentType.includes('form')) {
+        console.log('🔍 DIAGNOSTIC: Attempting to parse as form data');
+        try {
+          const formData = new URLSearchParams(rawBody);
+          const formObject = Object.fromEntries(formData);
+          console.log('✅ SUCCESS: Parsed request body as form data');
+          console.log('📊 FORM DATA KEYS:', Object.keys(formObject));
+          return formObject;
+        } catch (formError) {
+          console.error('🚨 ERROR: Form data parsing failed:', formError.message);
+          throw new Error(`Failed to parse request body as form data: ${formError.message}`);
+        }
+      }
+      
+      throw new Error(`Failed to parse request body: ${parseError.message}`);
     }
-  } catch (parseError) {
-    console.error('🚨 CRITICAL ERROR: Failed to parse webhook payload:', parseError);
-    throw parseError;
+  } catch (error) {
+    console.error('🚨 CRITICAL ERROR: Exception in parseWebhookPayload:', error.message);
+    console.error('Stack trace:', error.stack);
+    throw error;
   }
 }
-
