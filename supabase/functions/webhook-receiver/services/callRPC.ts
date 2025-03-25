@@ -42,7 +42,7 @@ export async function createCallViaRPC(callData: any) {
       // Continue even if check fails, the actual RPC call will fail if the function doesn't exist
     }
     
-    // Create the params object for the RPC call
+    // Build the params object for the RPC call
     const rpcParams = {
       p_call_id: callData.call_id,
       p_cheslin_phone_number: callData.cheslin_phone_number,
