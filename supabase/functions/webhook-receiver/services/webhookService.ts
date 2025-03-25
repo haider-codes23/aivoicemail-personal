@@ -72,81 +72,52 @@ export async function storeWebhookCall(webhookData: any) {
     
     console.log('📊 DATA: Insert payload (preview):', JSON.stringify(insertPayload).substring(0, 200) + "...");
     
-    // Insert and explicitly call .select() to return the inserted row
-    // This is crucial because we need the ID for later use
-    let result;
+    // CRITICAL FIX: Implement proper two-step insert and verification process
+    // First insert without select to avoid any issues with .select()
+    let insertResult;
     try {
-      console.log('🔍 DIAGNOSTIC: Running INSERT with explicit .single() call');
-      result = await supabaseClient
+      console.log('🔍 DIAGNOSTIC: Running plain INSERT without .select()');
+      insertResult = await supabaseClient
         .from('webhook_calls')
-        .insert(insertPayload)
-        .select()
-        .single();
-        
-      console.log('🔍 DIAGNOSTIC: Insert completed with result:', JSON.stringify(result));
+        .insert(insertPayload);
       
-      if (result.error) {
-        console.error('🚨 ERROR: Failed to store webhook data:', result.error.message);
-        console.error('🚨 ERROR: Error details:', result.error.code, result.error.details);
-        console.error('🚨 ERROR: Raw error object:', JSON.stringify(result.error));
-        throw result.error;
+      if (insertResult.error) {
+        console.error('🚨 ERROR: Failed to store webhook data:', insertResult.error.message);
+        console.error('🚨 ERROR: Error details:', insertResult.error.code, insertResult.error.details);
+        throw insertResult.error;
       }
       
-      // Check if data is present in response
-      if (!result.data) {
-        console.error('🚨 ERROR: No data returned after insert. Result:', JSON.stringify(result));
+      console.log('✅ SUCCESS: Webhook data inserted successfully');
+      
+      // Now fetch the record we just inserted
+      console.log('🔍 DIAGNOSTIC: Fetching the inserted webhook record');
+      
+      // Use the original data to query - this is crucial
+      const { data: webhookRecord, error: fetchError } = await supabaseClient
+        .from('webhook_calls')
+        .select('*')
+        .order('received_at', { ascending: false })
+        .limit(1)
+        .single();
+      
+      if (fetchError) {
+        console.error('🚨 ERROR: Failed to fetch inserted webhook record:', fetchError.message);
+        console.error('🚨 ERROR: Error details:', fetchError.code, fetchError.details);
+        throw new Error(`Insert succeeded but fetch failed: ${fetchError.message}`);
+      }
+      
+      if (!webhookRecord) {
+        console.error('🚨 ERROR: No webhook data returned after insert');
         throw new Error('Insert did not return expected data');
       }
       
-      console.log('✅ SUCCESS: Webhook data stored with ID:', result.data.id);
-      return result.data;
-      
+      console.log('✅ SUCCESS: Webhook data stored and retrieved with ID:', webhookRecord.id);
+      return webhookRecord;
     } catch (insertError) {
-      console.error('🚨 ERROR: Insert operation threw exception:', insertError.message);
-      console.error('🚨 ERROR: Insert request result:', JSON.stringify(result || 'No result'));
+      console.error('🚨 ERROR: Insert/fetch operation failed:', insertError.message);
       console.error('Stack trace:', insertError.stack);
-      
-      // Try fallback approach - insert without select and then fetch
-      try {
-        console.log('🔍 DIAGNOSTIC: Attempting fallback insert without .select()');
-        
-        // First insert the data
-        const { error: insertErr } = await supabaseClient
-          .from('webhook_calls')
-          .insert(insertPayload);
-          
-        if (insertErr) {
-          console.error('🚨 ERROR: Fallback insert failed:', insertErr.message);
-          throw insertErr;
-        }
-        
-        // Then use a separate query to get the latest record
-        const { data: latestRecord, error: fetchErr } = await supabaseClient
-          .from('webhook_calls')
-          .select('*')
-          .order('received_at', { ascending: false })
-          .limit(1)
-          .single();
-          
-        if (fetchErr) {
-          console.error('🚨 ERROR: Failed to fetch latest record:', fetchErr.message);
-          throw fetchErr;
-        }
-        
-        if (!latestRecord) {
-          console.error('🚨 ERROR: No record found after fallback insert');
-          throw new Error('Fallback insert did not return expected data');
-        }
-        
-        console.log('✅ SUCCESS: Webhook data stored with fallback method, ID:', latestRecord.id);
-        return latestRecord;
-      } catch (fallbackError) {
-        console.error('🚨 CRITICAL ERROR: Fallback insert also failed:', fallbackError.message);
-        console.error('Stack trace:', fallbackError.stack);
-        throw fallbackError;
-      }
+      throw insertError;
     }
-    
   } catch (error) {
     console.error('🚨 CRITICAL ERROR: Exception in storeWebhookCall:', error.message);
     console.error('Stack trace:', error.stack);

@@ -24,7 +24,7 @@ export function createSupabaseClient() {
   try {
     console.log('🔍 DIAGNOSTIC: Creating Supabase client with explicit Content-Type header');
     
-    // Create client with explicit headers and return a properly formatted result when using .select()
+    // Create client with explicit headers and improved fetch implementation
     const client = createClient(finalUrl, supabaseServiceKey, {
       auth: {
         persistSession: false,

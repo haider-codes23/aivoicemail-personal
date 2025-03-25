@@ -90,7 +90,7 @@ export async function processWebhook(req: Request): Promise<Response> {
       );
     }
 
-    // Store raw webhook data first
+    // CRITICAL FIX: Ensure webhook storage completes correctly before proceeding
     let webhookCall;
     try {
       console.log('🔍 DIAGNOSTIC: Attempting to store raw webhook data...');
@@ -100,6 +100,11 @@ export async function processWebhook(req: Request): Promise<Response> {
       if (!webhookCall) {
         console.error('🚨 ERROR: storeWebhookCall returned null or undefined');
         throw new Error('Failed to store webhook data: No record returned');
+      }
+      
+      if (!webhookCall.id) {
+        console.error('🚨 ERROR: storeWebhookCall returned record without id:', JSON.stringify(webhookCall));
+        throw new Error('Failed to store webhook data: No ID in returned record');
       }
       
       console.log('✅ SUCCESS: Raw webhook data stored with ID:', webhookCall.id);
@@ -194,7 +199,7 @@ export async function processWebhook(req: Request): Promise<Response> {
         throw new Error('Failed to create call record');
       }
 
-      // Mark webhook call as processed - Add null check to avoid the error
+      // Mark webhook call as processed - CRITICAL FIX: Add extensive null checking
       try {
         if (webhookCall && webhookCall.id) {
           console.log('🔍 DIAGNOSTIC: Marking webhook call as processed, ID:', webhookCall.id);
@@ -202,6 +207,8 @@ export async function processWebhook(req: Request): Promise<Response> {
           console.log('✅ SUCCESS: Webhook marked as processed');
         } else {
           console.warn('⚠️ WARNING: Cannot mark webhook as processed: webhookCall or webhookCall.id is null');
+          console.log('🔍 DIAGNOSTIC: webhookCall value:', JSON.stringify(webhookCall));
+          // Important: This should not happen if the earlier validation passed!
         }
       } catch (markError) {
         console.error('⚠️ WARNING: Failed to mark webhook as processed:', markError.message);
