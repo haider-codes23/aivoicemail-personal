@@ -25,7 +25,8 @@ export function createSupabaseClient() {
         'apikey': supabaseServiceKey,
         'Authorization': `Bearer ${supabaseServiceKey}`,
         'Content-Type': 'application/json',
-        'X-Client-Info': 'webhook-receiver'
+        'X-Client-Info': 'webhook-receiver',
+        'X-Supabase-Auth-Token': `${supabaseServiceKey}` // Additional auth token header
       },
       fetch: (url: string, options: RequestInit) => {
         // Explicitly add auth headers and content type to each request
@@ -34,14 +35,19 @@ export function createSupabaseClient() {
           'apikey': supabaseServiceKey,
           'Authorization': `Bearer ${supabaseServiceKey}`,
           'Content-Type': 'application/json',
+          'X-Supabase-Auth-Token': `${supabaseServiceKey}` // Additional auth token header
         };
         
         // Log details about the request for debugging
         console.log(`🔍 SUPABASE REQUEST: ${options.method || 'GET'} ${url.split('/').slice(-2).join('/')}`);
-        console.log(`🔍 SUPABASE REQUEST HEADERS:`, JSON.stringify(Object.fromEntries(
-          Object.entries(options.headers as Record<string, string>)
-            .filter(([key]) => !key.toLowerCase().includes('key'))
-        )));
+        
+        // Don't log full headers as they contain sensitive information
+        const safeHeaders = {...options.headers as Record<string, string>};
+        delete safeHeaders['apikey'];
+        delete safeHeaders['Authorization'];
+        delete safeHeaders['X-Supabase-Auth-Token'];
+        
+        console.log(`🔍 SUPABASE REQUEST HEADERS:`, JSON.stringify(safeHeaders));
         
         return fetch(url, options);
       }
