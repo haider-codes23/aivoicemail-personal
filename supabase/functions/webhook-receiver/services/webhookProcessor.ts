@@ -1,4 +1,3 @@
-
 import { extractCallData } from "../utils/extractors/callDataExtractor.ts";
 import { validateCallData, logCallData } from "./callDataValidator.ts";
 import { storeWebhookCall, markWebhookAsProcessed } from "./webhookService.ts";
@@ -42,6 +41,39 @@ export async function processWebhookViaFunction(webhookData: any, supabaseClient
     console.log('✅ SUCCESS: Database function processed webhook successfully');
     console.log('📊 DB FUNCTION RESULT:', JSON.stringify(data));
     
+    // Explicitly verify data in the database to confirm records were created
+    if (data.webhook_id && data.call_record_id) {
+      console.log('🔍 DIAGNOSTIC: Performing explicit verification of created records...');
+      
+      // Verify webhook record exists
+      const { data: webhookData, error: webhookError } = await supabase
+        .from('webhook_calls')
+        .select('id, processed')
+        .eq('id', data.webhook_id)
+        .maybeSingle();
+        
+      if (webhookError || !webhookData) {
+        console.error('🚨 ERROR: Could not verify webhook record creation:', webhookError?.message || 'Record not found');
+        throw new Error('Webhook record verification failed');
+      }
+      
+      console.log('✅ VERIFICATION: Webhook record exists:', JSON.stringify(webhookData));
+      
+      // Verify call record exists
+      const { data: callData, error: callError } = await supabase
+        .from('calls')
+        .select('id, call_id')
+        .eq('id', data.call_record_id)
+        .maybeSingle();
+        
+      if (callError || !callData) {
+        console.error('🚨 ERROR: Could not verify call record creation:', callError?.message || 'Record not found');
+        throw new Error('Call record verification failed');
+      }
+      
+      console.log('✅ VERIFICATION: Call record exists:', JSON.stringify(callData));
+    }
+    
     return {
       success: data.success,
       webhook_id: data.webhook_id,
@@ -51,6 +83,44 @@ export async function processWebhookViaFunction(webhookData: any, supabaseClient
   } catch (error) {
     console.error('🚨 CRITICAL ERROR: Exception in processWebhookViaFunction:', error.message);
     console.error('Stack trace:', error.stack);
+    
+    // Check if the database is actually accessible
+    try {
+      const supabase = supabaseClient || createSupabaseClient();
+      console.log('🔍 DIAGNOSTIC: Testing direct table access...');
+      
+      // Try direct table access
+      const { data: testData, error: testError } = await supabase
+        .from('webhook_calls')
+        .select('count(*)', { count: 'exact', head: true });
+        
+      console.log('🔍 DIAGNOSTIC: Direct webhook_calls count result:', testData);
+      if (testError) {
+        console.error('🔬 DIAGNOSTIC: Direct table access error:', testError.message);
+      }
+      
+      // Try manual insertion as a test
+      console.log('🔍 DIAGNOSTIC: Testing manual insertion...');
+      const testPayload = {
+        call_data: { test: true, timestamp: new Date().toISOString() },
+        processed: false
+      };
+      
+      const { data: insertData, error: insertError } = await supabase
+        .from('webhook_calls')
+        .insert(testPayload)
+        .select();
+        
+      console.log('🔍 DIAGNOSTIC: Manual insertion result:', insertData ? 'Success' : 'No data returned');
+      if (insertError) {
+        console.error('🔬 DIAGNOSTIC: Manual insertion error:', insertError.message);
+      } else if (!insertData) {
+        console.warn('⚠️ WARNING: Insertion appeared to succeed but returned no data');
+      }
+    } catch (diagError) {
+      console.error('🚨 DIAGNOSTIC ERROR:', diagError.message);
+    }
+    
     throw error;
   }
 }

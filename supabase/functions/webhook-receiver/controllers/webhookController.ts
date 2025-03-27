@@ -103,33 +103,6 @@ export async function processWebhook(req: Request): Promise<Response> {
         });
       }
       
-      // Verify the call record was actually created by doing a direct fetch
-      if (result.call_record_id) {
-        console.log('🔍 DIAGNOSTIC: Verifying call record exists in database...');
-        const { data: verifyData, error: verifyError } = await supabase
-          .from('calls')
-          .select('id')
-          .eq('id', result.call_record_id)
-          .single();
-          
-        if (verifyError || !verifyData) {
-          console.error('🚨 ERROR: Call record verification failed - record not found in database');
-          console.error('🔬 VERIFICATION ERROR:', verifyError ? verifyError.message : 'No data returned');
-          
-          return new Response(JSON.stringify({ 
-            success: false,
-            message: "Call record creation reported success but verification failed",
-            reported_id: result.call_record_id,
-            verification_failed: true
-          }), {
-            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-            status: 500,
-          });
-        }
-        
-        console.log('✅ SUCCESS: Call record verified in database');
-      }
-      
       return new Response(JSON.stringify({ 
         success: true,
         message: "Webhook processed successfully",
