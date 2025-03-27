@@ -13,6 +13,10 @@ export async function processWebhook(req: Request): Promise<Response> {
   console.log('🔍 DIAGNOSTIC: Request headers:', JSON.stringify(Object.fromEntries([...req.headers])));
   console.log('🔍 DIAGNOSTIC: Request URL:', req.url);
   
+  // Log environment variables availability (without revealing values)
+  console.log('🔍 DIAGNOSTIC: SUPABASE_URL available:', !!Deno.env.get('SUPABASE_URL'));
+  console.log('🔍 DIAGNOSTIC: SUPABASE_SERVICE_ROLE_KEY available:', !!Deno.env.get('SUPABASE_SERVICE_ROLE_KEY'));
+  
   try {
     // First, run a database connectivity test
     console.log('🔍 DIAGNOSTIC: Running database connectivity test...');
@@ -45,7 +49,8 @@ export async function processWebhook(req: Request): Promise<Response> {
         JSON.stringify({ 
           success: false, 
           message: "Database permission validation failed",
-          error: "The service account does not have sufficient permissions for required operations"
+          error: "The service account does not have sufficient permissions for required operations",
+          help: "Check RLS policies for webhook_calls and calls tables. Make sure service_role has INSERT permissions."
         }),
         {
           headers: { ...corsHeaders, 'Content-Type': 'application/json' },
@@ -65,7 +70,8 @@ export async function processWebhook(req: Request): Promise<Response> {
         JSON.stringify({ 
           success: false, 
           message: "Transaction test failed",
-          error: "Database transactions may not be committing properly"
+          error: "Database transactions may not be committing properly",
+          help: "This may be due to RLS policies or database connectivity issues."
         }),
         {
           headers: { ...corsHeaders, 'Content-Type': 'application/json' },
@@ -121,6 +127,25 @@ export async function processWebhook(req: Request): Promise<Response> {
           headers: { ...corsHeaders, 'Content-Type': 'application/json' },
           status: 500,
         });
+      }
+      
+      // Verify record existence with explicit query
+      if (result.webhook_id) {
+        console.log('🔍 DIAGNOSTIC: Verifying webhook record in database...');
+        
+        const { data: verifyData, error: verifyError } = await supabase
+          .from('webhook_calls')
+          .select('*')
+          .eq('id', result.webhook_id)
+          .maybeSingle();
+          
+        if (verifyError) {
+          console.error('🚨 ERROR: Verification query failed:', verifyError.message);
+        } else if (verifyData) {
+          console.log('✅ FINAL VERIFICATION: Webhook record confirmed in database with ID:', verifyData.id);
+        } else {
+          console.error('🚨 ERROR: Verification query returned no data despite successful processing');
+        }
       }
       
       return new Response(JSON.stringify({ 

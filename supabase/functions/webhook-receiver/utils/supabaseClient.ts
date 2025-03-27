@@ -26,7 +26,8 @@ export function createSupabaseClient() {
         'Authorization': `Bearer ${supabaseServiceKey}`,
         'Content-Type': 'application/json',
         'X-Client-Info': 'webhook-receiver',
-        'X-Supabase-Auth-Token': `${supabaseServiceKey}` // Additional auth token header
+        'X-Supabase-Auth-Token': `${supabaseServiceKey}`, // Additional auth token header
+        'X-Supabase-Role': 'service_role' // Explicitly set role to service_role
       },
       fetch: (url: string, options: RequestInit) => {
         // Explicitly add auth headers and content type to each request
@@ -35,7 +36,8 @@ export function createSupabaseClient() {
           'apikey': supabaseServiceKey,
           'Authorization': `Bearer ${supabaseServiceKey}`,
           'Content-Type': 'application/json',
-          'X-Supabase-Auth-Token': `${supabaseServiceKey}` // Additional auth token header
+          'X-Supabase-Auth-Token': `${supabaseServiceKey}`, // Additional auth token header
+          'X-Supabase-Role': 'service_role' // Explicitly set role to service_role
         };
         
         // Log details about the request for debugging
@@ -81,6 +83,13 @@ export async function testDatabaseConnection() {
       console.error('🚨 ERROR: Database connection test failed:', error.message);
       console.error('🚨 ERROR CODE:', error.code);
       console.error('🚨 ERROR DETAILS:', JSON.stringify(error));
+      
+      // Check for common error codes
+      if (error.code === '42501' || error.message.includes('permission denied')) {
+        console.error('🚨 PERMISSION ERROR: This appears to be a permission issue with the service role');
+        console.error('🚨 RECOMMENDATION: Verify that RLS policies are correctly set for the service_role');
+      }
+      
       return { success: false, error: error.message };
     }
     
@@ -99,7 +108,7 @@ export async function testDatabaseConnection() {
   }
 }
 
-// Transaction wrapper to ensure atomic operations
+// Enhanced transaction wrapper with RLS policy diagnostics
 export async function withTransaction(callback: (client: any) => Promise<any>) {
   const supabase = createSupabaseClient();
   
@@ -107,6 +116,30 @@ export async function withTransaction(callback: (client: any) => Promise<any>) {
   console.log('🔍 DIAGNOSTIC: Starting database transaction...');
   
   try {
+    // Check for RLS policy issues with test insert
+    console.log('🔍 DIAGNOSTIC: Testing RLS policy permissions...');
+    const testPayload = {
+      call_data: { test: true, diagnostic: true, timestamp: new Date().toISOString() },
+      processed: false
+    };
+    
+    const { data: testData, error: testError } = await supabase
+      .from('webhook_calls')
+      .insert(testPayload)
+      .select();
+      
+    if (testError) {
+      console.error('🚨 RLS POLICY ERROR: Test insert failed:', testError.message);
+      console.error('🚨 ERROR CODE:', testError.code);
+      
+      if (testError.code === '42501') {
+        console.error('🚨 PERMISSION DENIED: This is likely an RLS policy issue');
+        console.error('🚨 RECOMMENDATION: Ensure webhook_calls table has an INSERT policy for service_role');
+      }
+    } else {
+      console.log('✅ SUCCESS: RLS policy test passed with test insert ID:', testData?.[0]?.id || 'No ID returned');
+    }
+    
     // Execute the callback with the client
     const result = await callback(supabase);
     
@@ -115,6 +148,13 @@ export async function withTransaction(callback: (client: any) => Promise<any>) {
   } catch (error) {
     console.error('🚨 ERROR: Transaction failed:', error.message);
     console.error('Stack trace:', error.stack);
+    
+    // Add diagnostic for common RLS issues
+    if (error.message.includes('permission denied') || error.message.includes('policy')) {
+      console.error('🚨 LIKELY RLS ISSUE: This appears to be a Row Level Security policy violation');
+      console.error('🚨 RECOMMENDATION: Check RLS policies for webhook_calls and calls tables');
+    }
+    
     return { success: false, error: error.message };
   }
 }

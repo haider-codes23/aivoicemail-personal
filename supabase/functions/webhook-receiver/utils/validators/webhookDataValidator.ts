@@ -62,6 +62,13 @@ export async function validateDatabaseAccess(supabaseClient: any) {
       console.error('🚨 ERROR: Read permission check failed:', readError.message);
       console.error('🚨 ERROR CODE:', readError.code);
       console.error('🚨 ERROR DETAILS:', readError.details || 'No details available');
+      
+      // Check for RLS policy issues
+      if (readError.code === '42501' || readError.message.includes('permission denied')) {
+        console.error('🚨 RLS POLICY ERROR: This appears to be an RLS policy issue with SELECT');
+        console.error('🚨 RECOMMENDATION: Ensure webhook_calls table has a SELECT policy for service_role');
+      }
+      
       return false;
     }
     
@@ -78,7 +85,8 @@ export async function validateDatabaseAccess(supabaseClient: any) {
     console.log('🔍 DIAGNOSTIC: Testing with headers:', JSON.stringify({
       'Content-Type': 'application/json',
       'Authorization': 'Bearer [REDACTED]',
-      'apikey': '[REDACTED]'
+      'apikey': '[REDACTED]',
+      'X-Supabase-Role': 'service_role'
     }));
     
     const { data: writeData, error: writeError } = await supabaseClient
@@ -140,6 +148,24 @@ export async function validateDatabaseAccess(supabaseClient: any) {
         }
       } else {
         console.error('🚨 ERROR: No recently inserted test records found - inserts may be failing silently');
+        
+        // Log RLS policy status
+        console.log('🔍 DIAGNOSTIC: Checking RLS policies for webhook_calls table...');
+        try {
+          // Query through RPC to check policies (requires elevated privileges)
+          const { data: policyData, error: policyError } = await supabaseClient.rpc(
+            'get_table_policies',
+            { table_name: 'webhook_calls' }
+          );
+          
+          if (policyError) {
+            console.error('🚨 ERROR: Failed to query RLS policies:', policyError.message);
+          } else if (policyData) {
+            console.log('📊 RLS POLICIES:', JSON.stringify(policyData));
+          }
+        } catch (e) {
+          console.error('🚨 ERROR: Exception querying RLS policies:', e.message);
+        }
       }
     } else {
       console.log('✅ SUCCESS: Test record inserted successfully with ID:', writeData[0]?.id);
@@ -160,6 +186,41 @@ export async function validateDatabaseAccess(supabaseClient: any) {
           console.error('🚨 ERROR: Verification fetch returned no data despite successful insertion');
         }
       }
+    }
+    
+    // Now test the calls table insert permissions
+    console.log('🔍 DIAGNOSTIC: Testing insert permissions for calls table...');
+    
+    const testCallData = {
+      call_id: `test-${crypto.randomUUID()}`,
+      cheslin_phone_number: '+15551234567',
+      from_number: '+15559876543',
+      call_length: 1,
+      created_at: new Date().toISOString(),
+      transcript: 'Test transcript',
+      summary: 'Test summary',
+      reservation_success: false
+    };
+    
+    const { data: callData, error: callError } = await supabaseClient
+      .from('calls')
+      .insert(testCallData)
+      .select();
+      
+    if (callError) {
+      console.error('🚨 ERROR: Test insert to calls table failed:', callError.message);
+      console.error('🚨 ERROR CODE:', callError.code);
+      
+      // Check if this is an RLS policy violation
+      if (callError.code === '42501' || callError.message.includes('policy')) {
+        console.error('🚨 RLS POLICY ERROR: This appears to be a Row Level Security policy violation');
+        console.error('🚨 RECOMMENDATION: Ensure calls table has an INSERT policy for the service_role');
+      }
+      
+      // This is a non-critical test - we'll still return true if webhook_calls worked
+      console.warn('⚠️ WARNING: Calls table test failed but webhook_calls test passed - proceeding');
+    } else {
+      console.log('✅ SUCCESS: Test record inserted into calls table with ID:', callData?.[0]?.id);
     }
     
     console.log('✅ SUCCESS: Database access validation passed');
