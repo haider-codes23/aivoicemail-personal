@@ -183,10 +183,11 @@ export async function testTransactionBehavior(supabaseClient: any) {
     console.log('🔍 DIAGNOSTIC: Transaction test insert completed');
     
     // Now check if we can find the record with our test ID
+    // FIX: Use proper JSONB path syntax for filtering test_id in PostgreSQL
     const { data: checkData, error: checkError } = await supabaseClient
       .from('webhook_calls')
       .select('*')
-      .filter('call_data->test_id', 'eq', testId)
+      .contains('call_data', { test_id: testId })  // Use contains instead of filter
       .maybeSingle();
       
     if (checkError) {
@@ -196,6 +197,41 @@ export async function testTransactionBehavior(supabaseClient: any) {
     
     if (!checkData) {
       console.error('🚨 ERROR: Transaction test record not found after insertion - transaction may not be committing');
+      
+      // Try an alternative approach to query the record
+      console.log('🔍 DIAGNOSTIC: Attempting alternative query method...');
+      
+      // Use eq with ->> operator for extracting text from a JSONB field
+      const { data: altData, error: altError } = await supabaseClient
+        .from('webhook_calls')
+        .select('*')
+        .order('received_at', { ascending: false })
+        .limit(10);
+        
+      if (altError) {
+        console.error('🚨 ERROR: Alternative query failed:', altError.message);
+      } else if (altData && altData.length > 0) {
+        console.log('🔍 DIAGNOSTIC: Found recent records, checking for our test ID...');
+        
+        // Manually filter to look for our test ID in the recent records
+        const matchingRecord = altData.find((record: any) => {
+          try {
+            return record.call_data && 
+                   record.call_data.test_id === testId;
+          } catch (e) {
+            console.error('🚨 ERROR: Error checking record:', e.message);
+            return false;
+          }
+        });
+        
+        if (matchingRecord) {
+          console.log('✅ SUCCESS: Found test record through alternative method:', matchingRecord.id);
+          return true;
+        } else {
+          console.error('🚨 ERROR: Test record not found in recent records either');
+        }
+      }
+      
       return false;
     }
     
