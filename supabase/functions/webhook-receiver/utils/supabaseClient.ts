@@ -17,12 +17,19 @@ export function createSupabaseClient(url?: string, key?: string) {
     },
     global: {
       headers: {
-        'X-Supabase-Role': 'service_role' // This is crucial for RLS bypass with the service role
+        'X-Supabase-Role': 'service_role', // This is crucial for RLS bypass with the service role
+        'X-Client-Info': 'webhook-receiver'
       }
     },
     db: {
       schema: 'public',
     },
+    // Disable auto-refresh to prevent implicit transaction rollbacks
+    realtime: {
+      params: {
+        eventsPerSecond: 0
+      }
+    }
   });
 }
 
