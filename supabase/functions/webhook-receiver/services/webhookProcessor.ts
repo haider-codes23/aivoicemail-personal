@@ -1,10 +1,9 @@
 
 import { extractCallData } from "../utils/extractors/callDataExtractor.ts";
 import { validateCallData, logCallData } from "./callDataValidator.ts";
-import { createCallViaRPC } from "./callRPC.ts";
-import { createCallDirectly } from "./callDirectInsert.ts";
 import { storeWebhookCall, markWebhookAsProcessed } from "./webhookService.ts";
-import { validateWebhookData } from "../utils/validators/webhookDataValidator.ts";
+import { validateIncomingWebhook, logWebhookDetails } from "./webhookValidationService.ts";
+import { createCallRecord, verifyCallRecord } from "./callCreationService.ts";
 
 /**
  * Core webhook processing logic with improved error handling and flow
@@ -12,31 +11,10 @@ import { validateWebhookData } from "../utils/validators/webhookDataValidator.ts
 export async function processWebhookData(webhookData: any) {
   try {
     // STEP 1: Log the incoming webhook data structure in detail
-    console.log('🔍 DETAILED WEBHOOK: Starting processing of webhook with data structure:');
-    console.log('📊 KEYS PRESENT:', Object.keys(webhookData));
-    
-    // Log a safe sample of the data (avoid logging sensitive information)
-    const safeSample = {
-      has_call_id: !!webhookData.call_id,
-      call_id_value: webhookData.call_id || 'missing',
-      has_cheslin_number: !!webhookData.to,
-      cheslin_number: webhookData.to || 'missing',
-      has_from_number: !!webhookData.from,
-      from_number: webhookData.from || 'missing',
-      has_timestamp: !!webhookData.created_at || !!webhookData.timestamp,
-      has_variables: !!webhookData.variables,
-      webhook_type: webhookData.type || 'unknown',
-    };
-    console.log('📊 SAMPLE DATA:', JSON.stringify(safeSample));
+    logWebhookDetails(webhookData);
 
     // STEP 2: Validate the webhook data with additional checks
-    console.log('🔍 DIAGNOSTIC: Validating webhook data...');
-    
-    if (!validateWebhookData(webhookData)) {
-      console.error('🚨 ERROR: Validation failed: Invalid webhook data structure');
-      throw new Error('Invalid webhook data');
-    }
-    console.log('✅ SUCCESS: Webhook data validation passed');
+    validateIncomingWebhook(webhookData);
 
     // STEP 3: Store the webhook data with improved error handling
     console.log('🔍 DIAGNOSTIC: Storing raw webhook data...');
@@ -114,79 +92,8 @@ export async function processWebhookData(webhookData: any) {
     // Log call data for debugging
     logCallData(callData);
 
-    // STEP 5: Create call record with proper fallback strategy and enhanced diagnostics
-    console.log('🔍 DIAGNOSTIC: Creating call record...');
-    let callRecord = null;
-    
-    // First attempt: RPC with improved error capture
-    try {
-      console.log('🔍 DIAGNOSTIC: Attempting to create call record via RPC...');
-      console.log('📊 RPC ATTEMPT TIME:', new Date().toISOString());
-      
-      callRecord = await createCallViaRPC(callData);
-      
-      console.log('📊 RPC RESULT:', callRecord ? 'Success' : 'Failed without exception');
-      
-      if (callRecord) {
-        console.log('✅ SUCCESS: Call record created via RPC with ID:', callRecord.id);
-      } else {
-        console.warn('⚠️ WARNING: RPC call returned no result, falling back to direct insert');
-      }
-    } catch (rpcError) {
-      // Enhanced error logging
-      console.error('🚨 ERROR: RPC call failed:', rpcError.message);
-      console.error('🔬 RPC ERROR TYPE:', rpcError.constructor.name);
-      console.error('🔬 RPC ERROR STACK:', rpcError.stack);
-      
-      if (rpcError.response) {
-        console.error('🔬 RPC ERROR RESPONSE:', JSON.stringify(rpcError.response));
-      }
-      
-      console.warn('⚠️ WARNING: Falling back to direct insertion');
-    }
-    
-    // Second attempt: Direct insertion with improved error diagnostics
-    if (!callRecord) {
-      try {
-        console.log('🔍 DIAGNOSTIC: Attempting direct insertion into calls table...');
-        console.log('📊 DIRECT INSERT ATTEMPT TIME:', new Date().toISOString());
-        
-        callRecord = await createCallDirectly(callData);
-        
-        console.log('📊 DIRECT INSERT RESULT:', callRecord ? 'Success' : 'Failed without exception');
-        
-        if (callRecord) {
-          console.log('✅ SUCCESS: Call record created via direct insertion with ID:', callRecord.id);
-        } else {
-          console.error('🚨 ERROR: Direct insert returned no result but didn\'t throw');
-          throw new Error('Direct insert returned no result');
-        }
-      } catch (directError) {
-        console.error('🚨 ERROR: Direct insert failed:', directError.message);
-        console.error('🔬 DIRECT INSERT ERROR TYPE:', directError.constructor.name);
-        console.error('🔬 DIRECT INSERT ERROR STACK:', directError.stack);
-        
-        if (directError.response) {
-          console.error('🔬 DIRECT INSERT ERROR RESPONSE:', JSON.stringify(directError.response));
-        }
-        
-        throw new Error(`Call record creation failed: ${directError.message}`);
-      }
-    }
-
-    // Final verification with additional checks
-    if (!callRecord) {
-      console.error('🚨 ERROR: Call record creation failed without exception');
-      throw new Error('Failed to create call record');
-    }
-
-    // Log successful record creation with details
-    console.log('📊 CREATED CALL RECORD:', JSON.stringify({
-      id: callRecord.id,
-      call_id: callRecord.call_id,
-      created_at: callRecord.created_at,
-      success: true
-    }));
+    // STEP 5: Create call record
+    const callRecord = await createCallRecord(callData);
 
     // STEP 6: Mark webhook as processed with additional error handling
     try {
@@ -198,6 +105,9 @@ export async function processWebhookData(webhookData: any) {
       console.warn('⚠️ WARNING: Failed to mark webhook as processed:', markError.message);
       console.warn('⚠️ WARNING: This is non-critical, proceeding with success response');
     }
+
+    // Verify the call record exists
+    await verifyCallRecord(callRecord.id);
 
     console.log('✅ SUCCESS: Webhook processing completed successfully');
     return { success: true, callRecord };
