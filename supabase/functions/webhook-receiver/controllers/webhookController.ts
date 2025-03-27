@@ -1,7 +1,7 @@
 
 import { corsHeaders } from "../utils/corsHeaders.ts";
 import { parseWebhookPayload } from "../utils/requestParser.ts";
-import { processWebhookData } from "../services/webhookProcessor.ts";
+import { processWebhookViaFunction } from "../services/webhookProcessor.ts";
 import { testDatabaseConnection, createSupabaseClient } from "../utils/supabaseClient.ts";
 import { validateDatabaseAccess } from "../utils/validators/webhookDataValidator.ts";
 
@@ -81,26 +81,35 @@ export async function processWebhook(req: Request): Promise<Response> {
     }
 
     try {
-      // Process the webhook data with enhanced logging
-      console.log('🔍 DIAGNOSTIC: Beginning webhook data processing...');
+      // Process the webhook data with the database function
+      console.log('🔍 DIAGNOSTIC: Beginning webhook data processing via database function...');
       console.log('🔍 TIMESTAMP [pre-process]:', new Date().toISOString());
       
-      const result = await processWebhookData(webhookData);
+      const result = await processWebhookViaFunction(webhookData, supabase);
       
       console.log('🔍 TIMESTAMP [post-process]:', new Date().toISOString());
       console.log('✅ SUCCESS: Webhook processing completed successfully');
-      console.log('📊 PROCESSING RESULT:', JSON.stringify({
-        success: result.success,
-        callRecordId: result.callRecord?.id
-      }));
+      console.log('📊 PROCESSING RESULT:', JSON.stringify(result));
+      
+      if (!result.success) {
+        console.error('🚨 ERROR: Database function reported error:', result.error);
+        return new Response(JSON.stringify({ 
+          success: false,
+          message: "Webhook processing failed in database function",
+          error: result.error
+        }), {
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          status: 500,
+        });
+      }
       
       // Verify the call record was actually created by doing a direct fetch
-      if (result.callRecord?.id) {
+      if (result.call_record_id) {
         console.log('🔍 DIAGNOSTIC: Verifying call record exists in database...');
         const { data: verifyData, error: verifyError } = await supabase
           .from('calls')
           .select('id')
-          .eq('id', result.callRecord.id)
+          .eq('id', result.call_record_id)
           .single();
           
         if (verifyError || !verifyData) {
@@ -110,7 +119,7 @@ export async function processWebhook(req: Request): Promise<Response> {
           return new Response(JSON.stringify({ 
             success: false,
             message: "Call record creation reported success but verification failed",
-            reported_id: result.callRecord.id,
+            reported_id: result.call_record_id,
             verification_failed: true
           }), {
             headers: { ...corsHeaders, 'Content-Type': 'application/json' },
@@ -124,7 +133,8 @@ export async function processWebhook(req: Request): Promise<Response> {
       return new Response(JSON.stringify({ 
         success: true,
         message: "Webhook processed successfully",
-        call_id: result.callRecord?.id
+        call_id: result.call_record_id,
+        webhook_id: result.webhook_id
       }), {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
         status: 200,
@@ -134,27 +144,17 @@ export async function processWebhook(req: Request): Promise<Response> {
       console.error('Stack trace:', callProcessingError.stack);
       console.error('Error type:', callProcessingError.constructor.name);
       
-      // Try to identify if this is a database-specific error
-      const errorMessage = callProcessingError.message || '';
-      const isDatabaseError = errorMessage.includes('database') || 
-                             errorMessage.includes('connection') ||
-                             errorMessage.includes('SQL') ||
-                             (callProcessingError.code && 
-                              (callProcessingError.code.startsWith('22') || 
-                               callProcessingError.code.startsWith('23')));
-      
       return new Response(
         JSON.stringify({ 
           success: false, 
           message: "Webhook processing failed",
           error: callProcessingError.message,
           stack: callProcessingError.stack,
-          errorType: callProcessingError.constructor.name,
-          isDatabaseError: isDatabaseError
+          errorType: callProcessingError.constructor.name
         }),
         {
           headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-          status: 500, // Change to 500 to clearly indicate server error
+          status: 500,
         }
       );
     }

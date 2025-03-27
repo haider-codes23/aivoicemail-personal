@@ -1,9 +1,58 @@
-
 import { extractCallData } from "../utils/extractors/callDataExtractor.ts";
 import { validateCallData, logCallData } from "./callDataValidator.ts";
 import { storeWebhookCall, markWebhookAsProcessed } from "./webhookService.ts";
 import { validateIncomingWebhook, logWebhookDetails } from "./webhookValidationService.ts";
 import { createCallRecord, verifyCallRecord } from "./callCreationService.ts";
+import { createSupabaseClient } from "../utils/supabaseClient.ts";
+
+/**
+ * Process webhook data using the database function
+ */
+export async function processWebhookViaFunction(webhookData: any, supabaseClient: any = null) {
+  try {
+    // Log the webhook data for debugging
+    logWebhookDetails(webhookData);
+    
+    // Get or create the Supabase client
+    const supabase = supabaseClient || createSupabaseClient();
+    
+    console.log('🔍 DIAGNOSTIC: Calling database function to process webhook...');
+    console.log('🔍 OPERATION TIMESTAMP [pre-db-function]:', new Date().toISOString());
+    
+    // Call the database function to process the webhook
+    const { data, error } = await supabase.rpc(
+      'validate_and_process_webhook',
+      { webhook_data: webhookData }
+    );
+    
+    console.log('🔍 OPERATION TIMESTAMP [post-db-function]:', new Date().toISOString());
+    
+    if (error) {
+      console.error('🚨 ERROR: Database function returned an error:', error.message);
+      console.error('🔬 ERROR DETAILS:', JSON.stringify(error));
+      throw new Error(`Database function error: ${error.message}`);
+    }
+    
+    if (!data) {
+      console.error('🚨 ERROR: Database function returned no data');
+      throw new Error('No data returned from database function');
+    }
+    
+    console.log('✅ SUCCESS: Database function processed webhook successfully');
+    console.log('📊 DB FUNCTION RESULT:', JSON.stringify(data));
+    
+    return {
+      success: data.success,
+      webhook_id: data.webhook_id,
+      call_record_id: data.call_record_id,
+      error: data.error
+    };
+  } catch (error) {
+    console.error('🚨 CRITICAL ERROR: Exception in processWebhookViaFunction:', error.message);
+    console.error('Stack trace:', error.stack);
+    throw error;
+  }
+}
 
 /**
  * Core webhook processing logic with improved error handling and flow
