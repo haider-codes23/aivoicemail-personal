@@ -26,7 +26,7 @@ export function createSupabaseClient() {
         'Authorization': `Bearer ${supabaseServiceKey}`,
         'Content-Type': 'application/json',
         'X-Client-Info': 'webhook-receiver',
-        'X-Supabase-Auth-Token': `${supabaseServiceKey}`, // Additional auth token header
+        'X-Supabase-Auth-Token': `${supabaseServiceKey}`,
         'X-Supabase-Role': 'service_role' // Explicitly set role to service_role
       },
       fetch: (url: string, options: RequestInit) => {
@@ -36,7 +36,7 @@ export function createSupabaseClient() {
           'apikey': supabaseServiceKey,
           'Authorization': `Bearer ${supabaseServiceKey}`,
           'Content-Type': 'application/json',
-          'X-Supabase-Auth-Token': `${supabaseServiceKey}`, // Additional auth token header
+          'X-Supabase-Auth-Token': `${supabaseServiceKey}`,
           'X-Supabase-Role': 'service_role' // Explicitly set role to service_role
         };
         

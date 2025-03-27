@@ -12,124 +12,88 @@ export function extractCallData(webhookData: any) {
   console.log('🔍 DIAGNOSTIC: Extracting call data from webhook');
   
   try {
-    const {
-      call_id,
-      c_id, // Some webhook providers use c_id instead of call_id
-      callID, // Another variant for call_id
-      call_length,
-      duration, // Alternative field for call_length
-      to: cheslin_phone_number,
-      from: from_number,
-      created_at,
-      timestamp, // Alternative for created_at
-      variables,
-      metadata,
-      summary,
-      concatenated_transcript: transcript,
-      transcript: direct_transcript, // Some providers use transcript directly
-    } = webhookData;
-
-    // Use call_id with multiple fallbacks in priority order
-    const finalCallId = call_id || callID || c_id || 
-                        metadata?.call_id || variables?.call_id || 
-                        metadata?.callID || variables?.callID ||
-                        webhookData.id || // Last resort: use general id field
-                        `manual-${Date.now()}`; // Guaranteed fallback
+    // Log the keys available in the webhook data for diagnostic purposes
+    console.log('🔍 DIAGNOSTIC: Available webhook data keys:', Object.keys(webhookData));
     
-    // Get transcript from the most appropriate source
-    const finalTranscript = transcript || direct_transcript || 
-                           metadata?.transcript || variables?.transcript || 
-                           webhookData.text || // Another common field
-                           '';
+    // Extract data with fallbacks for different field names
+    // IMPORTANT: In the provided webhook structure, 'to' and 'from' might be reversed from what we expect
+    // Let's extract them carefully and validate
     
-    // Get phone numbers with multiple fallbacks
-    const finalCheslinNumber = cheslin_phone_number || 
-                              metadata?.to || variables?.to || 
-                              webhookData.recipient || // Another possible field
-                              webhookData.destination ||
-                              '';
+    const callId = webhookData.call_id || webhookData.c_id || '';
+    const fromNumber = webhookData.from || '';
+    const cheslinNumber = webhookData.to || '';
+    const callLength = typeof webhookData.call_length === 'number' ? webhookData.call_length : 
+                      webhookData.corrected_duration ? Number(webhookData.corrected_duration) / 60 : 0;
     
-    const finalFromNumber = from_number || 
-                           metadata?.from || variables?.from || 
-                           webhookData.caller || // Another possible field
-                           webhookData.source ||
-                           '';
-    
-    // Get created_at with multiple fallbacks
-    const finalCreatedAt = created_at || timestamp ||
-                          metadata?.created_at || variables?.created_at || 
-                          metadata?.timestamp || variables?.timestamp ||
-                          new Date().toISOString();
-    
-    // Get summary with multiple fallbacks
-    const finalSummary = summary || 
-                        metadata?.summary || variables?.summary || 
-                        webhookData.description || // Another possible field
-                        '';
-    
-    // Get call_length with multiple fallbacks
-    let finalCallLength = call_length !== undefined ? call_length : duration;
-    if (finalCallLength === undefined || finalCallLength === null) {
-      finalCallLength = metadata?.call_length || variables?.call_length || 
-                       metadata?.duration || variables?.duration ||
-                       0;
+    // Extract timestamp - support multiple formats
+    let createdAt = null;
+    if (webhookData.created_at) {
+      createdAt = webhookData.created_at;
+    } else if (webhookData.started_at) {
+      createdAt = webhookData.started_at;
+    } else if (webhookData.timestamp) {
+      createdAt = webhookData.timestamp;
+    } else {
+      createdAt = new Date().toISOString();
     }
     
-    // Ensure call_length is a number
-    if (typeof finalCallLength !== 'number') {
-      // Try to convert to number if it's a string
-      const parsedLength = parseFloat(finalCallLength);
-      finalCallLength = isNaN(parsedLength) ? 0 : parsedLength;
-    }
-
-    // Log missing required fields with WARNING level
-    if (!finalCallId) {
-      console.warn('⚠️ WARNING: call_id missing from webhook data, using generated ID');
-    }
-    if (!finalCheslinNumber) {
-      console.warn('⚠️ WARNING: cheslin_phone_number (to) missing from webhook data');
-    }
-    if (!finalFromNumber) {
-      console.warn('⚠️ WARNING: from_number (from) missing from webhook data');
-    }
-    if (!finalCreatedAt) {
-      console.warn('⚠️ WARNING: created_at missing from webhook data, using current time');
-    }
-
-    // Extract reservation success from analysis field if it exists
+    // Extract transcript
+    const transcript = webhookData.concatenated_transcript || '';
+    
+    // Extract summary
+    const summary = webhookData.summary || '';
+    
+    // Extract reservation success
     const reservationSuccess = extractReservationSuccess(webhookData);
     
-    // Deep copy variables and metadata to avoid reference issues
-    const finalVariables = variables ? JSON.parse(JSON.stringify(variables)) : {};
-    const finalMetadata = metadata ? JSON.parse(JSON.stringify(metadata)) : {};
+    // Extract variables and metadata
+    const variables = webhookData.variables || {};
+    const metadata = webhookData.metadata || {};
     
-    const callData = {
-      call_id: finalCallId,
-      cheslin_phone_number: finalCheslinNumber,
-      from_number: finalFromNumber,
-      call_length: finalCallLength,
-      created_at: finalCreatedAt,
-      transcript: finalTranscript,
-      summary: finalSummary,
-      reservation_success: reservationSuccess,
-      variables: finalVariables,
-      metadata: finalMetadata
+    // Add additional useful fields from the webhook to metadata
+    const enhancedMetadata = {
+      ...metadata,
+      disposition_tag: webhookData.disposition_tag,
+      call_ended_by: webhookData.call_ended_by,
+      status: webhookData.status,
+      inbound: webhookData.inbound,
+      pathway_id: webhookData.pathway_id,
+      recording_url: webhookData.recording_url,
+      pathway_tags: webhookData.pathway_tags
     };
-    
-    console.log('✅ SUCCESS: Call data extracted successfully');
-    console.log('📊 DATA: Extracted call data preview:', JSON.stringify({
-      call_id: callData.call_id,
-      cheslin_phone_number: callData.cheslin_phone_number,
-      from_number: callData.from_number,
-      call_length: callData.call_length,
-      created_at: callData.created_at,
-      reservation_success: callData.reservation_success,
-      // Excluding large fields from logs
-    }));
-    
-    return callData;
+
+    // Log extracted data for diagnostics
+    console.log('📊 DIAGNOSTIC: Extracted call data:', {
+      call_id: callId,
+      from_number: fromNumber,
+      cheslin_phone_number: cheslinNumber,
+      call_length: callLength,
+      created_at: createdAt,
+      has_transcript: !!transcript,
+      transcript_length: transcript ? transcript.length : 0,
+      has_summary: !!summary,
+      summary_length: summary ? summary.length : 0,
+      reservation_success: reservationSuccess,
+      has_variables: !!Object.keys(variables).length,
+      has_metadata: !!Object.keys(enhancedMetadata).length
+    });
+
+    return {
+      call_id: callId,
+      cheslin_phone_number: cheslinNumber,
+      from_number: fromNumber,
+      call_length: callLength,
+      created_at: createdAt,
+      transcript: transcript,
+      summary: summary,
+      reservation_success: reservationSuccess,
+      variables: variables,
+      metadata: enhancedMetadata
+    };
   } catch (error) {
-    console.error('🚨 ERROR: Exception extracting call data:', error);
+    console.error('🚨 ERROR: Exception extracting call data:', error.message);
+    console.error('Stack trace:', error.stack);
+    
     // Create a minimal valid call data object as fallback
     const fallbackCallData = {
       call_id: `fallback-${Date.now()}`,
@@ -141,7 +105,7 @@ export function extractCallData(webhookData: any) {
       summary: 'Error extracting call data',
       reservation_success: false,
       variables: {},
-      metadata: { error: 'Data extraction failed', original_webhook: webhookData }
+      metadata: { error: 'Data extraction failed', original_webhook_keys: Object.keys(webhookData || {}) }
     };
     
     console.log('⚠️ WARNING: Using fallback call data due to extraction error');
