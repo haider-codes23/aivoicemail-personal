@@ -3,7 +3,7 @@ import { corsHeaders } from "../utils/corsHeaders.ts";
 import { parseWebhookPayload } from "../utils/requestParser.ts";
 import { processWebhookViaFunction } from "../services/webhookProcessor.ts";
 import { testDatabaseConnection, createSupabaseClient } from "../utils/supabaseClient.ts";
-import { validateDatabaseAccess } from "../utils/validators/webhookDataValidator.ts";
+import { validateDatabaseAccess, testTransactionBehavior } from "../utils/validators/webhookDataValidator.ts";
 
 // Process the webhook call data and create a call record
 export async function processWebhook(req: Request): Promise<Response> {
@@ -55,6 +55,26 @@ export async function processWebhook(req: Request): Promise<Response> {
     }
     
     console.log('✅ SUCCESS: Database permission validation passed');
+    
+    // Test explicit transaction behavior
+    const transactionTest = await testTransactionBehavior(supabase);
+    
+    if (!transactionTest) {
+      console.error('🚨 CRITICAL ERROR: Transaction test failed - data may not be committing to database');
+      return new Response(
+        JSON.stringify({ 
+          success: false, 
+          message: "Transaction test failed",
+          error: "Database transactions may not be committing properly"
+        }),
+        {
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          status: 500,
+        }
+      );
+    }
+    
+    console.log('✅ SUCCESS: Transaction test passed - database commits are working');
     
     // Get the webhook payload with enhanced error handling
     let webhookData;
