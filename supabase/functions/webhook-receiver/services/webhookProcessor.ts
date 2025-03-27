@@ -20,133 +20,105 @@ export async function processWebhookViaFunction(webhookData: any, supabaseClient
     console.log('🔍 DIAGNOSTIC: Calling database function to process webhook...');
     console.log('🔍 OPERATION TIMESTAMP [pre-db-function]:', new Date().toISOString());
     
-    // FIX: Try direct database insertion as a fallback in case RPC is failing
-    // First attempt using RPC (database function)
-    const { data, error } = await supabase.rpc(
-      'validate_and_process_webhook',
-      { webhook_data: webhookData }
-    );
-    
-    console.log('🔍 OPERATION TIMESTAMP [post-db-function]:', new Date().toISOString());
-    
-    if (error) {
-      console.error('🚨 ERROR: Database function returned an error:', error.message);
-      console.error('🔬 ERROR DETAILS:', JSON.stringify(error));
+    try {
+      // First attempt using RPC (database function)
+      const { data, error } = await supabase.rpc(
+        'validate_and_process_webhook',
+        { webhook_data: webhookData }
+      );
       
-      // Fallback to direct insert since RPC failed
-      console.log('🔍 DIAGNOSTIC: Attempting direct insert fallback since RPC failed...');
+      console.log('🔍 OPERATION TIMESTAMP [post-db-function]:', new Date().toISOString());
       
-      // First store webhook data
-      const webhookRecord = await storeWebhookCall(webhookData);
-      
-      if (!webhookRecord || !webhookRecord.id) {
-        throw new Error('Failed to store webhook data during fallback process');
+      if (error) {
+        console.error('🚨 ERROR: Database function returned an error:', error.message);
+        console.error('🔬 ERROR DETAILS:', JSON.stringify(error));
+        throw new Error(`Database function error: ${error.message}`);
       }
       
-      // Extract and process call data
-      const callData = extractCallData(webhookData);
-      if (!validateCallData(callData)) {
-        throw new Error('Invalid call data during fallback process');
+      if (!data) {
+        console.error('🚨 ERROR: Database function returned no data');
+        throw new Error('No data returned from database function');
       }
       
-      // Create call record directly
-      const callRecord = await createCallRecord(callData);
+      console.log('✅ SUCCESS: Database function processed webhook successfully');
+      console.log('📊 DB FUNCTION RESULT:', JSON.stringify(data));
       
-      if (!callRecord || !callRecord.id) {
-        throw new Error('Failed to create call record during fallback process');
-      }
-      
-      // Mark webhook as processed
-      await markWebhookAsProcessed(webhookRecord.id);
-      
-      // Return success with IDs
-      console.log('✅ SUCCESS: Webhook processed via fallback method');
-      return {
-        success: true,
-        webhook_id: webhookRecord.id,
-        call_record_id: callRecord.id,
-        fallback_method: true
-      };
-    }
-    
-    if (!data) {
-      console.error('🚨 ERROR: Database function returned no data');
-      throw new Error('No data returned from database function');
-    }
-    
-    console.log('✅ SUCCESS: Database function processed webhook successfully');
-    console.log('📊 DB FUNCTION RESULT:', JSON.stringify(data));
-    
-    // Explicitly verify data in the database to confirm records were created
-    if (data.webhook_id && data.call_record_id) {
-      console.log('🔍 DIAGNOSTIC: Performing explicit verification of created records...');
-      
-      // Verify webhook record exists
-      const { data: webhookData, error: webhookError } = await supabase
-        .from('webhook_calls')
-        .select('id, processed')
-        .eq('id', data.webhook_id)
-        .maybeSingle();
+      // Explicitly verify data in the database to confirm records were created
+      if (data.webhook_id && data.call_record_id) {
+        console.log('🔍 DIAGNOSTIC: Performing explicit verification of created records...');
         
-      if (webhookError || !webhookData) {
-        console.error('🚨 ERROR: Could not verify webhook record creation:', webhookError?.message || 'Record not found');
-        console.error('🔍 DIAGNOSTIC: Attempting to check if the record exists using different query...');
-        
-        // Try a more general query to see if any webhooks exist
-        const { data: recentWebhooks, error: recentError } = await supabase
+        // Verify webhook record exists
+        const { data: webhookData, error: webhookError } = await supabase
           .from('webhook_calls')
-          .select('id, processed, received_at')
-          .order('received_at', { ascending: false })
-          .limit(5);
+          .select('id, processed')
+          .eq('id', data.webhook_id)
+          .maybeSingle();
           
-        if (recentError) {
-          console.error('🚨 ERROR: Recent webhooks query failed:', recentError.message);
-        } else if (recentWebhooks && recentWebhooks.length > 0) {
-          console.log('🔍 DIAGNOSTIC: Found recent webhooks:', recentWebhooks.length);
-          console.log('📊 RECENT WEBHOOK IDs:', recentWebhooks.map((w: any) => w.id).join(', '));
+        if (webhookError || !webhookData) {
+          console.error('🚨 ERROR: Could not verify webhook record creation:', webhookError?.message || 'Record not found');
+          console.error('🔍 DIAGNOSTIC: Attempting to check if the record exists using different query...');
+          
+          // Try a more general query to see if any webhooks exist
+          const { data: recentWebhooks, error: recentError } = await supabase
+            .from('webhook_calls')
+            .select('id, processed, received_at')
+            .order('received_at', { ascending: false })
+            .limit(5);
+            
+          if (recentError) {
+            console.error('🚨 ERROR: Recent webhooks query failed:', recentError.message);
+          } else if (recentWebhooks && recentWebhooks.length > 0) {
+            console.log('🔍 DIAGNOSTIC: Found recent webhooks:', recentWebhooks.length);
+            console.log('📊 RECENT WEBHOOK IDs:', recentWebhooks.map((w: any) => w.id).join(', '));
+          } else {
+            console.error('🚨 ERROR: No webhook records found at all');
+          }
         } else {
-          console.error('🚨 ERROR: No webhook records found at all');
+          console.log('✅ VERIFICATION: Webhook record exists:', JSON.stringify(webhookData));
         }
-      } else {
-        console.log('✅ VERIFICATION: Webhook record exists:', JSON.stringify(webhookData));
+        
+        // Verify call record exists
+        const { data: callData, error: callError } = await supabase
+          .from('calls')
+          .select('id, call_id')
+          .eq('id', data.call_record_id)
+          .maybeSingle();
+          
+        if (callError || !callData) {
+          console.error('🚨 ERROR: Could not verify call record creation:', callError?.message || 'Record not found');
+          
+          // Try a more general query to see if any calls exist
+          const { data: recentCalls, error: recentCallError } = await supabase
+            .from('calls')
+            .select('id, call_id, created_at')
+            .order('created_at', { ascending: false })
+            .limit(5);
+            
+          if (recentCallError) {
+            console.error('🚨 ERROR: Recent calls query failed:', recentCallError.message);
+          } else if (recentCalls && recentCalls.length > 0) {
+            console.log('🔍 DIAGNOSTIC: Found recent calls:', recentCalls.length);
+            console.log('📊 RECENT CALL IDs:', recentCalls.map((c: any) => c.id).join(', '));
+          } else {
+            console.error('🚨 ERROR: No call records found at all');
+          }
+        } else {
+          console.log('✅ VERIFICATION: Call record exists:', JSON.stringify(callData));
+        }
       }
       
-      // Verify call record exists
-      const { data: callData, error: callError } = await supabase
-        .from('calls')
-        .select('id, call_id')
-        .eq('id', data.call_record_id)
-        .maybeSingle();
-        
-      if (callError || !callData) {
-        console.error('🚨 ERROR: Could not verify call record creation:', callError?.message || 'Record not found');
-        
-        // Try a more general query to see if any calls exist
-        const { data: recentCalls, error: recentCallError } = await supabase
-          .from('calls')
-          .select('id, call_id, created_at')
-          .order('created_at', { ascending: false })
-          .limit(5);
-          
-        if (recentCallError) {
-          console.error('🚨 ERROR: Recent calls query failed:', recentCallError.message);
-        } else if (recentCalls && recentCalls.length > 0) {
-          console.log('🔍 DIAGNOSTIC: Found recent calls:', recentCalls.length);
-          console.log('📊 RECENT CALL IDs:', recentCalls.map((c: any) => c.id).join(', '));
-        } else {
-          console.error('🚨 ERROR: No call records found at all');
-        }
-      } else {
-        console.log('✅ VERIFICATION: Call record exists:', JSON.stringify(callData));
-      }
+      return {
+        success: data.success,
+        webhook_id: data.webhook_id,
+        call_record_id: data.call_record_id,
+        error: data.error
+      };
+    } catch (rpcError) {
+      console.error('🚨 ERROR: RPC method failed, falling back to direct processing:', rpcError.message);
+      
+      // Fallback to direct insert process
+      return await processWebhookData(webhookData);
     }
-    
-    return {
-      success: data.success,
-      webhook_id: data.webhook_id,
-      call_record_id: data.call_record_id,
-      error: data.error
-    };
   } catch (error) {
     console.error('🚨 CRITICAL ERROR: Exception in processWebhookViaFunction:', error.message);
     console.error('Stack trace:', error.stack);
@@ -297,7 +269,11 @@ export async function processWebhookData(webhookData: any) {
     await verifyCallRecord(callRecord.id);
 
     console.log('✅ SUCCESS: Webhook processing completed successfully');
-    return { success: true, callRecord };
+    return { 
+      success: true, 
+      webhook_id: webhookRecord.id,
+      call_record_id: callRecord.id
+    };
   } catch (error) {
     console.error('🚨 CRITICAL ERROR: Webhook processing failed:', error.message);
     console.error('Stack trace:', error.stack);

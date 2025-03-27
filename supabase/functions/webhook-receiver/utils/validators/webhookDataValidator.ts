@@ -183,11 +183,11 @@ export async function testTransactionBehavior(supabaseClient: any) {
     console.log('🔍 DIAGNOSTIC: Transaction test insert completed');
     
     // Now check if we can find the record with our test ID
-    // FIX: Use proper JSONB path syntax for filtering test_id in PostgreSQL
+    // Use contains for proper JSONB querying which is safer than the -> operator
     const { data: checkData, error: checkError } = await supabaseClient
       .from('webhook_calls')
       .select('*')
-      .contains('call_data', { test_id: testId })  // Use contains instead of filter
+      .contains('call_data', { test_id: testId })
       .maybeSingle();
       
     if (checkError) {
@@ -201,7 +201,7 @@ export async function testTransactionBehavior(supabaseClient: any) {
       // Try an alternative approach to query the record
       console.log('🔍 DIAGNOSTIC: Attempting alternative query method...');
       
-      // Use eq with ->> operator for extracting text from a JSONB field
+      // Get recent records to check if our test record is among them
       const { data: altData, error: altError } = await supabaseClient
         .from('webhook_calls')
         .select('*')
