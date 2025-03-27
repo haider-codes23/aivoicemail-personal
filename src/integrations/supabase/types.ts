@@ -484,8 +484,20 @@ export type Database = {
         }
         Returns: boolean
       }
+      process_webhook: {
+        Args: {
+          webhook_data: Json
+        }
+        Returns: Json
+      }
       test_http_extension: {
         Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      validate_and_process_webhook: {
+        Args: {
+          webhook_data: Json
+        }
         Returns: Json
       }
     }
