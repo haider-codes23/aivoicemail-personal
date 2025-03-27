@@ -1,3 +1,4 @@
+
 import { extractCallData } from "../utils/extractors/callDataExtractor.ts";
 import { validateCallData, logCallData } from "./callDataValidator.ts";
 import { storeWebhookCall, markWebhookAsProcessed } from "./webhookService.ts";
@@ -25,7 +26,7 @@ export async function processWebhookViaFunction(webhookData: any, supabaseClient
       
       // 1. Store webhook data first
       console.log('🔍 DIAGNOSTIC: Storing webhook data directly...');
-      const { data: webhookData, error: webhookError } = await supabase
+      const { data: webhookResult, error: webhookError } = await supabase
         .from('webhook_calls')
         .insert({
           call_data: webhookData,
@@ -39,33 +40,33 @@ export async function processWebhookViaFunction(webhookData: any, supabaseClient
         throw new Error(`Webhook storage failed: ${webhookError.message}`);
       }
       
-      if (!webhookData || !webhookData.id) {
+      if (!webhookResult || !webhookResult.id) {
         console.error('🚨 ERROR: Webhook insertion returned no ID');
         throw new Error('Webhook storage failed: No ID returned');
       }
       
-      const webhookId = webhookData.id;
-      console.log('✅ SUCCESS: Webhook data stored with ID:', webhookId);
+      const webhookId = webhookResult.id;
+      console.log('✅ SUCCESS: Raw webhook data stored with ID:', webhookId);
       
       // 2. Extract call data
-      const callData = extractCallData(webhookData);
+      const extractedCallData = extractCallData(webhookData);
       console.log('✅ SUCCESS: Call data extracted');
       
       // 3. Create call record directly
       console.log('🔍 DIAGNOSTIC: Creating call record directly...');
-      const { data: callData, error: callError } = await supabase
+      const { data: callResult, error: callError } = await supabase
         .from('calls')
         .insert({
-          call_id: callData.call_id,
-          cheslin_phone_number: callData.cheslin_phone_number,
-          from_number: callData.from_number,
-          call_length: callData.call_length,
-          created_at: callData.created_at || new Date(),
-          transcript: callData.transcript,
-          summary: callData.summary,
-          reservation_success: callData.reservation_success,
-          variables: callData.variables,
-          metadata: callData.metadata
+          call_id: extractedCallData.call_id,
+          cheslin_phone_number: extractedCallData.cheslin_phone_number,
+          from_number: extractedCallData.from_number,
+          call_length: extractedCallData.call_length,
+          created_at: extractedCallData.created_at || new Date(),
+          transcript: extractedCallData.transcript,
+          summary: extractedCallData.summary,
+          reservation_success: extractedCallData.reservation_success,
+          variables: extractedCallData.variables,
+          metadata: extractedCallData.metadata
         })
         .select('id')
         .single();
@@ -75,12 +76,12 @@ export async function processWebhookViaFunction(webhookData: any, supabaseClient
         throw new Error(`Call creation failed: ${callError.message}`);
       }
       
-      if (!callData || !callData.id) {
+      if (!callResult || !callResult.id) {
         console.error('🚨 ERROR: Call insertion returned no ID');
         throw new Error('Call creation failed: No ID returned');
       }
       
-      const callRecordId = callData.id;
+      const callRecordId = callResult.id;
       console.log('✅ SUCCESS: Call record created with ID:', callRecordId);
       
       // 4. Mark webhook as processed
@@ -95,6 +96,37 @@ export async function processWebhookViaFunction(webhookData: any, supabaseClient
         // Continue despite this error as it's non-critical
       } else {
         console.log('✅ SUCCESS: Webhook marked as processed');
+      }
+      
+      // Perform explicit verification of created records
+      console.log('🔍 DIAGNOSTIC: Performing explicit verification of created records...');
+      
+      // Verify webhook record
+      const { data: webhookVerify } = await supabase
+        .from('webhook_calls')
+        .select('id, processed')
+        .eq('id', webhookId)
+        .maybeSingle();
+        
+      if (webhookVerify) {
+        console.log('✅ VERIFICATION: Webhook record exists:', JSON.stringify({
+          id: webhookVerify.id,
+          processed: webhookVerify.processed
+        }));
+      }
+      
+      // Verify call record
+      const { data: callVerify } = await supabase
+        .from('calls')
+        .select('id, call_id')
+        .eq('id', callRecordId)
+        .maybeSingle();
+        
+      if (callVerify) {
+        console.log('✅ VERIFICATION: Call record exists:', JSON.stringify({
+          id: callVerify.id,
+          call_id: callVerify.call_id
+        }));
       }
       
       console.log('🔍 OPERATION TIMESTAMP [post-processing]:', new Date().toISOString());
