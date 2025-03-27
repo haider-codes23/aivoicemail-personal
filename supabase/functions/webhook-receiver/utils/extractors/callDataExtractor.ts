@@ -16,8 +16,7 @@ export function extractCallData(webhookData: any) {
     console.log('🔍 DIAGNOSTIC: Available webhook data keys:', Object.keys(webhookData));
     
     // Extract data with fallbacks for different field names
-    // IMPORTANT: In the provided webhook structure, 'to' and 'from' might be reversed from what we expect
-    // Let's extract them carefully and validate
+    // To clarify: 'to' is the Cheslin phone number, 'from' is the caller's number
     
     const callId = webhookData.call_id || webhookData.c_id || '';
     const fromNumber = webhookData.from || '';
