@@ -73,7 +73,7 @@ export async function testTransactionBehavior(supabase: any): Promise<boolean> {
     const testId = crypto.randomUUID();
     console.log('🔍 DIAGNOSTIC: Test ID:', testId);
     
-    // Create a test payload
+    // Create a test payload - ensuring it's properly JSON serializable
     const testPayload = {
       call_data: {
         test: true,
@@ -112,10 +112,11 @@ export async function testTransactionBehavior(supabase: any): Promise<boolean> {
     
     console.log('✅ SUCCESS: Test insert confirmed with ID:', insertResult.id);
     
-    // Verify that the record exists by selecting it
+    // Verify that the record exists by selecting it with properly escaped JSON query
     const { data: verifyResult, error: verifyError } = await supabase
       .from('webhook_calls')
       .select('id')
+      .eq('call_data->test', true)
       .eq('call_data->test_id', testId)
       .single();
       
