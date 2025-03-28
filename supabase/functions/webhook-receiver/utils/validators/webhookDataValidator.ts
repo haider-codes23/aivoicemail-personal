@@ -112,13 +112,14 @@ export async function testTransactionBehavior(supabase: any): Promise<boolean> {
     
     console.log('✅ SUCCESS: Test insert confirmed with ID:', insertResult.id);
     
-    // Verify that the record exists by selecting it with properly escaped JSON query
+    // Verify that the record exists - FIX: Use the correct JSONB query syntax
+    // The previous query was using incorrect syntax for JSON field access
     const { data: verifyResult, error: verifyError } = await supabase
       .from('webhook_calls')
       .select('id')
-      .eq('call_data->test', true)
-      .eq('call_data->test_id', testId)
-      .single();
+      // Use the correct JSON path accessor format for Postgres
+      .eq('call_data->>test_id', testId)
+      .maybeSingle();
       
     if (verifyError) {
       console.error('🚨 ERROR: Transaction test verification failed:', verifyError.message);
