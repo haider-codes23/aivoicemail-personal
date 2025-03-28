@@ -73,7 +73,7 @@ export async function testTransactionBehavior(supabase: any): Promise<boolean> {
     const testId = crypto.randomUUID();
     console.log('🔍 DIAGNOSTIC: Test ID:', testId);
     
-    // Create a test payload - ensuring it's properly JSON serializable
+    // Create a simplified test payload with only primitive values for the test_id
     const testPayload = {
       call_data: {
         test: true,
@@ -112,26 +112,42 @@ export async function testTransactionBehavior(supabase: any): Promise<boolean> {
     
     console.log('✅ SUCCESS: Test insert confirmed with ID:', insertResult.id);
     
-    // Verify that the record exists - FIX: Use the correct JSONB query syntax
-    // The previous query was using incorrect syntax for JSON field access
-    const { data: verifyResult, error: verifyError } = await supabase
+    // Try a direct approach - just verify by the record ID instead of using JSON queries
+    const { data: verifyById, error: verifyByIdError } = await supabase
       .from('webhook_calls')
-      .select('id')
-      // Use the correct JSON path accessor format for Postgres
-      .eq('call_data->>test_id', testId)
+      .select('*')
+      .eq('id', insertResult.id)
       .maybeSingle();
       
-    if (verifyError) {
-      console.error('🚨 ERROR: Transaction test verification failed:', verifyError.message);
+    if (verifyByIdError) {
+      console.error('🚨 ERROR: Transaction test verification by ID failed:', verifyByIdError.message);
       return false;
     }
     
-    if (!verifyResult || !verifyResult.id) {
-      console.error('🚨 ERROR: Transaction test verification returned no ID');
+    if (!verifyById) {
+      console.error('🚨 ERROR: Couldn\'t find the inserted record by ID - data may not be committing');
       return false;
     }
     
-    console.log('✅ SUCCESS: Transaction test record found with ID:', verifyResult.id);
+    console.log('✅ SUCCESS: Successfully verified record exists by ID check');
+    
+    // Now try to verify it was the test record by manually checking the JSON data
+    const callData = verifyById.call_data;
+    
+    if (!callData || typeof callData !== 'object') {
+      console.error('🚨 ERROR: Record exists but call_data is not a valid object');
+      return false;
+    }
+    
+    // Direct property access to avoid JSON query syntax issues
+    if (callData.test_id !== testId) {
+      console.error('🚨 ERROR: Record exists but test_id doesn\'t match expected value');
+      console.log('Expected:', testId);
+      console.log('Found:', callData.test_id);
+      return false;
+    }
+    
+    console.log('✅ SUCCESS: Transaction test passed - record verified with matching test_id');
     return true;
   } catch (error) {
     console.error('🚨 ERROR: Transaction test failed:', error.message);
