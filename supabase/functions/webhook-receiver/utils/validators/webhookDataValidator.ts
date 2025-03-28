@@ -69,88 +69,95 @@ export async function testTransactionBehavior(supabase: any): Promise<boolean> {
   try {
     console.log('🔍 DIAGNOSTIC: Testing transaction behavior...');
     
-    // Create a unique test ID for this run
+    // Use a string for test ID to avoid any JSON serialization issues
     const testId = crypto.randomUUID();
     console.log('🔍 DIAGNOSTIC: Test ID:', testId);
     
-    // Create a simplified test payload with only primitive values for the test_id
+    // Create an extremely simple test payload with a plain string identifier
+    // Avoid nested objects and complex structures that might cause serialization issues
     const testPayload = {
-      call_data: {
-        test: true,
-        test_id: testId,
+      call_data: { 
+        test_marker: testId,
         timestamp: new Date().toISOString()
       },
       processed: false
     };
     
-    // Validate the test payload is JSON-serializable
+    // Verify the test payload is JSON-serializable
+    let jsonString;
     try {
-      const jsonString = JSON.stringify(testPayload);
-      console.log('✅ SUCCESS: Test payload is valid JSON:', jsonString);
+      jsonString = JSON.stringify(testPayload);
+      console.log('✅ SUCCESS: Test payload is valid JSON, length:', jsonString.length);
     } catch (jsonError) {
       console.error('🚨 ERROR: Test payload is not valid JSON:', jsonError.message);
       return false;
     }
     
     // Insert a test record
-    console.log('🔍 DIAGNOSTIC: Transaction test insert completed');
-    const { data: insertResult, error: insertError } = await supabase
+    console.log('🔍 DIAGNOSTIC: Executing test insert...');
+    const { data: insertData, error: insertError } = await supabase
       .from('webhook_calls')
       .insert(testPayload)
       .select()
       .single();
-      
+    
     if (insertError) {
       console.error('🚨 ERROR: Transaction test insert failed:', insertError.message);
       return false;
     }
     
-    if (!insertResult || !insertResult.id) {
+    if (!insertData || !insertData.id) {
       console.error('🚨 ERROR: Transaction test insert returned no ID');
       return false;
     }
     
-    console.log('✅ SUCCESS: Test insert confirmed with ID:', insertResult.id);
+    const newRecordId = insertData.id;
+    console.log('✅ SUCCESS: Test record inserted with ID:', newRecordId);
     
-    // Try a direct approach - just verify by the record ID instead of using JSON queries
-    const { data: verifyById, error: verifyByIdError } = await supabase
+    // Basic verification - just check if the record exists by ID
+    // Avoid any JSON queries or complex selectors
+    console.log('🔍 DIAGNOSTIC: Verifying inserted record by ID...');
+    const { data: verifyData, error: verifyError } = await supabase
       .from('webhook_calls')
       .select('*')
-      .eq('id', insertResult.id)
-      .maybeSingle();
-      
-    if (verifyByIdError) {
-      console.error('🚨 ERROR: Transaction test verification by ID failed:', verifyByIdError.message);
+      .eq('id', newRecordId)
+      .single();
+    
+    if (verifyError) {
+      console.error('🚨 ERROR: Record verification failed:', verifyError.message);
       return false;
     }
     
-    if (!verifyById) {
-      console.error('🚨 ERROR: Couldn\'t find the inserted record by ID - data may not be committing');
+    if (!verifyData) {
+      console.error('🚨 ERROR: Could not find record with ID:', newRecordId);
       return false;
     }
     
-    console.log('✅ SUCCESS: Successfully verified record exists by ID check');
+    console.log('✅ SUCCESS: Record verified by ID check');
     
-    // Now try to verify it was the test record by manually checking the JSON data
-    const callData = verifyById.call_data;
+    // Simple JavaScript verification of the test marker
+    // No SQL JSON operations involved, just pure JavaScript
+    const retrievedCallData = verifyData.call_data;
     
-    if (!callData || typeof callData !== 'object') {
-      console.error('🚨 ERROR: Record exists but call_data is not a valid object');
+    if (!retrievedCallData) {
+      console.error('🚨 ERROR: Retrieved record has no call_data');
       return false;
     }
     
-    // Direct property access to avoid JSON query syntax issues
-    if (callData.test_id !== testId) {
-      console.error('🚨 ERROR: Record exists but test_id doesn\'t match expected value');
-      console.log('Expected:', testId);
-      console.log('Found:', callData.test_id);
+    console.log('🔍 DIAGNOSTIC: Retrieved call_data type:', typeof retrievedCallData);
+    console.log('🔍 DIAGNOSTIC: Retrieved call_data:', JSON.stringify(retrievedCallData).substring(0, 100));
+    
+    // Check if the test marker matches what we expect
+    if (retrievedCallData.test_marker !== testId) {
+      console.error('🚨 ERROR: Test marker mismatch. Expected:', testId, 'Got:', retrievedCallData.test_marker);
       return false;
     }
     
-    console.log('✅ SUCCESS: Transaction test passed - record verified with matching test_id');
+    console.log('✅ SUCCESS: Transaction test passed - data verified with correct test marker');
     return true;
   } catch (error) {
     console.error('🚨 ERROR: Transaction test failed:', error.message);
+    console.error('🚨 ERROR STACK:', error.stack);
     return false;
   }
 }
