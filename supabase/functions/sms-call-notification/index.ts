@@ -1,7 +1,5 @@
 
 import { serve } from "https://deno.land/std@0.177.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.38.4";
-import { sendTwilioSms } from "./services/twilioService.ts";
 import { formatDuration } from "./utils/formatters.ts";
 
 // Define CORS headers for cross-origin requests
@@ -102,29 +100,29 @@ serve(async (req) => {
       formData.append("From", cheslinPhoneNumber);
       formData.append("Body", message);
 
-      // Call Twilio API
-      const twilioResponse = await fetch(
-        `https://api.twilio.com/2010-04-01/Accounts/${accountSid}/Messages.json`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/x-www-form-urlencoded",
-            "Authorization": `Basic ${btoa(`${accountSid}:${authToken}`)}`,
-          },
-          body: formData.toString(),
-        }
-      );
+      // Call Twilio API directly
+      const twilioApiUrl = `https://api.twilio.com/2010-04-01/Accounts/${accountSid}/Messages.json`;
+      const twilioResponse = await fetch(twilioApiUrl, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/x-www-form-urlencoded",
+          "Authorization": `Basic ${btoa(`${accountSid}:${authToken}`)}`,
+        },
+        body: formData.toString(),
+      });
+
+      if (!twilioResponse.ok) {
+        const errorText = await twilioResponse.text();
+        console.error("Twilio API error:", errorText);
+        throw new Error(`Twilio API error: ${errorText}`);
+      }
 
       const result = await twilioResponse.json();
       console.log("Twilio API response:", JSON.stringify(result));
-      
-      if (!twilioResponse.ok) {
-        throw new Error(`Twilio API error: ${result.message || JSON.stringify(result)}`);
-      }
 
       // Return success response
       return new Response(
-        JSON.stringify({ success: true, result }),
+        JSON.stringify({ success: true, message: "SMS sent successfully", sid: result.sid }),
         { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 200 }
       );
     } catch (smsError) {
@@ -145,4 +143,3 @@ serve(async (req) => {
     );
   }
 });
-
