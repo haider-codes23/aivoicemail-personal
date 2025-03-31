@@ -1,65 +1,13 @@
 
-import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.38.3';
+import { serve } from 'https://deno.land/std@0.177.0/http/server.ts';
 
-// CORS headers for browser requests
+// Define CORS headers for cross-origin requests
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
-// Create Supabase client
-const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
-const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-const supabase = createClient(supabaseUrl, supabaseServiceKey);
-
-// Twilio credentials
-const twilioAccountSid = Deno.env.get('TWILIO_ACCOUNT_SID')!;
-const twilioAuthToken = Deno.env.get('TWILIO_AUTH_TOKEN')!;
-
-// Function to send SMS via Twilio API using fetch
-async function sendSmsNotification(to: string, from: string, message: string) {
-  console.log(`Sending test SMS to ${to} from ${from}`);
-
-  const url = `https://api.twilio.com/2010-04-01/Accounts/${twilioAccountSid}/Messages.json`;
-  const auth = btoa(`${twilioAccountSid}:${twilioAuthToken}`);
-  
-  const formData = new URLSearchParams();
-  formData.append('To', to);
-  formData.append('From', from);
-  formData.append('Body', message);
-
-  try {
-    const response = await fetch(url, {
-      method: 'POST',
-      headers: {
-        'Authorization': `Basic ${auth}`,
-        'Content-Type': 'application/x-www-form-urlencoded',
-      },
-      body: formData.toString(),
-    });
-
-    const responseData = await response.json();
-    
-    if (!response.ok) {
-      throw new Error(`Twilio API error: ${responseData.message || JSON.stringify(responseData)}`);
-    }
-    
-    console.log('Test SMS sent successfully:', responseData.sid);
-    return { 
-      success: true, 
-      sid: responseData.sid, 
-      status: responseData.status,
-      message: `Message sent with SID: ${responseData.sid}`
-    };
-  } catch (error) {
-    console.error('Failed to send test SMS:', error);
-    return { 
-      success: false, 
-      error: error.message || 'Unknown error occurred'
-    };
-  }
-}
+console.log("Test SMS notification function loaded");
 
 serve(async (req) => {
   // Handle CORS preflight requests
@@ -68,58 +16,75 @@ serve(async (req) => {
   }
 
   try {
-    // Get request body
-    const body = await req.json();
-    const { phoneNumber, cheslinNumber, message } = body;
+    console.log("Received test SMS notification request");
+    console.log("Headers:", Object.fromEntries(req.headers.entries()));
     
-    console.log('Test SMS request:', { phoneNumber, cheslinNumber, message });
+    const rawBody = await req.text();
+    console.log("Raw request body:", rawBody);
     
-    // Basic validation
-    if (!phoneNumber || !cheslinNumber || !message) {
+    // Create a sample payload to test the sms-call-notification function
+    const testPayload = {
+      notification_phone: "+1234567890", // Replace with a real test phone number
+      record: {
+        id: "test-id",
+        call_id: "test-call-id",
+        cheslin_phone_number: "+1987654321", // Replace with an actual Cheslin number
+        from_number: "+19998887777",
+        call_length: 5.5,
+        reservation_success: true,
+        summary: "Test call summary"
+      }
+    };
+    
+    // Call the SMS notification function
+    try {
+      const response = await fetch(
+        "https://nbilomktthuilfrrvokw.supabase.co/functions/v1/sms-call-notification", 
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${Deno.env.get("SUPABASE_ANON_KEY")}`
+          },
+          body: JSON.stringify(testPayload)
+        }
+      );
+      
+      const responseText = await response.text();
+      console.log("SMS notification response status:", response.status);
+      console.log("SMS notification response:", responseText);
+      
+      return new Response(
+        JSON.stringify({ 
+          success: true, 
+          message: "Test completed", 
+          request: { 
+            payload: testPayload,
+            raw: rawBody
+          },
+          smsResponse: {
+            status: response.status,
+            body: responseText
+          }
+        }),
+        { headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    } catch (error) {
+      console.error("Error calling SMS notification function:", error);
       return new Response(
         JSON.stringify({ 
           success: false, 
-          error: 'Missing required fields: phoneNumber, cheslinNumber, or message' 
+          error: error.message,
+          request: rawBody
         }),
-        { 
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-          status: 400 
-        }
+        { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 500 }
       );
     }
-    
-    // Send test SMS notification
-    const result = await sendSmsNotification(
-      phoneNumber,
-      cheslinNumber,
-      message
-    );
-    
-    // Return response based on SMS result
-    return new Response(
-      JSON.stringify({ 
-        success: result.success, 
-        result: result
-      }),
-      { 
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        status: result.success ? 200 : 500 
-      }
-    );
-    
   } catch (error) {
-    console.error('Error in test SMS function:', error);
-    
-    // Return error response
+    console.error("Error in test function:", error);
     return new Response(
-      JSON.stringify({ 
-        success: false, 
-        error: error.message || 'Unknown error occurred' 
-      }),
-      { 
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        status: 500 
-      }
+      JSON.stringify({ success: false, error: error.message }),
+      { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 500 }
     );
   }
 });
