@@ -1,16 +1,20 @@
 
-// Helper function to format duration in minutes to a readable format
-export function formatDuration(minutes: number): string {
-  if (!minutes) return '0m';
-  
-  const wholeMinutes = Math.floor(minutes);
-  const remainingSeconds = Math.round((minutes - wholeMinutes) * 60);
-  
-  if (wholeMinutes === 0) {
-    return `${remainingSeconds}s`;
-  } else if (remainingSeconds === 0) {
-    return `${wholeMinutes}m`;
-  } else {
-    return `${wholeMinutes}m ${remainingSeconds}s`;
+// Format call duration from seconds to a human-readable string
+export function formatDuration(seconds: number): string {
+  if (!seconds || typeof seconds !== 'number') {
+    return '0s';
   }
+  
+  if (seconds < 60) {
+    return `${Math.round(seconds)}s`;
+  }
+  
+  const minutes = Math.floor(seconds / 60);
+  const remainingSeconds = Math.round(seconds % 60);
+  
+  if (remainingSeconds === 0) {
+    return `${minutes}m`;
+  }
+  
+  return `${minutes}m ${remainingSeconds}s`;
 }

@@ -57,23 +57,20 @@ serve(async (req) => {
         sms_enabled BOOLEAN;
         notification_phone TEXT;
         user_id UUID;
-        is_advanced_ai BOOLEAN;
         response JSONB;
       BEGIN
         -- Find the user settings based on the cheslin_phone_number
         SELECT us.user_id, 
                us.enable_sms_notifications, 
-               us.sms_notification_phone_number,
-               us.is_advanced_ai
-        INTO user_id, sms_enabled, notification_phone, is_advanced_ai
+               us.sms_notification_phone_number
+        INTO user_id, sms_enabled, notification_phone
         FROM public.user_settings us
         WHERE us.cheslin_phone_number = NEW.cheslin_phone_number;
         
-        RAISE LOG 'User settings check - User ID: %, SMS Enabled: %, Notification Phone: %, Advanced AI: %',
+        RAISE LOG 'User settings check - User ID: %, SMS Enabled: %, Notification Phone: %',
           user_id,
           sms_enabled,
-          notification_phone,
-          is_advanced_ai;
+          notification_phone;
           
         -- Only proceed if we found the user and SMS notifications are enabled
         IF user_id IS NULL THEN
@@ -92,21 +89,15 @@ serve(async (req) => {
         END IF;
         
         -- Call the edge function to send the SMS
-        SELECT
-          content::jsonb
-        INTO
-          response
-        FROM
+        -- IMPORTANT: Using form data approach which is compatible with HTTP extension
+        PERFORM
           extensions.http_post(
             url := '${supabaseUrl}/functions/v1/sms-call-notification',
-            headers := '{"Content-Type": "application/json", "Authorization": "Bearer ${supabaseServiceKey}"}'::jsonb,
-            body := json_build_object(
-              'record', to_jsonb(NEW),
-              'notification_phone', notification_phone
-            )::text
+            headers := '{"Content-Type": "application/x-www-form-urlencoded", "Authorization": "Bearer ${supabaseServiceKey}"}'::jsonb,
+            body := 'notification_phone=' || notification_phone || '&record=' || to_json(NEW)::text
           );
           
-        RAISE LOG 'SMS notification response: %', response;
+        RAISE LOG 'SMS notification request sent for call ID: %', NEW.id;
       EXCEPTION WHEN OTHERS THEN
         -- Log errors but don't fail the transaction
         RAISE LOG 'Error in send_sms_notification(): % - %', SQLSTATE, SQLERRM;

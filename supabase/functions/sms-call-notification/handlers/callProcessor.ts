@@ -10,12 +10,15 @@ export async function processCall(
   try {
     console.log('Processing call data');
     
-    // Extract call record from request data
-    const callRecord = requestData.record;
-    
-    if (!callRecord) {
-      console.error('No call record found in request data');
-      return null;
+    // If the request data is a string (which might happen with urlencoded data), try to parse it
+    let callRecord = requestData;
+    if (typeof requestData === 'string') {
+      try {
+        callRecord = JSON.parse(requestData);
+      } catch (e) {
+        console.error('Failed to parse call record string:', e);
+        return null;
+      }
     }
     
     // Validate required fields
@@ -25,6 +28,10 @@ export async function processCall(
         from_number: !!callRecord.from_number,
         cheslin_phone_number: !!callRecord.cheslin_phone_number
       });
+      
+      // Try to find more information in the request data if available
+      console.log('Call record keys available:', Object.keys(callRecord));
+      
       return null;
     }
     
