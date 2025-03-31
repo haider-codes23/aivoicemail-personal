@@ -16,7 +16,7 @@ export async function processWebhookViaFunction(webhookData: any, supabaseClient
     console.log('🔍 DIAGNOSTIC: Processing webhook via database function...');
     console.log('📊 WEBHOOK DATA KEYS:', Object.keys(webhookData || {}));
     
-    // Get or create the Supabase client
+    // Get or create the Supabase client with explicit service role
     const supabase = supabaseClient || createSupabaseClient();
     
     // Ensure webhookData is properly JSON serializable
@@ -39,7 +39,134 @@ export async function processWebhookViaFunction(webhookData: any, supabaseClient
       console.log('📊 SANITIZED DATA:', JSON.stringify(cleanWebhookData));
     }
     
-    // Call the process_webhook function directly
+    // Try direct database operations first as a test
+    try {
+      console.log('🔍 DIAGNOSTIC: Testing direct database access with a simple insert...');
+      
+      // Create a test webhook record to verify database access
+      const testData = {
+        call_data: { test: true, timestamp: new Date().toISOString() },
+        processed: false
+      };
+      
+      const { data: testInsertData, error: testInsertError } = await supabase
+        .from('webhook_calls')
+        .insert(testData)
+        .select();
+        
+      if (testInsertError) {
+        console.error('🚨 ERROR: Test insert failed:', testInsertError.message);
+        console.error('🔬 ERROR DETAILS:', JSON.stringify(testInsertError));
+        console.log('🔍 DIAGNOSTIC: Attempting fallback with validate_and_process_webhook...');
+        
+        // Try the validator function as fallback
+        const { data: validatorData, error: validatorError } = await supabase.rpc(
+          'validate_and_process_webhook',
+          { webhook_data: cleanWebhookData }
+        );
+        
+        if (validatorError) {
+          console.error('🚨 ERROR: Validator function failed:', validatorError.message);
+          // Fall back to direct processing as last resort
+          return await processWebhookData(webhookData);
+        }
+        
+        console.log('✅ SUCCESS: Validator function completed:', JSON.stringify(validatorData));
+        return {
+          success: validatorData && validatorData.success !== false,
+          webhook_id: validatorData ? validatorData.webhook_id : null,
+          call_record_id: validatorData ? validatorData.call_record_id : null,
+          error: validatorData ? validatorData.error : 'Unknown error'
+        };
+      }
+      
+      console.log('✅ SUCCESS: Test insert succeeded:', JSON.stringify(testInsertData));
+      
+      // Clean up test data
+      if (testInsertData && testInsertData.length > 0) {
+        const { error: deleteError } = await supabase
+          .from('webhook_calls')
+          .delete()
+          .eq('id', testInsertData[0].id);
+          
+        if (deleteError) {
+          console.warn('⚠️ WARNING: Could not delete test record:', deleteError.message);
+        } else {
+          console.log('✅ SUCCESS: Test record deleted successfully');
+        }
+      }
+    } catch (testError) {
+      console.error('🚨 ERROR: Database test failed:', testError.message);
+      console.error('Stack trace:', testError.stack);
+    }
+    
+    // Now try direct insert of actual webhook data
+    console.log('🔍 DIAGNOSTIC: Inserting actual webhook data directly...');
+    const { data: directInsertData, error: directInsertError } = await supabase
+      .from('webhook_calls')
+      .insert({
+        call_data: cleanWebhookData,
+        processed: false
+      })
+      .select();
+      
+    if (directInsertError) {
+      console.error('🚨 ERROR: Direct webhook insert failed:', directInsertError.message);
+    } else {
+      console.log('✅ SUCCESS: Direct webhook insert succeeded:', JSON.stringify(directInsertData));
+      
+      // Now try to extract and insert call data directly
+      try {
+        const callData = extractCallData(webhookData);
+        console.log('📊 EXTRACTED CALL DATA:', JSON.stringify(callData));
+        
+        // Insert call record directly
+        const { data: directCallData, error: directCallError } = await supabase
+          .from('calls')
+          .insert({
+            call_id: callData.call_id,
+            cheslin_phone_number: callData.cheslin_phone_number,
+            from_number: callData.from_number,
+            call_length: callData.call_length,
+            created_at: callData.created_at,
+            transcript: callData.transcript,
+            summary: callData.summary,
+            reservation_success: callData.reservation_success,
+            variables: callData.variables,
+            metadata: callData.metadata
+          })
+          .select();
+          
+        if (directCallError) {
+          console.error('🚨 ERROR: Direct call insert failed:', directCallError.message);
+        } else {
+          console.log('✅ SUCCESS: Direct call insert succeeded:', JSON.stringify(directCallData));
+          
+          // Update webhook as processed
+          if (directInsertData && directInsertData.length > 0) {
+            const { error: updateError } = await supabase
+              .from('webhook_calls')
+              .update({ processed: true })
+              .eq('id', directInsertData[0].id);
+              
+            if (updateError) {
+              console.warn('⚠️ WARNING: Could not mark webhook as processed:', updateError.message);
+            }
+          }
+          
+          return {
+            success: true,
+            webhook_id: directInsertData && directInsertData.length > 0 ? directInsertData[0].id : null,
+            call_record_id: directCallData && directCallData.length > 0 ? directCallData[0].id : null,
+            error: null
+          };
+        }
+      } catch (extractError) {
+        console.error('🚨 ERROR: Failed to extract or process call data:', extractError.message);
+      }
+    }
+    
+    // Try the process_webhook function as our main method
     console.log('🔍 DIAGNOSTIC: Calling process_webhook database function...');
     console.log('🔍 TIMESTAMP [pre-process]:', new Date().toISOString());
     
