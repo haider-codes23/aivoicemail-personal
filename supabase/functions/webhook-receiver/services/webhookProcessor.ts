@@ -7,8 +7,8 @@ import { createCallRecord, verifyCallRecord } from "./callCreationService.ts";
 import { createSupabaseClient } from "../utils/supabaseClient.ts";
 
 /**
- * Process webhook data using the database function
- * Now this is the primary mechanism for processing webhooks
+ * Process webhook data using the database function - this is now the 
+ * PRIMARY method used for processing webhooks
  */
 export async function processWebhookViaFunction(webhookData: any, supabaseClient: any = null) {
   try {
@@ -18,7 +18,7 @@ export async function processWebhookViaFunction(webhookData: any, supabaseClient
     // Get or create the Supabase client
     const supabase = supabaseClient || createSupabaseClient();
     
-    console.log('🔍 DIAGNOSTIC: Using database function to process webhook...');
+    console.log('🔍 DIAGNOSTIC: Using process_webhook database function as primary path...');
     console.log('🔍 OPERATION TIMESTAMP [pre-db-function]:', new Date().toISOString());
     
     // Ensure webhookData is properly JSON serializable
@@ -41,39 +41,39 @@ export async function processWebhookViaFunction(webhookData: any, supabaseClient
       console.log('📊 SANITIZED DATA:', JSON.stringify(cleanWebhookData));
     }
     
-    // Try the direct database function first (validate_and_process_webhook)
-    console.log('🔍 DIAGNOSTIC: Calling validate_and_process_webhook database function...');
+    // Call the process_webhook function directly - this is now our primary path
+    console.log('🔍 DIAGNOSTIC: Calling process_webhook database function directly...');
     let { data, error } = await supabase.rpc(
-      'validate_and_process_webhook',
+      'process_webhook',
       { webhook_data: cleanWebhookData }
     );
     
     console.log('🔍 OPERATION TIMESTAMP [post-db-function]:', new Date().toISOString());
     
     if (error) {
-      console.error('🚨 ERROR: validate_and_process_webhook function returned an error:', error.message);
+      console.error('🚨 ERROR: process_webhook function returned an error:', error.message);
       console.error('🔬 ERROR DETAILS:', JSON.stringify(error));
       
-      // Fall back to direct process_webhook function
-      console.log('🔍 DIAGNOSTIC: Falling back to process_webhook function...');
-      const { data: processData, error: processError } = await supabase.rpc(
-        'process_webhook',
+      // Fall back to validate_and_process_webhook function
+      console.log('🔍 DIAGNOSTIC: Falling back to validate_and_process_webhook function...');
+      const { data: validateData, error: validateError } = await supabase.rpc(
+        'validate_and_process_webhook',
         { webhook_data: cleanWebhookData }
       );
       
-      if (processError) {
-        console.error('🚨 ERROR: process_webhook function returned an error:', processError.message);
-        console.error('🔬 ERROR DETAILS:', JSON.stringify(processError));
+      if (validateError) {
+        console.error('🚨 ERROR: validate_and_process_webhook function also failed:', validateError.message);
+        console.error('🔬 ERROR DETAILS:', JSON.stringify(validateError));
         
         // Last resort: Fall back to direct method
         console.log('🔍 DIAGNOSTIC: All database functions failed. Falling back to direct method...');
         return await processWebhookData(webhookData);
       }
       
-      data = processData;
-      console.log('✅ SUCCESS: process_webhook function succeeded as fallback');
+      data = validateData;
+      console.log('✅ SUCCESS: validate_and_process_webhook function succeeded as fallback');
     } else {
-      console.log('✅ SUCCESS: validate_and_process_webhook function processed webhook successfully');
+      console.log('✅ SUCCESS: process_webhook function processed webhook successfully');
     }
     
     if (!data) {

@@ -32,7 +32,7 @@ export async function validateDatabaseAccess(supabase: any): Promise<boolean> {
   try {
     console.log('🔍 DIAGNOSTIC: Testing database access permissions...');
     
-    // Test write access to webhook_calls
+    // Test read access to webhook_calls
     const { error: webhookError } = await supabase
       .from('webhook_calls')
       .select('id')
@@ -43,7 +43,7 @@ export async function validateDatabaseAccess(supabase: any): Promise<boolean> {
       return false;
     }
     
-    // Test write access to calls
+    // Test read access to calls
     const { error: callsError } = await supabase
       .from('calls')
       .select('id')
@@ -163,11 +163,12 @@ export async function testTransactionBehavior(supabase: any): Promise<boolean> {
 }
 
 /**
- * Test the RPC database function specifically to ensure it works correctly
+ * Test the database function specifically to ensure it works correctly
+ * This is now the primary focus - test the process_webhook function directly
  */
 export async function testDatabaseFunction(supabase: any): Promise<boolean> {
   try {
-    console.log('🔍 DIAGNOSTIC: Testing database function call...');
+    console.log('🔍 DIAGNOSTIC: Testing process_webhook database function directly...');
     
     // Create a simple test payload
     const testPayload = {
@@ -178,33 +179,40 @@ export async function testDatabaseFunction(supabase: any): Promise<boolean> {
       call_length: 1.5
     };
     
-    // First test the validate_and_process_webhook function
-    console.log('🔍 DIAGNOSTIC: Testing validate_and_process_webhook function...');
+    // Test the process_webhook function directly
+    console.log('🔍 DIAGNOSTIC: Calling process_webhook function...');
+    const { data, error } = await supabase.rpc(
+      'process_webhook',
+      { webhook_data: testPayload }
+    );
+    
+    if (error) {
+      console.error('🚨 ERROR: process_webhook function call failed:', error.message);
+      console.error('🔬 ERROR DETAILS:', JSON.stringify(error));
+      return false;
+    }
+    
+    if (!data) {
+      console.error('🚨 ERROR: process_webhook function returned no data');
+      return false;
+    }
+    
+    console.log('✅ SUCCESS: process_webhook function call successful:', JSON.stringify(data));
+    
+    // Also test validate_and_process_webhook as a fallback test
+    console.log('🔍 DIAGNOSTIC: Testing validate_and_process_webhook function as backup...');
     const { data: validateData, error: validateError } = await supabase.rpc(
       'validate_and_process_webhook',
       { webhook_data: testPayload }
     );
     
     if (validateError) {
-      console.error('🚨 ERROR: validate_and_process_webhook function call failed:', validateError.message);
-      
-      // If the first function fails, try the direct process_webhook function
-      console.log('🔍 DIAGNOSTIC: Testing fallback to process_webhook function...');
-      const { data: processData, error: processError } = await supabase.rpc(
-        'process_webhook',
-        { webhook_data: testPayload }
-      );
-      
-      if (processError) {
-        console.error('🚨 ERROR: process_webhook function call also failed:', processError.message);
-        return false;
-      }
-      
-      console.log('✅ SUCCESS: process_webhook function call successful:', JSON.stringify(processData));
+      console.warn('⚠️ WARNING: validate_and_process_webhook function failed, but process_webhook succeeded:', validateError.message);
+      // Still return true since the primary function works
       return true;
     }
     
-    console.log('✅ SUCCESS: validate_and_process_webhook function call successful:', JSON.stringify(validateData));
+    console.log('✅ SUCCESS: Both database functions tested successfully');
     return true;
   } catch (error) {
     console.error('🚨 ERROR: Database function test failed:', error.message);
