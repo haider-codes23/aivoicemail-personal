@@ -1,171 +1,192 @@
 
-import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.38.4';
+import { serve } from "https://deno.land/std@0.177.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.7.1";
 
-// CORS headers for browser requests
+// CORS headers for all responses
 const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
 serve(async (req) => {
   // Handle CORS preflight requests
-  if (req.method === 'OPTIONS') {
+  if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
 
   try {
     console.log("Starting SMS notification trigger creation...");
     
-    // Get environment variables
-    const supabaseUrl = Deno.env.get('SUPABASE_URL');
-    const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+    // Get Supabase connection details from environment
+    const supabaseUrl = Deno.env.get("SUPABASE_URL");
+    const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
     
     if (!supabaseUrl || !supabaseServiceKey) {
-      throw new Error('Missing Supabase credentials');
+      throw new Error("Missing Supabase credentials");
     }
-
-    // Initialize Supabase client with service role key
+    
+    // Create Supabase client
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
     
+    // First, ensure the HTTP extension exists
     console.log("Creating the HTTP extension if it doesn't exist...");
+    
     try {
-      // Create the HTTP extension if it doesn't exist
-      await supabase.rpc('create_http_extension');
+      const { data: extensionData, error: extensionError } = await supabase.rpc('create_http_extension');
+      
+      if (extensionError) {
+        throw extensionError;
+      }
+      
       console.log("HTTP extension created or already exists");
     } catch (extError) {
       console.error("Error creating HTTP extension:", extError);
-      // Continue anyway, as it might already exist
+      // Continue anyway in case it's already created
     }
     
-    // SQL for creating the SMS notification function
-    const createFunction = `
-    CREATE OR REPLACE FUNCTION public.send_sms_notification()
-    RETURNS trigger
-    LANGUAGE plpgsql
-    SECURITY DEFINER
-    AS $$
+    // Create the SMS notification function
+    console.log("Creating SMS notification function...");
+    
+    // SQL to create the function
+    const createFunctionSQL = `
+    CREATE OR REPLACE FUNCTION public.notify_call_via_sms()
+    RETURNS TRIGGER AS $$
+    DECLARE
+      v_settings RECORD;
+      v_payload JSONB;
+      v_response JSONB;
     BEGIN
-      -- Add detailed logging to help debug
-      RAISE LOG 'SMS notification trigger fired for call ID: %, phone: %, from: %',
-        NEW.id,
-        NEW.cheslin_phone_number,
-        NEW.from_number;
+      -- Look up user settings based on the user_id in the newly inserted call
+      SELECT * INTO v_settings FROM user_settings 
+      WHERE user_id = NEW.user_id 
+      AND enable_sms_notifications = true
+      AND sms_notification_phone_number IS NOT NULL
+      AND cheslin_phone_number IS NOT NULL;
+      
+      -- Only proceed if the user has SMS notifications enabled
+      IF FOUND THEN
+        -- Prepare the payload for the SMS notification
+        v_payload = jsonb_build_object(
+          'notification_phone', v_settings.sms_notification_phone_number,
+          'record', row_to_json(NEW)::jsonb
+        );
         
-      -- Check if SMS notifications are enabled for this user and they have a notification phone number
-      DECLARE
-        sms_enabled BOOLEAN;
-        notification_phone TEXT;
-        user_id UUID;
-        response JSONB;
-      BEGIN
-        -- Find the user settings based on the cheslin_phone_number
-        SELECT us.user_id, 
-               us.enable_sms_notifications, 
-               us.sms_notification_phone_number
-        INTO user_id, sms_enabled, notification_phone
-        FROM public.user_settings us
-        WHERE us.cheslin_phone_number = NEW.cheslin_phone_number;
+        -- Send the HTTP request to the edge function
+        SELECT content INTO v_response FROM http((
+          'POST',
+          'https://nbilomktthuilfrrvokw.supabase.co/functions/v1/sms-call-notification',
+          ARRAY[http_header('Content-Type', 'application/json')],
+          v_payload::text,
+          NULL
+        )::http_request);
         
-        RAISE LOG 'User settings check - User ID: %, SMS Enabled: %, Notification Phone: %',
-          user_id,
-          sms_enabled,
-          notification_phone;
-          
-        -- Only proceed if we found the user and SMS notifications are enabled
-        IF user_id IS NULL THEN
-          RAISE LOG 'SMS notification aborted: No user found for cheslin number: %', NEW.cheslin_phone_number;
-          RETURN NEW;
-        END IF;
-        
-        IF NOT sms_enabled THEN
-          RAISE LOG 'SMS notification aborted: SMS notifications disabled for user: %', user_id;
-          RETURN NEW;
-        END IF;
-        
-        IF notification_phone IS NULL OR notification_phone = '' THEN
-          RAISE LOG 'SMS notification aborted: No notification phone number set for user: %', user_id;
-          RETURN NEW;
-        END IF;
-        
-        -- Call the edge function to send the SMS
-        -- IMPORTANT: Using form data approach which is compatible with HTTP extension
-        PERFORM
-          extensions.http_post(
-            url := '${supabaseUrl}/functions/v1/sms-call-notification',
-            headers := '{"Content-Type": "application/x-www-form-urlencoded", "Authorization": "Bearer ${supabaseServiceKey}"}'::jsonb,
-            body := 'notification_phone=' || notification_phone || '&record=' || to_json(NEW)::text
-          );
-          
-        RAISE LOG 'SMS notification request sent for call ID: %', NEW.id;
-      EXCEPTION WHEN OTHERS THEN
-        -- Log errors but don't fail the transaction
-        RAISE LOG 'Error in send_sms_notification(): % - %', SQLSTATE, SQLERRM;
-      END;
+        -- Log the response
+        INSERT INTO public.logs (event_type, message, details)
+        VALUES ('sms_notification', 'SMS notification sent', v_response::jsonb);
+      END IF;
+      
+      RETURN NEW;
+    EXCEPTION WHEN OTHERS THEN
+      -- Log any errors but allow the transaction to complete
+      INSERT INTO public.logs (event_type, message, details)
+      VALUES ('sms_notification_error', SQLERRM, jsonb_build_object('call_id', NEW.id));
       
       RETURN NEW;
     END;
-    $$;
+    $$ LANGUAGE plpgsql;
     `;
     
-    // SQL for creating the trigger
-    const createTrigger = `
-    -- Drop the trigger if it exists
-    DROP TRIGGER IF EXISTS send_sms_on_new_call ON public.calls;
-    
-    -- Create the trigger
-    CREATE TRIGGER send_sms_on_new_call
-    AFTER INSERT ON public.calls
-    FOR EACH ROW
-    EXECUTE FUNCTION public.send_sms_notification();
+    // Create the logs table if it doesn't exist
+    const createLogsTableSQL = `
+    CREATE TABLE IF NOT EXISTS public.logs (
+      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      event_type TEXT NOT NULL,
+      message TEXT NOT NULL,
+      details JSONB,
+      created_at TIMESTAMP WITH TIME ZONE DEFAULT now()
+    );
     `;
     
-    console.log("Creating SMS notification function...");
     try {
-      // Execute the SQL to create the function
-      await supabase.rpc(
-        'sql_query',
-        { query: createFunction }
-      );
+      // Create logs table first
+      const { error: logsTableError } = await supabase.rpc('query', { 
+        query_text: createLogsTableSQL 
+      });
+      
+      if (logsTableError) {
+        throw logsTableError;
+      }
+      
+      // Then create function
+      const { error: functionError } = await supabase.rpc('query', { 
+        query_text: createFunctionSQL 
+      });
+      
+      if (functionError) {
+        throw functionError;
+      }
+      
       console.log("SMS notification function created successfully");
     } catch (funcError) {
       console.error("Error creating SMS notification function:", funcError);
       throw funcError;
     }
     
+    // Create the trigger
     console.log("Creating SMS notification trigger...");
+    
+    const createTriggerSQL = `
+    DROP TRIGGER IF EXISTS notify_call_via_sms ON public.calls;
+    
+    CREATE TRIGGER notify_call_via_sms
+    AFTER INSERT ON public.calls
+    FOR EACH ROW
+    EXECUTE FUNCTION public.notify_call_via_sms();
+    `;
+    
     try {
-      // Execute the SQL to create the trigger
-      await supabase.rpc(
-        'sql_query',
-        { query: createTrigger }
-      );
+      const { error: triggerError } = await supabase.rpc('query', { 
+        query_text: createTriggerSQL 
+      });
+      
+      if (triggerError) {
+        throw triggerError;
+      }
+      
       console.log("SMS notification trigger created successfully");
     } catch (triggerError) {
       console.error("Error creating SMS notification trigger:", triggerError);
       throw triggerError;
     }
     
+    // Return success
     return new Response(
-      JSON.stringify({ 
-        success: true, 
-        message: 'SMS notification trigger created successfully'
+      JSON.stringify({
+        success: true,
+        message: "SMS notification trigger created successfully"
       }),
-      { 
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' } 
+      {
+        headers: {
+          ...corsHeaders,
+          "Content-Type": "application/json"
+        },
+        status: 200
       }
     );
   } catch (error) {
-    console.error('Error creating SMS notification trigger:', error);
+    console.error("Error creating SMS notification trigger:", error);
     
     return new Response(
-      JSON.stringify({ 
-        success: false, 
-        error: error.message || 'Unknown error occurred'
+      JSON.stringify({
+        success: false,
+        error: error.message
       }),
-      { 
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        status: 500 
+      {
+        headers: {
+          ...corsHeaders,
+          "Content-Type": "application/json"
+        },
+        status: 500
       }
     );
   }
