@@ -7,19 +7,17 @@ import { createCallRecord, verifyCallRecord } from "./callCreationService.ts";
 import { createSupabaseClient } from "../utils/supabaseClient.ts";
 
 /**
- * Process webhook data using the database function - this is now the 
- * PRIMARY method used for processing webhooks
+ * Process webhook data using the database function - this is our primary method
+ * for processing webhooks with simplified, direct approach
  */
 export async function processWebhookViaFunction(webhookData: any, supabaseClient: any = null) {
   try {
     // Log the webhook data for debugging
-    logWebhookDetails(webhookData);
+    console.log('🔍 DIAGNOSTIC: Processing webhook via database function...');
+    console.log('📊 WEBHOOK DATA KEYS:', Object.keys(webhookData || {}));
     
     // Get or create the Supabase client
     const supabase = supabaseClient || createSupabaseClient();
-    
-    console.log('🔍 DIAGNOSTIC: Using process_webhook database function as primary path...');
-    console.log('🔍 OPERATION TIMESTAMP [pre-db-function]:', new Date().toISOString());
     
     // Ensure webhookData is properly JSON serializable
     let cleanWebhookData;
@@ -27,7 +25,7 @@ export async function processWebhookViaFunction(webhookData: any, supabaseClient
       // Test serialization first to catch any circular references
       const serialized = JSON.stringify(webhookData);
       cleanWebhookData = JSON.parse(serialized);
-      console.log('✅ SUCCESS: Webhook data successfully serialized for database function');
+      console.log('✅ SUCCESS: Webhook data successfully serialized');
     } catch (jsonError) {
       console.error('🚨 ERROR: Webhook data contains non-serializable content:', jsonError.message);
       // Create a sanitized version with basic information
@@ -41,217 +39,130 @@ export async function processWebhookViaFunction(webhookData: any, supabaseClient
       console.log('📊 SANITIZED DATA:', JSON.stringify(cleanWebhookData));
     }
     
-    // Call the process_webhook function directly - this is now our primary path
-    console.log('🔍 DIAGNOSTIC: Calling process_webhook database function directly...');
-    let { data, error } = await supabase.rpc(
+    // Call the process_webhook function directly
+    console.log('🔍 DIAGNOSTIC: Calling process_webhook database function...');
+    console.log('🔍 TIMESTAMP [pre-process]:', new Date().toISOString());
+    
+    const { data, error } = await supabase.rpc(
       'process_webhook',
       { webhook_data: cleanWebhookData }
     );
     
-    console.log('🔍 OPERATION TIMESTAMP [post-db-function]:', new Date().toISOString());
+    console.log('🔍 TIMESTAMP [post-process]:', new Date().toISOString());
     
     if (error) {
-      console.error('🚨 ERROR: process_webhook function returned an error:', error.message);
+      console.error('🚨 ERROR: Database function returned an error:', error.message);
       console.error('🔬 ERROR DETAILS:', JSON.stringify(error));
       
-      // Fall back to validate_and_process_webhook function
-      console.log('🔍 DIAGNOSTIC: Falling back to validate_and_process_webhook function...');
-      const { data: validateData, error: validateError } = await supabase.rpc(
-        'validate_and_process_webhook',
-        { webhook_data: cleanWebhookData }
-      );
-      
-      if (validateError) {
-        console.error('🚨 ERROR: validate_and_process_webhook function also failed:', validateError.message);
-        console.error('🔬 ERROR DETAILS:', JSON.stringify(validateError));
-        
-        // Last resort: Fall back to direct method
-        console.log('🔍 DIAGNOSTIC: All database functions failed. Falling back to direct method...');
-        return await processWebhookData(webhookData);
-      }
-      
-      data = validateData;
-      console.log('✅ SUCCESS: validate_and_process_webhook function succeeded as fallback');
-    } else {
-      console.log('✅ SUCCESS: process_webhook function processed webhook successfully');
+      // If the primary method fails, fall back to direct processing
+      console.log('🔍 DIAGNOSTIC: Database function failed. Falling back to direct method...');
+      return await processWebhookData(webhookData);
     }
     
-    if (!data) {
-      console.error('🚨 ERROR: Database function returned no data');
-      throw new Error('No data returned from database function');
-    }
+    console.log('✅ SUCCESS: Database function completed successfully');
+    console.log('📊 RESULT:', JSON.stringify(data));
     
-    console.log('📊 DB FUNCTION RESULT:', JSON.stringify(data));
-    
-    // Verify the record exists in the database
-    if (data.webhook_id) {
-      console.log('🔍 DIAGNOSTIC: Verifying webhook record in database...');
-      
+    // Verify the records exist - this helps with debugging
+    if (data && data.webhook_id) {
+      console.log('🔍 DIAGNOSTIC: Verifying webhook record exists with ID:', data.webhook_id);
       const { data: verifyData, error: verifyError } = await supabase
         .from('webhook_calls')
-        .select('*')
+        .select('id, processed')
         .eq('id', data.webhook_id)
-        .maybeSingle();
+        .single();
         
       if (verifyError) {
-        console.error('🚨 ERROR: Verification query failed:', verifyError.message);
+        console.error('⚠️ WARNING: Verification query failed:', verifyError.message);
       } else if (verifyData) {
-        console.log('✅ FINAL VERIFICATION: Webhook record confirmed in database with ID:', verifyData.id);
+        console.log('✅ VERIFICATION: Webhook record confirmed in database:', verifyData);
       } else {
-        console.error('🚨 ERROR: Verification query returned no data despite successful processing');
+        console.error('⚠️ WARNING: No webhook record found with ID:', data.webhook_id);
       }
     }
     
-    // Also verify the call record
-    if (data.call_record_id) {
-      console.log('🔍 DIAGNOSTIC: Verifying call record in database...');
-      
+    if (data && data.call_record_id) {
+      console.log('🔍 DIAGNOSTIC: Verifying call record exists with ID:', data.call_record_id);
       const { data: verifyCallData, error: verifyCallError } = await supabase
         .from('calls')
         .select('id, call_id')
         .eq('id', data.call_record_id)
-        .maybeSingle();
+        .single();
         
       if (verifyCallError) {
-        console.error('🚨 ERROR: Call verification query failed:', verifyCallError.message);
+        console.error('⚠️ WARNING: Call verification query failed:', verifyCallError.message);
       } else if (verifyCallData) {
-        console.log('✅ FINAL VERIFICATION: Call record confirmed in database with ID:', verifyCallData.id);
+        console.log('✅ VERIFICATION: Call record confirmed in database:', verifyCallData);
       } else {
-        console.error('🚨 ERROR: Call verification query returned no data despite successful processing');
+        console.error('⚠️ WARNING: No call record found with ID:', data.call_record_id);
       }
     }
     
     return {
-      success: data.success,
-      webhook_id: data.webhook_id,
-      call_record_id: data.call_record_id,
-      error: data.error
+      success: data && data.success !== false,
+      webhook_id: data ? data.webhook_id : null,
+      call_record_id: data ? data.call_record_id : null,
+      error: data ? data.error : 'Unknown error'
     };
   } catch (error) {
     console.error('🚨 CRITICAL ERROR: Exception in processWebhookViaFunction:', error.message);
     console.error('Stack trace:', error.stack);
     
     // Last resort fallback
-    console.log('🔍 DIAGNOSTIC: Exception handling in database function path, falling back to direct method');
+    console.log('🔍 DIAGNOSTIC: Exception in database function path, falling back to direct method');
     return await processWebhookData(webhookData);
   }
 }
 
 /**
- * Core webhook processing logic with improved error handling and flow
- * Now used as a fallback if the database function fails
+ * Backup direct webhook processing logic when database function fails
  */
 export async function processWebhookData(webhookData: any) {
   try {
-    // STEP 1: Log the incoming webhook data structure in detail
+    console.log('🔍 DIAGNOSTIC: Using direct webhook processing method');
+    
+    // Log and validate the webhook data
     logWebhookDetails(webhookData);
-
-    // STEP 2: Validate the webhook data with additional checks
     validateIncomingWebhook(webhookData);
 
-    // STEP 3: Store the webhook data with improved error handling
-    console.log('🔍 DIAGNOSTIC: Storing raw webhook data...');
-    let webhookRecord;
-    try {
-      // Add transaction logging before the operation
-      console.log('🔍 TRANSACTION: About to store webhook call in database');
-      
-      webhookRecord = await storeWebhookCall(webhookData);
-      
-      if (!webhookRecord) {
-        console.error('🚨 ERROR: storeWebhookCall returned null or undefined');
-        throw new Error('Failed to store webhook: No data returned from operation');
-      }
-      
-      if (!webhookRecord.id) {
-        console.error('🚨 ERROR: storeWebhookCall returned object without ID:', JSON.stringify(webhookRecord));
-        throw new Error('Failed to store webhook: No ID returned');
-      }
-      
-      console.log('✅ SUCCESS: Raw webhook data stored with ID:', webhookRecord.id);
-      console.log('📊 WEBHOOK RECORD:', JSON.stringify({
-        id: webhookRecord.id,
-        received_at: webhookRecord.received_at,
-        processed: webhookRecord.processed
-      }));
-    } catch (error) {
-      console.error('🚨 CRITICAL ERROR: Failed to store webhook data:', error.message);
-      console.error('Stack trace:', error.stack);
-      
-      // Additional diagnostic logging
-      console.error('🔬 DEEP DIAGNOSIS: Webhook storage failed with error type:', error.constructor.name);
-      if (error.response) {
-        console.error('🔬 DEEP DIAGNOSIS: Error response:', JSON.stringify(error.response));
-      }
-      
-      throw new Error(`Failed to store webhook data: ${error.message}`);
-    }
+    // Store the webhook data
+    console.log('🔍 DIAGNOSTIC: Storing raw webhook data directly...');
+    const webhookRecord = await storeWebhookCall(webhookData);
+    console.log('✅ SUCCESS: Raw webhook data stored with ID:', webhookRecord.id);
 
-    // STEP 4: Extract and validate call data with improved error checking
+    // Extract and validate call data
     console.log('🔍 DIAGNOSTIC: Extracting call data from webhook...');
-    let callData;
-    try {
-      callData = extractCallData(webhookData);
-      if (!callData) {
-        throw new Error('Call data extraction returned null or undefined');
-      }
-      
-      // Log the extracted data for debugging
-      console.log('📊 EXTRACTED CALL DATA:', JSON.stringify({
-        call_id: callData.call_id,
-        cheslin_phone_number: callData.cheslin_phone_number,
-        from_number: callData.from_number,
-        call_length: callData.call_length,
-        created_at: callData.created_at,
-        has_transcript: !!callData.transcript,
-        has_summary: !!callData.summary,
-        has_variables: !!callData.variables,
-        has_metadata: !!callData.metadata,
-        reservation_success: callData.reservation_success
-      }));
-      
-      console.log('✅ SUCCESS: Call data extracted with call_id:', callData.call_id);
-    } catch (extractError) {
-      console.error('🚨 ERROR: Failed to extract call data:', extractError.message);
-      throw new Error(`Call data extraction failed: ${extractError.message}`);
-    }
+    const callData = extractCallData(webhookData);
     
     if (!validateCallData(callData)) {
       console.error('🚨 ERROR: Call data validation failed');
-      console.error('📊 INVALID CALL DATA:', JSON.stringify(callData));
       throw new Error('Invalid call data after extraction');
     }
     
     // Log call data for debugging
     logCallData(callData);
 
-    // STEP 5: Create call record
+    // Create call record
+    console.log('🔍 DIAGNOSTIC: Creating call record directly...');
     const callRecord = await createCallRecord(callData);
+    console.log('✅ SUCCESS: Call record created with ID:', callRecord.id);
 
-    // STEP 6: Mark webhook as processed with additional error handling
-    try {
-      console.log('🔍 DIAGNOSTIC: Marking webhook as processed, ID:', webhookRecord.id);
-      const markResult = await markWebhookAsProcessed(webhookRecord.id);
-      console.log('✅ SUCCESS: Webhook marked as processed with result:', JSON.stringify(markResult || {}));
-    } catch (markError) {
-      // Log but don't fail the overall process
-      console.warn('⚠️ WARNING: Failed to mark webhook as processed:', markError.message);
-      console.warn('⚠️ WARNING: This is non-critical, proceeding with success response');
-    }
+    // Mark webhook as processed
+    console.log('🔍 DIAGNOSTIC: Marking webhook as processed, ID:', webhookRecord.id);
+    await markWebhookAsProcessed(webhookRecord.id);
+    console.log('✅ SUCCESS: Webhook marked as processed');
 
     // Verify the call record exists
     await verifyCallRecord(callRecord.id);
 
-    console.log('✅ SUCCESS: Webhook processing completed successfully');
+    console.log('✅ SUCCESS: Direct webhook processing completed successfully');
     return { 
       success: true, 
       webhook_id: webhookRecord.id,
       call_record_id: callRecord.id
     };
   } catch (error) {
-    console.error('🚨 CRITICAL ERROR: Webhook processing failed:', error.message);
+    console.error('🚨 CRITICAL ERROR: Direct webhook processing failed:', error.message);
     console.error('Stack trace:', error.stack);
-    console.error('Error type:', error.constructor.name);
     
     throw error;
   }

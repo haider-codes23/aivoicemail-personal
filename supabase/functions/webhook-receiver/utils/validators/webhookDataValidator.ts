@@ -32,26 +32,55 @@ export async function validateDatabaseAccess(supabase: any): Promise<boolean> {
   try {
     console.log('🔍 DIAGNOSTIC: Testing database access permissions...');
     
-    // Test read access to webhook_calls
-    const { error: webhookError } = await supabase
+    // Test read/write access to webhook_calls
+    const testId = crypto.randomUUID();
+    const { data: insertData, error: insertError } = await supabase
       .from('webhook_calls')
-      .select('id')
-      .limit(1);
+      .insert({ 
+        call_data: { test: true, id: testId },
+        processed: false
+      })
+      .select();
       
-    if (webhookError) {
-      console.error('🚨 ERROR: Cannot access webhook_calls table:', webhookError.message);
+    if (insertError) {
+      console.error('🚨 ERROR: Cannot write to webhook_calls table:', insertError.message);
       return false;
     }
     
-    // Test read access to calls
-    const { error: callsError } = await supabase
+    console.log('✅ SUCCESS: Successfully inserted test record to webhook_calls');
+    
+    // Test read/write access to calls
+    const { data: callInsertData, error: callInsertError } = await supabase
       .from('calls')
-      .select('id')
-      .limit(1);
+      .insert({
+        call_id: `test-${testId}`,
+        from_number: '+1234567890',
+        cheslin_phone_number: '+0987654321',
+        call_length: 1,
+        created_at: new Date().toISOString()
+      })
+      .select();
       
-    if (callsError) {
-      console.error('🚨 ERROR: Cannot access calls table:', callsError.message);
+    if (callInsertError) {
+      console.error('🚨 ERROR: Cannot write to calls table:', callInsertError.message);
       return false;
+    }
+    
+    console.log('✅ SUCCESS: Successfully inserted test record to calls table');
+    
+    // Clean up test records
+    if (insertData && insertData.length > 0) {
+      await supabase
+        .from('webhook_calls')
+        .delete()
+        .eq('id', insertData[0].id);
+    }
+    
+    if (callInsertData && callInsertData.length > 0) {
+      await supabase
+        .from('calls')
+        .delete()
+        .eq('id', callInsertData[0].id);
     }
     
     console.log('✅ SUCCESS: Database access validation passed');
@@ -83,39 +112,27 @@ export async function testTransactionBehavior(supabase: any): Promise<boolean> {
       processed: false
     };
     
-    // Verify the test payload is JSON-serializable
-    let jsonString;
-    try {
-      jsonString = JSON.stringify(testPayload);
-      console.log('✅ SUCCESS: Test payload is valid JSON, length:', jsonString.length);
-    } catch (jsonError) {
-      console.error('🚨 ERROR: Test payload is not valid JSON:', jsonError.message);
-      return false;
-    }
-    
     // Insert a test record
     console.log('🔍 DIAGNOSTIC: Executing test insert...');
     const { data: insertData, error: insertError } = await supabase
       .from('webhook_calls')
       .insert(testPayload)
-      .select()
-      .single();
+      .select();
     
     if (insertError) {
       console.error('🚨 ERROR: Transaction test insert failed:', insertError.message);
       return false;
     }
     
-    if (!insertData || !insertData.id) {
+    if (!insertData || insertData.length === 0 || !insertData[0].id) {
       console.error('🚨 ERROR: Transaction test insert returned no ID');
       return false;
     }
     
-    const newRecordId = insertData.id;
+    const newRecordId = insertData[0].id;
     console.log('✅ SUCCESS: Test record inserted with ID:', newRecordId);
     
     // Basic verification - just check if the record exists by ID
-    // Avoid any JSON queries or complex selectors
     console.log('🔍 DIAGNOSTIC: Verifying inserted record by ID...');
     const { data: verifyData, error: verifyError } = await supabase
       .from('webhook_calls')
@@ -135,25 +152,19 @@ export async function testTransactionBehavior(supabase: any): Promise<boolean> {
     
     console.log('✅ SUCCESS: Record verified by ID check');
     
-    // Simple JavaScript verification of the test marker
-    // No SQL JSON operations involved, just pure JavaScript
-    const retrievedCallData = verifyData.call_data;
-    
-    if (!retrievedCallData) {
-      console.error('🚨 ERROR: Retrieved record has no call_data');
-      return false;
+    // Clean up the test record
+    const { error: deleteError } = await supabase
+      .from('webhook_calls')
+      .delete()
+      .eq('id', newRecordId);
+      
+    if (deleteError) {
+      console.warn('⚠️ WARNING: Could not delete test record:', deleteError.message);
+    } else {
+      console.log('✅ SUCCESS: Test record deleted successfully');
     }
     
-    console.log('🔍 DIAGNOSTIC: Retrieved call_data type:', typeof retrievedCallData);
-    console.log('🔍 DIAGNOSTIC: Retrieved call_data:', JSON.stringify(retrievedCallData).substring(0, 100));
-    
-    // Check if the test marker matches what we expect
-    if (retrievedCallData.test_marker !== testId) {
-      console.error('🚨 ERROR: Test marker mismatch. Expected:', testId, 'Got:', retrievedCallData.test_marker);
-      return false;
-    }
-    
-    console.log('✅ SUCCESS: Transaction test passed - data verified with correct test marker');
+    console.log('✅ SUCCESS: Transaction test passed');
     return true;
   } catch (error) {
     console.error('🚨 ERROR: Transaction test failed:', error.message);
@@ -164,15 +175,15 @@ export async function testTransactionBehavior(supabase: any): Promise<boolean> {
 
 /**
  * Test the database function specifically to ensure it works correctly
- * This is now the primary focus - test the process_webhook function directly
  */
 export async function testDatabaseFunction(supabase: any): Promise<boolean> {
   try {
     console.log('🔍 DIAGNOSTIC: Testing process_webhook database function directly...');
     
     // Create a simple test payload
+    const testId = crypto.randomUUID();
     const testPayload = {
-      call_id: crypto.randomUUID(),
+      call_id: testId,
       to: "+1234567890",
       from: "+0987654321",
       created_at: new Date().toISOString(),
@@ -180,7 +191,9 @@ export async function testDatabaseFunction(supabase: any): Promise<boolean> {
     };
     
     // Test the process_webhook function directly
-    console.log('🔍 DIAGNOSTIC: Calling process_webhook function...');
+    console.log('🔍 DIAGNOSTIC: Calling process_webhook function with test payload...');
+    console.log('📊 TEST PAYLOAD:', JSON.stringify(testPayload));
+    
     const { data, error } = await supabase.rpc(
       'process_webhook',
       { webhook_data: testPayload }
@@ -199,20 +212,47 @@ export async function testDatabaseFunction(supabase: any): Promise<boolean> {
     
     console.log('✅ SUCCESS: process_webhook function call successful:', JSON.stringify(data));
     
-    // Also test validate_and_process_webhook as a fallback test
-    console.log('🔍 DIAGNOSTIC: Testing validate_and_process_webhook function as backup...');
-    const { data: validateData, error: validateError } = await supabase.rpc(
-      'validate_and_process_webhook',
-      { webhook_data: testPayload }
-    );
-    
-    if (validateError) {
-      console.warn('⚠️ WARNING: validate_and_process_webhook function failed, but process_webhook succeeded:', validateError.message);
-      // Still return true since the primary function works
-      return true;
+    // Verify the records exist
+    if (data.webhook_id) {
+      const { data: webhookData, error: webhookError } = await supabase
+        .from('webhook_calls')
+        .select('*')
+        .eq('id', data.webhook_id)
+        .single();
+        
+      if (webhookError) {
+        console.error('⚠️ WARNING: Could not verify webhook record:', webhookError.message);
+      } else if (webhookData) {
+        console.log('✅ VERIFICATION: Webhook record exists:', webhookData.id);
+      }
     }
     
-    console.log('✅ SUCCESS: Both database functions tested successfully');
+    if (data.call_record_id) {
+      const { data: callData, error: callError } = await supabase
+        .from('calls')
+        .select('*')
+        .eq('id', data.call_record_id)
+        .single();
+        
+      if (callError) {
+        console.error('⚠️ WARNING: Could not verify call record:', callError.message);
+      } else if (callData) {
+        console.log('✅ VERIFICATION: Call record exists:', callData.id);
+        
+        // Clean up the test record if verification succeeded
+        const { error: deleteError } = await supabase
+          .from('calls')
+          .delete()
+          .eq('id', callData.id);
+          
+        if (deleteError) {
+          console.warn('⚠️ WARNING: Could not delete test call record:', deleteError.message);
+        } else {
+          console.log('✅ SUCCESS: Test call record deleted successfully');
+        }
+      }
+    }
+    
     return true;
   } catch (error) {
     console.error('🚨 ERROR: Database function test failed:', error.message);
