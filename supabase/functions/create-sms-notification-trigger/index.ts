@@ -1,17 +1,12 @@
 
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.38.3';
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.38.4';
 
 // CORS headers for browser requests
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
-
-// Create Supabase client
-const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
-const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
 serve(async (req) => {
   // Handle CORS preflight requests
@@ -20,7 +15,30 @@ serve(async (req) => {
   }
 
   try {
-    // Create the SQL function for the SMS notification trigger
+    console.log("Starting SMS notification trigger creation...");
+    
+    // Get environment variables
+    const supabaseUrl = Deno.env.get('SUPABASE_URL');
+    const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+    
+    if (!supabaseUrl || !supabaseServiceKey) {
+      throw new Error('Missing Supabase credentials');
+    }
+
+    // Initialize Supabase client with service role key
+    const supabase = createClient(supabaseUrl, supabaseServiceKey);
+    
+    console.log("Creating the HTTP extension if it doesn't exist...");
+    try {
+      // Create the HTTP extension if it doesn't exist
+      await supabase.rpc('create_http_extension');
+      console.log("HTTP extension created or already exists");
+    } catch (extError) {
+      console.error("Error creating HTTP extension:", extError);
+      // Continue anyway, as it might already exist
+    }
+    
+    // SQL for creating the SMS notification function
     const createFunction = `
     CREATE OR REPLACE FUNCTION public.send_sms_notification()
     RETURNS trigger
@@ -81,7 +99,7 @@ serve(async (req) => {
         FROM
           extensions.http_post(
             url := '${supabaseUrl}/functions/v1/sms-call-notification',
-            headers := '{"Content-Type": "application/json"}'::jsonb,
+            headers := '{"Content-Type": "application/json", "Authorization": "Bearer ${supabaseServiceKey}"}'::jsonb,
             body := json_build_object(
               'record', to_jsonb(NEW),
               'notification_phone', notification_phone
@@ -99,7 +117,7 @@ serve(async (req) => {
     $$;
     `;
     
-    // Create the trigger
+    // SQL for creating the trigger
     const createTrigger = `
     -- Drop the trigger if it exists
     DROP TRIGGER IF EXISTS send_sms_on_new_call ON public.calls;
@@ -111,32 +129,31 @@ serve(async (req) => {
     EXECUTE FUNCTION public.send_sms_notification();
     `;
     
-    // Execute the SQL to create the function and trigger
-    const { data: functionData, error: functionError } = await supabase.rpc(
-      'create_http_extension'
-    );
-    
-    if (functionError) {
-      console.error('Error creating HTTP extension:', functionError);
-    } else {
-      console.log('HTTP extension created or already exists');
+    console.log("Creating SMS notification function...");
+    try {
+      // Execute the SQL to create the function
+      await supabase.rpc(
+        'sql_query',
+        { query: createFunction }
+      );
+      console.log("SMS notification function created successfully");
+    } catch (funcError) {
+      console.error("Error creating SMS notification function:", funcError);
+      throw funcError;
     }
     
-    const { data: functionResult, error: functionCreateError } = await supabase.query(createFunction);
-    
-    if (functionCreateError) {
-      console.error('Error creating SMS notification function:', functionCreateError);
-      throw functionCreateError;
+    console.log("Creating SMS notification trigger...");
+    try {
+      // Execute the SQL to create the trigger
+      await supabase.rpc(
+        'sql_query',
+        { query: createTrigger }
+      );
+      console.log("SMS notification trigger created successfully");
+    } catch (triggerError) {
+      console.error("Error creating SMS notification trigger:", triggerError);
+      throw triggerError;
     }
-    
-    const { data: triggerResult, error: triggerCreateError } = await supabase.query(createTrigger);
-    
-    if (triggerCreateError) {
-      console.error('Error creating SMS notification trigger:', triggerCreateError);
-      throw triggerCreateError;
-    }
-    
-    console.log('Created SMS notification trigger successfully');
     
     return new Response(
       JSON.stringify({ 
