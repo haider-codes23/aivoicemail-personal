@@ -48,6 +48,25 @@ export async function processWebhook(req: Request): Promise<Response> {
       );
     }
     
+    // After successfully processing the webhook, trigger the SMS notification system
+    try {
+      const supabaseUrl = Deno.env.get('SUPABASE_URL') || '';
+      
+      // Call the create-sms-notification-trigger function to ensure the trigger is set up correctly
+      await fetch(`${supabaseUrl}/functions/v1/create-sms-notification-trigger`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || ''}`,
+        },
+      });
+      
+      console.log('✅ SUCCESS: SMS notification trigger creation requested');
+    } catch (smsError) {
+      console.error('⚠️ WARNING: Failed to ensure SMS notification trigger:', smsError);
+      // Don't fail the request if SMS trigger creation fails
+    }
+    
     return new Response(
       JSON.stringify({ 
         success: true,
