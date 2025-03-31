@@ -23,13 +23,30 @@ serve(async (req) => {
     // Extract the request payload
     let payload;
     try {
+      const contentType = req.headers.get('content-type') || '';
       const rawBody = await req.text();
       console.log("Raw payload:", rawBody.substring(0, 200) + "...");
-      payload = JSON.parse(rawBody);
+      
+      if (contentType.includes('application/json')) {
+        // Handle JSON content
+        payload = JSON.parse(rawBody);
+      } else if (contentType.includes('application/x-www-form-urlencoded')) {
+        // Handle form-urlencoded content (convert to object)
+        const formData = new URLSearchParams(rawBody);
+        payload = Object.fromEntries(formData);
+        console.log("Parsed form data:", payload);
+      } else {
+        // Try to parse as JSON anyway as a fallback
+        try {
+          payload = JSON.parse(rawBody);
+        } catch {
+          throw new Error(`Unsupported content type: ${contentType}`);
+        }
+      }
     } catch (e) {
       console.error("Failed to parse payload:", e);
       return new Response(
-        JSON.stringify({ success: false, error: "Invalid payload" }),
+        JSON.stringify({ success: false, error: "Invalid payload", details: e.message }),
         { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 400 }
       );
     }
