@@ -3,7 +3,7 @@ import { corsHeaders } from "../utils/corsHeaders.ts";
 import { parseWebhookPayload } from "../utils/requestParser.ts";
 import { processWebhookViaFunction } from "../services/webhookProcessor.ts";
 import { testDatabaseConnection, createSupabaseClient } from "../utils/supabaseClient.ts";
-import { validateDatabaseAccess, testTransactionBehavior } from "../utils/validators/webhookDataValidator.ts";
+import { validateDatabaseAccess, testTransactionBehavior, testDatabaseFunction } from "../utils/validators/webhookDataValidator.ts";
 
 // Process the webhook call data and create a call record
 export async function processWebhook(req: Request): Promise<Response> {
@@ -82,6 +82,17 @@ export async function processWebhook(req: Request): Promise<Response> {
     
     console.log('✅ SUCCESS: Transaction test passed - database commits are working');
     
+    // Test the database function specifically
+    const dbFunctionTest = await testDatabaseFunction(supabase);
+    
+    if (!dbFunctionTest) {
+      console.error('🚨 CRITICAL ERROR: Database function test failed - fallback to direct mode may be necessary');
+      console.log('🔍 DIAGNOSTIC: Will attempt to continue with direct processing mode');
+      // We'll continue despite this error, as we have a fallback mechanism
+    } else {
+      console.log('✅ SUCCESS: Database function test passed - proceeding with function-based processing');
+    }
+    
     // Get the webhook payload with enhanced error handling
     let webhookData;
     try {
@@ -107,7 +118,7 @@ export async function processWebhook(req: Request): Promise<Response> {
     }
 
     try {
-      // Process the webhook data with the database function
+      // Process the webhook data with the database function as primary path
       console.log('🔍 DIAGNOSTIC: Beginning webhook data processing via database function...');
       console.log('🔍 TIMESTAMP [pre-process]:', new Date().toISOString());
       
@@ -118,10 +129,10 @@ export async function processWebhook(req: Request): Promise<Response> {
       console.log('📊 PROCESSING RESULT:', JSON.stringify(result));
       
       if (!result.success) {
-        console.error('🚨 ERROR: Database function reported error:', result.error);
+        console.error('🚨 ERROR: Processing reported error:', result.error);
         return new Response(JSON.stringify({ 
           success: false,
-          message: "Webhook processing failed in database function",
+          message: "Webhook processing failed",
           error: result.error
         }), {
           headers: { ...corsHeaders, 'Content-Type': 'application/json' },

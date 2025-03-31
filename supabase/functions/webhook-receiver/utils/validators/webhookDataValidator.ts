@@ -161,3 +161,44 @@ export async function testTransactionBehavior(supabase: any): Promise<boolean> {
     return false;
   }
 }
+
+/**
+ * Test the RPC database function to ensure it works correctly
+ */
+export async function testDatabaseFunction(supabase: any): Promise<boolean> {
+  try {
+    console.log('🔍 DIAGNOSTIC: Testing database function call...');
+    
+    // Create a simple test payload
+    const testPayload = {
+      call_id: crypto.randomUUID(),
+      to: "+1234567890",
+      from: "+0987654321",
+      created_at: new Date().toISOString(),
+      call_length: 1.5
+    };
+    
+    // Call the database function
+    const { data, error } = await supabase.rpc(
+      'validate_and_process_webhook',
+      { webhook_data: testPayload }
+    );
+    
+    if (error) {
+      console.error('🚨 ERROR: Database function call failed:', error.message);
+      return false;
+    }
+    
+    if (!data || !data.success) {
+      console.error('🚨 ERROR: Database function returned unsuccessful result:', data);
+      return false;
+    }
+    
+    console.log('✅ SUCCESS: Database function call successful:', JSON.stringify(data));
+    return true;
+  } catch (error) {
+    console.error('🚨 ERROR: Database function test failed:', error.message);
+    console.error('🚨 ERROR STACK:', error.stack);
+    return false;
+  }
+}
