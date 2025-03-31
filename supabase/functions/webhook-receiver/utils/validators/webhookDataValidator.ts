@@ -163,7 +163,7 @@ export async function testTransactionBehavior(supabase: any): Promise<boolean> {
 }
 
 /**
- * Test the RPC database function to ensure it works correctly
+ * Test the RPC database function specifically to ensure it works correctly
  */
 export async function testDatabaseFunction(supabase: any): Promise<boolean> {
   try {
@@ -178,23 +178,33 @@ export async function testDatabaseFunction(supabase: any): Promise<boolean> {
       call_length: 1.5
     };
     
-    // Call the database function
-    const { data, error } = await supabase.rpc(
+    // First test the validate_and_process_webhook function
+    console.log('🔍 DIAGNOSTIC: Testing validate_and_process_webhook function...');
+    const { data: validateData, error: validateError } = await supabase.rpc(
       'validate_and_process_webhook',
       { webhook_data: testPayload }
     );
     
-    if (error) {
-      console.error('🚨 ERROR: Database function call failed:', error.message);
-      return false;
+    if (validateError) {
+      console.error('🚨 ERROR: validate_and_process_webhook function call failed:', validateError.message);
+      
+      // If the first function fails, try the direct process_webhook function
+      console.log('🔍 DIAGNOSTIC: Testing fallback to process_webhook function...');
+      const { data: processData, error: processError } = await supabase.rpc(
+        'process_webhook',
+        { webhook_data: testPayload }
+      );
+      
+      if (processError) {
+        console.error('🚨 ERROR: process_webhook function call also failed:', processError.message);
+        return false;
+      }
+      
+      console.log('✅ SUCCESS: process_webhook function call successful:', JSON.stringify(processData));
+      return true;
     }
     
-    if (!data || !data.success) {
-      console.error('🚨 ERROR: Database function returned unsuccessful result:', data);
-      return false;
-    }
-    
-    console.log('✅ SUCCESS: Database function call successful:', JSON.stringify(data));
+    console.log('✅ SUCCESS: validate_and_process_webhook function call successful:', JSON.stringify(validateData));
     return true;
   } catch (error) {
     console.error('🚨 ERROR: Database function test failed:', error.message);

@@ -27,6 +27,7 @@ export async function processWebhookViaFunction(webhookData: any, supabaseClient
       // Test serialization first to catch any circular references
       const serialized = JSON.stringify(webhookData);
       cleanWebhookData = JSON.parse(serialized);
+      console.log('✅ SUCCESS: Webhook data successfully serialized for database function');
     } catch (jsonError) {
       console.error('🚨 ERROR: Webhook data contains non-serializable content:', jsonError.message);
       // Create a sanitized version with basic information
@@ -40,8 +41,9 @@ export async function processWebhookViaFunction(webhookData: any, supabaseClient
       console.log('📊 SANITIZED DATA:', JSON.stringify(cleanWebhookData));
     }
     
-    // Use the database function to process the webhook
-    const { data, error } = await supabase.rpc(
+    // Try the direct database function first (validate_and_process_webhook)
+    console.log('🔍 DIAGNOSTIC: Calling validate_and_process_webhook database function...');
+    let { data, error } = await supabase.rpc(
       'validate_and_process_webhook',
       { webhook_data: cleanWebhookData }
     );
@@ -49,12 +51,29 @@ export async function processWebhookViaFunction(webhookData: any, supabaseClient
     console.log('🔍 OPERATION TIMESTAMP [post-db-function]:', new Date().toISOString());
     
     if (error) {
-      console.error('🚨 ERROR: Database function returned an error:', error.message);
+      console.error('🚨 ERROR: validate_and_process_webhook function returned an error:', error.message);
       console.error('🔬 ERROR DETAILS:', JSON.stringify(error));
       
-      // Fall back to direct method as a last resort
-      console.log('🔍 DIAGNOSTIC: Falling back to direct method...');
-      return await processWebhookData(webhookData);
+      // Fall back to direct process_webhook function
+      console.log('🔍 DIAGNOSTIC: Falling back to process_webhook function...');
+      const { data: processData, error: processError } = await supabase.rpc(
+        'process_webhook',
+        { webhook_data: cleanWebhookData }
+      );
+      
+      if (processError) {
+        console.error('🚨 ERROR: process_webhook function returned an error:', processError.message);
+        console.error('🔬 ERROR DETAILS:', JSON.stringify(processError));
+        
+        // Last resort: Fall back to direct method
+        console.log('🔍 DIAGNOSTIC: All database functions failed. Falling back to direct method...');
+        return await processWebhookData(webhookData);
+      }
+      
+      data = processData;
+      console.log('✅ SUCCESS: process_webhook function succeeded as fallback');
+    } else {
+      console.log('✅ SUCCESS: validate_and_process_webhook function processed webhook successfully');
     }
     
     if (!data) {
@@ -62,7 +81,6 @@ export async function processWebhookViaFunction(webhookData: any, supabaseClient
       throw new Error('No data returned from database function');
     }
     
-    console.log('✅ SUCCESS: Database function processed webhook successfully');
     console.log('📊 DB FUNCTION RESULT:', JSON.stringify(data));
     
     // Verify the record exists in the database
@@ -84,6 +102,25 @@ export async function processWebhookViaFunction(webhookData: any, supabaseClient
       }
     }
     
+    // Also verify the call record
+    if (data.call_record_id) {
+      console.log('🔍 DIAGNOSTIC: Verifying call record in database...');
+      
+      const { data: verifyCallData, error: verifyCallError } = await supabase
+        .from('calls')
+        .select('id, call_id')
+        .eq('id', data.call_record_id)
+        .maybeSingle();
+        
+      if (verifyCallError) {
+        console.error('🚨 ERROR: Call verification query failed:', verifyCallError.message);
+      } else if (verifyCallData) {
+        console.log('✅ FINAL VERIFICATION: Call record confirmed in database with ID:', verifyCallData.id);
+      } else {
+        console.error('🚨 ERROR: Call verification query returned no data despite successful processing');
+      }
+    }
+    
     return {
       success: data.success,
       webhook_id: data.webhook_id,
@@ -94,7 +131,9 @@ export async function processWebhookViaFunction(webhookData: any, supabaseClient
     console.error('🚨 CRITICAL ERROR: Exception in processWebhookViaFunction:', error.message);
     console.error('Stack trace:', error.stack);
     
-    throw error;
+    // Last resort fallback
+    console.log('🔍 DIAGNOSTIC: Exception handling in database function path, falling back to direct method');
+    return await processWebhookData(webhookData);
   }
 }
 
