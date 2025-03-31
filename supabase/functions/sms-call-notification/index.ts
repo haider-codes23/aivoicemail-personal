@@ -3,12 +3,7 @@ import { serve } from "https://deno.land/std@0.177.0/http/server.ts";
 import { sendTwilioSms, formatSmsMessage } from "./services/twilioService.ts";
 import { createSupabaseClient } from "./utils/supabaseClient.ts";
 import { processCall } from "./handlers/callProcessor.ts";
-
-// Define CORS headers for cross-origin requests
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-};
+import { corsHeaders } from "./utils/cors.ts";
 
 console.log("SMS notification function loaded");
 
