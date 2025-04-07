@@ -1,4 +1,3 @@
-
 import { createSupabaseClient } from "../utils/supabaseClient.ts";
 import { extractCallData } from "../utils/extractors/callDataExtractor.ts";
 
@@ -10,6 +9,24 @@ export async function processWebhookViaFunction(webhookData: any) {
   try {
     // Create a Supabase client
     const supabase = createSupabaseClient();
+    
+    // NEW STEP: Look up user_id based on Cheslin phone number
+    const cheslinPhone = webhookData.cheslin_phone_number;
+    if (!cheslinPhone) {
+      console.error('❌ ERROR: No Cheslin phone number in webhook data');
+      throw new Error('No Cheslin phone number provided');
+    }
+    
+    const { data: userSettings, error: settingsError } = await supabase
+      .from('user_settings')
+      .select('user_id')
+      .eq('cheslin_phone_number', cheslinPhone)
+      .single();
+
+    if (settingsError || !userSettings) {
+      console.error('❌ ERROR: Could not find user for Cheslin phone:', cheslinPhone);
+      throw new Error('Could not associate call with a user');
+    }
     
     // STEP 1: Directly insert the webhook data
     console.log('🔄 STEP 1: Inserting webhook data to webhook_calls table');
@@ -54,7 +71,8 @@ export async function processWebhookViaFunction(webhookData: any) {
         summary: callData.summary,
         reservation_success: callData.reservation_success,
         variables: callData.variables,
-        metadata: callData.metadata
+        metadata: callData.metadata,
+        user_id: userSettings.user_id
       })
       .select('id')
       .single();
