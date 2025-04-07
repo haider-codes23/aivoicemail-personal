@@ -11,9 +11,10 @@ export async function processWebhookViaFunction(webhookData: any) {
     const supabase = createSupabaseClient();
     
     // NEW STEP: Look up user_id based on Cheslin phone number
-    const cheslinPhone = webhookData.cheslin_phone_number;
+    const cheslinPhone = webhookData.to || webhookData.cheslin_phone_number;
     if (!cheslinPhone) {
       console.error('❌ ERROR: No Cheslin phone number in webhook data');
+      console.error('❌ Webhook data keys:', Object.keys(webhookData));
       throw new Error('No Cheslin phone number provided');
     }
     
