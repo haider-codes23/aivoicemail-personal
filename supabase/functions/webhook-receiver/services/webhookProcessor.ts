@@ -1,5 +1,6 @@
 import { createSupabaseClient } from "../utils/supabaseClient.ts";
 import { extractCallData } from "../utils/extractors/callDataExtractor.ts";
+import { sendTwilioSms, formatSmsMessage } from "../services/twilioService.ts";
 
 // Simple function that directly inserts webhook data into the database
 export async function processWebhookViaFunction(webhookData: any) {
@@ -10,7 +11,7 @@ export async function processWebhookViaFunction(webhookData: any) {
     // Create a Supabase client
     const supabase = createSupabaseClient();
     
-    // NEW STEP: Look up user_id based on Cheslin phone number
+    // STEP 1: Look up user_id based on Cheslin phone number
     const cheslinPhone = webhookData.to || webhookData.cheslin_phone_number;
     if (!cheslinPhone) {
       console.error('❌ ERROR: No Cheslin phone number in webhook data');
@@ -20,7 +21,7 @@ export async function processWebhookViaFunction(webhookData: any) {
     
     const { data: userSettings, error: settingsError } = await supabase
       .from('user_settings')
-      .select('user_id')
+      .select('user_id, enable_sms_notifications, sms_notification_phone_number')
       .eq('cheslin_phone_number', cheslinPhone)
       .single();
 
@@ -29,8 +30,8 @@ export async function processWebhookViaFunction(webhookData: any) {
       throw new Error('Could not associate call with a user');
     }
     
-    // STEP 1: Directly insert the webhook data
-    console.log('🔄 STEP 1: Inserting webhook data to webhook_calls table');
+    // STEP 2: Directly insert the webhook data
+    console.log('🔄 STEP 2: Inserting webhook data to webhook_calls table');
     const { data: webhookRecord, error: webhookError } = await supabase
       .from('webhook_calls')
       .insert({
@@ -53,13 +54,13 @@ export async function processWebhookViaFunction(webhookData: any) {
     
     console.log('✅ SUCCESS: Webhook data stored with ID:', webhookRecord.id);
     
-    // STEP 2: Extract call data
-    console.log('🔄 STEP 2: Extracting call data');
+    // STEP 3: Extract call data
+    console.log('🔄 STEP 3: Extracting call data');
     const callData = extractCallData(webhookData);
     console.log('📊 EXTRACTED CALL DATA:', JSON.stringify(callData, null, 2));
     
-    // STEP 3: Insert call record
-    console.log('🔄 STEP 3: Inserting call data to calls table');
+    // STEP 4: Insert call record
+    console.log('🔄 STEP 4: Inserting call data to calls table');
     const { data: callRecord, error: callError } = await supabase
       .from('calls')
       .insert({
@@ -91,8 +92,34 @@ export async function processWebhookViaFunction(webhookData: any) {
     
     console.log('✅ SUCCESS: Call record created with ID:', callRecord.id);
     
-    // STEP 4: Mark webhook as processed
-    console.log('🔄 STEP 4: Marking webhook as processed');
+    // NEW STEP 5: Send SMS notification directly if enabled
+    if (userSettings.enable_sms_notifications && userSettings.sms_notification_phone_number) {
+      console.log('🔄 STEP 5: Sending SMS notification');
+      try {
+        // Format message
+        const message = formatSmsMessage({
+          ...callData,
+          id: callRecord.id
+        });
+        
+        // Send SMS
+        const smsResult = await sendTwilioSms(
+          callData.cheslin_phone_number,
+          userSettings.sms_notification_phone_number,
+          message
+        );
+        
+        console.log('✅ SUCCESS: SMS notification sent with SID:', smsResult.sid);
+      } catch (smsError) {
+        // Log but don't fail the whole process
+        console.error('⚠️ WARNING: Failed to send SMS notification:', smsError.message);
+      }
+    } else {
+      console.log('ℹ️ INFO: SMS notifications not enabled for this user, skipping');
+    }
+    
+    // STEP 6: Mark webhook as processed
+    console.log('🔄 STEP 6: Marking webhook as processed');
     const { error: updateError } = await supabase
       .from('webhook_calls')
       .update({ processed: true })
