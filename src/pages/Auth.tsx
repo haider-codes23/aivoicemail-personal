@@ -117,10 +117,10 @@ export default function Auth() {
           )}
         </Button>
 
-        <div className="flex items-center">
-          <Separator className="flex-grow" />
-          <span className="px-3 text-xs text-gray-500">OR</span>
-          <Separator className="flex-grow" />
+        <div className="flex items-center space-x-2">
+          <Separator className="flex-1" />
+          <span className="text-xs text-gray-500">OR</span>
+          <Separator className="flex-1" />
         </div>
         
         <form onSubmit={handleSubmit} className="space-y-4">
