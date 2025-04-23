@@ -24,8 +24,7 @@ export default function UsageBillingCard() {
       return;
     }
     
-    // Direct navigation to the provided Stripe billing URL
-    window.location.href = "https://billing.stripe.com/p/login/6oEdTq8FJ3XFaLmeUU";
+    window.open("https://billing.stripe.com/p/login/6oEdTq8FJ3XFaLmeUU", "_blank");
   };
 
   return (
