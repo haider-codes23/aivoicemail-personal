@@ -1,25 +1,20 @@
-
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { CreditCard } from "lucide-react";
 import { useCallUsage } from "@/hooks/useCallUsage";
-import { useStripeBilling } from "@/hooks/useStripeBilling";
 import { useUserSettings } from "@/hooks/useUserSettings";
-import { useStripeCustomer } from "@/hooks/useStripeCustomer";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { useState } from "react";
 
 export default function UsageBillingCard() {
   const { callUsage, isLoading: isLoadingUsage } = useCallUsage();
-  const { openBillingPortal, isLoading: isLoadingBilling } = useStripeBilling();
   const { userSettings } = useUserSettings();
-  const { createOrGetStripeCustomer, isLoading: isLoadingCustomer } = useStripeCustomer();
   const { session } = useAuth();
   const { toast } = useToast();
   const [buttonText, setButtonText] = useState("Manage Billing");
   
-  const handleManageBilling = async () => {
+  const handleManageBilling = () => {
     if (!session) {
       toast({
         title: "Error",
@@ -29,51 +24,8 @@ export default function UsageBillingCard() {
       return;
     }
     
-    setButtonText("Connecting to Stripe...");
-    console.log("Starting billing flow, session exists:", !!session);
-    console.log("Current user settings:", userSettings);
-    
-    try {
-      // First ensure we have a Stripe customer
-      let customerId = userSettings?.stripe_customer_id;
-      
-      if (!customerId) {
-        setButtonText("Creating Stripe customer...");
-        console.log("No Stripe customer ID found, creating one...");
-        customerId = await createOrGetStripeCustomer();
-        console.log("Stripe customer ID created:", customerId);
-        
-        if (!customerId) {
-          setButtonText("Manage Billing");
-          toast({
-            title: "Stripe Error",
-            description: "Failed to create Stripe customer",
-            variant: "destructive",
-          });
-          return;
-        }
-      } else {
-        console.log("Using existing Stripe customer ID:", customerId);
-      }
-      
-      setButtonText("Opening billing portal...");
-      console.log("Opening billing portal...");
-      await openBillingPortal();
-      
-      // If for some reason we don't get redirected, reset the button
-      setTimeout(() => {
-        setButtonText("Manage Billing");
-      }, 3000);
-      
-    } catch (error) {
-      console.error("Billing portal error:", error);
-      setButtonText("Manage Billing");
-      toast({
-        title: "Billing Portal Error",
-        description: error.message || "Could not connect to billing portal. Please try again later.",
-        variant: "destructive",
-      });
-    }
+    // Direct navigation to the provided Stripe billing URL
+    window.location.href = "https://billing.stripe.com/p/login/6oEdTq8FJ3XFaLmeUU";
   };
 
   return (
@@ -121,10 +73,10 @@ export default function UsageBillingCard() {
           size="sm"
           className="w-full"
           onClick={handleManageBilling}
-          disabled={isLoadingBilling || isLoadingCustomer || !session}
+          disabled={!session}
         >
           <CreditCard className="mr-2 h-4 w-4" />
-          {isLoadingBilling || isLoadingCustomer ? "Processing..." : buttonText}
+          Manage Billing
         </Button>
       </CardFooter>
     </Card>
