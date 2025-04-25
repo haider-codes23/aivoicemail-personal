@@ -1,8 +1,8 @@
 import { createSupabaseClient } from "../utils/supabaseClient.ts";
 import { extractCallData } from "../utils/extractors/callDataExtractor.ts";
 import { sendTwilioSms, formatSmsMessage } from "../services/twilioService.ts";
+import { Resend } from "npm:resend@2.0.0";
 
-// Simple function that directly inserts webhook data into the database
 export async function processWebhookViaFunction(webhookData: any) {
   console.log('🔄 Processing webhook with direct insert strategy');
   console.log('📊 WEBHOOK DATA KEYS:', Object.keys(webhookData || {}));
@@ -15,13 +15,12 @@ export async function processWebhookViaFunction(webhookData: any) {
     const cheslinPhone = webhookData.to || webhookData.cheslin_phone_number;
     if (!cheslinPhone) {
       console.error('❌ ERROR: No Cheslin phone number in webhook data');
-      console.error('❌ Webhook data keys:', Object.keys(webhookData));
       throw new Error('No Cheslin phone number provided');
     }
     
     const { data: userSettings, error: settingsError } = await supabase
       .from('user_settings')
-      .select('user_id, enable_sms_notifications, sms_notification_phone_number')
+      .select('user_id, enable_sms_notifications, sms_notification_phone_number, enable_email_notifications, notification_email')
       .eq('cheslin_phone_number', cheslinPhone)
       .single();
 
@@ -118,6 +117,38 @@ export async function processWebhookViaFunction(webhookData: any) {
       console.log('ℹ️ INFO: SMS notifications not enabled for this user, skipping');
     }
     
+    // NEW STEP: Send Email Notification
+    if (userSettings.enable_email_notifications && userSettings.notification_email) {
+      console.log('🔄 STEP 6: Sending Email notification');
+      try {
+        const resend = new Resend(Deno.env.get("RESEND_API_KEY"));
+        
+        // Format email message
+        const emailMessage = `
+          <h1>New Call Received</h1>
+          <p>A new call was received to your Cheslin phone number.</p>
+          <ul>
+            <li><strong>Call From:</strong> ${callData.from_number}</li>
+            <li><strong>Call Length:</strong> ${callData.call_length} minutes</li>
+            <li><strong>Call Summary:</strong> ${callData.summary || 'No summary available'}</li>
+          </ul>
+          <p>View full details in your Cheslin dashboard.</p>
+        `;
+        
+        const emailResult = await resend.emails.send({
+          from: "Cheslin Notifications <notifications@usechesin.com>",
+          to: [userSettings.notification_email],
+          subject: "New Call Notification",
+          html: emailMessage
+        });
+        
+        console.log('✅ SUCCESS: Email notification sent', emailResult);
+      } catch (emailError) {
+        console.error('⚠️ WARNING: Failed to send email notification:', emailError);
+        // We won't throw an error here to ensure the overall webhook processing continues
+      }
+    }
+    
     // STEP 6: Mark webhook as processed
     console.log('🔄 STEP 6: Marking webhook as processed');
     const { error: updateError } = await supabase
@@ -167,7 +198,6 @@ export async function processWebhookViaFunction(webhookData: any) {
     console.error('❌ CRITICAL ERROR:', error.message);
     console.error('Stack trace:', error.stack);
     
-    // Even on error, try to return some information
     return {
       success: false,
       error: error.message,

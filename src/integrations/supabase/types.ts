@@ -339,12 +339,14 @@ export type Database = {
           cheslin_phone_number: string | null
           created_at: string | null
           credits_remaining: number
+          enable_email_notifications: boolean | null
           enable_sms_notifications: boolean | null
           id: string
           is_advanced_ai: boolean | null
           is_paused: boolean | null
           knowledgebase_text: string | null
           normal_voicemail_id: string | null
+          notification_email: string | null
           pathway_id: string | null
           simple_ai_prompt: string | null
           sms_notification_phone_number: string | null
@@ -369,12 +371,14 @@ export type Database = {
           cheslin_phone_number?: string | null
           created_at?: string | null
           credits_remaining?: number
+          enable_email_notifications?: boolean | null
           enable_sms_notifications?: boolean | null
           id?: string
           is_advanced_ai?: boolean | null
           is_paused?: boolean | null
           knowledgebase_text?: string | null
           normal_voicemail_id?: string | null
+          notification_email?: string | null
           pathway_id?: string | null
           simple_ai_prompt?: string | null
           sms_notification_phone_number?: string | null
@@ -399,12 +403,14 @@ export type Database = {
           cheslin_phone_number?: string | null
           created_at?: string | null
           credits_remaining?: number
+          enable_email_notifications?: boolean | null
           enable_sms_notifications?: boolean | null
           id?: string
           is_advanced_ai?: boolean | null
           is_paused?: boolean | null
           knowledgebase_text?: string | null
           normal_voicemail_id?: string | null
+          notification_email?: string | null
           pathway_id?: string | null
           simple_ai_prompt?: string | null
           sms_notification_phone_number?: string | null
