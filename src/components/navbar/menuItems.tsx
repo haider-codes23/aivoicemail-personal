@@ -61,6 +61,6 @@ export const menuItems: MenuItem[] = [{
   }]
 }, {
   title: "Contact",
-  url: "https://cal.com/cheslin/15min",
+  url: "https://cal.com/aani-demo/30min",
   target: "_blank"
 }];
