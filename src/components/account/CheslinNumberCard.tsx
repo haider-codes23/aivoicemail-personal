@@ -9,13 +9,14 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { createBlandAIKnowledgebase } from "@/components/ai-config/services/knowledgeBaseService";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function CheslinNumberCard() {
   const { user } = useAuth();
   const [isUpdating, setIsUpdating] = useState(false);
 
-  const { data: userSettings, refetch: refetchSettings } = useQuery({
-    queryKey: ['userSettings'],
+  const { data: userSettings, refetch: refetchSettings, isLoading } = useQuery({
+    queryKey: ['userSettings', user?.id],
     queryFn: async () => {
       if (!user?.id) return null;
       
@@ -89,6 +90,22 @@ export default function CheslinNumberCard() {
       setIsUpdating(false);
     }
   };
+
+  // Show skeleton while loading
+  if (isLoading) {
+    return (
+      <Card>
+        <CardHeader className="p-3 md:p-6">
+          <Skeleton className="h-6 w-48" />
+        </CardHeader>
+        <CardContent className="p-3 md:p-6 space-y-4">
+          <Skeleton className="h-4 w-full" />
+          <Skeleton className="h-4 w-3/4" />
+          <Skeleton className="h-8 w-full md:w-1/3" />
+        </CardContent>
+      </Card>
+    );
+  }
 
   return (
     <Card>

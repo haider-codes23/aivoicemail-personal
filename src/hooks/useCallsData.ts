@@ -7,8 +7,8 @@ import { DatabaseCall, MockCall } from "@/types/calls";
 export function useCallsData() {
   const { user } = useAuth();
 
-  const { data: userSettings } = useQuery({
-    queryKey: ['userSettings'],
+  const { data: userSettings, isLoading: isLoadingSettings } = useQuery({
+    queryKey: ['userSettings', user?.id],
     queryFn: async () => {
       const { data, error } = await supabase
         .from('user_settings')
@@ -18,10 +18,11 @@ export function useCallsData() {
 
       if (error) throw error;
       return data;
-    }
+    },
+    enabled: !!user?.id
   });
 
-  const { data: calls } = useQuery({
+  const { data: calls, isLoading: isLoadingCalls } = useQuery({
     queryKey: ['calls'],
     queryFn: async () => {
       const { data: callsData, error } = await supabase
@@ -35,7 +36,7 @@ export function useCallsData() {
     enabled: !!userSettings?.cheslin_phone_number
   });
 
-  const { data: mockCalls } = useQuery({
+  const { data: mockCalls, isLoading: isLoadingMockCalls } = useQuery({
     queryKey: ['mockCalls'],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -62,9 +63,10 @@ export function useCallsData() {
         updated_at: call.created_at // Use created_at as updated_at for mock data
       } as DatabaseCall));
     },
-    enabled: !userSettings?.cheslin_phone_number
+    enabled: !userSettings?.cheslin_phone_number && !isLoadingSettings
   });
 
+  const isLoading = isLoadingSettings || isLoadingCalls || isLoadingMockCalls;
   const displayCalls = userSettings?.cheslin_phone_number ? (calls || []) : (mockCalls || []);
   const totalBookings = displayCalls.filter(call => call.reservation_success).length || 0;
 
@@ -72,5 +74,6 @@ export function useCallsData() {
     displayCalls,
     totalBookings,
     hasPhoneNumber: !!userSettings?.cheslin_phone_number,
+    isLoading
   };
 }

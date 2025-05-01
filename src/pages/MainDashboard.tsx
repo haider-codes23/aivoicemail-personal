@@ -16,17 +16,18 @@ import { Badge } from "@/components/ui/badge";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { CalendarIcon } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function MainDashboard() {
   const { user } = useAuth();
   const isMobile = useIsMobile();
   const [bookingValue, setBookingValue] = useState(50);
   const [timeRange, setTimeRange] = useState<TimeRange>('month');
-  const { displayCalls, totalBookings, hasPhoneNumber } = useCallsData();
+  const { displayCalls, totalBookings, hasPhoneNumber, isLoading: isLoadingCalls } = useCallsData();
   const chartData = getFilteredAndGroupedCalls(displayCalls, timeRange);
   
   // Prefetch user settings data when landing on the dashboard
-  const { refetchSettings, isLoading } = useUserSettings();
+  const { refetchSettings, isLoading: isLoadingSettings } = useUserSettings();
   
   useEffect(() => {
     if (user?.id) {
@@ -34,6 +35,20 @@ export default function MainDashboard() {
       refetchSettings();
     }
   }, [user?.id, refetchSettings]);
+
+  const isLoading = isLoadingCalls || isLoadingSettings;
+
+  // Skeleton loader for cards
+  const CardSkeleton = () => (
+    <Card className="overflow-hidden border-slate-200 shadow-sm animate-pulse">
+      <CardContent className="p-4">
+        <div className="space-y-3">
+          <Skeleton className="h-8 w-40" />
+          <Skeleton className="h-32 w-full" />
+        </div>
+      </CardContent>
+    </Card>
+  );
 
   return (
     <div className="p-4 md:p-6 space-y-6 bg-white animate-fade-in">
@@ -67,7 +82,8 @@ export default function MainDashboard() {
 
         <Separator className="my-4" />
 
-        {!hasPhoneNumber && (
+        {/* Only show the alert when data is loaded AND we know there's no phone number */}
+        {!isLoading && !hasPhoneNumber && (
           <Alert className="bg-violet-50 border-violet-200 text-violet-900 animate-appear">
             <AlertDescription>
               This is example data. To start receiving real calls,{" "}
@@ -80,33 +96,43 @@ export default function MainDashboard() {
         )}
 
         <div className="grid grid-cols-1 gap-6">
-          <div className="grid grid-cols-1 md:grid-cols-1 gap-6">
-            <Card className="overflow-hidden border-slate-200 shadow-sm animate-appear delay-100 hover:shadow-md transition-all duration-300">
-              <CardContent className="p-0">
-                <RevenueCard 
-                  totalBookings={totalBookings} 
-                  bookingValue={bookingValue} 
-                  setBookingValue={setBookingValue} 
-                />
-              </CardContent>
-            </Card>
-          </div>
+          {isLoading ? (
+            <>
+              <CardSkeleton />
+              <CardSkeleton />
+              <CardSkeleton />
+            </>
+          ) : (
+            <>
+              <div className="grid grid-cols-1 md:grid-cols-1 gap-6">
+                <Card className="overflow-hidden border-slate-200 shadow-sm animate-appear delay-100 hover:shadow-md transition-all duration-300">
+                  <CardContent className="p-0">
+                    <RevenueCard 
+                      totalBookings={totalBookings} 
+                      bookingValue={bookingValue} 
+                      setBookingValue={setBookingValue} 
+                    />
+                  </CardContent>
+                </Card>
+              </div>
 
-          <Card className="overflow-hidden border-slate-200 shadow-sm animate-appear delay-300 hover:shadow-md transition-all duration-300">
-            <CardContent className="p-0">
-              <CallsChart 
-                chartData={chartData} 
-                timeRange={timeRange} 
-                onTimeRangeChange={setTimeRange} 
-              />
-            </CardContent>
-          </Card>
+              <Card className="overflow-hidden border-slate-200 shadow-sm animate-appear delay-300 hover:shadow-md transition-all duration-300">
+                <CardContent className="p-0">
+                  <CallsChart 
+                    chartData={chartData} 
+                    timeRange={timeRange} 
+                    onTimeRangeChange={setTimeRange} 
+                  />
+                </CardContent>
+              </Card>
 
-          <Card className="overflow-hidden border-slate-200 shadow-sm animate-appear delay-700 hover:shadow-md transition-all duration-300">
-            <CardContent className="p-0">
-              <CallsList calls={displayCalls} />
-            </CardContent>
-          </Card>
+              <Card className="overflow-hidden border-slate-200 shadow-sm animate-appear delay-700 hover:shadow-md transition-all duration-300">
+                <CardContent className="p-0">
+                  <CallsList calls={displayCalls} />
+                </CardContent>
+              </Card>
+            </>
+          )}
         </div>
       </div>
     </div>
