@@ -8,6 +8,7 @@ import { NoPhoneNumberMessage } from "@/components/ai-config/NoPhoneNumberMessag
 import { toast } from "sonner";
 import { AIConfigHeader } from "@/components/ai-config/AIConfigHeader";
 import { TabContentDisplay } from "@/components/ai-config/TabContentDisplay";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function AIConfig() {
   const { user } = useAuth();
@@ -15,10 +16,25 @@ export default function AIConfig() {
   const [activeSystem, setActiveSystem] = useState<"standard" | "normal" | "advanced" | null>(null);
   const { handleToggleAI, isLoading: isToggleLoading, isPaused } = useAISettings();
   const { userSettings, refetchSettings, userId, isLoading: isSettingsLoading } = useUserSettings();
+  
+  // Force a refresh of settings data when the component mounts
+  useEffect(() => {
+    if (user?.id) {
+      console.log("AIConfig: Forcing refresh of user settings");
+      // Force a fresh fetch of settings data
+      refetchSettings({ force: true })
+        .then(() => console.log("AIConfig: Settings refreshed successfully"))
+        .catch(error => console.error("AIConfig: Error refreshing settings:", error));
+    }
+  }, [user?.id, refetchSettings]);
 
   // Wait for both settings to load before determining the active system
   useEffect(() => {
     if (!isSettingsLoading && userSettings) {
+      console.log("AIConfig: Determining active system based on settings:", { 
+        isAdvanced: userSettings?.is_advanced_ai, 
+        isPaused 
+      });
       if (userSettings?.is_advanced_ai) {
         setActiveSystem("advanced");
         setSelectedTab("advanced");
@@ -85,8 +101,8 @@ export default function AIConfig() {
     return;
   };
 
-  // Show a loading state while the settings are being fetched
-  if (isSettingsLoading) {
+  // Enhanced loading state - more detailed and provides better visual feedback
+  if (isSettingsLoading || !userSettings) {
     return (
       <main className="flex-1 w-full p-2 md:p-8 mt-14 md:mt-0 bg-white">
         <div className="max-w-4xl mx-auto space-y-3 md:space-y-8">
@@ -94,9 +110,12 @@ export default function AIConfig() {
             title="Settings" 
             description="Customizing your AI assistant's behavior" 
           />
-          <div className="flex items-center justify-center py-12">
-            <div className="animate-pulse text-center">
-              <p className="text-gray-500">Loading your settings...</p>
+          <div className="flex flex-col space-y-4 p-4">
+            <Skeleton className="h-8 w-full md:w-2/3" />
+            <div className="space-y-6">
+              <Skeleton className="h-32 w-full" />
+              <Skeleton className="h-48 w-full" />
+              <Skeleton className="h-24 w-full" />
             </div>
           </div>
         </div>
