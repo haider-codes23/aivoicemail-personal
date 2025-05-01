@@ -80,7 +80,7 @@ export default function Help() {
             <CardContent className="p-3 md:p-6">
               <Button
                 className="w-full text-xs md:text-sm h-8 md:h-10"
-                onClick={() => window.open("https://cal.com/cheslin/15min", "_blank")}
+                onClick={() => window.open("https://cal.com/aani-demo/30min", "_blank")}
               >
                 Book a Call with an Expert
               </Button>
