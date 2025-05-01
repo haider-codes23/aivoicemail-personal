@@ -6,6 +6,8 @@ import { ChevronDown, ChevronUp, Phone, Clock } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { DatabaseCall } from "@/types/calls";
 import { format } from "date-fns";
+import { Badge } from "@/components/ui/badge";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 interface CallRowProps {
   call: DatabaseCall;
@@ -49,13 +51,21 @@ function CallRow({
 }: CallRowProps) {
   const [isOpen, setIsOpen] = useState(false);
   const callTime = formatCallTime(call);
+  const isMobile = useIsMobile();
   
-  return <Collapsible open={isOpen} onOpenChange={setIsOpen}>
+  return (
+    <Collapsible 
+      open={isOpen} 
+      onOpenChange={setIsOpen}
+      className="transition-all duration-200 ease-in-out"
+    >
       <CollapsibleTrigger className="w-full">
-        <div className="border rounded-lg p-2 md:p-4 hover:bg-slate-50">
+        <div className="border rounded-lg p-3 md:p-4 hover:bg-slate-50 transition-colors duration-150">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 md:gap-4">
-              <Phone className="h-4 w-4 md:h-5 md:w-5 text-slate-600" />
+              <div className="h-8 w-8 md:h-9 md:w-9 bg-violet-50 rounded-full flex items-center justify-center flex-shrink-0">
+                <Phone className="h-4 w-4 md:h-5 md:w-5 text-violet-600" />
+              </div>
               <div className="text-left">
                 <div className="text-xs md:text-base font-medium">{call.from_number}</div>
                 <div className="flex flex-col md:flex-row md:items-center gap-0 md:gap-2">
@@ -71,29 +81,45 @@ function CallRow({
               </div>
             </div>
             <div className="flex items-center gap-2 md:gap-4">
-              <span className={cn("px-1.5 md:px-2 py-0.5 md:py-1 rounded-full text-[10px] md:text-sm", call.reservation_success ? "bg-green-100 text-green-800" : "bg-slate-100 text-slate-800")}>
+              <Badge 
+                className={cn(
+                  "px-2 md:px-3 py-0.5 md:py-1 rounded-full text-[10px] md:text-xs font-medium", 
+                  call.reservation_success 
+                    ? "bg-green-100 hover:bg-green-200 text-green-800 border-green-200" 
+                    : "bg-slate-100 hover:bg-slate-200 text-slate-800 border-slate-200"
+                )}
+              >
                 {call.reservation_success ? 'Booking' : 'No Booking'}
-              </span>
-              {isOpen ? <ChevronUp className="h-4 w-4 md:h-5 md:w-5" /> : <ChevronDown className="h-4 w-4 md:h-5 md:w-5" />}
+              </Badge>
+              {isOpen ? (
+                <ChevronUp className="h-4 w-4 md:h-5 md:w-5 text-slate-400" /> 
+              ) : (
+                <ChevronDown className="h-4 w-4 md:h-5 md:w-5 text-slate-400" />
+              )}
             </div>
           </div>
         </div>
       </CollapsibleTrigger>
       <CollapsibleContent>
-        <div className="p-2 md:p-4 border-x border-b rounded-b-lg bg-slate-50">
+        <div className="p-3 md:p-4 border-x border-b rounded-b-lg bg-slate-50 mt-[1px]">
           <div className="space-y-3 md:space-y-4">
             <div>
-              <h4 className="text-xs md:text-base font-medium mb-1 md:mb-2">Call Summary</h4>
-              <p className="text-[10px] md:text-sm text-slate-600">{call.summary}</p>
+              <h4 className="text-xs md:text-sm font-medium mb-1 md:mb-2 text-slate-700">Call Summary</h4>
+              <p className="text-[10px] md:text-sm text-slate-600 bg-white p-2 md:p-3 rounded-md border border-slate-100">
+                {call.summary}
+              </p>
             </div>
             <div>
-              <h4 className="text-xs md:text-base font-medium mb-1 md:mb-2">Call Transcript</h4>
-              <p className="text-[10px] md:text-sm text-slate-600">{call.transcript}</p>
+              <h4 className="text-xs md:text-sm font-medium mb-1 md:mb-2 text-slate-700">Call Transcript</h4>
+              <p className="text-[10px] md:text-sm text-slate-600 bg-white p-2 md:p-3 rounded-md border border-slate-100 max-h-[200px] overflow-y-auto">
+                {call.transcript}
+              </p>
             </div>
           </div>
         </div>
       </CollapsibleContent>
-    </Collapsible>;
+    </Collapsible>
+  );
 }
 
 interface CallsListProps {
@@ -103,15 +129,30 @@ interface CallsListProps {
 export function CallsList({
   calls
 }: CallsListProps) {
-  return <Card>
-      <CardHeader className="p-3 md:p-6">
-        <CardTitle className="text-base md:text-xl">Recent Calls</CardTitle>
-        <CardDescription className="text-xs md:text-sm">Recent calls handled by your AI</CardDescription>
+  const isMobile = useIsMobile();
+  
+  return (
+    <Card>
+      <CardHeader className="p-4 md:p-6">
+        <CardTitle className="text-base md:text-lg flex items-center gap-2">
+          <Phone className="h-4 w-4 md:h-5 md:w-5 text-slate-600" />
+          Recent Calls
+        </CardTitle>
+        <CardDescription className="text-xs md:text-sm">
+          Recent calls handled by your AI assistant
+        </CardDescription>
       </CardHeader>
-      <CardContent className="p-3 md:p-6">
-        <div className="space-y-2 md:space-y-4">
-          {calls?.map(call => <CallRow key={call.id} call={call} />)}
+      <CardContent className="p-4 md:p-6 pt-0">
+        <div className="space-y-3 md:space-y-4">
+          {calls?.length > 0 ? (
+            calls.map(call => <CallRow key={call.id} call={call} />)
+          ) : (
+            <div className="text-center py-8 text-slate-500 text-sm">
+              No calls recorded yet
+            </div>
+          )}
         </div>
       </CardContent>
-    </Card>;
+    </Card>
+  );
 }
