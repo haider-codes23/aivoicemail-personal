@@ -1,3 +1,4 @@
+
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { UserSettings } from "@/types/ai-config";
@@ -45,6 +46,8 @@ export function useUserSettings() {
             credits_remaining,
             sms_notification_phone_number,
             enable_sms_notifications,
+            notification_email,
+            enable_email_notifications,
             stripe_customer_id,
             stripe_subscription_id,
             subscription_status,
@@ -79,7 +82,9 @@ export function useUserSettings() {
           knowledgebase_text: data.knowledgebase_text,
           credits_remaining: data.credits_remaining || 0,
           sms_notification_phone_number: data.sms_notification_phone_number || null,
+          notification_email: data.notification_email || null,
           enable_sms_notifications: data.enable_sms_notifications || false,
+          enable_email_notifications: data.enable_email_notifications || false,
           is_advanced_ai: data.is_advanced_ai || false,
           stripe_customer_id: data.stripe_customer_id || null,
           stripe_subscription_id: data.stripe_subscription_id || null,
@@ -110,7 +115,9 @@ export function useUserSettings() {
           knowledgebase_text: null,
           credits_remaining: 0,
           sms_notification_phone_number: null,
+          notification_email: null,
           enable_sms_notifications: false,
+          enable_email_notifications: false,
           stripe_customer_id: null,
           stripe_subscription_id: null,
           subscription_status: null,

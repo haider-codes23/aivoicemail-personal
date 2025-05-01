@@ -24,6 +24,11 @@ export interface UserSettings {
   credits_remaining: number;
   sms_notification_phone_number: string | null;
   enable_sms_notifications: boolean;
+  notification_email: string | null;
+  enable_email_notifications: boolean;
   user_id: string | null;
   stripe_customer_id?: string | null;
+  stripe_subscription_id?: string | null;
+  subscription_status?: string | null;
+  voicemail_greeting?: string | null;
 }

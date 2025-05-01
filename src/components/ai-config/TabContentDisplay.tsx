@@ -2,7 +2,7 @@
 import { NormalVoicemailCard } from "@/components/ai-config/NormalVoicemailCard";
 import { StandardAICard } from "@/components/ai-config/StandardAICard";
 import { AdvancedAICard } from "@/components/ai-config/AdvancedAICard";
-import { SmsNotificationsCard } from "@/components/ai-config/SmsNotificationsCard";
+import { NotificationsCard } from "@/components/ai-config/NotificationsCard";
 import { UserSettings } from "@/types/ai-config";
 import { QueryObserverResult, RefetchOptions } from "@tanstack/react-query";
 
@@ -65,10 +65,12 @@ export function TabContentDisplay({
         />
       </div>
       
-      <SmsNotificationsCard
+      <NotificationsCard
         userId={userId}
         currentPhoneNumber={userSettings?.sms_notification_phone_number || null}
         enableSmsNotifications={userSettings?.enable_sms_notifications || false}
+        currentEmail={userSettings?.notification_email || null}
+        enableEmailNotifications={userSettings?.enable_email_notifications || false}
         onUpdateSettings={refetchSettings}
         disabled={!hasPhoneNumber}
       />
