@@ -121,7 +121,7 @@ export default function CheslinNumberCard() {
               You haven't set up your Cheslin voicemail number yet. Get help from an expert to set it up.
             </p>
             <Button 
-              onClick={() => window.open('https://cal.com/cheslin/30min', '_blank')}
+              onClick={() => window.open('/booking', '_blank')}
               className="w-full md:w-auto text-xs md:text-sm h-8 md:h-10"
             >
               Get your number set up by an expert
