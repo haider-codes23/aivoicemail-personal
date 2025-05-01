@@ -88,7 +88,7 @@ export default function AIConfig() {
   // Show a loading state while the settings are being fetched
   if (isSettingsLoading) {
     return (
-      <main className="flex-1 w-full md:ml-64 p-2 md:p-8 mt-14 md:mt-0 bg-white">
+      <main className="flex-1 w-full p-2 md:p-8 mt-14 md:mt-0 bg-white">
         <div className="max-w-4xl mx-auto space-y-3 md:space-y-8">
           <AIConfigHeader 
             title="Settings" 
@@ -105,7 +105,7 @@ export default function AIConfig() {
   }
 
   return (
-    <main className="flex-1 w-full md:ml-64 p-2 md:p-8 mt-14 md:mt-0 bg-white">
+    <main className="flex-1 w-full p-2 md:p-8 mt-14 md:mt-0 bg-white">
       <div className="max-w-4xl mx-auto space-y-3 md:space-y-8">
         <AIConfigHeader 
           title="Settings" 
