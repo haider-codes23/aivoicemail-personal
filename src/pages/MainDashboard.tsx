@@ -14,6 +14,8 @@ import { Separator } from "@/components/ui/separator";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { CalendarIcon } from "lucide-react";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 export default function MainDashboard() {
   const { user } = useAuth();
@@ -36,17 +38,33 @@ export default function MainDashboard() {
   return (
     <div className="p-4 md:p-6 space-y-6 bg-white animate-fade-in">
       <div className="max-w-6xl mx-auto space-y-6">
+        {/* Enhanced Dashboard Header */}
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center">
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900">Dashboard</h1>
-            <p className="text-muted-foreground">
-              Welcome back{user?.email ? `, ${user.email.split('@')[0]}` : ''}
+          <div className="space-y-1.5">
+            <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-slate-900 bg-gradient-to-r from-slate-900 to-slate-700 bg-clip-text text-transparent">
+              Dashboard
+            </h1>
+            <p className="text-muted-foreground text-sm md:text-base animate-appear">
+              Welcome back
+              <span className="font-medium text-primary ml-1 animate-appear delay-300">
+                {user?.email ? `${user.email.split('@')[0]}` : ''}
+              </span>
             </p>
           </div>
           
-          <Badge variant="outline" className="mt-2 md:mt-0 bg-slate-50 py-1 px-3">
-            {new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
-          </Badge>
+          <TooltipProvider>
+            <Tooltip>
+              <TooltipTrigger>
+                <Badge variant="outline" className="mt-2 md:mt-0 bg-slate-50 py-1.5 px-3 flex items-center gap-1.5 border-slate-200 shadow-sm hover:bg-slate-100 transition-colors">
+                  <CalendarIcon className="h-3.5 w-3.5 text-slate-500" />
+                  <span>{new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</span>
+                </Badge>
+              </TooltipTrigger>
+              <TooltipContent>
+                <p className="text-xs">Today's date</p>
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
         </div>
 
         <Separator className="my-4" />
@@ -65,7 +83,7 @@ export default function MainDashboard() {
 
         <div className="grid grid-cols-1 gap-6">
           <div className="grid grid-cols-1 md:grid-cols-1 gap-6">
-            <Card className="overflow-hidden border-slate-200 shadow-sm animate-appear delay-100">
+            <Card className="overflow-hidden border-slate-200 shadow-sm animate-appear delay-100 hover:shadow-md transition-all duration-300">
               <CardContent className="p-0">
                 <RevenueCard 
                   totalBookings={totalBookings} 
@@ -76,7 +94,7 @@ export default function MainDashboard() {
             </Card>
           </div>
 
-          <Card className="overflow-hidden border-slate-200 shadow-sm animate-appear delay-300">
+          <Card className="overflow-hidden border-slate-200 shadow-sm animate-appear delay-300 hover:shadow-md transition-all duration-300">
             <CardContent className="p-0">
               <CallsChart 
                 chartData={chartData} 
@@ -86,7 +104,7 @@ export default function MainDashboard() {
             </CardContent>
           </Card>
 
-          <Card className="overflow-hidden border-slate-200 shadow-sm animate-appear delay-700">
+          <Card className="overflow-hidden border-slate-200 shadow-sm animate-appear delay-700 hover:shadow-md transition-all duration-300">
             <CardContent className="p-0">
               <CallsList calls={displayCalls} />
             </CardContent>
