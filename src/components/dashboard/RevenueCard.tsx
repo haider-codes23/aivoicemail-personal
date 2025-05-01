@@ -1,22 +1,21 @@
-
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { CircleDollarSign, TrendingUp } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-
 interface RevenueCardProps {
   totalBookings: number;
   bookingValue: number;
   setBookingValue: (value: number) => void;
 }
-
-export function RevenueCard({ totalBookings, bookingValue, setBookingValue }: RevenueCardProps) {
+export function RevenueCard({
+  totalBookings,
+  bookingValue,
+  setBookingValue
+}: RevenueCardProps) {
   const totalRevenue = totalBookings * bookingValue;
   const isMobile = useIsMobile();
-
-  return (
-    <div className="p-4 md:p-6">
+  return <div className="p-4 md:p-6">
       <CardHeader className="px-0 pb-3 md:pb-4">
         <CardTitle className="flex items-center gap-2 text-base md:text-lg font-semibold tracking-tight">
           <div className="flex items-center justify-center p-1.5 bg-green-100 rounded-full">
@@ -32,16 +31,16 @@ export function RevenueCard({ totalBookings, bookingValue, setBookingValue }: Re
           <div className="space-y-2 w-full md:w-auto">
             <p className="text-sm text-muted-foreground flex items-center gap-1.5">
               <CircleDollarSign className="h-3.5 w-3.5 text-green-500" />
-              <span>Total Revenue</span>
+              <span>Estimated Additional Revenue</span>
             </p>
             <div className="bg-gradient-to-r from-green-50 to-emerald-50 rounded-lg p-3.5 md:p-5 text-center md:text-left border border-green-100 shadow-sm hover:shadow-md transition-all duration-300 group">
               <span className="text-2xl md:text-4xl font-bold text-green-600 group-hover:text-green-700 transition-colors">
                 {totalRevenue.toLocaleString('en-US', {
-                  style: 'currency',
-                  currency: 'USD',
-                  minimumFractionDigits: 0,
-                  maximumFractionDigits: 0
-                })}
+                style: 'currency',
+                currency: 'USD',
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 0
+              })}
               </span>
             </div>
           </div>
@@ -57,13 +56,7 @@ export function RevenueCard({ totalBookings, bookingValue, setBookingValue }: Re
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <div className="relative">
-                      <Input
-                        type="number"
-                        value={bookingValue}
-                        onChange={e => setBookingValue(Number(e.target.value))}
-                        className="w-20 h-8 md:h-8 px-2 text-xs md:text-sm text-center border-green-200 focus:border-green-400 focus-visible:ring-green-200 shadow-sm"
-                        min={0}
-                      />
+                      <Input type="number" value={bookingValue} onChange={e => setBookingValue(Number(e.target.value))} className="w-20 h-8 md:h-8 px-2 text-xs md:text-sm text-center border-green-200 focus:border-green-400 focus-visible:ring-green-200 shadow-sm" min={0} />
                     </div>
                   </TooltipTrigger>
                   <TooltipContent>
@@ -76,6 +69,5 @@ export function RevenueCard({ totalBookings, bookingValue, setBookingValue }: Re
           </TooltipProvider>
         </div>
       </CardContent>
-    </div>
-  );
+    </div>;
 }
