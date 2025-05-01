@@ -14,10 +14,10 @@ export default function Dashboard() {
     <SidebarProvider defaultOpen={true}>
       <div className="flex flex-col md:flex-row min-h-screen w-full">
         <AppSidebar />
-        <SidebarRail />
+        {/* Remove SidebarRail to disable collapsing on desktop */}
         <SidebarInset className="bg-white">
           <div className="md:hidden p-4 border-b">
-            <SidebarTrigger />
+            <SidebarTrigger className="h-9 w-9" />
           </div>
           <div className="flex-1 w-full min-h-screen pt-0">
             <Routes>
