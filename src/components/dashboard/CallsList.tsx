@@ -1,12 +1,16 @@
+
 import { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { ChevronDown, ChevronUp, Phone } from "lucide-react";
+import { ChevronDown, ChevronUp, Phone, Clock } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { DatabaseCall } from "@/types/calls";
+import { format } from "date-fns";
+
 interface CallRowProps {
   call: DatabaseCall;
 }
+
 function formatDuration(minutes: number): string {
   if (!minutes) return '0m';
   const wholeMinutes = Math.floor(minutes);
@@ -19,10 +23,33 @@ function formatDuration(minutes: number): string {
     return `${wholeMinutes}m ${remainingSeconds}s`;
   }
 }
+
+function formatCallTime(call: DatabaseCall): string {
+  // Try to get time from variables.now if it exists
+  if (call.variables && call.variables.now) {
+    try {
+      const timestamp = new Date(call.variables.now);
+      return format(timestamp, "MMM d, yyyy h:mm a");
+    } catch (e) {
+      console.error("Error parsing call time:", e);
+    }
+  }
+  
+  // Fallback to created_at if variables.now doesn't exist or is invalid
+  try {
+    const timestamp = new Date(call.created_at);
+    return format(timestamp, "MMM d, yyyy h:mm a");
+  } catch (e) {
+    return "Unknown time";
+  }
+}
+
 function CallRow({
   call
 }: CallRowProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const callTime = formatCallTime(call);
+  
   return <Collapsible open={isOpen} onOpenChange={setIsOpen}>
       <CollapsibleTrigger className="w-full">
         <div className="border rounded-lg p-2 md:p-4 hover:bg-slate-50">
@@ -31,8 +58,15 @@ function CallRow({
               <Phone className="h-4 w-4 md:h-5 md:w-5 text-slate-600" />
               <div className="text-left">
                 <div className="text-xs md:text-base font-medium">{call.from_number}</div>
-                <div className="text-[10px] md:text-sm text-slate-500">
-                  Duration: {formatDuration(call.call_length)}
+                <div className="flex flex-col md:flex-row md:items-center gap-0 md:gap-2">
+                  <div className="text-[10px] md:text-sm text-slate-500">
+                    Duration: {formatDuration(call.call_length)}
+                  </div>
+                  <div className="hidden md:block text-slate-400">•</div>
+                  <div className="flex items-center gap-1 text-[10px] md:text-sm text-slate-500">
+                    <Clock className="h-3 w-3 md:h-4 md:w-4" />
+                    {callTime}
+                  </div>
                 </div>
               </div>
             </div>
@@ -61,9 +95,11 @@ function CallRow({
       </CollapsibleContent>
     </Collapsible>;
 }
+
 interface CallsListProps {
   calls: DatabaseCall[];
 }
+
 export function CallsList({
   calls
 }: CallsListProps) {
