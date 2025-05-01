@@ -1,6 +1,10 @@
 
 import { Routes, Route, Navigate } from "react-router-dom";
-import { SidebarProvider, SidebarTrigger, SidebarRail, SidebarInset } from "@/components/ui/sidebar";
+import { 
+  SidebarProvider, 
+  SidebarTrigger, 
+  SidebarInset 
+} from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/dashboard/AppSidebar";
 import MainDashboard from "./MainDashboard";
 import Admin from "./Admin";
