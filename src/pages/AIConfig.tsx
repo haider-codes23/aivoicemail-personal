@@ -22,7 +22,7 @@ export default function AIConfig() {
     if (user?.id) {
       console.log("AIConfig: Forcing refresh of user settings");
       // Force a fresh fetch of settings data
-      refetchSettings({ force: true })
+      refetchSettings()
         .then(() => console.log("AIConfig: Settings refreshed successfully"))
         .catch(error => console.error("AIConfig: Error refreshing settings:", error));
     }

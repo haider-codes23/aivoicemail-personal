@@ -1,4 +1,3 @@
-
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { UserSettings } from "@/types/ai-config";
@@ -13,7 +12,7 @@ export function useUserSettings() {
     isLoading,
     error
   } = useQuery({
-    queryKey: ['userSettings'],
+    queryKey: ['userSettings', user?.id],
     queryFn: async () => {
       try {
         console.log('Loading user settings for user:', user?.id);
@@ -120,7 +119,8 @@ export function useUserSettings() {
       }
     },
     enabled: !!user?.id,
-    staleTime: 30000 // Reduce refetches on quick page navigations
+    staleTime: 30000, // Reduce refetches on quick page navigations
+    refetchOnMount: true // Always refetch when component mounts
   });
 
   return {
