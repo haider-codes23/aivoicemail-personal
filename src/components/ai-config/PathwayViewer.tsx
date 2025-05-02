@@ -14,6 +14,7 @@ import ReactFlow, {
 } from 'reactflow';
 import 'reactflow/dist/style.css';
 import { Loader } from 'lucide-react';  // Using Lucide's Loader icon instead of Spinner
+import { supabase } from "@/integrations/supabase/client";
 
 interface NodeData {
   id: string;
@@ -71,23 +72,22 @@ export default function PathwayViewer({ pathwayId, userId }: PathwayViewerProps)
     setError(null);
     
     try {
-      const response = await fetch('/api/get-bland-pathway', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
+      // Use the Supabase client to invoke the edge function
+      const { data, error: invokeError } = await supabase.functions.invoke('get-bland-pathway', {
+        body: {
           pathwayId,
           userId
-        }),
+        },
       });
       
-      if (!response.ok) {
-        const errorText = await response.text();
-        throw new Error(`Failed to fetch pathway: ${errorText}`);
+      if (invokeError) {
+        throw new Error(`Failed to fetch pathway: ${invokeError.message}`);
       }
       
-      const data = await response.json();
+      if (!data) {
+        throw new Error("No data returned from edge function");
+      }
+      
       processPathwayData(data);
     } catch (err) {
       console.error("Error fetching pathway:", err);
