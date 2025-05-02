@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -146,7 +147,7 @@ export function BasicCapabilitiesForm({
         </div>
         <div className="space-y-2">
           <label htmlFor="simplePrompt" className="text-sm font-medium text-gray-700">
-            Simple AI prompt <span className="text-red-500">*</span>
+            Global Prompt (Context considered every time your AI speaks - Max 200 words) <span className="text-red-500">*</span>
           </label>
           <Input
             id="simplePrompt"
