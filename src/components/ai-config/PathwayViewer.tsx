@@ -13,7 +13,7 @@ import ReactFlow, {
   Position,
 } from 'reactflow';
 import 'reactflow/dist/style.css';
-import { Spinner } from '@/components/ui/icons';
+import { Loader } from 'lucide-react';  // Using Lucide's Loader icon instead of Spinner
 
 interface NodeData {
   id: string;
@@ -182,11 +182,18 @@ export default function PathwayViewer({ pathwayId, userId }: PathwayViewerProps)
     setEdges(flowEdges);
   }, [setNodes, setEdges]);
 
+  // Fetch pathway data when component mounts
+  useEffect(() => {
+    if (pathwayId && userId) {
+      fetchPathway();
+    }
+  }, [fetchPathway, pathwayId, userId]);
+
   return (
     <div className="h-[400px] w-full border border-gray-200 rounded-md">
       {loading ? (
         <div className="flex h-full w-full items-center justify-center">
-          <Spinner className="h-8 w-8 animate-spin text-blue-500" />
+          <Loader className="h-8 w-8 animate-spin text-blue-500" />
           <span className="ml-2 text-sm text-slate-600">Loading pathway...</span>
         </div>
       ) : error ? (
