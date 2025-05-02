@@ -57,6 +57,7 @@ export default function PathwayViewer({ pathwayId, userId }: PathwayViewerProps)
   const [error, setError] = useState<string | null>(null);
   const [nodes, setNodes, onNodesChange] = useNodesState([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState([]);
+  const [debugInfo, setDebugInfo] = useState<any>(null);
 
   const onConnect = useCallback((params: any) => {
     setEdges((eds) => addEdge(params, eds));
@@ -70,8 +71,12 @@ export default function PathwayViewer({ pathwayId, userId }: PathwayViewerProps)
     
     setLoading(true);
     setError(null);
+    setDebugInfo(null);
     
     try {
+      console.log("Fetching pathway with ID:", pathwayId);
+      console.log("User ID:", userId);
+      
       // Use the Supabase client to invoke the edge function
       const { data, error: invokeError } = await supabase.functions.invoke('get-bland-pathway', {
         body: {
@@ -81,13 +86,17 @@ export default function PathwayViewer({ pathwayId, userId }: PathwayViewerProps)
       });
       
       if (invokeError) {
+        console.error("Error invoking function:", invokeError);
         throw new Error(`Failed to fetch pathway: ${invokeError.message}`);
       }
       
       if (!data) {
+        console.error("No data returned from edge function");
         throw new Error("No data returned from edge function");
       }
       
+      console.log("Pathway data received:", data);
+      setDebugInfo(data);
       processPathwayData(data);
     } catch (err) {
       console.error("Error fetching pathway:", err);
@@ -199,6 +208,13 @@ export default function PathwayViewer({ pathwayId, userId }: PathwayViewerProps)
       ) : error ? (
         <div className="flex h-full w-full items-center justify-center flex-col p-4">
           <p className="text-red-500 text-sm">{error}</p>
+          {debugInfo && (
+            <div className="mt-2 p-2 bg-gray-50 rounded text-xs text-left max-h-40 overflow-auto w-full">
+              <p className="font-semibold">Debug Info:</p>
+              {debugInfo.error && <p className="text-red-500">Error: {debugInfo.error}</p>}
+              {debugInfo.details && <p>Details: {debugInfo.details}</p>}
+            </div>
+          )}
           <button 
             onClick={fetchPathway} 
             className="mt-4 px-3 py-1 bg-slate-100 hover:bg-slate-200 rounded-md text-sm"

@@ -13,16 +13,34 @@ const corsHeaders = {
 };
 
 serve(async (req) => {
+  console.log("GET-BLAND-PATHWAY function called");
+  
   // Handle CORS preflight requests
   if (req.method === 'OPTIONS') {
+    console.log("Handling OPTIONS preflight request");
     return new Response(null, { headers: corsHeaders });
   }
 
   try {
     // Parse the request
-    const { pathwayId, userId } = await req.json();
+    let requestBody;
+    try {
+      requestBody = await req.json();
+      console.log("Request parsed successfully:", JSON.stringify(requestBody));
+    } catch (jsonError) {
+      console.error("Failed to parse request JSON:", jsonError);
+      return new Response(
+        JSON.stringify({ error: "Invalid JSON in request body" }),
+        { headers: corsHeaders, status: 400 }
+      );
+    }
+    
+    const { pathwayId, userId } = requestBody;
+    console.log("Received pathwayId:", pathwayId);
+    console.log("Received userId:", userId);
 
     if (!userId) {
+      console.error("Missing userId in request");
       return new Response(
         JSON.stringify({ error: "User ID is required" }),
         { headers: corsHeaders, status: 400 }
@@ -32,11 +50,15 @@ serve(async (req) => {
     // Create Supabase client
     const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
+    console.log("Creating Supabase client with URL:", supabaseUrl ? "URL present" : "Missing URL");
+    console.log("Service role key present:", supabaseServiceKey ? "Yes" : "No");
+    
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
     // If no pathwayId was provided, get it from user settings
     let pathwayIdToUse = pathwayId;
     if (!pathwayIdToUse) {
+      console.log("No pathwayId provided, fetching from user settings");
       const { data: userSettings, error: settingsError } = await supabase
         .from('user_settings')
         .select('pathway_id')
@@ -52,7 +74,10 @@ serve(async (req) => {
       }
 
       pathwayIdToUse = userSettings?.pathway_id;
+      console.log("Retrieved pathwayId from settings:", pathwayIdToUse);
+      
       if (!pathwayIdToUse) {
+        console.error("No pathway ID found for user", userId);
         return new Response(
           JSON.stringify({ error: "No pathway ID found for this user" }),
           { headers: corsHeaders, status: 404 }
@@ -62,6 +87,8 @@ serve(async (req) => {
 
     // Call Bland AI API to get pathway data
     const blandApiUrl = `https://api.bland.ai/v1/pathway/${pathwayIdToUse}/version/2`;
+    console.log("Calling Bland AI API URL:", blandApiUrl);
+    console.log("Bland AI API Key present:", BLAND_AI_API_KEY ? "Yes" : "No");
     
     let blandResponse;
     try {
@@ -73,12 +100,19 @@ serve(async (req) => {
         }
       });
       
+      console.log("Bland AI API response status:", blandResponse.status);
+      
       if (!blandResponse.ok) {
         const errorText = await blandResponse.text();
+        console.error(`Bland AI API error: ${blandResponse.status} ${errorText}`);
         throw new Error(`Bland AI API error: ${blandResponse.status} ${errorText}`);
       }
       
       const pathwayData = await blandResponse.json();
+      console.log("Bland API response parsed successfully");
+      console.log("Number of nodes:", pathwayData.nodes?.length || 0);
+      console.log("Number of edges:", pathwayData.edges?.length || 0);
+      console.log("First node ID:", pathwayData.nodes?.[0]?.id || "No nodes");
       
       return new Response(
         JSON.stringify(pathwayData),
