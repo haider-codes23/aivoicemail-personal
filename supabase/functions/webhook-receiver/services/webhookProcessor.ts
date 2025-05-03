@@ -136,7 +136,7 @@ export async function processWebhookViaFunction(webhookData: any) {
         `;
         
         const emailResult = await resend.emails.send({
-          from: "Cheslin Notifications <notifications@usechesin.com>",
+          from: "Cheslin Notifications <notifications@usecheslin.com>",
           to: [userSettings.notification_email],
           subject: "New Call Notification",
           html: emailMessage

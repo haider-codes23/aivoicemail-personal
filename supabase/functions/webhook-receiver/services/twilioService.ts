@@ -13,7 +13,7 @@ export function formatSmsMessage(callData: any): string {
     message += ` Call duration: ${callLengthMinutes} min.`;
   }
   
-  message += ` Summary: ${summary}. Full call transcript at usechesin.com/dashboard`;
+  message += ` Summary: ${summary}. Full call transcript at usecheslin.com/dashboard`;
   
   return message;
 }
