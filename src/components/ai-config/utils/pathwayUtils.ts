@@ -1,5 +1,5 @@
 
-import { Node, Edge } from 'reactflow';
+import { Node, Edge, MarkerType } from 'reactflow';
 
 interface NodeData {
   id: string;
@@ -113,7 +113,7 @@ export const processPathwayData = (data: PathwayData): { nodes: Node[], edges: E
       animated: true,
       style: { stroke: '#888' },
       markerEnd: {
-        type: 'arrowclosed',
+        type: MarkerType.ArrowClosed,
       },
     };
   });
