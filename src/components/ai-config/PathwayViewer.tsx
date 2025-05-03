@@ -1,5 +1,5 @@
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, useMemo } from 'react';
 import ReactFlow, {
   Controls,
   Background,
@@ -11,10 +11,15 @@ import ReactFlow, {
   MarkerType,
   ConnectionLineType,
   Position,
+  Panel,
+  NodeProps,
 } from 'reactflow';
 import 'reactflow/dist/style.css';
-import { Loader } from 'lucide-react';  // Using Lucide's Loader icon instead of Spinner
+import { Loader } from 'lucide-react';
 import { supabase } from "@/integrations/supabase/client";
+import CustomNode from './CustomNode';
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Button } from "@/components/ui/button";
 
 interface NodeData {
   id: string;
@@ -52,16 +57,28 @@ interface PathwayViewerProps {
   userId: string;
 }
 
+// Define the node types for ReactFlow
+const nodeTypes = {
+  custom: CustomNode,
+};
+
 export default function PathwayViewer({ pathwayId, userId }: PathwayViewerProps) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [nodes, setNodes, onNodesChange] = useNodesState([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState([]);
   const [debugInfo, setDebugInfo] = useState<any>(null);
+  const [selectedNode, setSelectedNode] = useState<NodeData | null>(null);
 
   const onConnect = useCallback((params: any) => {
     setEdges((eds) => addEdge(params, eds));
   }, [setEdges]);
+  
+  // Handle node click to show detailed information
+  const onNodeClick = useCallback((event: React.MouseEvent, node: Node) => {
+    const originalNode = debugInfo?.nodes?.find((n: NodeData) => n.id === node.id);
+    setSelectedNode(originalNode || null);
+  }, [debugInfo?.nodes]);
 
   const fetchPathway = useCallback(async () => {
     if (!pathwayId || !userId) {
@@ -120,12 +137,10 @@ export default function PathwayViewer({ pathwayId, userId }: PathwayViewerProps)
       // Get node position or use default positioning
       const position = node.position || { x: 0, y: 0 };
 
-      // Determine node type and style based on Bland AI node type
-      let nodeType = 'default';
+      // Determine node style based on Bland AI node type
       let style: React.CSSProperties = {};
       
       if (node.type === 'Vector DB Knowledge Base') {
-        nodeType = 'special';
         style = { 
           background: 'rgb(220, 238, 255)',
           borderColor: '#3182CE', 
@@ -133,7 +148,6 @@ export default function PathwayViewer({ pathwayId, userId }: PathwayViewerProps)
           borderWidth: '2px'
         };
       } else if (node.type === 'End Call') {
-        nodeType = 'output';
         style = { 
           background: 'rgb(254, 215, 215)',
           borderColor: '#E53E3E', 
@@ -141,7 +155,6 @@ export default function PathwayViewer({ pathwayId, userId }: PathwayViewerProps)
           borderWidth: '2px'
         };
       } else if (node.data.isStart) {
-        nodeType = 'input';
         style = { 
           background: 'rgb(198, 246, 213)',
           borderColor: '#38A169', 
@@ -154,16 +167,23 @@ export default function PathwayViewer({ pathwayId, userId }: PathwayViewerProps)
       const label = node.data.name || 
                     (node.data.text && node.data.text.substring(0, 30) + '...') || 
                     'Node';
+                    
+      // Get prompt preview if available
+      const promptPreview = node.data.prompt ? 
+                          node.data.prompt.substring(0, 100) + (node.data.prompt.length > 100 ? '...' : '') :
+                          undefined;
 
       return {
         id: node.id,
         position,
         data: { 
           label,
-          tooltip: node.data.text || node.data.prompt || '',
           nodeType: node.type,
+          tooltip: node.data.text || node.data.prompt || '',
+          promptPreview,
+          isStart: node.data.isStart
         },
-        type: nodeType,
+        type: 'custom',
         style,
       };
     });
@@ -199,7 +219,7 @@ export default function PathwayViewer({ pathwayId, userId }: PathwayViewerProps)
   }, [fetchPathway, pathwayId, userId]);
 
   return (
-    <div className="h-[400px] w-full border border-gray-200 rounded-md">
+    <div className="h-[500px] w-full border border-gray-200 rounded-md">
       {loading ? (
         <div className="flex h-full w-full items-center justify-center">
           <Loader className="h-8 w-8 animate-spin text-blue-500" />
@@ -229,12 +249,72 @@ export default function PathwayViewer({ pathwayId, userId }: PathwayViewerProps)
           onNodesChange={onNodesChange}
           onEdgesChange={onEdgesChange}
           onConnect={onConnect}
+          onNodeClick={onNodeClick}
+          nodeTypes={nodeTypes}
           connectionLineType={ConnectionLineType.SmoothStep}
           fitView
           attributionPosition="bottom-right"
         >
           <Background />
           <Controls />
+          
+          {selectedNode && (
+            <Panel position="top-right" className="bg-white rounded-md shadow-md p-4 max-w-sm border border-gray-100">
+              <div className="space-y-3">
+                <div className="flex justify-between items-start">
+                  <h3 className="font-medium">{selectedNode.data.name || 'Node Details'}</h3>
+                  <Button 
+                    variant="ghost" 
+                    size="sm" 
+                    className="h-6 w-6 p-0" 
+                    onClick={() => setSelectedNode(null)}
+                  >
+                    <span className="sr-only">Close</span>
+                    ✕
+                  </Button>
+                </div>
+                
+                <div className="text-sm">
+                  <p className="text-slate-500 mb-1">Type: <span className="text-slate-700">{selectedNode.type}</span></p>
+                  
+                  {selectedNode.data.isStart && (
+                    <div className="bg-emerald-100 text-emerald-800 text-xs px-2 py-1 rounded inline-block mb-2">
+                      Start Node
+                    </div>
+                  )}
+                  
+                  {selectedNode.data.text && (
+                    <div className="mb-2">
+                      <p className="text-slate-500 mb-1">Text:</p>
+                      <p className="text-sm bg-slate-50 p-2 rounded border border-slate-100">{selectedNode.data.text}</p>
+                    </div>
+                  )}
+                  
+                  {selectedNode.data.prompt && (
+                    <div className="mb-2">
+                      <p className="text-slate-500 mb-1">Prompt:</p>
+                      <p className="text-sm bg-slate-50 p-2 rounded border border-slate-100 max-h-32 overflow-y-auto">
+                        {selectedNode.data.prompt}
+                      </p>
+                    </div>
+                  )}
+                  
+                  {selectedNode.data.modelOptions && (
+                    <div className="mb-2">
+                      <p className="text-slate-500 mb-1">Model Options:</p>
+                      <div className="grid grid-cols-2 gap-1 text-xs bg-slate-50 p-2 rounded border border-slate-100">
+                        {Object.entries(selectedNode.data.modelOptions).map(([key, value]) => (
+                          <div key={key}>
+                            <span className="font-medium">{key}:</span> {String(value)}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </Panel>
+          )}
         </ReactFlow>
       )}
     </div>

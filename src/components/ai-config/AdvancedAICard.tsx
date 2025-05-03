@@ -77,7 +77,8 @@ export function AdvancedAICard({
                   </p>
                   <PathwayViewer pathwayId={pathwayId} userId={user?.id || ""} />
                   <p className="text-xs text-slate-500 mt-2">
-                    This diagram shows how your AI assistant navigates conversations with your callers.
+                    This diagram shows how your AI assistant navigates conversations with your callers. 
+                    Click on nodes to see more details.
                   </p>
                 </div>
               ) : (
