@@ -114,6 +114,19 @@ serve(async (req) => {
       console.log("Number of edges:", pathwayData.edges?.length || 0);
       console.log("First node ID:", pathwayData.nodes?.[0]?.id || "No nodes");
       
+      // Store the raw pathway data in the user_settings table
+      const { error: updateError } = await supabase
+        .from('user_settings')
+        .update({ pathway_data: pathwayData })
+        .eq('user_id', userId);
+        
+      if (updateError) {
+        console.error("Error updating pathway_data in user_settings:", updateError);
+        // Continue anyway to return the pathway data to the user
+      } else {
+        console.log("Successfully stored pathway_data in user_settings for user:", userId);
+      }
+      
       return new Response(
         JSON.stringify(pathwayData),
         { headers: corsHeaders, status: 200 }

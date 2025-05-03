@@ -347,6 +347,7 @@ export type Database = {
           knowledgebase_text: string | null
           normal_voicemail_id: string | null
           notification_email: string | null
+          pathway_data: Json | null
           pathway_id: string | null
           simple_ai_prompt: string | null
           sms_notification_phone_number: string | null
@@ -379,6 +380,7 @@ export type Database = {
           knowledgebase_text?: string | null
           normal_voicemail_id?: string | null
           notification_email?: string | null
+          pathway_data?: Json | null
           pathway_id?: string | null
           simple_ai_prompt?: string | null
           sms_notification_phone_number?: string | null
@@ -411,6 +413,7 @@ export type Database = {
           knowledgebase_text?: string | null
           normal_voicemail_id?: string | null
           notification_email?: string | null
+          pathway_data?: Json | null
           pathway_id?: string | null
           simple_ai_prompt?: string | null
           sms_notification_phone_number?: string | null
