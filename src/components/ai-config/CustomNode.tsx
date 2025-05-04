@@ -2,7 +2,7 @@
 import { memo } from 'react';
 import { Handle, Position } from 'reactflow';
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
-import { Info } from "lucide-react";
+import { Info, Settings } from "lucide-react";
 
 interface CustomNodeProps {
   data: {
@@ -11,6 +11,7 @@ interface CustomNodeProps {
     tooltip?: string;
     promptPreview?: string;
     isStart?: boolean;
+    isGlobalConfig?: boolean;
   };
   selected: boolean;
 }
@@ -19,6 +20,7 @@ const CustomNode = ({ data, selected }: CustomNodeProps) => {
   const isInput = data.isStart;
   const isOutput = data.nodeType === 'End Call';
   const isSpecial = data.nodeType === 'Vector DB Knowledge Base';
+  const isGlobalConfig = data.isGlobalConfig || data.nodeType === 'Global Config';
   
   return (
     <div className={`p-3 rounded-lg border-2 ${selected ? 'shadow-lg' : 'shadow'} flex flex-col gap-2 min-w-[150px] max-w-[250px]`}>
@@ -53,7 +55,8 @@ const CustomNode = ({ data, selected }: CustomNodeProps) => {
       </div>
       
       {data.nodeType && (
-        <div className="bg-slate-100 text-xs py-1 px-2 rounded text-slate-600 self-start">
+        <div className="bg-slate-100 text-xs py-1 px-2 rounded text-slate-600 self-start flex items-center">
+          {isGlobalConfig && <Settings className="mr-1 h-3 w-3" />}
           {data.nodeType}
         </div>
       )}
@@ -64,15 +67,15 @@ const CustomNode = ({ data, selected }: CustomNodeProps) => {
         </div>
       )}
       
-      {/* Input and output handles */}
-      {!isOutput && (
+      {/* Input and output handles - not needed for global config */}
+      {!isGlobalConfig && !isOutput && (
         <Handle 
           type="source" 
           position={Position.Bottom} 
           style={{ background: '#555', width: 8, height: 8 }}
         />
       )}
-      {!isInput && (
+      {!isGlobalConfig && !isInput && (
         <Handle 
           type="target" 
           position={Position.Top} 

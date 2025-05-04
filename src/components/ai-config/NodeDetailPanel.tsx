@@ -2,6 +2,7 @@
 import React from 'react';
 import { Panel } from 'reactflow';
 import { Button } from "@/components/ui/button";
+import { Settings } from "lucide-react";
 
 interface NodeData {
   id: string;
@@ -9,6 +10,7 @@ interface NodeData {
     name: string;
     text?: string;
     prompt?: string;
+    globalPrompt?: string;
     isStart?: boolean;
     [key: string]: any;
   };
@@ -27,11 +29,16 @@ interface NodeDetailPanelProps {
 const NodeDetailPanel: React.FC<NodeDetailPanelProps> = ({ selectedNode, onClose }) => {
   if (!selectedNode) return null;
 
+  const isGlobalConfig = selectedNode.type === 'Global Config';
+
   return (
     <Panel position="top-right" className="bg-white rounded-md shadow-md p-4 max-w-sm border border-gray-100">
       <div className="space-y-3">
         <div className="flex justify-between items-start">
-          <h3 className="font-medium">{selectedNode.data.name || 'Node Details'}</h3>
+          <h3 className="font-medium flex items-center">
+            {isGlobalConfig && <Settings className="mr-2 h-4 w-4" />}
+            {selectedNode.data.name || 'Node Details'}
+          </h3>
           <Button 
             variant="ghost" 
             size="sm" 
@@ -52,6 +59,12 @@ const NodeDetailPanel: React.FC<NodeDetailPanelProps> = ({ selectedNode, onClose
             </div>
           )}
           
+          {isGlobalConfig && (
+            <div className="bg-amber-100 text-amber-800 text-xs px-2 py-1 rounded inline-block mb-2">
+              Global Configuration
+            </div>
+          )}
+          
           {selectedNode.data.text && (
             <div className="mb-2">
               <p className="text-slate-500 mb-1">Text:</p>
@@ -68,6 +81,15 @@ const NodeDetailPanel: React.FC<NodeDetailPanelProps> = ({ selectedNode, onClose
             </div>
           )}
           
+          {selectedNode.data.globalPrompt && (
+            <div className="mb-2">
+              <p className="text-slate-500 mb-1">Global Prompt:</p>
+              <p className="text-sm bg-slate-50 p-2 rounded border border-slate-100 max-h-32 overflow-y-auto">
+                {selectedNode.data.globalPrompt}
+              </p>
+            </div>
+          )}
+          
           {selectedNode.data.modelOptions && (
             <div className="mb-2">
               <p className="text-slate-500 mb-1">Model Options:</p>
@@ -80,6 +102,19 @@ const NodeDetailPanel: React.FC<NodeDetailPanelProps> = ({ selectedNode, onClose
               </div>
             </div>
           )}
+          
+          {/* Display all other properties for global config */}
+          {isGlobalConfig && Object.entries(selectedNode.data)
+            .filter(([key]) => key !== 'name' && key !== 'globalPrompt')
+            .map(([key, value]) => (
+              <div key={key} className="mb-2">
+                <p className="text-slate-500 mb-1">{key}:</p>
+                <p className="text-sm bg-slate-50 p-2 rounded border border-slate-100">
+                  {typeof value === 'object' ? JSON.stringify(value, null, 2) : String(value)}
+                </p>
+              </div>
+            ))
+          }
         </div>
       </div>
     </Panel>
