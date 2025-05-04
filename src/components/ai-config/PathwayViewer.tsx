@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect, useState, useRef } from 'react';
 import ReactFlow, {
   Controls,
@@ -29,6 +28,7 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { Json } from "@/integrations/supabase/types";
 
 interface PathwayViewerProps {
   pathwayId: string | null;
@@ -337,10 +337,10 @@ export default function PathwayViewer({ pathwayId, userId }: PathwayViewerProps)
       
       console.log("Saving pathway data:", pathwayData);
       
-      // Save to Supabase
+      // Save to Supabase - cast the pathway_data to Json type to satisfy TypeScript
       const { error: updateError } = await supabase
         .from('user_settings')
-        .update({ pathway_data: pathwayData })
+        .update({ pathway_data: pathwayData as unknown as Json })
         .eq('user_id', userId);
         
       if (updateError) {
