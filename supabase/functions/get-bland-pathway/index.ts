@@ -114,6 +114,15 @@ serve(async (req) => {
       console.log("Number of edges:", pathwayData.edges?.length || 0);
       console.log("First node ID:", pathwayData.nodes?.[0]?.id || "No nodes");
       
+      // Look for globalConfig in nodes array
+      const globalConfigNodeIndex = pathwayData.nodes?.findIndex((node: any) => 
+        node.globalConfig || (node.data && node.data.globalConfig)
+      );
+      
+      if (globalConfigNodeIndex !== -1) {
+        console.log("Found globalConfig in node at index:", globalConfigNodeIndex);
+      }
+      
       // Store the raw pathway data in the user_settings table
       const { error: updateError } = await supabase
         .from('user_settings')

@@ -56,6 +56,22 @@ export default function PathwayViewer({ pathwayId, userId }: PathwayViewerProps)
   
   // Handle node click to show detailed information
   const onNodeClick = useCallback((event: React.MouseEvent, node: any) => {
+    console.log("Node clicked:", node);
+    
+    // For the global config node, we need special handling
+    if (node.id === 'global-config-node') {
+      console.log("Global config node selected");
+      setSelectedNode({
+        id: 'global-config-node',
+        type: 'Global Config',
+        data: {
+          name: 'Global Configuration',
+          ...node.data
+        }
+      });
+      return;
+    }
+    
     const originalNode = debugInfo?.nodes?.find((n: NodeData) => n.id === node.id);
     setSelectedNode(originalNode || null);
   }, [debugInfo?.nodes]);
@@ -93,9 +109,21 @@ export default function PathwayViewer({ pathwayId, userId }: PathwayViewerProps)
       }
       
       console.log("Pathway data received:", data);
+      console.log("Global config present in received data:", data.globalConfig ? "Yes (at root)" : "No");
+      
+      // Check for globalConfig in nodes
+      const globalConfigNode = data.nodes?.find((node: any) => 
+        node.globalConfig || (node.data && node.data.globalConfig)
+      );
+      if (globalConfigNode) {
+        console.log("Found globalConfig in node:", globalConfigNode.id);
+      }
+      
       setDebugInfo(data);
       
       const flowData = processPathwayData(data);
+      console.log("Processed flow data:", flowData);
+      
       setNodes(flowData.nodes);
       setEdges(flowData.edges);
       

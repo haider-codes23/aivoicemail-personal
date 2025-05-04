@@ -29,7 +29,11 @@ interface NodeDetailPanelProps {
 const NodeDetailPanel: React.FC<NodeDetailPanelProps> = ({ selectedNode, onClose }) => {
   if (!selectedNode) return null;
 
-  const isGlobalConfig = selectedNode.type === 'Global Config';
+  const isGlobalConfig = selectedNode.type === 'Global Config' || selectedNode.data.isGlobalConfig;
+  
+  // Debug
+  console.log("Node detail panel for:", selectedNode);
+  console.log("Is global config:", isGlobalConfig);
 
   return (
     <Panel position="top-right" className="bg-white rounded-md shadow-md p-4 max-w-sm border border-gray-100">
@@ -51,7 +55,7 @@ const NodeDetailPanel: React.FC<NodeDetailPanelProps> = ({ selectedNode, onClose
         </div>
         
         <div className="text-sm">
-          <p className="text-slate-500 mb-1">Type: <span className="text-slate-700">{selectedNode.type}</span></p>
+          <p className="text-slate-500 mb-1">Type: <span className="text-slate-700">{isGlobalConfig ? 'Global Config' : selectedNode.type}</span></p>
           
           {selectedNode.data.isStart && (
             <div className="bg-emerald-100 text-emerald-800 text-xs px-2 py-1 rounded inline-block mb-2">
@@ -81,6 +85,7 @@ const NodeDetailPanel: React.FC<NodeDetailPanelProps> = ({ selectedNode, onClose
             </div>
           )}
           
+          {/* Show globalPrompt from node.data for global config nodes */}
           {selectedNode.data.globalPrompt && (
             <div className="mb-2">
               <p className="text-slate-500 mb-1">Global Prompt:</p>
@@ -105,7 +110,7 @@ const NodeDetailPanel: React.FC<NodeDetailPanelProps> = ({ selectedNode, onClose
           
           {/* Display all other properties for global config */}
           {isGlobalConfig && Object.entries(selectedNode.data)
-            .filter(([key]) => key !== 'name' && key !== 'globalPrompt')
+            .filter(([key]) => !['name', 'globalPrompt', 'isGlobalConfig', 'nodeType', 'label', 'tooltip', 'promptPreview'].includes(key))
             .map(([key, value]) => (
               <div key={key} className="mb-2">
                 <p className="text-slate-500 mb-1">{key}:</p>

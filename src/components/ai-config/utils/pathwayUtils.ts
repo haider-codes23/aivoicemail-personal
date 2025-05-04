@@ -1,4 +1,3 @@
-
 import { Node, Edge, MarkerType } from 'reactflow';
 
 interface NodeData {
@@ -8,6 +7,10 @@ interface NodeData {
     text?: string;
     prompt?: string;
     isStart?: boolean;
+    globalConfig?: {
+      globalPrompt?: string;
+      [key: string]: any;
+    };
     [key: string]: any;
   };
   type: string;
@@ -44,22 +47,66 @@ export const processPathwayData = (data: PathwayData): { nodes: Node[], edges: E
     throw new Error("Invalid pathway data format");
   }
 
-  // Filter out nodes without positions
-  const validNodes = data.nodes.filter(node => node.position);
+  console.log("Processing pathway data:", data);
+  
+  // Check for globalConfig, either at root level or nested in a node
+  let globalConfig = data.globalConfig;
+  
+  // If we don't have a root-level globalConfig, look for it nested in nodes
+  if (!globalConfig) {
+    console.log("No root-level globalConfig found, looking for it in nodes");
+    // Find a node that contains globalConfig property 
+    const globalConfigNode = data.nodes.find(node => node.globalConfig || (node.data && node.data.globalConfig));
+    
+    if (globalConfigNode) {
+      console.log("Found globalConfig in a node:", globalConfigNode.id);
+      // Extract globalConfig from the node
+      globalConfig = globalConfigNode.globalConfig || globalConfigNode.data?.globalConfig;
+    }
+  }
+
+  // Filter out nodes without positions and any node that only contains globalConfig data
+  const validNodes = data.nodes.filter(node => {
+    // Keep nodes with positions
+    if (!node.position) return false;
+    
+    // Filter out nodes that only exist to hold globalConfig
+    if (node.globalConfig || (node.data && node.data.globalConfig && Object.keys(node.data).length === 1)) {
+      return false;
+    }
+    
+    return true;
+  });
   
   // Add global config node if it exists
-  if (data.globalConfig) {
+  if (globalConfig) {
+    console.log("Adding global config node with data:", globalConfig);
+    
+    // Position at the top center of the diagram
+    let xPos = 0;
+    let yPos = 0;
+    
+    if (validNodes.length > 0) {
+      // Calculate average x position of all nodes
+      const totalX = validNodes.reduce((sum, node) => sum + (node.position?.x || 0), 0);
+      xPos = totalX / validNodes.length;
+      
+      // Find the minimum y position and place global config above it
+      yPos = Math.min(...validNodes.map(node => node.position?.y || 0)) - 150;
+    }
+    
     const globalConfigNode = {
       id: 'global-config-node',
-      type: 'Global Config',
-      data: {
-        name: 'Global Configuration',
-        ...data.globalConfig
+      type: 'custom',
+      data: { 
+        label: 'Global Configuration',
+        nodeType: 'Global Config',
+        isGlobalConfig: true,
+        ...globalConfig
       },
       position: {
-        // Position at the top center of the diagram
-        x: Math.max(...validNodes.map(node => node.position?.x || 0)) / 2,
-        y: Math.min(...validNodes.map(node => node.position?.y || 0)) - 150
+        x: xPos,
+        y: yPos
       }
     };
     
@@ -95,7 +142,7 @@ export const processPathwayData = (data: PathwayData): { nodes: Node[], edges: E
         color: '#276749',
         borderWidth: '2px'
       };
-    } else if (node.type === 'Global Config') {
+    } else if (node.type === 'Global Config' || node.data.isGlobalConfig) {
       style = { 
         background: 'rgb(254, 240, 138)',
         borderColor: '#D97706', 
@@ -121,11 +168,11 @@ export const processPathwayData = (data: PathwayData): { nodes: Node[], edges: E
       position,
       data: { 
         label,
-        nodeType: node.type,
+        nodeType: node.data.isGlobalConfig ? 'Global Config' : node.type,
         tooltip: node.data.text || node.data.prompt || node.data.globalPrompt || '',
         promptPreview,
         isStart: node.data.isStart,
-        isGlobalConfig: node.type === 'Global Config'
+        isGlobalConfig: node.data.isGlobalConfig || node.type === 'Global Config'
       },
       type: 'custom',
       style,
@@ -150,6 +197,9 @@ export const processPathwayData = (data: PathwayData): { nodes: Node[], edges: E
       },
     };
   });
+
+  console.log("Flow nodes created:", flowNodes.length);
+  console.log("Global config node present:", flowNodes.find(node => node.data.isGlobalConfig) ? "Yes" : "No");
 
   return { nodes: flowNodes, edges: flowEdges };
 };
