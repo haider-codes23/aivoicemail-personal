@@ -1,5 +1,4 @@
-
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, useRef } from 'react';
 import ReactFlow, {
   Controls,
   Background,
@@ -8,6 +7,12 @@ import ReactFlow, {
   addEdge,
   MarkerType,
   ConnectionLineType,
+  Node,
+  Edge,
+  Connection,
+  NodeChange,
+  EdgeChange,
+  XYPosition,
 } from 'reactflow';
 import 'reactflow/dist/style.css';
 import { supabase } from "@/integrations/supabase/client";
@@ -15,22 +20,15 @@ import CustomNode from './CustomNode';
 import NodeDetailPanel from './NodeDetailPanel';
 import PathwayLoadingState from './PathwayLoadingState';
 import { processPathwayData } from './utils/pathwayUtils';
-
-interface NodeData {
-  id: string;
-  data: {
-    name: string;
-    text?: string;
-    prompt?: string;
-    isStart?: boolean;
-    [key: string]: any;
-  };
-  type: string;
-  position?: {
-    x: number;
-    y: number;
-  };
-}
+import { v4 as uuidv4 } from 'uuid';
+import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
+import { Plus, Save } from "lucide-react";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { NodeData } from './utils/pathwayUtils';
 
 interface PathwayViewerProps {
   pathwayId: string | null;
@@ -42,6 +40,14 @@ const nodeTypes = {
   custom: CustomNode,
 };
 
+// Type for editor form data
+interface NodeFormData {
+  name: string;
+  text?: string;
+  prompt?: string;
+  type: string;
+}
+
 export default function PathwayViewer({ pathwayId, userId }: PathwayViewerProps) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -49,12 +55,40 @@ export default function PathwayViewer({ pathwayId, userId }: PathwayViewerProps)
   const [edges, setEdges, onEdgesChange] = useEdgesState([]);
   const [debugInfo, setDebugInfo] = useState<any>(null);
   const [selectedNode, setSelectedNode] = useState<NodeData | null>(null);
+  const [isEditing, setIsEditing] = useState(false);
+  const [showNodeEditor, setShowNodeEditor] = useState(false);
+  const [nodeFormData, setNodeFormData] = useState<NodeFormData>({
+    name: '',
+    text: '',
+    prompt: '',
+    type: 'Default',
+  });
+  const [newNodePosition, setNewNodePosition] = useState<XYPosition>({ x: 100, y: 100 });
+  const [isSaving, setIsSaving] = useState(false);
 
-  const onConnect = useCallback((params: any) => {
-    setEdges((eds) => addEdge(params, eds));
+  // Reference to reactflow wrapper for getting viewport information
+  const reactFlowWrapper = useRef<HTMLDivElement>(null);
+
+  const onConnect = useCallback((params: Connection) => {
+    // Create a unique ID for the new edge
+    const edgeId = `edge-${uuidv4()}`;
+    
+    // Create a new edge with the connection params and unique ID
+    const newEdge = {
+      ...params,
+      id: edgeId,
+      type: 'smoothstep',
+      animated: true,
+      label: 'New Connection',
+      markerEnd: {
+        type: MarkerType.ArrowClosed,
+      },
+    };
+    
+    setEdges((eds) => addEdge(newEdge, eds));
   }, [setEdges]);
   
-  // Handle node click to show detailed information
+  // Handle node click to show detailed information or edit
   const onNodeClick = useCallback((event: React.MouseEvent, node: any) => {
     console.log("Node clicked:", node);
     
@@ -75,6 +109,235 @@ export default function PathwayViewer({ pathwayId, userId }: PathwayViewerProps)
     const originalNode = debugInfo?.nodes?.find((n: NodeData) => n.id === node.id);
     setSelectedNode(originalNode || null);
   }, [debugInfo?.nodes]);
+
+  // Handle editing node
+  const handleEditNode = () => {
+    if (selectedNode) {
+      // Populate the form with selected node data
+      setNodeFormData({
+        name: selectedNode.data.name || '',
+        text: selectedNode.data.text || '',
+        prompt: selectedNode.data.prompt || '',
+        type: selectedNode.type || 'Default'
+      });
+      setIsEditing(true);
+      setShowNodeEditor(true);
+    }
+  };
+
+  // Handle adding new node
+  const handleAddNode = () => {
+    // Generate center position based on viewport if available
+    let position = { x: 100, y: 100 };
+    if (nodes.length > 0) {
+      // Calculate average position of existing nodes
+      const sumX = nodes.reduce((sum, node) => sum + (node.position?.x || 0), 0);
+      const sumY = nodes.reduce((sum, node) => sum + (node.position?.y || 0), 0);
+      position = {
+        x: sumX / nodes.length + 100,
+        y: sumY / nodes.length
+      };
+    }
+    
+    setNewNodePosition(position);
+    setNodeFormData({
+      name: 'New Node',
+      text: '',
+      prompt: '',
+      type: 'Default'
+    });
+    setIsEditing(false);
+    setShowNodeEditor(true);
+  };
+
+  // Handle saving node edits or creating new node
+  const handleSaveNodeChanges = () => {
+    if (isEditing && selectedNode) {
+      // Update existing node
+      setNodes((nds) =>
+        nds.map((node) => {
+          if (node.id === selectedNode.id) {
+            // Update the node data
+            const updatedData = {
+              ...node.data,
+              label: nodeFormData.name,
+              name: nodeFormData.name,
+              nodeType: nodeFormData.type,
+            };
+            
+            // Add text or prompt if provided
+            if (nodeFormData.text) {
+              updatedData.text = nodeFormData.text;
+              updatedData.tooltip = nodeFormData.text;
+            }
+            
+            if (nodeFormData.prompt) {
+              updatedData.prompt = nodeFormData.prompt;
+              updatedData.promptPreview = nodeFormData.prompt.substring(0, 100) + 
+                (nodeFormData.prompt.length > 100 ? '...' : '');
+            }
+            
+            return {
+              ...node,
+              data: updatedData,
+              type: nodeFormData.type !== 'Global Config' ? 'custom' : node.type,
+            };
+          }
+          return node;
+        })
+      );
+      
+      // Also update the debugInfo to keep it in sync
+      if (debugInfo && debugInfo.nodes) {
+        setDebugInfo({
+          ...debugInfo,
+          nodes: debugInfo.nodes.map((node: NodeData) => {
+            if (node.id === selectedNode.id) {
+              return {
+                ...node,
+                type: nodeFormData.type,
+                data: {
+                  ...node.data,
+                  name: nodeFormData.name,
+                  text: nodeFormData.text || node.data.text,
+                  prompt: nodeFormData.prompt || node.data.prompt
+                }
+              };
+            }
+            return node;
+          })
+        });
+      }
+    } else {
+      // Create a new node
+      const newNodeId = `node-${uuidv4()}`;
+      
+      // Create the new node
+      const newNode: Node = {
+        id: newNodeId,
+        position: newNodePosition,
+        type: 'custom',
+        data: {
+          label: nodeFormData.name,
+          name: nodeFormData.name,
+          nodeType: nodeFormData.type,
+          text: nodeFormData.text || undefined,
+          tooltip: nodeFormData.text || '',
+          prompt: nodeFormData.prompt || undefined,
+          promptPreview: nodeFormData.prompt ? 
+            nodeFormData.prompt.substring(0, 100) + (nodeFormData.prompt.length > 100 ? '...' : '') : 
+            undefined,
+          isStart: false,
+          isGlobalConfig: nodeFormData.type === 'Global Config'
+        }
+      };
+      
+      // Add the node to the flow
+      setNodes((nds) => [...nds, newNode]);
+      
+      // Add node to debugInfo
+      if (debugInfo) {
+        const newDebugNode: NodeData = {
+          id: newNodeId,
+          type: nodeFormData.type,
+          data: {
+            name: nodeFormData.name,
+            text: nodeFormData.text || undefined,
+            prompt: nodeFormData.prompt || undefined,
+            isStart: false
+          },
+          position: newNodePosition
+        };
+        
+        setDebugInfo({
+          ...debugInfo,
+          nodes: [...(debugInfo.nodes || []), newDebugNode]
+        });
+      }
+    }
+    
+    // Close the editor
+    setShowNodeEditor(false);
+    setSelectedNode(null);
+  };
+
+  // Save changes to the database
+  const savePathwayChanges = async () => {
+    if (!userId) {
+      toast.error("Missing user ID");
+      return;
+    }
+    
+    setIsSaving(true);
+    
+    try {
+      // Prepare data for saving
+      const pathwayData = {
+        nodes: nodes.map(node => {
+          // Find the original node in debugInfo to preserve all data
+          const originalNode = debugInfo?.nodes?.find((n: NodeData) => n.id === node.id);
+          
+          // For standard nodes
+          if (originalNode) {
+            return {
+              ...originalNode,
+              data: {
+                ...originalNode.data,
+                name: node.data.label || originalNode.data.name,
+                text: node.data.text || originalNode.data.text,
+                prompt: node.data.prompt || originalNode.data.prompt
+              },
+              position: node.position,
+              type: node.data.nodeType || originalNode.type
+            };
+          }
+          
+          // For new nodes that don't exist in originalNode
+          return {
+            id: node.id,
+            type: node.data.nodeType || 'Default',
+            data: {
+              name: node.data.label,
+              text: node.data.text,
+              prompt: node.data.prompt,
+              isStart: node.data.isStart || false
+            },
+            position: node.position
+          };
+        }),
+        edges: edges.map(edge => ({
+          id: edge.id,
+          source: edge.source,
+          target: edge.target,
+          label: edge.label || ''
+        }))
+      };
+      
+      if (debugInfo && debugInfo.globalConfig) {
+        pathwayData.globalConfig = debugInfo.globalConfig;
+      }
+      
+      console.log("Saving pathway data:", pathwayData);
+      
+      // Save to Supabase
+      const { error: updateError } = await supabase
+        .from('user_settings')
+        .update({ pathway_data: pathwayData })
+        .eq('user_id', userId);
+        
+      if (updateError) {
+        console.error("Error saving pathway data:", updateError);
+        throw new Error(`Failed to save: ${updateError.message}`);
+      }
+      
+      toast.success("Pathway changes saved successfully");
+    } catch (err) {
+      console.error("Error saving pathway:", err);
+      toast.error(err instanceof Error ? err.message : "Unknown error occurred");
+    } finally {
+      setIsSaving(false);
+    }
+  };
 
   const fetchPathway = useCallback(async () => {
     if (!pathwayId || !userId) {
@@ -143,36 +406,141 @@ export default function PathwayViewer({ pathwayId, userId }: PathwayViewerProps)
   }, [fetchPathway, pathwayId, userId]);
 
   return (
-    <div className="h-[500px] w-full border border-gray-200 rounded-md">
-      <PathwayLoadingState 
-        loading={loading}
-        error={error}
-        debugInfo={debugInfo}
-        onRetry={fetchPathway}
-      />
-      
-      {!loading && !error && (
-        <ReactFlow
-          nodes={nodes}
-          edges={edges}
-          onNodesChange={onNodesChange}
-          onEdgesChange={onEdgesChange}
-          onConnect={onConnect}
-          onNodeClick={onNodeClick}
-          nodeTypes={nodeTypes}
-          connectionLineType={ConnectionLineType.SmoothStep}
-          fitView
-          attributionPosition="bottom-right"
+    <div className="flex flex-col gap-2 h-[600px]">
+      <div className="flex justify-between mb-2">
+        <Button 
+          variant="outline" 
+          size="sm"
+          onClick={fetchPathway} 
+          disabled={loading || !pathwayId}
         >
-          <Background />
-          <Controls />
-          
-          <NodeDetailPanel 
-            selectedNode={selectedNode} 
-            onClose={() => setSelectedNode(null)} 
-          />
-        </ReactFlow>
-      )}
+          Reload Pathway
+        </Button>
+        <div className="flex gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleAddNode}
+          >
+            <Plus className="mr-2 h-4 w-4" />
+            Add Node
+          </Button>
+          <Button
+            variant="success"
+            size="sm"
+            onClick={savePathwayChanges}
+            disabled={isSaving}
+          >
+            <Save className="mr-2 h-4 w-4" />
+            Save Changes
+          </Button>
+        </div>
+      </div>
+      
+      <div className="h-full border border-gray-200 rounded-md" ref={reactFlowWrapper}>
+        <PathwayLoadingState 
+          loading={loading}
+          error={error}
+          debugInfo={debugInfo}
+          onRetry={fetchPathway}
+        />
+        
+        {!loading && !error && (
+          <ReactFlow
+            nodes={nodes}
+            edges={edges}
+            onNodesChange={onNodesChange}
+            onEdgesChange={onEdgesChange}
+            onConnect={onConnect}
+            onNodeClick={onNodeClick}
+            nodeTypes={nodeTypes}
+            connectionLineType={ConnectionLineType.SmoothStep}
+            fitView
+            attributionPosition="bottom-right"
+          >
+            <Background />
+            <Controls />
+            
+            <NodeDetailPanel 
+              selectedNode={selectedNode} 
+              onClose={() => setSelectedNode(null)} 
+              onEdit={handleEditNode}
+            />
+          </ReactFlow>
+        )}
+      </div>
+      
+      {/* Node Editor Dialog */}
+      <Dialog open={showNodeEditor} onOpenChange={setShowNodeEditor}>
+        <DialogContent className="sm:max-w-[425px]">
+          <DialogHeader>
+            <DialogTitle>{isEditing ? "Edit Node" : "Add New Node"}</DialogTitle>
+          </DialogHeader>
+          <div className="grid gap-4 py-4">
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="name" className="col-span-1">
+                Name
+              </Label>
+              <Input
+                id="name"
+                value={nodeFormData.name}
+                onChange={(e) => setNodeFormData({...nodeFormData, name: e.target.value})}
+                className="col-span-3"
+                placeholder="Node name"
+              />
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="type" className="col-span-1">
+                Type
+              </Label>
+              <select
+                id="type"
+                value={nodeFormData.type}
+                onChange={(e) => setNodeFormData({...nodeFormData, type: e.target.value})}
+                className="col-span-3 flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <option value="Default">Default</option>
+                <option value="Vector DB Knowledge Base">Knowledge Base</option>
+                <option value="End Call">End Call</option>
+              </select>
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="text" className="col-span-1">
+                Text
+              </Label>
+              <Textarea
+                id="text"
+                value={nodeFormData.text || ""}
+                onChange={(e) => setNodeFormData({...nodeFormData, text: e.target.value})}
+                className="col-span-3"
+                placeholder="Node text (spoken to caller)"
+                rows={3}
+              />
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="prompt" className="col-span-1">
+                Prompt
+              </Label>
+              <Textarea
+                id="prompt"
+                value={nodeFormData.prompt || ""}
+                onChange={(e) => setNodeFormData({...nodeFormData, prompt: e.target.value})}
+                className="col-span-3"
+                placeholder="AI prompt instructions"
+                rows={5}
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button onClick={() => setShowNodeEditor(false)} variant="outline">
+              Cancel
+            </Button>
+            <Button onClick={handleSaveNodeChanges}>
+              {isEditing ? "Save Changes" : "Add Node"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

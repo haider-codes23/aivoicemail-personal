@@ -55,34 +55,41 @@ serve(async (req) => {
     
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
-    // If no pathwayId was provided, get it from user settings
-    let pathwayIdToUse = pathwayId;
-    if (!pathwayIdToUse) {
-      console.log("No pathwayId provided, fetching from user settings");
-      const { data: userSettings, error: settingsError } = await supabase
-        .from('user_settings')
-        .select('pathway_id')
-        .eq('user_id', userId)
-        .single();
-
-      if (settingsError) {
-        console.error("Error fetching user settings:", settingsError);
-        return new Response(
-          JSON.stringify({ error: "Failed to retrieve pathway ID from user settings" }),
-          { headers: corsHeaders, status: 500 }
-        );
-      }
-
-      pathwayIdToUse = userSettings?.pathway_id;
-      console.log("Retrieved pathwayId from settings:", pathwayIdToUse);
+    // Check if we have cached pathway data
+    const { data: userSettings, error: settingsError } = await supabase
+      .from('user_settings')
+      .select('pathway_data, pathway_id')
+      .eq('user_id', userId)
+      .single();
       
-      if (!pathwayIdToUse) {
-        console.error("No pathway ID found for user", userId);
-        return new Response(
-          JSON.stringify({ error: "No pathway ID found for this user" }),
-          { headers: corsHeaders, status: 404 }
-        );
-      }
+    if (settingsError) {
+      console.error("Error fetching user settings:", settingsError);
+      return new Response(
+        JSON.stringify({ error: "Failed to retrieve user settings" }),
+        { headers: corsHeaders, status: 500 }
+      );
+    }
+    
+    // If no pathwayId was provided, use one from user settings
+    let pathwayIdToUse = pathwayId || userSettings?.pathway_id;
+    console.log("Using pathwayId:", pathwayIdToUse);
+    
+    // Check if we have locally edited data first
+    if (userSettings?.pathway_data && Object.keys(userSettings.pathway_data).length > 0) {
+      console.log("Found cached pathway data in user_settings");
+      return new Response(
+        JSON.stringify(userSettings.pathway_data),
+        { headers: corsHeaders, status: 200 }
+      );
+    }
+    
+    // If no cached data or pathwayId, return an error
+    if (!pathwayIdToUse) {
+      console.error("No pathway ID found for user", userId);
+      return new Response(
+        JSON.stringify({ error: "No pathway ID found for this user" }),
+        { headers: corsHeaders, status: 404 }
+      );
     }
 
     // Call Bland AI API to get pathway data
@@ -126,7 +133,10 @@ serve(async (req) => {
       // Store the raw pathway data in the user_settings table
       const { error: updateError } = await supabase
         .from('user_settings')
-        .update({ pathway_data: pathwayData })
+        .update({ 
+          pathway_data: pathwayData,
+          pathway_id: pathwayIdToUse 
+        })
         .eq('user_id', userId);
         
       if (updateError) {

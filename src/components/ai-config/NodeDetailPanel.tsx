@@ -2,7 +2,7 @@
 import React from 'react';
 import { Panel } from 'reactflow';
 import { Button } from "@/components/ui/button";
-import { Settings } from "lucide-react";
+import { Settings, Edit } from "lucide-react";
 
 interface NodeData {
   id: string;
@@ -24,9 +24,10 @@ interface NodeData {
 interface NodeDetailPanelProps {
   selectedNode: NodeData | null;
   onClose: () => void;
+  onEdit?: () => void;
 }
 
-const NodeDetailPanel: React.FC<NodeDetailPanelProps> = ({ selectedNode, onClose }) => {
+const NodeDetailPanel: React.FC<NodeDetailPanelProps> = ({ selectedNode, onClose, onEdit }) => {
   if (!selectedNode) return null;
 
   const isGlobalConfig = selectedNode.type === 'Global Config' || selectedNode.data.isGlobalConfig;
@@ -43,15 +44,28 @@ const NodeDetailPanel: React.FC<NodeDetailPanelProps> = ({ selectedNode, onClose
             {isGlobalConfig && <Settings className="mr-2 h-4 w-4" />}
             {selectedNode.data.name || 'Node Details'}
           </h3>
-          <Button 
-            variant="ghost" 
-            size="sm" 
-            className="h-6 w-6 p-0" 
-            onClick={onClose}
-          >
-            <span className="sr-only">Close</span>
-            ✕
-          </Button>
+          <div className="flex gap-2">
+            {onEdit && (
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                className="h-6 p-0 px-2 text-xs" 
+                onClick={onEdit}
+              >
+                <Edit className="h-3 w-3 mr-1" />
+                Edit
+              </Button>
+            )}
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              className="h-6 w-6 p-0" 
+              onClick={onClose}
+            >
+              <span className="sr-only">Close</span>
+              ✕
+            </Button>
+          </div>
         </div>
         
         <div className="text-sm">
