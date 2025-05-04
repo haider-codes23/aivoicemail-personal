@@ -3,23 +3,7 @@ import React from 'react';
 import { Panel } from 'reactflow';
 import { Button } from "@/components/ui/button";
 import { Settings, Edit } from "lucide-react";
-
-interface NodeData {
-  id: string;
-  data: {
-    name: string;
-    text?: string;
-    prompt?: string;
-    globalPrompt?: string;
-    isStart?: boolean;
-    [key: string]: any;
-  };
-  type: string;
-  position?: {
-    x: number;
-    y: number;
-  };
-}
+import { NodeData } from './utils/pathwayUtils';
 
 interface NodeDetailPanelProps {
   selectedNode: NodeData | null;

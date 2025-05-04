@@ -1,3 +1,4 @@
+
 import { useCallback, useEffect, useState, useRef } from 'react';
 import ReactFlow, {
   Controls,
@@ -19,7 +20,7 @@ import { supabase } from "@/integrations/supabase/client";
 import CustomNode from './CustomNode';
 import NodeDetailPanel from './NodeDetailPanel';
 import PathwayLoadingState from './PathwayLoadingState';
-import { processPathwayData } from './utils/pathwayUtils';
+import { processPathwayData, NodeData, EdgeData } from './utils/pathwayUtils';
 import { v4 as uuidv4 } from 'uuid';
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
@@ -28,7 +29,6 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { NodeData } from './utils/pathwayUtils';
 
 interface PathwayViewerProps {
   pathwayId: string | null;
@@ -46,6 +46,23 @@ interface NodeFormData {
   text?: string;
   prompt?: string;
   type: string;
+}
+
+// Interface to ensure pathwayData is compatible with the database
+interface DatabasePathwayData {
+  nodes: Array<{
+    id: string;
+    type: string;
+    data: Record<string, any>;
+    position?: { x: number; y: number };
+  }>;
+  edges: Array<{
+    id: string;
+    source: string;
+    target: string;
+    label?: string;
+  }>;
+  globalConfig?: Record<string, any>;
 }
 
 export default function PathwayViewer({ pathwayId, userId }: PathwayViewerProps) {
@@ -271,8 +288,8 @@ export default function PathwayViewer({ pathwayId, userId }: PathwayViewerProps)
     setIsSaving(true);
     
     try {
-      // Prepare data for saving
-      const pathwayData = {
+      // Prepare data for saving - ensure it's compatible with the database schema
+      const pathwayData: DatabasePathwayData = {
         nodes: nodes.map(node => {
           // Find the original node in debugInfo to preserve all data
           const originalNode = debugInfo?.nodes?.find((n: NodeData) => n.id === node.id);
@@ -280,7 +297,7 @@ export default function PathwayViewer({ pathwayId, userId }: PathwayViewerProps)
           // For standard nodes
           if (originalNode) {
             return {
-              ...originalNode,
+              id: originalNode.id,
               data: {
                 ...originalNode.data,
                 name: node.data.label || originalNode.data.name,
@@ -309,10 +326,11 @@ export default function PathwayViewer({ pathwayId, userId }: PathwayViewerProps)
           id: edge.id,
           source: edge.source,
           target: edge.target,
-          label: edge.label || ''
+          label: typeof edge.label === 'string' ? edge.label : ''
         }))
       };
       
+      // Preserve global config if it exists
       if (debugInfo && debugInfo.globalConfig) {
         pathwayData.globalConfig = debugInfo.globalConfig;
       }
@@ -426,7 +444,7 @@ export default function PathwayViewer({ pathwayId, userId }: PathwayViewerProps)
             Add Node
           </Button>
           <Button
-            variant="success"
+            variant="secondary"
             size="sm"
             onClick={savePathwayChanges}
             disabled={isSaving}

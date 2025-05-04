@@ -1,7 +1,7 @@
 
 import { Node, Edge, MarkerType } from 'reactflow';
 
-interface NodeData {
+export interface NodeData {
   id: string;
   data: {
     name: string;
@@ -27,7 +27,7 @@ interface NodeData {
   };
 }
 
-interface EdgeData {
+export interface EdgeData {
   id: string;
   source: string;
   target: string;
@@ -37,7 +37,7 @@ interface EdgeData {
   label?: string;
 }
 
-interface PathwayData {
+export interface PathwayData {
   nodes: NodeData[];
   edges: EdgeData[];
   globalConfig?: {
