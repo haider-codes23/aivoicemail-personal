@@ -1,3 +1,4 @@
+
 import { Node, Edge, MarkerType } from 'reactflow';
 
 interface NodeData {
@@ -7,6 +8,7 @@ interface NodeData {
     text?: string;
     prompt?: string;
     isStart?: boolean;
+    globalPrompt?: string;
     globalConfig?: {
       globalPrompt?: string;
       [key: string]: any;
@@ -17,6 +19,11 @@ interface NodeData {
   position?: {
     x: number;
     y: number;
+  };
+  // Add globalConfig as a possible direct property of NodeData
+  globalConfig?: {
+    globalPrompt?: string;
+    [key: string]: any;
   };
 }
 
@@ -51,17 +58,25 @@ export const processPathwayData = (data: PathwayData): { nodes: Node[], edges: E
   
   // Check for globalConfig, either at root level or nested in a node
   let globalConfig = data.globalConfig;
+  let globalConfigNode: NodeData | null = null;
   
   // If we don't have a root-level globalConfig, look for it nested in nodes
   if (!globalConfig) {
     console.log("No root-level globalConfig found, looking for it in nodes");
-    // Find a node that contains globalConfig property 
-    const globalConfigNode = data.nodes.find(node => node.globalConfig || (node.data && node.data.globalConfig));
     
-    if (globalConfigNode) {
-      console.log("Found globalConfig in a node:", globalConfigNode.id);
+    // Find a node that contains globalConfig property directly or in data
+    const nodeWithGlobalConfig = data.nodes.find(node => {
+      return (node.globalConfig !== undefined) || (node.data && node.data.globalConfig !== undefined);
+    });
+    
+    if (nodeWithGlobalConfig) {
+      console.log("Found globalConfig in a node:", nodeWithGlobalConfig.id);
+      
       // Extract globalConfig from the node
-      globalConfig = globalConfigNode.globalConfig || globalConfigNode.data?.globalConfig;
+      globalConfig = nodeWithGlobalConfig.globalConfig || nodeWithGlobalConfig.data?.globalConfig;
+      
+      // Save this node so we can remove it from the nodes array
+      globalConfigNode = nodeWithGlobalConfig;
     }
   }
 
@@ -70,8 +85,14 @@ export const processPathwayData = (data: PathwayData): { nodes: Node[], edges: E
     // Keep nodes with positions
     if (!node.position) return false;
     
+    // Filter out the node that was identified as the globalConfig node
+    if (globalConfigNode && node.id === globalConfigNode.id) {
+      return false;
+    }
+    
     // Filter out nodes that only exist to hold globalConfig
-    if (node.globalConfig || (node.data && node.data.globalConfig && Object.keys(node.data).length === 1)) {
+    if ((node.globalConfig !== undefined || (node.data && node.data.globalConfig !== undefined)) && 
+        Object.keys(node.data || {}).length <= 1) {
       return false;
     }
     
@@ -95,10 +116,12 @@ export const processPathwayData = (data: PathwayData): { nodes: Node[], edges: E
       yPos = Math.min(...validNodes.map(node => node.position?.y || 0)) - 150;
     }
     
-    const globalConfigNode = {
+    // Create the global config node with required properties
+    const globalConfigNodeData: NodeData = {
       id: 'global-config-node',
       type: 'custom',
       data: { 
+        name: 'Global Configuration',
         label: 'Global Configuration',
         nodeType: 'Global Config',
         isGlobalConfig: true,
@@ -110,7 +133,7 @@ export const processPathwayData = (data: PathwayData): { nodes: Node[], edges: E
       }
     };
     
-    validNodes.push(globalConfigNode);
+    validNodes.push(globalConfigNodeData);
   }
 
   // Setup nodes with proper formatting for ReactFlow
