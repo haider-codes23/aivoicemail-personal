@@ -1,3 +1,4 @@
+
 import { useCallback, useEffect, useState, useRef } from 'react';
 import ReactFlow, {
   Controls,
@@ -24,12 +25,13 @@ import { processPathwayData, NodeData, EdgeData, PathwayData } from './utils/pat
 import { v4 as uuidv4 } from 'uuid';
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
-import { Plus, Save } from "lucide-react";
+import { Plus, Save, Maximize2, Minimize2 } from "lucide-react";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Json } from "@/integrations/supabase/types";
+import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from "@/components/ui/resizable";
 
 interface PathwayViewerProps {
   pathwayId: string | null;
@@ -84,6 +86,7 @@ export default function PathwayViewer({ pathwayId, userId }: PathwayViewerProps)
   });
   const [newNodePosition, setNewNodePosition] = useState<XYPosition>({ x: 100, y: 100 });
   const [isSaving, setIsSaving] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(false);
 
   // Reference to reactflow wrapper for getting viewport information
   const reactFlowWrapper = useRef<HTMLDivElement>(null);
@@ -598,8 +601,12 @@ export default function PathwayViewer({ pathwayId, userId }: PathwayViewerProps)
     }
   }, [fetchPathway, pathwayId, userId]);
 
+  const toggleExpandView = () => {
+    setIsExpanded(prev => !prev);
+  };
+
   return (
-    <div className="flex flex-col gap-2 h-[600px]">
+    <div className="flex flex-col gap-2">
       <div className="flex justify-between mb-2">
         <Button 
           variant="outline" 
@@ -610,6 +617,14 @@ export default function PathwayViewer({ pathwayId, userId }: PathwayViewerProps)
           Reload Pathway
         </Button>
         <div className="flex gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={toggleExpandView}
+            title={isExpanded ? "Minimize view" : "Maximize view"}
+          >
+            {isExpanded ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
+          </Button>
           <Button
             variant="outline"
             size="sm"
@@ -630,7 +645,7 @@ export default function PathwayViewer({ pathwayId, userId }: PathwayViewerProps)
         </div>
       </div>
       
-      <div className="h-full border border-gray-200 rounded-md" ref={reactFlowWrapper}>
+      <div className={`border border-gray-200 rounded-md ${isExpanded ? 'h-[calc(100vh-200px)]' : 'h-[600px]'} transition-height duration-300 ease-in-out`} ref={reactFlowWrapper}>
         <PathwayLoadingState 
           loading={loading}
           error={error}
