@@ -19,7 +19,7 @@ import { supabase } from "@/integrations/supabase/client";
 import CustomNode from './CustomNode';
 import NodeDetailPanel from './NodeDetailPanel';
 import PathwayLoadingState from './PathwayLoadingState';
-import { processPathwayData, NodeData, EdgeData } from './utils/pathwayUtils';
+import { processPathwayData, NodeData, EdgeData, PathwayData } from './utils/pathwayUtils';
 import { v4 as uuidv4 } from 'uuid';
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
@@ -85,6 +85,22 @@ export default function PathwayViewer({ pathwayId, userId }: PathwayViewerProps)
 
   // Reference to reactflow wrapper for getting viewport information
   const reactFlowWrapper = useRef<HTMLDivElement>(null);
+
+  // Define the missing onConnect function
+  const onConnect = useCallback((params: Connection) => {
+    setEdges((eds) => addEdge(
+      {
+        ...params,
+        type: 'smoothstep',
+        animated: true,
+        style: { stroke: '#888' },
+        markerEnd: {
+          type: MarkerType.ArrowClosed,
+        },
+      }, 
+      eds
+    ));
+  }, [setEdges]);
 
   // Handle node click to show detailed information or edit
   const onNodeClick = useCallback((event: React.MouseEvent, node: any) => {
