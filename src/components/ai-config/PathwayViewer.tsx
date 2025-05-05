@@ -1,3 +1,4 @@
+
 import { useCallback, useEffect, useState, useRef } from 'react';
 import ReactFlow, {
   Controls,
@@ -288,6 +289,9 @@ export default function PathwayViewer({ pathwayId, userId }: PathwayViewerProps)
     }
     
     setIsSaving(true);
+    console.log("=== Starting savePathwayChanges ===");
+    console.log("User ID:", userId);
+    console.log("Pathway ID:", pathwayId);
     
     try {
       // Prepare data for saving - ensure it's compatible with the database schema
@@ -337,7 +341,7 @@ export default function PathwayViewer({ pathwayId, userId }: PathwayViewerProps)
         pathwayData.globalConfig = debugInfo.globalConfig;
       }
       
-      console.log("Saving pathway data:", pathwayData);
+      console.log("Saving pathway data to Supabase:", JSON.stringify(pathwayData, null, 2).substring(0, 500) + "...");
       
       // Save to Supabase - cast the pathway_data to Json type to satisfy TypeScript
       const { error: updateError } = await supabase
@@ -346,12 +350,14 @@ export default function PathwayViewer({ pathwayId, userId }: PathwayViewerProps)
         .eq('user_id', userId);
         
       if (updateError) {
-        console.error("Error saving pathway data:", updateError);
-        throw new Error(`Failed to save: ${updateError.message}`);
+        console.error("Error saving pathway data to Supabase:", updateError);
+        throw new Error(`Failed to save to Supabase: ${updateError.message}`);
       }
       
+      console.log("Successfully saved pathway data to Supabase");
+      console.log("Now calling edge function to update Bland AI pathway...");
+      
       // Call the new edge function to update the pathway in Bland AI
-      console.log("Calling edge function to update Bland AI pathway");
       const { data: functionResponse, error: functionError } = await supabase.functions.invoke('update-pathway-changes', {
         body: {
           userId,
@@ -372,6 +378,7 @@ export default function PathwayViewer({ pathwayId, userId }: PathwayViewerProps)
       console.error("Error saving pathway:", err);
       toast.error(err instanceof Error ? err.message : "Unknown error occurred");
     } finally {
+      console.log("=== Completed savePathwayChanges ===");
       setIsSaving(false);
     }
   };
