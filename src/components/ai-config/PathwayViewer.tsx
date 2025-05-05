@@ -86,25 +86,6 @@ export default function PathwayViewer({ pathwayId, userId }: PathwayViewerProps)
   // Reference to reactflow wrapper for getting viewport information
   const reactFlowWrapper = useRef<HTMLDivElement>(null);
 
-  const onConnect = useCallback((params: Connection) => {
-    // Create a unique ID for the new edge
-    const edgeId = `edge-${uuidv4()}`;
-    
-    // Create a new edge with the connection params and unique ID
-    const newEdge = {
-      ...params,
-      id: edgeId,
-      type: 'smoothstep',
-      animated: true,
-      label: 'New Connection',
-      markerEnd: {
-        type: MarkerType.ArrowClosed,
-      },
-    };
-    
-    setEdges((eds) => addEdge(newEdge, eds));
-  }, [setEdges]);
-  
   // Handle node click to show detailed information or edit
   const onNodeClick = useCallback((event: React.MouseEvent, node: any) => {
     console.log("Node clicked:", node);
@@ -278,10 +259,15 @@ export default function PathwayViewer({ pathwayId, userId }: PathwayViewerProps)
     setSelectedNode(null);
   };
 
-  // Save changes to the database
+  // Save changes to the database and update Bland AI
   const savePathwayChanges = async () => {
     if (!userId) {
       toast.error("Missing user ID");
+      return;
+    }
+    
+    if (!pathwayId) {
+      toast.error("Missing pathway ID");
       return;
     }
     
@@ -347,6 +333,23 @@ export default function PathwayViewer({ pathwayId, userId }: PathwayViewerProps)
         console.error("Error saving pathway data:", updateError);
         throw new Error(`Failed to save: ${updateError.message}`);
       }
+      
+      // Call the new edge function to update the pathway in Bland AI
+      console.log("Calling edge function to update Bland AI pathway");
+      const { data: functionResponse, error: functionError } = await supabase.functions.invoke('update-pathway-changes', {
+        body: {
+          userId,
+          pathwayId,
+          pathwayData
+        }
+      });
+      
+      if (functionError) {
+        console.error("Error calling update-pathway-changes function:", functionError);
+        throw new Error(`Failed to update pathway in Bland AI: ${functionError.message}`);
+      }
+      
+      console.log("Edge function response:", functionResponse);
       
       toast.success("Pathway changes saved successfully");
     } catch (err) {
