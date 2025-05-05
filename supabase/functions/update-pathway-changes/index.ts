@@ -123,6 +123,11 @@ serve(async (req) => {
     console.log("First few nodes:", JSON.stringify(payload.nodes.slice(0, 2), null, 2));
     console.log("Number of edges:", payload.edges.length);
     
+    // Log a sample of edges for debugging
+    if (payload.edges.length > 0) {
+      console.log("Sample edges:", JSON.stringify(payload.edges.slice(0, 2), null, 2));
+    }
+    
     try {
       // Make the API call to Bland AI
       console.log("Starting API call with authorization header present:", !!BLAND_AI_API_KEY);

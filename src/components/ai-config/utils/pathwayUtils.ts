@@ -202,10 +202,19 @@ export const processPathwayData = (data: PathwayData): { nodes: Node[], edges: E
     };
   });
 
-  // Setup edges
+  // Setup edges with enhanced label handling
   const flowEdges = data.edges.map(edge => {
-    // Find label either in edge.data.label or edge.label
-    const label = edge.data?.label || edge.label || '';
+    // Find label either in edge.data.label, edge.label, or from other sources
+    // Use more thorough approach to extract label from different possible locations
+    let label = '';
+    
+    if (typeof edge.label === 'string') {
+      label = edge.label;
+    } else if (edge.data && typeof edge.data.label === 'string') {
+      label = edge.data.label;
+    }
+    
+    console.log(`Processing edge ${edge.id}: ${edge.source} -> ${edge.target} with label: ${label}`);
     
     return {
       id: edge.id,
@@ -222,6 +231,7 @@ export const processPathwayData = (data: PathwayData): { nodes: Node[], edges: E
   });
 
   console.log("Flow nodes created:", flowNodes.length);
+  console.log("Flow edges created:", flowEdges.length);
   console.log("Global config node present:", flowNodes.find(node => node.data.isGlobalConfig) ? "Yes" : "No");
 
   return { nodes: flowNodes, edges: flowEdges };

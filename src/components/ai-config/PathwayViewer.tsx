@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect, useState, useRef } from 'react';
 import ReactFlow, {
   Controls,
@@ -19,6 +18,7 @@ import 'reactflow/dist/style.css';
 import { supabase } from "@/integrations/supabase/client";
 import CustomNode from './CustomNode';
 import NodeDetailPanel from './NodeDetailPanel';
+import EdgeDetailPanel from './EdgeDetailPanel';
 import PathwayLoadingState from './PathwayLoadingState';
 import { processPathwayData, NodeData, EdgeData, PathwayData } from './utils/pathwayUtils';
 import { v4 as uuidv4 } from 'uuid';
@@ -73,6 +73,7 @@ export default function PathwayViewer({ pathwayId, userId }: PathwayViewerProps)
   const [edges, setEdges, onEdgesChange] = useEdgesState([]);
   const [debugInfo, setDebugInfo] = useState<any>(null);
   const [selectedNode, setSelectedNode] = useState<NodeData | null>(null);
+  const [selectedEdge, setSelectedEdge] = useState<Edge | null>(null);
   const [isEditing, setIsEditing] = useState(false);
   const [showNodeEditor, setShowNodeEditor] = useState(false);
   const [nodeFormData, setNodeFormData] = useState<NodeFormData>({
@@ -87,17 +88,20 @@ export default function PathwayViewer({ pathwayId, userId }: PathwayViewerProps)
   // Reference to reactflow wrapper for getting viewport information
   const reactFlowWrapper = useRef<HTMLDivElement>(null);
 
-  // Define the missing onConnect function
+  // Define the onConnect function
   const onConnect = useCallback((params: Connection) => {
+    console.log("Connection created:", params);
     setEdges((eds) => addEdge(
       {
         ...params,
+        id: `reactflow__edge-${params.source}-${params.target}`,
         type: 'smoothstep',
         animated: true,
         style: { stroke: '#888' },
         markerEnd: {
           type: MarkerType.ArrowClosed,
         },
+        label: 'New connection'
       }, 
       eds
     ));
@@ -106,6 +110,8 @@ export default function PathwayViewer({ pathwayId, userId }: PathwayViewerProps)
   // Handle node click to show detailed information or edit
   const onNodeClick = useCallback((event: React.MouseEvent, node: any) => {
     console.log("Node clicked:", node);
+    // Clear any selected edge when a node is clicked
+    setSelectedEdge(null);
     
     // For the global config node, we need special handling
     if (node.id === 'global-config-node') {
@@ -124,6 +130,33 @@ export default function PathwayViewer({ pathwayId, userId }: PathwayViewerProps)
     const originalNode = debugInfo?.nodes?.find((n: NodeData) => n.id === node.id);
     setSelectedNode(originalNode || null);
   }, [debugInfo?.nodes]);
+
+  // Handle edge click to show detailed information
+  const onEdgeClick = useCallback((event: React.MouseEvent, edge: Edge) => {
+    console.log("Edge clicked:", edge);
+    // Clear any selected node when an edge is clicked
+    setSelectedNode(null);
+    setSelectedEdge(edge);
+  }, []);
+
+  // Handle edge label change
+  const handleEdgeLabelChange = useCallback((newLabel: string) => {
+    if (selectedEdge) {
+      console.log("Updating edge label:", selectedEdge.id, newLabel);
+      setEdges((eds) => 
+        eds.map((e) => 
+          e.id === selectedEdge.id 
+            ? { ...e, label: newLabel } 
+            : e
+        )
+      );
+      
+      // Also update the selected edge to reflect changes
+      setSelectedEdge((prevEdge) => 
+        prevEdge ? { ...prevEdge, label: newLabel } : null
+      );
+    }
+  }, [selectedEdge, setEdges]);
 
   // Handle editing node
   const handleEditNode = () => {
@@ -276,6 +309,17 @@ export default function PathwayViewer({ pathwayId, userId }: PathwayViewerProps)
     setSelectedNode(null);
   };
 
+  // Close edge detail panel
+  const handleCloseEdgeDetail = () => {
+    setSelectedEdge(null);
+  };
+
+  // Edit edge (placeholder for future functionality)
+  const handleEditEdge = () => {
+    console.log("Edit edge:", selectedEdge);
+    // The current implementation already allows editing via the panel
+  };
+
   // Save changes to the database and update Bland AI
   const savePathwayChanges = async () => {
     if (!userId) {
@@ -292,6 +336,8 @@ export default function PathwayViewer({ pathwayId, userId }: PathwayViewerProps)
     console.log("=== Starting savePathwayChanges ===");
     console.log("User ID:", userId);
     console.log("Pathway ID:", pathwayId);
+    console.log("Nodes count:", nodes.length);
+    console.log("Edges count:", edges.length);
     
     try {
       // Prepare data for saving - ensure it's compatible with the database schema
@@ -341,7 +387,8 @@ export default function PathwayViewer({ pathwayId, userId }: PathwayViewerProps)
         pathwayData.globalConfig = debugInfo.globalConfig;
       }
       
-      console.log("Saving pathway data to Supabase:", JSON.stringify(pathwayData, null, 2).substring(0, 500) + "...");
+      console.log("Saving pathway data to Supabase...");
+      console.log("Pathway data sample:", JSON.stringify(pathwayData, null, 2).substring(0, 500) + "...");
       
       // Save to Supabase - cast the pathway_data to Json type to satisfy TypeScript
       const { error: updateError } = await supabase
@@ -357,7 +404,7 @@ export default function PathwayViewer({ pathwayId, userId }: PathwayViewerProps)
       console.log("Successfully saved pathway data to Supabase");
       console.log("Now calling edge function to update Bland AI pathway...");
       
-      // Call the new edge function to update the pathway in Bland AI
+      // Call the edge function to update the pathway in Bland AI
       const { data: functionResponse, error: functionError } = await supabase.functions.invoke('update-pathway-changes', {
         body: {
           userId,
@@ -497,6 +544,7 @@ export default function PathwayViewer({ pathwayId, userId }: PathwayViewerProps)
             onEdgesChange={onEdgesChange}
             onConnect={onConnect}
             onNodeClick={onNodeClick}
+            onEdgeClick={onEdgeClick}
             nodeTypes={nodeTypes}
             connectionLineType={ConnectionLineType.SmoothStep}
             fitView
@@ -509,6 +557,13 @@ export default function PathwayViewer({ pathwayId, userId }: PathwayViewerProps)
               selectedNode={selectedNode} 
               onClose={() => setSelectedNode(null)} 
               onEdit={handleEditNode}
+            />
+            
+            <EdgeDetailPanel
+              selectedEdge={selectedEdge}
+              onClose={handleCloseEdgeDetail}
+              onEdit={handleEditEdge}
+              onLabelChange={handleEdgeLabelChange}
             />
           </ReactFlow>
         )}
