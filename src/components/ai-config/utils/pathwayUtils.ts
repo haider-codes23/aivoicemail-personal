@@ -8,6 +8,8 @@ export interface NodeData {
     text?: string;
     prompt?: string;
     isStart?: boolean;
+    isGlobal?: boolean;
+    globalLabel?: string;
     globalPrompt?: string;
     globalConfig?: {
       globalPrompt?: string;
@@ -141,7 +143,7 @@ export const processPathwayData = (data: PathwayData): { nodes: Node[], edges: E
     // Get node position or use default positioning
     const position = node.position || { x: 0, y: 0 };
 
-    // Determine node style based on Bland AI node type
+    // Determine node style based on Bland AI node type and global status
     let style: React.CSSProperties = {};
     
     if (node.type === 'Vector DB Knowledge Base') {
@@ -172,6 +174,12 @@ export const processPathwayData = (data: PathwayData): { nodes: Node[], edges: E
         color: '#92400E',
         borderWidth: '2px'
       };
+    } else if (node.data.isGlobal) {
+      // Special style for global nodes
+      style = { 
+        borderColor: '#10B981', 
+        borderWidth: '2px'
+      };
     }
 
     // Create displayed label based on available data
@@ -195,7 +203,9 @@ export const processPathwayData = (data: PathwayData): { nodes: Node[], edges: E
         tooltip: node.data.text || node.data.prompt || node.data.globalPrompt || '',
         promptPreview,
         isStart: node.data.isStart,
-        isGlobalConfig: node.data.isGlobalConfig || node.type === 'Global Config'
+        isGlobalConfig: node.data.isGlobalConfig || node.type === 'Global Config',
+        isGlobal: node.data.isGlobal || false,
+        globalLabel: node.data.globalLabel || '',
       },
       type: 'custom',
       style,
@@ -233,6 +243,7 @@ export const processPathwayData = (data: PathwayData): { nodes: Node[], edges: E
   console.log("Flow nodes created:", flowNodes.length);
   console.log("Flow edges created:", flowEdges.length);
   console.log("Global config node present:", flowNodes.find(node => node.data.isGlobalConfig) ? "Yes" : "No");
+  console.log("Global nodes present:", flowNodes.filter(node => node.data.isGlobal).length);
 
   return { nodes: flowNodes, edges: flowEdges };
 };

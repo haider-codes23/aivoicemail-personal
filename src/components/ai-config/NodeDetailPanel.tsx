@@ -1,24 +1,37 @@
 
-import React from 'react';
+import React, { useState } from 'react';
 import { Panel } from 'reactflow';
 import { Button } from "@/components/ui/button";
-import { Settings, Edit } from "lucide-react";
+import { Settings, Edit, Globe } from "lucide-react";
 import { NodeData } from './utils/pathwayUtils';
+import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
 
 interface NodeDetailPanelProps {
   selectedNode: NodeData | null;
   onClose: () => void;
   onEdit?: () => void;
+  onGlobalChange?: (isGlobal: boolean) => void;
+  onGlobalLabelChange?: (globalLabel: string) => void;
 }
 
-const NodeDetailPanel: React.FC<NodeDetailPanelProps> = ({ selectedNode, onClose, onEdit }) => {
+const NodeDetailPanel: React.FC<NodeDetailPanelProps> = ({ 
+  selectedNode, 
+  onClose, 
+  onEdit, 
+  onGlobalChange,
+  onGlobalLabelChange 
+}) => {
   if (!selectedNode) return null;
 
   const isGlobalConfig = selectedNode.type === 'Global Config' || selectedNode.data.isGlobalConfig;
+  const isGlobal = selectedNode.data.isGlobal || false;
   
   // Debug
   console.log("Node detail panel for:", selectedNode);
   console.log("Is global config:", isGlobalConfig);
+  console.log("Is global:", isGlobal);
 
   return (
     <Panel position="top-right" className="bg-white rounded-md shadow-md p-4 max-w-sm border border-gray-100">
@@ -26,6 +39,7 @@ const NodeDetailPanel: React.FC<NodeDetailPanelProps> = ({ selectedNode, onClose
         <div className="flex justify-between items-start">
           <h3 className="font-medium flex items-center">
             {isGlobalConfig && <Settings className="mr-2 h-4 w-4" />}
+            {isGlobal && <Globe className="mr-2 h-4 w-4 text-green-500" />}
             {selectedNode.data.name || 'Node Details'}
           </h3>
           <div className="flex gap-2">
@@ -64,6 +78,39 @@ const NodeDetailPanel: React.FC<NodeDetailPanelProps> = ({ selectedNode, onClose
           {isGlobalConfig && (
             <div className="bg-amber-100 text-amber-800 text-xs px-2 py-1 rounded inline-block mb-2">
               Global Configuration
+            </div>
+          )}
+          
+          {isGlobal && (
+            <div className="bg-green-100 text-green-800 text-xs px-2 py-1 rounded inline-block mb-2">
+              Global Node
+            </div>
+          )}
+          
+          {/* Global Node Settings */}
+          {onGlobalChange && (
+            <div className="mb-3 space-y-2 border-t border-gray-100 pt-2">
+              <div className="flex items-center justify-between">
+                <Label htmlFor="is-global" className="text-xs">Global Node</Label>
+                <Switch 
+                  id="is-global" 
+                  checked={isGlobal} 
+                  onCheckedChange={onGlobalChange}
+                />
+              </div>
+              
+              {isGlobal && onGlobalLabelChange && (
+                <div>
+                  <Label htmlFor="global-label" className="text-xs">Global Label</Label>
+                  <Input 
+                    id="global-label"
+                    value={selectedNode.data.globalLabel || ""}
+                    onChange={(e) => onGlobalLabelChange(e.target.value)}
+                    placeholder="Global label"
+                    className="h-8 text-sm mt-1"
+                  />
+                </div>
+              )}
             </div>
           )}
           

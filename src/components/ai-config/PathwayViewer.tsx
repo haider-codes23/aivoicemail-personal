@@ -158,6 +158,98 @@ export default function PathwayViewer({ pathwayId, userId }: PathwayViewerProps)
     }
   }, [selectedEdge, setEdges]);
 
+  // Handle toggling global status of a node
+  const handleNodeGlobalToggle = useCallback((isGlobal: boolean) => {
+    if (selectedNode) {
+      console.log("Updating node global status:", selectedNode.id, isGlobal);
+      
+      // Update nodes state to reflect the change
+      setNodes((nds) => 
+        nds.map((n) => 
+          n.id === selectedNode.id 
+            ? { 
+                ...n, 
+                data: { 
+                  ...n.data, 
+                  isGlobal: isGlobal,
+                  // Apply visual indication for global nodes
+                  style: isGlobal ? { borderColor: '#10B981' } : {}
+                } 
+              } 
+            : n
+        )
+      );
+      
+      // Update the selected node to reflect changes
+      setSelectedNode((prevNode) => 
+        prevNode ? { 
+          ...prevNode, 
+          data: { 
+            ...prevNode.data, 
+            isGlobal: isGlobal 
+          } 
+        } : null
+      );
+      
+      // Also update debugInfo to keep it in sync
+      if (debugInfo && debugInfo.nodes) {
+        setDebugInfo({
+          ...debugInfo,
+          nodes: debugInfo.nodes.map((n: NodeData) => 
+            n.id === selectedNode.id 
+              ? { ...n, data: { ...n.data, isGlobal: isGlobal } } 
+              : n
+          )
+        });
+      }
+    }
+  }, [selectedNode, setNodes, debugInfo]);
+
+  // Handle changing the global label of a node
+  const handleNodeGlobalLabelChange = useCallback((globalLabel: string) => {
+    if (selectedNode) {
+      console.log("Updating node global label:", selectedNode.id, globalLabel);
+      
+      // Update nodes state to reflect the change
+      setNodes((nds) => 
+        nds.map((n) => 
+          n.id === selectedNode.id 
+            ? { 
+                ...n, 
+                data: { 
+                  ...n.data, 
+                  globalLabel: globalLabel 
+                } 
+              } 
+            : n
+        )
+      );
+      
+      // Update the selected node to reflect changes
+      setSelectedNode((prevNode) => 
+        prevNode ? { 
+          ...prevNode, 
+          data: { 
+            ...prevNode.data, 
+            globalLabel: globalLabel 
+          } 
+        } : null
+      );
+      
+      // Also update debugInfo to keep it in sync
+      if (debugInfo && debugInfo.nodes) {
+        setDebugInfo({
+          ...debugInfo,
+          nodes: debugInfo.nodes.map((n: NodeData) => 
+            n.id === selectedNode.id 
+              ? { ...n, data: { ...n.data, globalLabel: globalLabel } } 
+              : n
+          )
+        });
+      }
+    }
+  }, [selectedNode, setNodes, debugInfo]);
+
   // Handle editing node
   const handleEditNode = () => {
     if (selectedNode) {
@@ -211,6 +303,9 @@ export default function PathwayViewer({ pathwayId, userId }: PathwayViewerProps)
               label: nodeFormData.name,
               name: nodeFormData.name,
               nodeType: nodeFormData.type,
+              // Preserve global properties
+              isGlobal: node.data.isGlobal || false,
+              globalLabel: node.data.globalLabel || '',
             };
             
             // Add text or prompt if provided
@@ -248,7 +343,10 @@ export default function PathwayViewer({ pathwayId, userId }: PathwayViewerProps)
                   ...node.data,
                   name: nodeFormData.name,
                   text: nodeFormData.text || node.data.text,
-                  prompt: nodeFormData.prompt || node.data.prompt
+                  prompt: nodeFormData.prompt || node.data.prompt,
+                  // Preserve global properties
+                  isGlobal: node.data.isGlobal || false,
+                  globalLabel: node.data.globalLabel || '',
                 }
               };
             }
@@ -276,7 +374,9 @@ export default function PathwayViewer({ pathwayId, userId }: PathwayViewerProps)
             nodeFormData.prompt.substring(0, 100) + (nodeFormData.prompt.length > 100 ? '...' : '') : 
             undefined,
           isStart: false,
-          isGlobalConfig: nodeFormData.type === 'Global Config'
+          isGlobalConfig: nodeFormData.type === 'Global Config',
+          isGlobal: false,
+          globalLabel: '',
         }
       };
       
@@ -292,7 +392,9 @@ export default function PathwayViewer({ pathwayId, userId }: PathwayViewerProps)
             name: nodeFormData.name,
             text: nodeFormData.text || undefined,
             prompt: nodeFormData.prompt || undefined,
-            isStart: false
+            isStart: false,
+            isGlobal: false,
+            globalLabel: '',
           },
           position: newNodePosition
         };
@@ -557,6 +659,8 @@ export default function PathwayViewer({ pathwayId, userId }: PathwayViewerProps)
               selectedNode={selectedNode} 
               onClose={() => setSelectedNode(null)} 
               onEdit={handleEditNode}
+              onGlobalChange={handleNodeGlobalToggle}
+              onGlobalLabelChange={handleNodeGlobalLabelChange}
             />
             
             <EdgeDetailPanel
