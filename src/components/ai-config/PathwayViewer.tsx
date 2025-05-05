@@ -101,7 +101,11 @@ export default function PathwayViewer({ pathwayId, userId }: PathwayViewerProps)
         markerEnd: {
           type: MarkerType.ArrowClosed,
         },
-        label: 'New connection'
+        label: 'New connection',
+        data: {
+          isGlobal: false,
+          globalLabel: ''
+        }
       }, 
       eds
     ));
@@ -136,7 +140,14 @@ export default function PathwayViewer({ pathwayId, userId }: PathwayViewerProps)
     console.log("Edge clicked:", edge);
     // Clear any selected node when an edge is clicked
     setSelectedNode(null);
-    setSelectedEdge(edge);
+    
+    // Ensure the edge data property exists
+    const edgeWithData = {
+      ...edge,
+      data: edge.data || {}
+    };
+    
+    setSelectedEdge(edgeWithData);
   }, []);
 
   // Handle edge label change
@@ -154,6 +165,68 @@ export default function PathwayViewer({ pathwayId, userId }: PathwayViewerProps)
       // Also update the selected edge to reflect changes
       setSelectedEdge((prevEdge) => 
         prevEdge ? { ...prevEdge, label: newLabel } : null
+      );
+    }
+  }, [selectedEdge, setEdges]);
+
+  // Handle isGlobal toggle
+  const handleIsGlobalChange = useCallback((isGlobal: boolean) => {
+    if (selectedEdge) {
+      console.log("Updating edge isGlobal:", selectedEdge.id, isGlobal);
+      setEdges((eds) => 
+        eds.map((e) => 
+          e.id === selectedEdge.id 
+            ? { 
+                ...e, 
+                data: {
+                  ...e.data,
+                  isGlobal
+                }
+              } 
+            : e
+        )
+      );
+      
+      // Also update the selected edge to reflect changes
+      setSelectedEdge((prevEdge) => 
+        prevEdge ? {
+          ...prevEdge, 
+          data: {
+            ...prevEdge.data,
+            isGlobal
+          }
+        } : null
+      );
+    }
+  }, [selectedEdge, setEdges]);
+
+  // Handle globalLabel change
+  const handleGlobalLabelChange = useCallback((globalLabel: string) => {
+    if (selectedEdge) {
+      console.log("Updating edge globalLabel:", selectedEdge.id, globalLabel);
+      setEdges((eds) => 
+        eds.map((e) => 
+          e.id === selectedEdge.id 
+            ? { 
+                ...e, 
+                data: {
+                  ...e.data,
+                  globalLabel
+                }
+              } 
+            : e
+        )
+      );
+      
+      // Also update the selected edge to reflect changes
+      setSelectedEdge((prevEdge) => 
+        prevEdge ? {
+          ...prevEdge, 
+          data: {
+            ...prevEdge.data,
+            globalLabel
+          }
+        } : null
       );
     }
   }, [selectedEdge, setEdges]);
@@ -378,7 +451,11 @@ export default function PathwayViewer({ pathwayId, userId }: PathwayViewerProps)
           id: edge.id,
           source: edge.source,
           target: edge.target,
-          label: typeof edge.label === 'string' ? edge.label : ''
+          label: typeof edge.label === 'string' ? edge.label : '',
+          data: {
+            isGlobal: edge.data?.isGlobal || false,
+            globalLabel: edge.data?.globalLabel || ''
+          }
         }))
       };
       
@@ -564,6 +641,8 @@ export default function PathwayViewer({ pathwayId, userId }: PathwayViewerProps)
               onClose={handleCloseEdgeDetail}
               onEdit={handleEditEdge}
               onLabelChange={handleEdgeLabelChange}
+              onIsGlobalChange={handleIsGlobalChange}
+              onGlobalLabelChange={handleGlobalLabelChange}
             />
           </ReactFlow>
         )}

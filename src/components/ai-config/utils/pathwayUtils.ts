@@ -1,4 +1,3 @@
-
 import { Node, Edge, MarkerType } from 'reactflow';
 
 export interface NodeData {
@@ -33,6 +32,9 @@ export interface EdgeData {
   target: string;
   data?: {
     label?: string;
+    isGlobal?: boolean;
+    globalLabel?: string;
+    [key: string]: any;
   };
   label?: string;
 }
@@ -202,7 +204,7 @@ export const processPathwayData = (data: PathwayData): { nodes: Node[], edges: E
     };
   });
 
-  // Setup edges with enhanced label handling
+  // Setup edges with enhanced label handling and additional data properties
   const flowEdges = data.edges.map(edge => {
     // Find label either in edge.data.label, edge.label, or from other sources
     // Use more thorough approach to extract label from different possible locations
@@ -214,7 +216,11 @@ export const processPathwayData = (data: PathwayData): { nodes: Node[], edges: E
       label = edge.data.label;
     }
     
-    console.log(`Processing edge ${edge.id}: ${edge.source} -> ${edge.target} with label: ${label}`);
+    // Extract isGlobal and globalLabel from edge data
+    const isGlobal = edge.data?.isGlobal || false;
+    const globalLabel = edge.data?.globalLabel || '';
+    
+    console.log(`Processing edge ${edge.id}: ${edge.source} -> ${edge.target} with label: ${label}, isGlobal: ${isGlobal}, globalLabel: ${globalLabel}`);
     
     return {
       id: edge.id,
@@ -223,10 +229,16 @@ export const processPathwayData = (data: PathwayData): { nodes: Node[], edges: E
       label: label && label.length > 15 ? label.substring(0, 15) + '...' : label,
       type: 'smoothstep',
       animated: true,
-      style: { stroke: '#888' },
+      style: { 
+        stroke: isGlobal ? '#4CAF50' : '#888' // Green for global edges
+      },
       markerEnd: {
         type: MarkerType.ArrowClosed,
       },
+      data: {
+        isGlobal,
+        globalLabel
+      }
     };
   });
 

@@ -1,24 +1,34 @@
 
 import React from 'react';
 import { Edge } from 'reactflow';
-import { X } from 'lucide-react';
+import { X, Globe, Check } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
 
 interface EdgeDetailPanelProps {
   selectedEdge: Edge | null;
   onClose: () => void;
   onEdit: () => void;
   onLabelChange: (newLabel: string) => void;
+  onIsGlobalChange: (isGlobal: boolean) => void;
+  onGlobalLabelChange: (globalLabel: string) => void;
 }
 
 const EdgeDetailPanel = ({ 
   selectedEdge, 
   onClose, 
   onEdit,
-  onLabelChange 
+  onLabelChange,
+  onIsGlobalChange,
+  onGlobalLabelChange 
 }: EdgeDetailPanelProps) => {
   if (!selectedEdge) return null;
+
+  // Extract data from the edge
+  const isGlobal = selectedEdge.data?.isGlobal || false;
+  const globalLabel = selectedEdge.data?.globalLabel || "";
 
   return (
     <div className="absolute top-0 right-0 m-4 p-4 bg-white rounded-lg shadow-lg border border-gray-200 w-72 z-10">
@@ -54,6 +64,33 @@ const EdgeDetailPanel = ({
             className="h-8 text-sm"
           />
         </div>
+
+        <div className="flex items-center justify-between">
+          <div className="flex items-center space-x-2">
+            <Label htmlFor="is-global" className="text-gray-500">Global Edge</Label>
+            <Switch 
+              id="is-global" 
+              checked={isGlobal}
+              onCheckedChange={onIsGlobalChange}
+            />
+          </div>
+          {isGlobal && <Check className="h-4 w-4 text-green-500" />}
+        </div>
+        
+        {isGlobal && (
+          <div>
+            <div className="flex items-center space-x-2 mb-1">
+              <Globe className="h-4 w-4 text-gray-500" />
+              <p className="text-gray-500">Global Label</p>
+            </div>
+            <Input 
+              value={globalLabel}
+              onChange={(e) => onGlobalLabelChange(e.target.value)}
+              placeholder="Global activation phrase"
+              className="h-8 text-sm"
+            />
+          </div>
+        )}
       </div>
     </div>
   );
