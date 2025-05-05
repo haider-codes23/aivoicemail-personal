@@ -48,7 +48,7 @@ const EdgeDetailPanel = ({
         <div>
           <p className="text-gray-500 mb-1">Label</p>
           <Input 
-            value={selectedEdge.label || ""}
+            value={selectedEdge.label ? String(selectedEdge.label) : ""}
             onChange={(e) => onLabelChange(e.target.value)}
             placeholder="Edge label"
             className="h-8 text-sm"
