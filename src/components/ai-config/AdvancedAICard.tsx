@@ -1,3 +1,4 @@
+
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
@@ -5,6 +6,8 @@ import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
 import PathwayViewer from "./PathwayViewer";
 import { supabase } from "@/integrations/supabase/client";
+import { NotificationsCard } from "./NotificationsCard";
+import { useUserSettings } from "@/hooks/useUserSettings";
 
 interface AdvancedAICardProps {
   isActive?: boolean;
@@ -20,6 +23,7 @@ export function AdvancedAICard({
   hasPhoneNumber = true // Default to true for backward compatibility
 }: AdvancedAICardProps) {
   const { user } = useAuth();
+  const { userSettings, refetchSettings } = useUserSettings();
   const [isLoading, setIsLoading] = useState(false);
   const [showPathway, setShowPathway] = useState(false);
   const [pathwayId, setPathwayId] = useState<string | null>(null);
@@ -138,6 +142,19 @@ export function AdvancedAICard({
             </>
           )}
         </div>
+        
+        {/* Add Notification Settings at the bottom */}
+        {isActive && userSettings && (
+          <NotificationsCard 
+            userId={user?.id || ""}
+            currentPhoneNumber={userSettings.sms_notification_phone_number}
+            enableSmsNotifications={userSettings.enable_sms_notifications}
+            currentEmail={userSettings.notification_email}
+            enableEmailNotifications={userSettings.enable_email_notifications}
+            onUpdateSettings={refetchSettings}
+            disabled={!hasPhoneNumber}
+          />
+        )}
       </CardContent>
     </Card>;
 }
