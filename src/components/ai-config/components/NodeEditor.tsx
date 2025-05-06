@@ -109,7 +109,7 @@ const NodeEditor: React.FC<NodeEditorProps> = ({
           </DialogDescription>
         </DialogHeader>
         
-        <ScrollArea className="pr-4 max-h-[calc(85vh-220px)]">
+        <ScrollArea className="pr-4 flex-grow overflow-y-auto">
           <div className="space-y-6 p-4">
             {/* Basic Information Section */}
             <div>
