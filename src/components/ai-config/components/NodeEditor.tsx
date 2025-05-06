@@ -1,16 +1,25 @@
 
 import React from 'react';
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
+import { Badge } from "@/components/ui/badge";
+import { Separator } from "@/components/ui/separator";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Globe, Play, AlertCircle } from "lucide-react";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormDescription } from "@/components/ui/form";
 
 export interface NodeFormData {
   name: string;
   text?: string;
   prompt?: string;
   type: string;
+  isGlobal?: boolean;
+  globalLabel?: string;
 }
 
 interface NodeEditorProps {
@@ -30,74 +39,188 @@ const NodeEditor: React.FC<NodeEditorProps> = ({
   isEditing,
   handleSaveNodeChanges
 }) => {
+  const isStart = nodeFormData.type === 'Start';
+  const isEndCall = nodeFormData.type === 'End Call';
+  const isGlobal = nodeFormData.isGlobal || false;
+  
+  const updateFormData = (field: keyof NodeFormData, value: any) => {
+    setNodeFormData(prev => ({...prev, [field]: value}));
+  };
+
   return (
     <Dialog open={showNodeEditor} onOpenChange={setShowNodeEditor}>
-      <DialogContent className="sm:max-w-[425px]">
+      <DialogContent className="sm:max-w-[600px] max-h-[85vh] overflow-hidden flex flex-col">
         <DialogHeader>
-          <DialogTitle>{isEditing ? "Edit Node" : "Add New Node"}</DialogTitle>
+          <DialogTitle className="flex items-center">
+            {isEditing ? "Edit Node" : "Add New Node"}
+            {isStart && (
+              <Badge className="ml-2 bg-blue-100 hover:bg-blue-200 text-blue-800 border border-blue-300">
+                <Play className="mr-1 h-3 w-3" />
+                Start
+              </Badge>
+            )}
+            {isEndCall && (
+              <Badge className="ml-2 bg-amber-100 hover:bg-amber-200 text-amber-800 border border-amber-300">
+                End Call
+              </Badge>
+            )}
+          </DialogTitle>
+          <DialogDescription>
+            Configure this node's properties and behavior in the pathway
+          </DialogDescription>
         </DialogHeader>
-        <div className="grid gap-4 py-4">
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="name" className="col-span-1">
-              Name
-            </Label>
-            <Input
-              id="name"
-              value={nodeFormData.name}
-              onChange={(e) => setNodeFormData({...nodeFormData, name: e.target.value})}
-              className="col-span-3"
-              placeholder="Node name"
-            />
+        
+        <ScrollArea className="flex-1 px-1 max-h-[calc(85vh-180px)]">
+          <div className="grid gap-6 py-4">
+            {/* Basic Information Section */}
+            <div>
+              <h3 className="text-sm font-medium text-slate-700 mb-2">Basic Information</h3>
+              <div className="space-y-4 bg-slate-50 p-4 rounded-md">
+                <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="name" className="col-span-1 text-slate-600">
+                    Name
+                  </Label>
+                  <div className="col-span-3">
+                    <Input
+                      id="name"
+                      value={nodeFormData.name}
+                      onChange={(e) => updateFormData('name', e.target.value)}
+                      className="col-span-3"
+                      placeholder="Node name"
+                    />
+                    <p className="text-xs text-slate-500 mt-1">The name displayed on this node in the pathway</p>
+                  </div>
+                </div>
+                
+                <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="type" className="col-span-1 text-slate-600">
+                    Type
+                  </Label>
+                  <div className="col-span-3">
+                    <select
+                      id="type"
+                      value={nodeFormData.type}
+                      onChange={(e) => updateFormData('type', e.target.value)}
+                      className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                      disabled={isStart || isEditing} // Disable if editing (can't change type) or if it's a start node
+                    >
+                      <option value="Default">Default</option>
+                      <option value="Vector DB Knowledge Base">Knowledge Base</option>
+                      <option value="End Call">End Call</option>
+                      {!isEditing && <option value="Start">Start</option>}
+                    </select>
+                    <p className="text-xs text-slate-500 mt-1">The type determines the node's behavior in the pathway</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <Separator />
+            
+            {/* Global Node Settings */}
+            {!isStart && (
+              <div>
+                <h3 className="text-sm font-medium text-slate-700 mb-2">Global Node Settings</h3>
+                <div className="space-y-4 bg-slate-50 p-4 rounded-md">
+                  <div className="flex items-center justify-between">
+                    <div className="space-y-0.5">
+                      <div className="text-sm font-medium flex items-center text-slate-700">
+                        <Globe className="h-4 w-4 mr-1.5 text-slate-500" />
+                        Global Node
+                      </div>
+                      <p className="text-xs text-slate-500">
+                        Make this node available across multiple pathways
+                      </p>
+                    </div>
+                    <Switch
+                      checked={isGlobal}
+                      onCheckedChange={(checked) => updateFormData('isGlobal', checked)}
+                    />
+                  </div>
+                  
+                  {isGlobal && (
+                    <div className="grid grid-cols-4 items-center gap-4 pt-2 mt-2 border-t border-slate-200">
+                      <Label htmlFor="globalLabel" className="col-span-1 text-slate-600">
+                        Reference Label
+                      </Label>
+                      <div className="col-span-3">
+                        <Input
+                          id="globalLabel"
+                          value={nodeFormData.globalLabel || ''}
+                          onChange={(e) => updateFormData('globalLabel', e.target.value)}
+                          className="col-span-3"
+                          placeholder="Global reference label"
+                        />
+                        <p className="text-xs text-slate-500 mt-1">Label used to identify this node when referenced in other pathways</p>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+            
+            <Separator />
+            
+            {/* Content Settings */}
+            <div>
+              <h3 className="text-sm font-medium text-slate-700 mb-2">Content</h3>
+              <div className="space-y-4 bg-slate-50 p-4 rounded-md">
+                <div>
+                  <Label htmlFor="text" className="block text-slate-600 mb-1.5">
+                    Text {isStart ? "(Spoken to caller)" : ""}
+                  </Label>
+                  <Textarea
+                    id="text"
+                    value={nodeFormData.text || ""}
+                    onChange={(e) => updateFormData('text', e.target.value)}
+                    placeholder={isStart ? "Text spoken to the caller at the start of the call" : "Node text content"}
+                    rows={4}
+                    className="resize-y"
+                  />
+                  <p className="text-xs text-slate-500 mt-1">
+                    {isStart 
+                      ? "This text will be spoken to the caller when the call begins" 
+                      : "Text content associated with this node"}
+                  </p>
+                </div>
+                
+                {!isStart && !isEndCall && (
+                  <div className="pt-2">
+                    <Label htmlFor="prompt" className="block text-slate-600 mb-1.5">
+                      AI Prompt
+                    </Label>
+                    <Textarea
+                      id="prompt"
+                      value={nodeFormData.prompt || ""}
+                      onChange={(e) => updateFormData('prompt', e.target.value)}
+                      placeholder="Instructions for the AI agent"
+                      rows={6}
+                      className="resize-y font-mono text-xs"
+                    />
+                    <p className="text-xs text-slate-500 mt-1">
+                      Specific instructions for the AI when handling this node
+                    </p>
+                  </div>
+                )}
+              </div>
+            </div>
           </div>
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="type" className="col-span-1">
-              Type
-            </Label>
-            <select
-              id="type"
-              value={nodeFormData.type}
-              onChange={(e) => setNodeFormData({...nodeFormData, type: e.target.value})}
-              className="col-span-3 flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              <option value="Default">Default</option>
-              <option value="Vector DB Knowledge Base">Knowledge Base</option>
-              <option value="End Call">End Call</option>
-            </select>
+        </ScrollArea>
+        
+        <DialogFooter className="pt-2 border-t border-slate-200 mt-2">
+          <div className="flex items-center w-full justify-between">
+            <div className="text-xs text-slate-500 flex items-center">
+              {isEditing ? "Editing existing node" : "Creating new node"}
+            </div>
+            <div className="flex gap-2">
+              <Button onClick={() => setShowNodeEditor(false)} variant="outline" size="sm">
+                Cancel
+              </Button>
+              <Button onClick={handleSaveNodeChanges} size="sm">
+                {isEditing ? "Save Changes" : "Add Node"}
+              </Button>
+            </div>
           </div>
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="text" className="col-span-1">
-              Text
-            </Label>
-            <Textarea
-              id="text"
-              value={nodeFormData.text || ""}
-              onChange={(e) => setNodeFormData({...nodeFormData, text: e.target.value})}
-              className="col-span-3"
-              placeholder="Node text (spoken to caller)"
-              rows={3}
-            />
-          </div>
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="prompt" className="col-span-1">
-              Prompt
-            </Label>
-            <Textarea
-              id="prompt"
-              value={nodeFormData.prompt || ""}
-              onChange={(e) => setNodeFormData({...nodeFormData, prompt: e.target.value})}
-              className="col-span-3"
-              placeholder="AI prompt instructions"
-              rows={5}
-            />
-          </div>
-        </div>
-        <DialogFooter>
-          <Button onClick={() => setShowNodeEditor(false)} variant="outline">
-            Cancel
-          </Button>
-          <Button onClick={handleSaveNodeChanges}>
-            {isEditing ? "Save Changes" : "Add Node"}
-          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

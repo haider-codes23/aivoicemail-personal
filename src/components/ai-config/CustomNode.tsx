@@ -10,7 +10,7 @@ interface CustomNodeProps {
     nodeType: string;
     tooltip?: string;
     promptPreview?: string;
-    text?: string; // Add text property for start node preview
+    text?: string;
     isStart?: boolean;
     isGlobalConfig?: boolean;
     isGlobal?: boolean;
@@ -28,7 +28,7 @@ const CustomNode = ({ data, selected }: CustomNodeProps) => {
   
   return (
     <div className={`p-3 rounded-lg border-2 ${selected ? 'shadow-lg border-purple-400' : 'shadow border-slate-200'} 
-      flex flex-col gap-2 min-w-[200px] max-w-[300px] 
+      flex flex-col gap-2 min-w-[200px] max-w-[300px] bg-white
       ${isGlobal ? 'border-green-500' : ''} 
       ${isInput ? 'bg-white' : ''}
       ${selected ? 'ring-2 ring-purple-200' : ''}
@@ -84,7 +84,7 @@ const CustomNode = ({ data, selected }: CustomNodeProps) => {
       
       {/* Show text preview for start nodes */}
       {isInput && data.text && (
-        <div className="text-sm text-slate-600 mt-1 bg-white p-2 rounded-md border border-slate-100">
+        <div className="text-sm text-slate-600 mt-1 bg-slate-50 p-2 rounded-md border border-slate-100">
           {data.text.substring(0, 120)}{data.text.length > 120 ? '...' : ''}
         </div>
       )}

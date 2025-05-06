@@ -34,11 +34,15 @@ export function usePathwayFlow({ pathwayId, userId }: UsePathwayFlowProps) {
     text?: string;
     prompt?: string;
     type: string;
+    isGlobal: boolean;
+    globalLabel: string;
   }>({
     name: '',
     text: '',
     prompt: '',
     type: 'Default',
+    isGlobal: false,
+    globalLabel: '',
   });
   const [newNodePosition, setNewNodePosition] = useState<XYPosition>({ x: 100, y: 100 });
   const [isSaving, setIsSaving] = useState(false);
@@ -209,12 +213,14 @@ export function usePathwayFlow({ pathwayId, userId }: UsePathwayFlowProps) {
   // Handle editing node
   const handleEditNode = () => {
     if (selectedNode) {
-      // Populate the form with selected node data
+      // Populate the form with selected node data, including global properties
       setNodeFormData({
         name: selectedNode.data.name || '',
         text: selectedNode.data.text || '',
         prompt: selectedNode.data.prompt || '',
-        type: selectedNode.type || 'Default'
+        type: selectedNode.type || 'Default',
+        isGlobal: selectedNode.data.isGlobal || false,
+        globalLabel: selectedNode.data.globalLabel || '',
       });
       setIsEditing(true);
       setShowNodeEditor(true);
@@ -240,7 +246,9 @@ export function usePathwayFlow({ pathwayId, userId }: UsePathwayFlowProps) {
       name: 'New Node',
       text: '',
       prompt: '',
-      type: 'Default'
+      type: 'Default',
+      isGlobal: false,
+      globalLabel: '',
     });
     setIsEditing(false);
     setShowNodeEditor(true);
@@ -316,9 +324,9 @@ export function usePathwayFlow({ pathwayId, userId }: UsePathwayFlowProps) {
               label: nodeFormData.name,
               name: nodeFormData.name,
               nodeType: nodeFormData.type,
-              // Preserve global properties
-              isGlobal: node.data.isGlobal || false,
-              globalLabel: node.data.globalLabel || '',
+              // Include global properties
+              isGlobal: nodeFormData.isGlobal || false,
+              globalLabel: nodeFormData.globalLabel || '',
             };
             
             // Add text or prompt if provided
@@ -357,9 +365,9 @@ export function usePathwayFlow({ pathwayId, userId }: UsePathwayFlowProps) {
                   name: nodeFormData.name,
                   text: nodeFormData.text || node.data.text,
                   prompt: nodeFormData.prompt || node.data.prompt,
-                  // Preserve global properties
-                  isGlobal: node.data.isGlobal || false,
-                  globalLabel: node.data.globalLabel || '',
+                  // Include global properties
+                  isGlobal: nodeFormData.isGlobal || false,
+                  globalLabel: nodeFormData.globalLabel || '',
                 }
               };
             }
@@ -370,6 +378,9 @@ export function usePathwayFlow({ pathwayId, userId }: UsePathwayFlowProps) {
     } else {
       // Create a new node
       const newNodeId = `node-${uuidv4()}`;
+      
+      // Determine if this is a start node
+      const isStart = nodeFormData.type === 'Start';
       
       // Create the new node
       const newNode: Node = {
@@ -386,10 +397,11 @@ export function usePathwayFlow({ pathwayId, userId }: UsePathwayFlowProps) {
           promptPreview: nodeFormData.prompt ? 
             nodeFormData.prompt.substring(0, 100) + (nodeFormData.prompt.length > 100 ? '...' : '') : 
             undefined,
-          isStart: false,
+          isStart: isStart,
           isGlobalConfig: nodeFormData.type === 'Global Config',
-          isGlobal: false,
-          globalLabel: '',
+          // Include global properties
+          isGlobal: nodeFormData.isGlobal || false,
+          globalLabel: nodeFormData.globalLabel || '',
         }
       };
       
@@ -405,9 +417,10 @@ export function usePathwayFlow({ pathwayId, userId }: UsePathwayFlowProps) {
             name: nodeFormData.name,
             text: nodeFormData.text || undefined,
             prompt: nodeFormData.prompt || undefined,
-            isStart: false,
-            isGlobal: false,
-            globalLabel: '',
+            isStart: isStart,
+            // Include global properties
+            isGlobal: nodeFormData.isGlobal || false,
+            globalLabel: nodeFormData.globalLabel || '',
           },
           position: newNodePosition
         };
