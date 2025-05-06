@@ -35,11 +35,6 @@ interface FlowDiagramProps {
   onNodeClose: () => void;
   onNodeEdit: () => void;
   onNodeDelete: (nodeId: string) => void;
-  onNodeGlobalChange: (isGlobal: boolean) => void;
-  onNodeGlobalLabelChange: (globalLabel: string) => void;
-  onNodeNameChange?: (name: string) => void;
-  onNodeTextChange?: (text: string) => void;
-  onNodePromptChange?: (prompt: string) => void;
   onEdgeClose: () => void;
   onEdgeEdit: () => void;
   onEdgeDelete: (edgeId: string) => void;
@@ -62,11 +57,6 @@ const FlowDiagram: React.FC<FlowDiagramProps> = ({
   onNodeClose,
   onNodeEdit,
   onNodeDelete,
-  onNodeGlobalChange,
-  onNodeGlobalLabelChange,
-  onNodeNameChange,
-  onNodeTextChange,
-  onNodePromptChange,
   onEdgeClose,
   onEdgeEdit,
   onEdgeDelete,
@@ -98,11 +88,6 @@ const FlowDiagram: React.FC<FlowDiagramProps> = ({
             onClose={onNodeClose} 
             onEdit={onNodeEdit}
             onDelete={selectedNode ? () => onNodeDelete(selectedNode.id) : undefined}
-            onGlobalChange={onNodeGlobalChange}
-            onGlobalLabelChange={onNodeGlobalLabelChange}
-            onNameChange={onNodeNameChange}
-            onTextChange={onNodeTextChange}
-            onPromptChange={onNodePromptChange}
           />
           
           <EdgeDetailPanel
