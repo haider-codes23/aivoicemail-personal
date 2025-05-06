@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect, useState, useRef } from 'react';
 import ReactFlow, {
   Controls,
@@ -25,13 +24,20 @@ import { processPathwayData, NodeData, EdgeData, PathwayData } from './utils/pat
 import { v4 as uuidv4 } from 'uuid';
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
-import { Plus, Save, Maximize2, Minimize2 } from "lucide-react";
+import { Plus, Save, Maximize2, Minimize2, Trash2 } from "lucide-react";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Json } from "@/integrations/supabase/types";
 import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from "@/components/ui/resizable";
+import {
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuTrigger,
+  ContextMenuSeparator,
+} from "@/components/ui/context-menu";
 
 interface PathwayViewerProps {
   pathwayId: string | null;
@@ -87,6 +93,9 @@ export default function PathwayViewer({ pathwayId, userId }: PathwayViewerProps)
   const [newNodePosition, setNewNodePosition] = useState<XYPosition>({ x: 100, y: 100 });
   const [isSaving, setIsSaving] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
+  const [showContextMenu, setShowContextMenu] = useState(false);
+  const [contextMenuPosition, setContextMenuPosition] = useState({ x: 0, y: 0 });
+  const [contextMenuNodeId, setContextMenuNodeId] = useState<string | null>(null);
 
   // Reference to reactflow wrapper for getting viewport information
   const reactFlowWrapper = useRef<HTMLDivElement>(null);
@@ -292,6 +301,63 @@ export default function PathwayViewer({ pathwayId, userId }: PathwayViewerProps)
     setIsEditing(false);
     setShowNodeEditor(true);
   };
+  
+  // Handle deleting a node
+  const handleDeleteNode = useCallback((nodeId: string) => {
+    // Don't allow deleting the global config node
+    if (nodeId === 'global-config-node') {
+      toast.error("Cannot delete the global configuration node");
+      return;
+    }
+    
+    // Get the node to be deleted for additional processing
+    const nodeToDelete = nodes.find(node => node.id === nodeId);
+    if (!nodeToDelete) return;
+    
+    // Delete the node from ReactFlow state
+    setNodes(nodes => nodes.filter(node => node.id !== nodeId));
+    
+    // Delete any connected edges
+    setEdges(edges => edges.filter(edge => 
+      edge.source !== nodeId && edge.target !== nodeId
+    ));
+    
+    // Update debugInfo to keep it in sync
+    if (debugInfo && debugInfo.nodes) {
+      setDebugInfo({
+        ...debugInfo,
+        nodes: debugInfo.nodes.filter((node: NodeData) => node.id !== nodeId)
+      });
+    }
+    
+    // If we were deleting the currently selected node, clear selection
+    if (selectedNode && selectedNode.id === nodeId) {
+      setSelectedNode(null);
+    }
+    
+    toast.success("Node deleted successfully");
+  }, [nodes, setNodes, setEdges, debugInfo, selectedNode]);
+  
+  // Handle deleting an edge
+  const handleDeleteEdge = useCallback((edgeId: string) => {
+    // Delete the edge from ReactFlow state
+    setEdges(edges => edges.filter(edge => edge.id !== edgeId));
+    
+    // Update debugInfo to keep it in sync
+    if (debugInfo && debugInfo.edges) {
+      setDebugInfo({
+        ...debugInfo,
+        edges: debugInfo.edges.filter((edge: EdgeData) => edge.id !== edgeId)
+      });
+    }
+    
+    // If we were deleting the currently selected edge, clear selection
+    if (selectedEdge && selectedEdge.id === edgeId) {
+      setSelectedEdge(null);
+    }
+    
+    toast.success("Connection deleted successfully");
+  }, [setEdges, debugInfo, selectedEdge]);
 
   // Handle saving node edits or creating new node
   const handleSaveNodeChanges = () => {
@@ -459,7 +525,9 @@ export default function PathwayViewer({ pathwayId, userId }: PathwayViewerProps)
                 ...originalNode.data,
                 name: node.data.label || originalNode.data.name,
                 text: node.data.text || originalNode.data.text,
-                prompt: node.data.prompt || originalNode.data.prompt
+                prompt: node.data.prompt || originalNode.data.prompt,
+                isGlobal: node.data.isGlobal || false,
+                globalLabel: node.data.globalLabel || ''
               },
               position: node.position,
               type: node.data.nodeType || originalNode.type
@@ -474,7 +542,9 @@ export default function PathwayViewer({ pathwayId, userId }: PathwayViewerProps)
               name: node.data.label,
               text: node.data.text,
               prompt: node.data.prompt,
-              isStart: node.data.isStart || false
+              isStart: node.data.isStart || false,
+              isGlobal: node.data.isGlobal || false,
+              globalLabel: node.data.globalLabel || ''
             },
             position: node.position
           };
@@ -654,37 +724,52 @@ export default function PathwayViewer({ pathwayId, userId }: PathwayViewerProps)
         />
         
         {!loading && !error && (
-          <ReactFlow
-            nodes={nodes}
-            edges={edges}
-            onNodesChange={onNodesChange}
-            onEdgesChange={onEdgesChange}
-            onConnect={onConnect}
-            onNodeClick={onNodeClick}
-            onEdgeClick={onEdgeClick}
-            nodeTypes={nodeTypes}
-            connectionLineType={ConnectionLineType.SmoothStep}
-            fitView
-            attributionPosition="bottom-right"
-          >
-            <Background />
-            <Controls />
-            
-            <NodeDetailPanel 
-              selectedNode={selectedNode} 
-              onClose={() => setSelectedNode(null)} 
-              onEdit={handleEditNode}
-              onGlobalChange={handleNodeGlobalToggle}
-              onGlobalLabelChange={handleNodeGlobalLabelChange}
-            />
-            
-            <EdgeDetailPanel
-              selectedEdge={selectedEdge}
-              onClose={handleCloseEdgeDetail}
-              onEdit={handleEditEdge}
-              onLabelChange={handleEdgeLabelChange}
-            />
-          </ReactFlow>
+          <ContextMenu>
+            <ContextMenuTrigger>
+              <ReactFlow
+                nodes={nodes}
+                edges={edges}
+                onNodesChange={onNodesChange}
+                onEdgesChange={onEdgesChange}
+                onConnect={onConnect}
+                onNodeClick={onNodeClick}
+                onEdgeClick={onEdgeClick}
+                nodeTypes={nodeTypes}
+                connectionLineType={ConnectionLineType.SmoothStep}
+                fitView
+                attributionPosition="bottom-right"
+              >
+                <Background />
+                <Controls />
+                
+                <NodeDetailPanel 
+                  selectedNode={selectedNode} 
+                  onClose={() => setSelectedNode(null)} 
+                  onEdit={handleEditNode}
+                  onDelete={selectedNode ? () => handleDeleteNode(selectedNode.id) : undefined}
+                  onGlobalChange={handleNodeGlobalToggle}
+                  onGlobalLabelChange={handleNodeGlobalLabelChange}
+                />
+                
+                <EdgeDetailPanel
+                  selectedEdge={selectedEdge}
+                  onClose={handleCloseEdgeDetail}
+                  onEdit={handleEditEdge}
+                  onDelete={selectedEdge ? () => handleDeleteEdge(selectedEdge.id) : undefined}
+                  onLabelChange={handleEdgeLabelChange}
+                />
+              </ReactFlow>
+            </ContextMenuTrigger>
+            <ContextMenuContent>
+              <ContextMenuItem onClick={handleAddNode}>
+                Add New Node
+              </ContextMenuItem>
+              <ContextMenuSeparator />
+              <ContextMenuItem onClick={() => savePathwayChanges()}>
+                Save Changes
+              </ContextMenuItem>
+            </ContextMenuContent>
+          </ContextMenu>
         )}
       </div>
       

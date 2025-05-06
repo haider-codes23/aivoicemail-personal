@@ -1,7 +1,7 @@
 
 import React from 'react';
 import { Edge } from 'reactflow';
-import { X } from 'lucide-react';
+import { X, Edit, Trash2 } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -9,6 +9,7 @@ interface EdgeDetailPanelProps {
   selectedEdge: Edge | null;
   onClose: () => void;
   onEdit: () => void;
+  onDelete?: () => void;
   onLabelChange: (newLabel: string) => void;
 }
 
@@ -16,6 +17,7 @@ const EdgeDetailPanel = ({
   selectedEdge, 
   onClose, 
   onEdit,
+  onDelete,
   onLabelChange 
 }: EdgeDetailPanelProps) => {
   if (!selectedEdge) return null;
@@ -54,6 +56,15 @@ const EdgeDetailPanel = ({
             className="h-8 text-sm"
           />
         </div>
+
+        {onDelete && (
+          <div className="flex justify-end space-x-2 pt-2">
+            <Button variant="destructive" size="sm" onClick={onDelete} className="text-xs h-8">
+              <Trash2 className="mr-1 h-3 w-3" />
+              Delete
+            </Button>
+          </div>
+        )}
       </div>
     </div>
   );
