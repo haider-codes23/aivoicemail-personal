@@ -1,4 +1,3 @@
-
 import { Node, Edge, MarkerType } from 'reactflow';
 
 export interface NodeData {
@@ -162,9 +161,9 @@ export const processPathwayData = (data: PathwayData): { nodes: Node[], edges: E
       };
     } else if (node.data.isStart) {
       style = { 
-        background: 'rgb(198, 246, 213)',
-        borderColor: '#38A169', 
-        color: '#276749',
+        background: '#FFFFFF',
+        borderColor: '#E2E8F0', 
+        color: '#1A202C',
         borderWidth: '2px'
       };
     } else if (node.type === 'Global Config' || node.data.isGlobalConfig) {
@@ -202,6 +201,7 @@ export const processPathwayData = (data: PathwayData): { nodes: Node[], edges: E
         nodeType: node.data.isGlobalConfig ? 'Global Config' : node.type,
         tooltip: node.data.text || node.data.prompt || node.data.globalPrompt || '',
         promptPreview,
+        text: node.data.text, // Pass the full text for Start node display
         isStart: node.data.isStart,
         isGlobalConfig: node.data.isGlobalConfig || node.type === 'Global Config',
         isGlobal: node.data.isGlobal || false,
