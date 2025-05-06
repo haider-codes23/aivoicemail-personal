@@ -34,9 +34,9 @@ const NodeDetailPanel: React.FC<NodeDetailPanelProps> = ({
   const isStart = nodeType === 'Start';
 
   return (
-    <div className="absolute top-0 right-0 p-4 w-[300px] z-10 max-h-[90vh] flex flex-col">
-      <Card className="bg-white shadow-lg flex flex-col max-h-full">
-        <div className="p-4 bg-slate-50 border-b flex justify-between items-center">
+    <div className="absolute top-0 right-0 p-4 w-[300px] z-10 max-h-[90vh]">
+      <Card className="bg-white shadow-lg flex flex-col h-full max-h-[calc(90vh-32px)]">
+        <div className="p-4 bg-slate-50 border-b flex justify-between items-center flex-shrink-0">
           <div className="font-semibold text-slate-700 flex items-center gap-1">
             <Info className="h-4 w-4" />
             Node Details
@@ -46,7 +46,7 @@ const NodeDetailPanel: React.FC<NodeDetailPanelProps> = ({
           </Button>
         </div>
         
-        <ScrollArea className="flex-grow overflow-auto">
+        <ScrollArea className="flex-1 overflow-auto">
           <CardContent className="p-4">
             <div className="space-y-4">
               <div>

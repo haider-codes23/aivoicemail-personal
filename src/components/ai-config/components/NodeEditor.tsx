@@ -82,8 +82,8 @@ const NodeEditor: React.FC<NodeEditorProps> = ({
 
   return (
     <Dialog open={showNodeEditor} onOpenChange={setShowNodeEditor}>
-      <DialogContent className="sm:max-w-[650px] max-h-[85vh] overflow-hidden flex flex-col">
-        <DialogHeader>
+      <DialogContent className="sm:max-w-[650px] max-h-[85vh] flex flex-col overflow-hidden">
+        <DialogHeader className="flex-shrink-0">
           <DialogTitle className="flex items-center">
             {isEditing ? "Edit Node" : "Add New Node"}
             {isStart && (
@@ -109,7 +109,7 @@ const NodeEditor: React.FC<NodeEditorProps> = ({
           </DialogDescription>
         </DialogHeader>
         
-        <ScrollArea className="pr-4 flex-grow overflow-y-auto">
+        <ScrollArea className="flex-1 overflow-auto">
           <div className="space-y-6 p-4">
             {/* Basic Information Section */}
             <div>
@@ -252,7 +252,7 @@ const NodeEditor: React.FC<NodeEditorProps> = ({
           </div>
         </ScrollArea>
         
-        <DialogFooter className="pt-2 border-t border-slate-200 mt-2">
+        <DialogFooter className="pt-2 border-t border-slate-200 mt-2 flex-shrink-0">
           <div className="flex items-center w-full justify-between">
             <div className="text-xs text-slate-500 flex items-center">
               {isEditing ? "Editing existing node" : "Creating new node"}
