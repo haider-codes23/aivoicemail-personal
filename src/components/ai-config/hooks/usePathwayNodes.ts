@@ -47,6 +47,149 @@ export function usePathwayNodes(
     setSelectedNode(originalNode || null);
   }, [debugInfo?.nodes]);
 
+  // Handle node name change
+  const handleNodeNameChange = useCallback((newName: string) => {
+    if (selectedNode) {
+      console.log("Updating node name:", selectedNode.id, newName);
+      
+      // Update nodes state to reflect the change
+      setNodes((nds) => 
+        nds.map((n) => 
+          n.id === selectedNode.id 
+            ? { 
+                ...n, 
+                data: { 
+                  ...n.data, 
+                  label: newName,
+                  name: newName
+                } 
+              } 
+            : n
+        )
+      );
+      
+      // Update the selected node to reflect changes
+      setSelectedNode((prevNode) => 
+        prevNode ? { 
+          ...prevNode, 
+          data: { 
+            ...prevNode.data, 
+            name: newName,
+            label: newName
+          } 
+        } : null
+      );
+      
+      // Also update debugInfo to keep it in sync
+      if (debugInfo && debugInfo.nodes) {
+        setDebugInfo({
+          ...debugInfo,
+          nodes: debugInfo.nodes.map((n: NodeData) => 
+            n.id === selectedNode.id 
+              ? { ...n, data: { ...n.data, name: newName } } 
+              : n
+          )
+        });
+      }
+    }
+  }, [selectedNode, setNodes, debugInfo, setDebugInfo]);
+
+  // Handle node text change
+  const handleNodeTextChange = useCallback((newText: string) => {
+    if (selectedNode) {
+      console.log("Updating node text:", selectedNode.id, newText);
+      
+      // Update nodes state to reflect the change
+      setNodes((nds) => 
+        nds.map((n) => 
+          n.id === selectedNode.id 
+            ? { 
+                ...n, 
+                data: { 
+                  ...n.data, 
+                  text: newText,
+                  tooltip: newText
+                } 
+              } 
+            : n
+        )
+      );
+      
+      // Update the selected node to reflect changes
+      setSelectedNode((prevNode) => 
+        prevNode ? { 
+          ...prevNode, 
+          data: { 
+            ...prevNode.data, 
+            text: newText 
+          } 
+        } : null
+      );
+      
+      // Also update debugInfo to keep it in sync
+      if (debugInfo && debugInfo.nodes) {
+        setDebugInfo({
+          ...debugInfo,
+          nodes: debugInfo.nodes.map((n: NodeData) => 
+            n.id === selectedNode.id 
+              ? { ...n, data: { ...n.data, text: newText } } 
+              : n
+          )
+        });
+      }
+    }
+  }, [selectedNode, setNodes, debugInfo, setDebugInfo]);
+
+  // Handle node prompt change
+  const handleNodePromptChange = useCallback((newPrompt: string) => {
+    if (selectedNode) {
+      console.log("Updating node prompt:", selectedNode.id, newPrompt);
+      
+      const promptPreview = newPrompt ? 
+        newPrompt.substring(0, 100) + (newPrompt.length > 100 ? '...' : '') :
+        undefined;
+      
+      // Update nodes state to reflect the change
+      setNodes((nds) => 
+        nds.map((n) => 
+          n.id === selectedNode.id 
+            ? { 
+                ...n, 
+                data: { 
+                  ...n.data, 
+                  prompt: newPrompt,
+                  promptPreview
+                } 
+              } 
+            : n
+        )
+      );
+      
+      // Update the selected node to reflect changes
+      setSelectedNode((prevNode) => 
+        prevNode ? { 
+          ...prevNode, 
+          data: { 
+            ...prevNode.data, 
+            prompt: newPrompt 
+          } 
+        } : null
+      );
+      
+      // Also update debugInfo to keep it in sync
+      if (debugInfo && debugInfo.nodes) {
+        setDebugInfo({
+          ...debugInfo,
+          nodes: debugInfo.nodes.map((n: NodeData) => 
+            n.id === selectedNode.id 
+              ? { ...n, data: { ...n.data, prompt: newPrompt } } 
+              : n
+          )
+        });
+      }
+    }
+  }, [selectedNode, setNodes, debugInfo, setDebugInfo]);
+
   // Handle toggling global status of a node
   const handleNodeGlobalToggle = useCallback((isGlobal: boolean) => {
     if (selectedNode) {
@@ -216,6 +359,17 @@ export function usePathwayNodes(
 
   // Handle saving node edits or creating new node
   const handleSaveNodeChanges = useCallback(() => {
+    // Validate required fields
+    if (!nodeFormData.name || nodeFormData.name.trim() === '') {
+      toast.error("Node name is required");
+      return;
+    }
+    
+    if (nodeFormData.isGlobal && (!nodeFormData.globalLabel || nodeFormData.globalLabel.trim() === '')) {
+      toast.error("Global label is required for global nodes");
+      return;
+    }
+    
     if (isEditing && selectedNode) {
       // Update existing node
       setNodes((nds) =>
@@ -278,6 +432,8 @@ export function usePathwayNodes(
           })
         });
       }
+      
+      toast.success("Node updated successfully");
     } else {
       // Create a new node
       const newNodeId = `node-${uuidv4()}`;
@@ -333,6 +489,8 @@ export function usePathwayNodes(
           nodes: [...(debugInfo.nodes || []), newDebugNode]
         });
       }
+      
+      toast.success("Node created successfully");
     }
     
     // Close the editor
@@ -349,6 +507,9 @@ export function usePathwayNodes(
     showNodeEditor,
     setShowNodeEditor,
     onNodeClick,
+    handleNodeNameChange,
+    handleNodeTextChange,
+    handleNodePromptChange,
     handleNodeGlobalToggle,
     handleNodeGlobalLabelChange,
     handleEditNode,

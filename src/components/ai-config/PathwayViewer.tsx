@@ -47,6 +47,9 @@ export default function PathwayViewer({ pathwayId, userId }: PathwayViewerProps)
     handleEdgeLabelChange,
     handleNodeGlobalToggle,
     handleNodeGlobalLabelChange,
+    handleNodeNameChange,
+    handleNodeTextChange,
+    handleNodePromptChange,
     handleEditNode,
     handleAddNode,
     handleDeleteNode,
@@ -101,6 +104,9 @@ export default function PathwayViewer({ pathwayId, userId }: PathwayViewerProps)
             onNodeDelete={handleDeleteNode}
             onNodeGlobalChange={handleNodeGlobalToggle}
             onNodeGlobalLabelChange={handleNodeGlobalLabelChange}
+            onNodeNameChange={handleNodeNameChange}
+            onNodeTextChange={handleNodeTextChange}
+            onNodePromptChange={handleNodePromptChange}
             onEdgeClose={handleCloseEdgeDetail}
             onEdgeEdit={handleEditEdge}
             onEdgeDelete={handleDeleteEdge}
