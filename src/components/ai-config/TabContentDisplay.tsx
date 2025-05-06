@@ -3,7 +3,6 @@ import React from 'react';
 import { StandardAICard } from './StandardAICard';
 import { NormalVoicemailCard } from './NormalVoicemailCard';
 import { AdvancedAICard } from './AdvancedAICard';
-import PathwayViewer from './PathwayViewer';
 import { UserSettings } from '@/types/ai-config';
 
 interface TabContentDisplayProps {
@@ -63,13 +62,6 @@ export const TabContentDisplay: React.FC<TabContentDisplayProps> = ({
         disabled={!hasPhoneNumber}
         hasPhoneNumber={hasPhoneNumber}
       />
-      
-      {activeSystem === "advanced" && userSettings?.pathway_id && (
-        <div className="bg-white rounded-lg border border-gray-200 shadow-sm p-4">
-          <h3 className="text-lg font-medium mb-4">AI Pathway Editor</h3>
-          <PathwayViewer pathwayId={userSettings.pathway_id} userId={userId} />
-        </div>
-      )}
     </div>
   );
 

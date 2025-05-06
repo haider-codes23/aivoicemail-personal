@@ -71,6 +71,8 @@ export function AdvancedAICard({
         <div className="space-y-4">
           {isActive ? (
             <>
+              <p className="text-sm text-green-600">Your system is now using our advanced AI capabilities.</p>
+              
               {showPathway ? (
                 <div className="space-y-4">
                   <p className="text-sm text-slate-700 font-medium">
@@ -83,17 +85,15 @@ export function AdvancedAICard({
                   </p>
                 </div>
               ) : (
-                <>
-                  <p className="text-sm text-green-600">Your system is now using our advanced AI capabilities.</p>
-                  <Button 
-                    onClick={handleLoadPathway} 
-                    disabled={isLoading}
-                    className="w-full transition-all duration-200"
-                  >
-                    {isLoading ? "Loading..." : "Load Pathway"}
-                  </Button>
-                </>
+                <Button 
+                  onClick={handleLoadPathway} 
+                  disabled={isLoading}
+                  className="w-full transition-all duration-200"
+                >
+                  {isLoading ? "Loading..." : "Load Pathway"}
+                </Button>
               )}
+              
               <p className="text-sm text-slate-600 mt-2">
                 Toggling to Standard AI and Voicemail may be disabled for stability. Your Cheslin contact can help with any changes you'd like.
               </p>
