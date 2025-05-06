@@ -7,7 +7,7 @@ import ReactFlow, {
   Edge,
   Node,
   NodeTypes,
-  EdgeTypes,
+  ConnectionLineType,
 } from 'reactflow';
 import 'reactflow/dist/style.css';
 import { NodeData } from '../utils/pathwayUtils';
@@ -80,7 +80,7 @@ const FlowDiagram: React.FC<FlowDiagramProps> = ({
           onNodeClick={onNodeClick}
           onEdgeClick={onEdgeClick}
           nodeTypes={nodeTypes}
-          connectionLineType="smoothstep"
+          connectionLineType={ConnectionLineType.SmoothStep}
           fitView
           attributionPosition="bottom-right"
         >

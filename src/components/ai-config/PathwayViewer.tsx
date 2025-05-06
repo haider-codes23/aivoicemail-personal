@@ -59,7 +59,8 @@ export default function PathwayViewer({ pathwayId, userId }: PathwayViewerProps)
     fetchPathway,
     // Setters
     setNodeFormData,
-    setShowNodeEditor
+    setShowNodeEditor,
+    setSelectedNode
   } = usePathwayFlow({ pathwayId, userId });
 
   return (
@@ -95,7 +96,7 @@ export default function PathwayViewer({ pathwayId, userId }: PathwayViewerProps)
             onEdgeClick={onEdgeClick}
             selectedNode={selectedNode}
             selectedEdge={selectedEdge}
-            onNodeClose={() => selectedNode && setSelectedNode(null)}
+            onNodeClose={() => setSelectedNode(null)}
             onNodeEdit={handleEditNode}
             onNodeDelete={handleDeleteNode}
             onNodeGlobalChange={handleNodeGlobalToggle}

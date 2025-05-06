@@ -1,3 +1,4 @@
+
 import { useState, useCallback, useEffect } from 'react';
 import {
   useNodesState,
@@ -7,6 +8,7 @@ import {
   Node,
   Edge,
   XYPosition,
+  MarkerType,
 } from 'reactflow';
 import { v4 as uuidv4 } from 'uuid';
 import { supabase } from "@/integrations/supabase/client";
@@ -28,7 +30,12 @@ export function usePathwayFlow({ pathwayId, userId }: UsePathwayFlowProps) {
   const [selectedEdge, setSelectedEdge] = useState<Edge | null>(null);
   const [isEditing, setIsEditing] = useState(false);
   const [showNodeEditor, setShowNodeEditor] = useState(false);
-  const [nodeFormData, setNodeFormData] = useState({
+  const [nodeFormData, setNodeFormData] = useState<{
+    name: string;
+    text?: string;
+    prompt?: string;
+    type: string;
+  }>({
     name: '',
     text: '',
     prompt: '',
@@ -49,7 +56,7 @@ export function usePathwayFlow({ pathwayId, userId }: UsePathwayFlowProps) {
         animated: true,
         style: { stroke: '#888' },
         markerEnd: {
-          type: "arrowclosed",
+          type: MarkerType.ArrowClosed,
         },
         label: 'New connection'
       }, 
@@ -455,7 +462,11 @@ export function usePathwayFlow({ pathwayId, userId }: UsePathwayFlowProps) {
     
     try {
       // Prepare data for saving - ensure it's compatible with the database schema
-      const pathwayData = {
+      const pathwayData: {
+        nodes: any[];
+        edges: any[];
+        globalConfig?: any;
+      } = {
         nodes: nodes.map(node => {
           // Find the original node in debugInfo to preserve all data
           const originalNode = debugInfo?.nodes?.find((n: NodeData) => n.id === node.id);
@@ -640,6 +651,7 @@ export function usePathwayFlow({ pathwayId, userId }: UsePathwayFlowProps) {
     fetchPathway,
     // Setters
     setNodeFormData,
-    setShowNodeEditor
+    setShowNodeEditor,
+    setSelectedNode
   };
 }

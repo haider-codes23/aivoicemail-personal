@@ -1,6 +1,5 @@
 
 import React from 'react';
-import { XYPosition } from 'reactflow';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
@@ -18,7 +17,7 @@ interface NodeEditorProps {
   showNodeEditor: boolean;
   setShowNodeEditor: (show: boolean) => void;
   nodeFormData: NodeFormData;
-  setNodeFormData: (formData: NodeFormData) => void;
+  setNodeFormData: React.Dispatch<React.SetStateAction<NodeFormData>>;
   isEditing: boolean;
   handleSaveNodeChanges: () => void;
 }
