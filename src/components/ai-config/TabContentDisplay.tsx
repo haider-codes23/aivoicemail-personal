@@ -34,19 +34,23 @@ export const TabContentDisplay: React.FC<TabContentDisplayProps> = ({
   const renderStandardTab = () => (
     <StandardAICard 
       isActive={activeSystem === "standard"}
-      isAdvancedAI={isAdvancedAI}
-      onActivate={handleStandardActivation}
+      userSettings={userSettings}
       userId={userId}
-      refetchSettings={refetchSettings}
+      onActivate={handleStandardActivation}
+      onUpdateSettings={refetchSettings as any} // Cast to match expected type
+      disabled={!hasPhoneNumber}
+      isAdvancedAI={isAdvancedAI}
       hasPhoneNumber={hasPhoneNumber}
+      refetchSettings={refetchSettings}
     />
   );
 
   const renderNormalTab = () => (
     <NormalVoicemailCard 
       isActive={activeSystem === "normal"}
-      isAdvancedAI={isAdvancedAI}
       onActivate={handleNormalActivation}
+      disabled={!hasPhoneNumber}
+      isAdvancedAI={isAdvancedAI}
       hasPhoneNumber={hasPhoneNumber}
     />
   );
@@ -56,6 +60,7 @@ export const TabContentDisplay: React.FC<TabContentDisplayProps> = ({
       <AdvancedAICard 
         isActive={activeSystem === "advanced"}
         onActivate={handleAdvancedActivation}
+        disabled={!hasPhoneNumber}
         hasPhoneNumber={hasPhoneNumber}
       />
       

@@ -23,9 +23,20 @@ interface StandardAICardProps {
   onActivate: () => Promise<void>;
   onUpdateSettings: (options?: RefetchOptions | undefined) => Promise<QueryObserverResult<UserSettings, Error>>;
   disabled?: boolean;
+  isAdvancedAI?: boolean; // Add this prop
+  hasPhoneNumber?: boolean; // Add this prop
+  refetchSettings?: () => Promise<void>; // Add this prop for backward compatibility
 }
 
-export function StandardAICard({ isActive, userSettings, userId, onActivate, onUpdateSettings, disabled }: StandardAICardProps) {
+export function StandardAICard({ 
+  isActive, 
+  userSettings, 
+  userId, 
+  onActivate, 
+  onUpdateSettings, 
+  disabled,
+  isAdvancedAI 
+}: StandardAICardProps) {
   const [isUpdating, setIsUpdating] = useState(false);
 
   // Check if each section has been updated

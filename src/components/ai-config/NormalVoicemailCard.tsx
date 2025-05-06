@@ -12,9 +12,11 @@ interface NormalVoicemailCardProps {
   isActive: boolean;
   onActivate: () => void;
   disabled?: boolean;
+  isAdvancedAI?: boolean; // Add this prop
+  hasPhoneNumber?: boolean; // Add this prop
 }
 
-export function NormalVoicemailCard({ isActive, onActivate, disabled }: NormalVoicemailCardProps) {
+export function NormalVoicemailCard({ isActive, onActivate, disabled, isAdvancedAI, hasPhoneNumber }: NormalVoicemailCardProps) {
   const { user } = useAuth();
   const [voicemailGreeting, setVoicemailGreeting] = useState("");
   const [isLoading, setIsLoading] = useState(false);

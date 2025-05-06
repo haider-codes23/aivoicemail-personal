@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useAISettings } from "@/hooks/useAISettings";
@@ -9,6 +8,8 @@ import { toast } from "sonner";
 import { AIConfigHeader } from "@/components/ai-config/AIConfigHeader";
 import { TabContentDisplay } from "@/components/ai-config/TabContentDisplay";
 import { Skeleton } from "@/components/ui/skeleton";
+import { QueryObserverResult, RefetchOptions } from "@tanstack/react-query";
+import { UserSettings } from "@/types/ai-config";
 
 export default function AIConfig() {
   const { user } = useAuth();
@@ -27,6 +28,15 @@ export default function AIConfig() {
         .catch(error => console.error("AIConfig: Error refreshing settings:", error));
     }
   }, [user?.id, refetchSettings]);
+
+  // Define a wrapper function that returns Promise<void> for refetchSettings
+  const handleRefetchSettings = async (): Promise<void> => {
+    try {
+      await refetchSettings();
+    } catch (error) {
+      console.error("Error refetching settings:", error);
+    }
+  };
 
   // Wait for both settings to load before determining the active system
   useEffect(() => {
@@ -150,7 +160,7 @@ export default function AIConfig() {
             handleStandardActivation={handleStandardActivation}
             handleNormalActivation={handleNormalActivation}
             handleAdvancedActivation={handleAdvancedActivation}
-            refetchSettings={refetchSettings}
+            refetchSettings={handleRefetchSettings}
             isAdvancedAI={isAdvancedAI}
           />
         </div>

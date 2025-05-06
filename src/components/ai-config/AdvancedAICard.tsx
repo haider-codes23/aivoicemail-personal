@@ -1,4 +1,3 @@
-
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
@@ -11,12 +10,14 @@ interface AdvancedAICardProps {
   isActive?: boolean;
   onActivate?: () => void;
   disabled?: boolean;
+  hasPhoneNumber?: boolean; // Add this prop
 }
 
 export function AdvancedAICard({
   isActive = false,
   onActivate,
-  disabled = false
+  disabled = false,
+  hasPhoneNumber = true // Default to true for backward compatibility
 }: AdvancedAICardProps) {
   const { user } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
