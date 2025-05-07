@@ -4,6 +4,8 @@ import { StandardAICard } from './StandardAICard';
 import { NormalVoicemailCard } from './NormalVoicemailCard';
 import { AdvancedAICard } from './AdvancedAICard';
 import { UserSettings } from '@/types/ai-config';
+import { NotificationsCard } from './NotificationsCard';
+import { useAuth } from '@/contexts/AuthContext';
 
 interface TabContentDisplayProps {
   selectedTab: string;
@@ -30,6 +32,8 @@ export const TabContentDisplay: React.FC<TabContentDisplayProps> = ({
   refetchSettings,
   isAdvancedAI
 }) => {
+  const { user } = useAuth();
+  
   const renderStandardTab = () => (
     <StandardAICard 
       isActive={activeSystem === "standard"}
@@ -79,8 +83,24 @@ export const TabContentDisplay: React.FC<TabContentDisplayProps> = ({
   };
 
   return (
-    <div className="mt-6">
-      {renderContent()}
+    <div className="mt-6 space-y-8">
+      {/* Tab Content */}
+      <div>
+        {renderContent()}
+      </div>
+      
+      {/* Notification Settings - Now placed below all tab content */}
+      {hasPhoneNumber && userSettings && (
+        <NotificationsCard 
+          userId={user?.id || ""}
+          currentPhoneNumber={userSettings.sms_notification_phone_number}
+          enableSmsNotifications={userSettings.enable_sms_notifications}
+          currentEmail={userSettings.notification_email}
+          enableEmailNotifications={userSettings.enable_email_notifications}
+          onUpdateSettings={refetchSettings}
+          disabled={!hasPhoneNumber}
+        />
+      )}
     </div>
   );
 }
