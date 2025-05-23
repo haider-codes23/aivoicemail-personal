@@ -1,4 +1,3 @@
-
 import React, { useEffect } from 'react';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
@@ -12,7 +11,6 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Globe, Play, AlertCircle, Save, FileText, MessageSquare, Info } from "lucide-react";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { NodeFormData } from '../hooks/types';
-
 interface NodeEditorProps {
   showNodeEditor: boolean;
   setShowNodeEditor: (show: boolean) => void;
@@ -21,7 +19,6 @@ interface NodeEditorProps {
   isEditing: boolean;
   handleSaveNodeChanges: () => void;
 }
-
 const NodeEditor: React.FC<NodeEditorProps> = ({
   showNodeEditor,
   setShowNodeEditor,
@@ -58,33 +55,34 @@ const NodeEditor: React.FC<NodeEditorProps> = ({
     if (isGlobal && (!nodeFormData.globalLabel || nodeFormData.globalLabel.trim() === '')) {
       newErrors.globalLabel = 'Global label is required for global nodes';
     }
-    
+
     // Validate content based on node type and selected mode
     if (!isEndCall && nodeFormData.contentMode === 'text' && (!nodeFormData.text || nodeFormData.text.trim() === '')) {
       newErrors.contentMode = 'Text content is required when text mode is selected';
     }
-    
     if (!isStart && !isEndCall && nodeFormData.contentMode === 'prompt' && (!nodeFormData.prompt || nodeFormData.prompt.trim() === '')) {
       newErrors.contentMode = 'AI prompt is required when prompt mode is selected';
     }
-    
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
-  
   const handleSubmit = () => {
     if (validateForm()) {
       // Clear the non-selected content type before saving
       if (nodeFormData.contentMode === 'text') {
-        setNodeFormData(prev => ({ ...prev, prompt: '' }));
+        setNodeFormData(prev => ({
+          ...prev,
+          prompt: ''
+        }));
       } else if (nodeFormData.contentMode === 'prompt') {
-        setNodeFormData(prev => ({ ...prev, text: '' }));
+        setNodeFormData(prev => ({
+          ...prev,
+          text: ''
+        }));
       }
-      
       handleSaveNodeChanges();
     }
   };
-  
   const updateFormData = (field: keyof NodeFormData, value: any) => {
     setNodeFormData(prev => ({
       ...prev,
@@ -99,7 +97,7 @@ const NodeEditor: React.FC<NodeEditorProps> = ({
       }));
     }
   };
-  
+
   // Helper to get node type description
   const getNodeTypeDescription = () => {
     switch (nodeFormData.type) {
@@ -119,30 +117,22 @@ const NodeEditor: React.FC<NodeEditorProps> = ({
   useEffect(() => {
     setErrors({});
   }, [showNodeEditor]);
-  
-  return (
-    <Dialog open={showNodeEditor} onOpenChange={setShowNodeEditor}>
+  return <Dialog open={showNodeEditor} onOpenChange={setShowNodeEditor}>
       <DialogContent className="sm:max-w-[650px] max-h-[85vh] flex flex-col overflow-hidden">
         <DialogHeader className="flex-shrink-0">
           <DialogTitle className="flex items-center">
             {isEditing ? "Edit Node" : "Add New Node"}
-            {isStart && (
-              <Badge className="ml-2 bg-blue-100 hover:bg-blue-200 text-blue-800 border border-blue-300">
+            {isStart && <Badge className="ml-2 bg-blue-100 hover:bg-blue-200 text-blue-800 border border-blue-300">
                 <Play className="mr-1 h-3 w-3" />
                 Start
-              </Badge>
-            )}
-            {isEndCall && (
-              <Badge className="ml-2 bg-amber-100 hover:bg-amber-200 text-amber-800 border border-amber-300">
+              </Badge>}
+            {isEndCall && <Badge className="ml-2 bg-amber-100 hover:bg-amber-200 text-amber-800 border border-amber-300">
                 End Call
-              </Badge>
-            )}
-            {isGlobal && (
-              <Badge className="ml-2 bg-green-100 hover:bg-green-200 text-green-800 border border-green-300">
+              </Badge>}
+            {isGlobal && <Badge className="ml-2 bg-green-100 hover:bg-green-200 text-green-800 border border-green-300">
                 <Globe className="mr-1 h-3 w-3" />
                 Global
-              </Badge>
-            )}
+              </Badge>}
           </DialogTitle>
           <DialogDescription>
             Configure this node's properties and behavior in the pathway
@@ -160,13 +150,7 @@ const NodeEditor: React.FC<NodeEditorProps> = ({
                     Name
                   </Label>
                   <div className="mt-1">
-                    <Input 
-                      id="name" 
-                      value={nodeFormData.name} 
-                      onChange={e => updateFormData('name', e.target.value)} 
-                      placeholder="Node name" 
-                      className={errors.name ? "border-red-500" : ""} 
-                    />
+                    <Input id="name" value={nodeFormData.name} onChange={e => updateFormData('name', e.target.value)} placeholder="Node name" className={errors.name ? "border-red-500" : ""} />
                     {errors.name && <p className="text-xs text-red-500 mt-1">{errors.name}</p>}
                     <p className="text-xs text-slate-500 mt-1">The name displayed on this node in the pathway</p>
                   </div>
@@ -177,13 +161,7 @@ const NodeEditor: React.FC<NodeEditorProps> = ({
                     Type
                   </Label>
                   <div className="mt-1">
-                    <select 
-                      id="type" 
-                      value={nodeFormData.type} 
-                      onChange={e => updateFormData('type', e.target.value)} 
-                      className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50" 
-                      disabled={isStart || isEditing}
-                    >
+                    <select id="type" value={nodeFormData.type} onChange={e => updateFormData('type', e.target.value)} className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50" disabled={isStart || isEditing}>
                       <option value="Default">Default</option>
                       <option value="Vector DB Knowledge Base">Knowledge Base</option>
                       <option value="End Call">End Call</option>
@@ -201,8 +179,7 @@ const NodeEditor: React.FC<NodeEditorProps> = ({
             <Separator />
             
             {/* Global Node Settings */}
-            {!isStart && (
-              <div>
+            {!isStart && <div>
                 <h3 className="text-sm font-medium text-slate-700 mb-2">Global Node Settings</h3>
                 <div className="space-y-4 bg-slate-50 p-4 rounded-md">
                   <div className="flex items-center justify-between">
@@ -216,27 +193,18 @@ const NodeEditor: React.FC<NodeEditorProps> = ({
                     <Switch checked={isGlobal} onCheckedChange={checked => updateFormData('isGlobal', checked)} />
                   </div>
                   
-                  {isGlobal && (
-                    <div className="pt-2 mt-2 border-t border-slate-200">
+                  {isGlobal && <div className="pt-2 mt-2 border-t border-slate-200">
                       <Label htmlFor="globalLabel" className="text-slate-600">
                         Reference Label
                       </Label>
                       <div className="mt-1">
-                        <Input 
-                          id="globalLabel" 
-                          value={nodeFormData.globalLabel || ''} 
-                          onChange={e => updateFormData('globalLabel', e.target.value)} 
-                          placeholder="Global reference label" 
-                          className={errors.globalLabel ? "border-red-500" : ""} 
-                        />
+                        <Input id="globalLabel" value={nodeFormData.globalLabel || ''} onChange={e => updateFormData('globalLabel', e.target.value)} placeholder="Global reference label" className={errors.globalLabel ? "border-red-500" : ""} />
                         {errors.globalLabel && <p className="text-xs text-red-500 mt-1">{errors.globalLabel}</p>}
-                        <p className="text-xs text-slate-500 mt-1">Label used to identify this node when referenced in other pathways</p>
+                        <p className="text-xs text-slate-500 mt-1">When should the AI go to this node?</p>
                       </div>
-                    </div>
-                  )}
+                    </div>}
                 </div>
-              </div>
-            )}
+              </div>}
             
             <Separator />
             
@@ -244,15 +212,10 @@ const NodeEditor: React.FC<NodeEditorProps> = ({
             <div>
               <h3 className="text-sm font-medium text-slate-700 mb-2">Content</h3>
               <div className="space-y-4 bg-slate-50 p-4 rounded-md">
-                {!isEndCall && (
-                  <>
+                {!isEndCall && <>
                     <div>
                       <Label className="text-slate-600 mb-2 block">Content Type</Label>
-                      <RadioGroup 
-                        value={nodeFormData.contentMode} 
-                        onValueChange={value => updateFormData('contentMode', value)}
-                        className="flex flex-col space-y-2"
-                      >
+                      <RadioGroup value={nodeFormData.contentMode} onValueChange={value => updateFormData('contentMode', value)} className="flex flex-col space-y-2">
                         <div className="flex items-center space-x-2">
                           <RadioGroupItem value="text" id="content-text" />
                           <Label htmlFor="content-text" className="flex items-center cursor-pointer">
@@ -261,81 +224,53 @@ const NodeEditor: React.FC<NodeEditorProps> = ({
                           </Label>
                         </div>
                         
-                        {!isStart && (
-                          <div className="flex items-center space-x-2">
+                        {!isStart && <div className="flex items-center space-x-2">
                             <RadioGroupItem value="prompt" id="content-prompt" />
                             <Label htmlFor="content-prompt" className="flex items-center cursor-pointer">
                               <MessageSquare className="h-4 w-4 mr-1.5 text-slate-500" />
                               AI Prompt
                             </Label>
-                          </div>
-                        )}
+                          </div>}
                       </RadioGroup>
                       
-                      {errors.contentMode && (
-                        <p className="text-xs text-red-500 mt-1">{errors.contentMode}</p>
-                      )}
+                      {errors.contentMode && <p className="text-xs text-red-500 mt-1">{errors.contentMode}</p>}
                       
                       <p className="text-xs text-slate-500 mt-2 border-t border-slate-200 pt-2">
                         Choose one content type for this node. You cannot use both text and AI prompt.
                       </p>
                     </div>
                     
-                    {nodeFormData.contentMode === 'text' && (
-                      <div>
+                    {nodeFormData.contentMode === 'text' && <div>
                         <Label htmlFor="text" className="text-slate-600">
                           Text {isStart ? "(Spoken to caller)" : ""}
                         </Label>
                         <div className="mt-1">
-                          <Textarea 
-                            id="text" 
-                            value={nodeFormData.text || ""} 
-                            onChange={e => updateFormData('text', e.target.value)} 
-                            placeholder={isStart ? "Text spoken to the caller at the start of the call" : "Node text content"} 
-                            rows={4} 
-                            className={`resize-y ${errors.contentMode && nodeFormData.contentMode === 'text' ? "border-red-500" : ""}`}
-                          />
+                          <Textarea id="text" value={nodeFormData.text || ""} onChange={e => updateFormData('text', e.target.value)} placeholder={isStart ? "Text spoken to the caller at the start of the call" : "Node text content"} rows={4} className={`resize-y ${errors.contentMode && nodeFormData.contentMode === 'text' ? "border-red-500" : ""}`} />
                           <p className="text-xs text-slate-500 mt-1">
-                            {isStart 
-                              ? "This text will be spoken to the caller when the call begins" 
-                              : "Text content that will be spoken to the caller when this node is activated"
-                            }
+                            {isStart ? "This text will be spoken to the caller when the call begins" : "Text content that will be spoken to the caller when this node is activated"}
                           </p>
                         </div>
-                      </div>
-                    )}
+                      </div>}
                     
-                    {!isStart && nodeFormData.contentMode === 'prompt' && (
-                      <div>
+                    {!isStart && nodeFormData.contentMode === 'prompt' && <div>
                         <Label htmlFor="prompt" className="text-slate-600">
                           AI Prompt
                         </Label>
                         <div className="mt-1">
-                          <Textarea 
-                            id="prompt" 
-                            value={nodeFormData.prompt || ""} 
-                            onChange={e => updateFormData('prompt', e.target.value)} 
-                            placeholder="Instructions for the AI agent" 
-                            rows={6} 
-                            className={`resize-y font-mono text-xs ${errors.contentMode && nodeFormData.contentMode === 'prompt' ? "border-red-500" : ""}`}
-                          />
+                          <Textarea id="prompt" value={nodeFormData.prompt || ""} onChange={e => updateFormData('prompt', e.target.value)} placeholder="Instructions for the AI agent" rows={6} className={`resize-y font-mono text-xs ${errors.contentMode && nodeFormData.contentMode === 'prompt' ? "border-red-500" : ""}`} />
                           <p className="text-xs text-slate-500 mt-1">
                             Specific instructions for the AI when handling this node. These are not spoken to the caller.
                           </p>
                         </div>
-                      </div>
-                    )}
-                  </>
-                )}
+                      </div>}
+                  </>}
                 
-                {isEndCall && (
-                  <div className="flex items-center p-2 bg-amber-50 border border-amber-100 rounded">
+                {isEndCall && <div className="flex items-center p-2 bg-amber-50 border border-amber-100 rounded">
                     <AlertCircle className="h-4 w-4 mr-2 text-amber-500" />
                     <p className="text-xs text-amber-700">
                       End Call nodes don't require content. The AI will politely end the conversation when this node is reached.
                     </p>
-                  </div>
-                )}
+                  </div>}
               </div>
             </div>
           </div>
@@ -358,8 +293,6 @@ const NodeEditor: React.FC<NodeEditorProps> = ({
           </div>
         </DialogFooter>
       </DialogContent>
-    </Dialog>
-  );
+    </Dialog>;
 };
-
 export default NodeEditor;
