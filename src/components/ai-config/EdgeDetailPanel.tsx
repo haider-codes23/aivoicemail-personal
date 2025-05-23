@@ -1,11 +1,9 @@
-
 import React from 'react';
 import { Edge } from 'reactflow';
 import { X, Edit, Trash2, ArrowRight } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
-
 interface EdgeDetailPanelProps {
   selectedEdge: Edge | null;
   onClose: () => void;
@@ -13,18 +11,15 @@ interface EdgeDetailPanelProps {
   onDelete?: () => void;
   onLabelChange: (newLabel: string) => void;
 }
-
-const EdgeDetailPanel = ({ 
-  selectedEdge, 
-  onClose, 
+const EdgeDetailPanel = ({
+  selectedEdge,
+  onClose,
   onEdit,
   onDelete,
-  onLabelChange 
+  onLabelChange
 }: EdgeDetailPanelProps) => {
   if (!selectedEdge) return null;
-
-  return (
-    <div className="absolute top-0 right-0 m-4 bg-white rounded-lg shadow-md border border-gray-200 w-80 z-10 overflow-hidden">
+  return <div className="absolute top-0 right-0 m-4 bg-white rounded-lg shadow-md border border-gray-200 w-80 z-10 overflow-hidden">
       {/* Header */}
       <div className="bg-slate-50 px-4 py-3 border-b border-slate-200">
         <div className="flex justify-between items-center">
@@ -68,31 +63,20 @@ const EdgeDetailPanel = ({
             <h4 className="font-medium text-sm text-slate-700 mb-2">Label</h4>
             <div className="bg-slate-50 p-3 rounded-md">
               <p className="text-xs font-medium text-slate-500 mb-1">Display Text</p>
-              <Input 
-                value={selectedEdge.label ? String(selectedEdge.label) : ""}
-                onChange={(e) => onLabelChange(e.target.value)}
-                placeholder="Connection label"
-                className="h-8 text-sm"
-              />
-              <p className="text-xs text-slate-500 mt-1.5">
-                This text appears on the connection line
-              </p>
+              <Input value={selectedEdge.label ? String(selectedEdge.label) : ""} onChange={e => onLabelChange(e.target.value)} placeholder="Connection label" className="h-8 text-sm" />
+              <p className="text-xs text-slate-500 mt-1.5">When should the AI take this path?</p>
             </div>
           </div>
         </div>
         
         {/* Action Buttons */}
         <div className="flex justify-end space-x-2 pt-4 mt-2 border-t border-slate-200">
-          {onDelete && (
-            <Button variant="destructive" size="sm" onClick={onDelete} className="text-xs h-8">
+          {onDelete && <Button variant="destructive" size="sm" onClick={onDelete} className="text-xs h-8">
               <Trash2 className="mr-1 h-3.5 w-3.5" />
               Delete
-            </Button>
-          )}
+            </Button>}
         </div>
       </div>
-    </div>
-  );
+    </div>;
 };
-
 export default EdgeDetailPanel;
