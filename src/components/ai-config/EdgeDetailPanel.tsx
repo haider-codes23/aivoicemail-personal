@@ -62,7 +62,7 @@ const EdgeDetailPanel = ({
           <div>
             <h4 className="font-medium text-sm text-slate-700 mb-2">Label</h4>
             <div className="bg-slate-50 p-3 rounded-md">
-              <p className="text-xs font-medium text-slate-500 mb-1">Display Text</p>
+              <p className="text-xs font-medium text-slate-500 mb-1">Condition</p>
               <Input value={selectedEdge.label ? String(selectedEdge.label) : ""} onChange={e => onLabelChange(e.target.value)} placeholder="Connection label" className="h-8 text-sm" />
               <p className="text-xs text-slate-500 mt-1.5">When should the AI take this path?</p>
             </div>
