@@ -31,7 +31,7 @@ const Index = () => {
           ease: "easeInOut"
         }} className="flex flex-col items-center space-y-8 py-4 md:py-8">
             <h2 className="text-white text-center text-4xl font-medium tracking-tight md:text-7xl">
-              Interview Cheslin Yourself:
+              Interview ääni Yourself:
             </h2>
             <div className="w-full max-w-md mx-auto">
               <ContactForm />
