@@ -110,7 +110,7 @@ export default function CheslinNumberCard() {
   return (
     <Card>
       <CardHeader className="p-3 md:p-6">
-        <CardTitle className="text-base md:text-xl">Cheslin Voicemail Number</CardTitle>
+        <CardTitle className="text-base md:text-xl">ääni Voicemail Number</CardTitle>
       </CardHeader>
       <CardContent className="p-3 md:p-6">
         {!userSettings ? (
@@ -118,7 +118,7 @@ export default function CheslinNumberCard() {
         ) : !userSettings.cheslin_phone_number ? (
           <div className="space-y-3">
             <p className="text-xs md:text-sm text-slate-600">
-              You haven't set up your Cheslin voicemail number yet. Get help from an expert to set it up.
+              You haven't set up your ääni voicemail number yet. Get help from an expert to set it up.
             </p>
             <Button 
               onClick={() => window.open('/booking', '_blank')}
@@ -132,7 +132,7 @@ export default function CheslinNumberCard() {
           <div className="space-y-4">
             <div className="space-y-2">
               <label className="text-xs md:text-sm font-medium">
-                Your Cheslin Number
+                Your ääni Number
               </label>
               <Input
                 value={userSettings.cheslin_phone_number}

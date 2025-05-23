@@ -96,7 +96,7 @@ export function AdvancedAICard({
               )}
               
               <p className="text-sm text-slate-600 mt-2">
-                Toggling to Standard AI and Voicemail may be disabled for stability. Your Cheslin contact can help with any changes you'd like.
+                Toggling to Standard AI and Voicemail may be disabled for stability. Your ääni contact can help with any changes you'd like.
               </p>
             </>
           ) : (

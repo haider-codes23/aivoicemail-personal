@@ -188,7 +188,7 @@ export function NotificationsCard({
         {disabled && (
           <div className="text-sm text-amber-600 bg-amber-50 p-3 rounded-md flex items-start gap-2">
             <AlertCircle className="h-5 w-5 flex-shrink-0 mt-0.5" />
-            <span>You need to set up a Cheslin phone number before enabling notifications.</span>
+            <span>You need to set up an ääni phone number before enabling notifications.</span>
           </div>
         )}
 

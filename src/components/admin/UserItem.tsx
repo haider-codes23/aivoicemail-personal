@@ -42,7 +42,7 @@ export function UserItem({ user, isExpanded, onToggleExpand, onUpdatePhone }: Us
           <div className="space-y-4">
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-1">
-                Cheslin Phone Number
+                ääni Phone Number
               </label>
               <div className="flex gap-2">
                 <Input

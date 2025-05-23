@@ -10,11 +10,11 @@ const Footer = () => {
           <div className="flex items-center gap-2">
             <img 
               src="/lovable-uploads/f8169f81-5efb-4871-b9d8-de2aef806a20.png" 
-              alt="Cheslin Logo" 
+              alt="ääni Logo" 
               className="h-4 w-auto" 
             />
             <p className="text-sm text-muted-foreground">
-              © {new Date().getFullYear()} Cheslin. All rights reserved.
+              © {new Date().getFullYear()} ääni. All rights reserved.
             </p>
           </div>
           <div className="flex items-center gap-4">

@@ -57,7 +57,7 @@ export function Footer() {
         
         <div className="mt-12 pt-8 border-t border-slate-800">
           <p className="text-center text-sm">
-            © {new Date().getFullYear()} Cheslin. All rights reserved.
+            © {new Date().getFullYear()} ääni. All rights reserved.
           </p>
         </div>
       </div>

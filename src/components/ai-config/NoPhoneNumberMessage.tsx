@@ -7,7 +7,7 @@ export function NoPhoneNumberMessage() {
       <p className="text-sm text-slate-600 mb-2">
         To use these settings, first{" "}
         <Link to="/dashboard/account" className="font-medium text-primary hover:underline">
-          set up your Cheslin voicemail number
+          set up your ääni voicemail number
         </Link>
         .
       </p>

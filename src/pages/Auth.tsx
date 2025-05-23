@@ -90,7 +90,7 @@ export default function Auth() {
       <Toaster />
       <div className="w-full max-w-md p-8 space-y-6 bg-white rounded-xl shadow-lg">
         <h2 className="text-3xl font-bold text-center text-slate-900">
-          {isLogin ? 'Welcome to Cheslin' : 'Create Account'}
+          {isLogin ? 'Welcome to ääni' : 'Create Account'}
         </h2>
         
         <Button 
