@@ -45,38 +45,38 @@ const Index = () => {
                 Get an agent configured to your business
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 px-[15px]">
-                <Button variant="outline" size="lg" onClick={() => playDemoAudio('restaurants')} className="w-full h-auto py-6 flex flex-col items-center gap-3 border-violet-200 hover:bg-violet-50/10 bg-transparent text-slate-300">
-                  <Hotel className="w-8 h-8 text-violet-400" />
+                <Button variant="outline" size="lg" onClick={() => playDemoAudio('restaurants')} className="w-full h-auto py-6 flex flex-col items-center gap-3 border-cyan-200 hover:bg-cyan-50/10 bg-transparent text-slate-300">
+                  <Hotel className="w-8 h-8 text-cyan-400" />
                   <span className="font-medium">For Restaurants</span>
                   <span className="text-sm opacity-80">Never miss a booking opportunity</span>
                 </Button>
                 
-                <Button variant="outline" size="lg" onClick={() => playDemoAudio('freight')} className="w-full h-auto py-6 flex flex-col items-center gap-3 border-violet-200 hover:bg-violet-50/10 bg-transparent text-slate-300">
-                  <Truck className="w-8 h-8 text-violet-400" />
+                <Button variant="outline" size="lg" onClick={() => playDemoAudio('freight')} className="w-full h-auto py-6 flex flex-col items-center gap-3 border-cyan-200 hover:bg-cyan-50/10 bg-transparent text-slate-300">
+                  <Truck className="w-8 h-8 text-cyan-400" />
                   <span className="font-medium">For Freight Brokers</span>
                   <span className="text-sm opacity-80">Receive more carrier quotes</span>
                 </Button>
                 
-                <Button variant="outline" size="lg" onClick={() => playDemoAudio('realestate')} className="w-full h-auto py-6 flex flex-col items-center gap-3 border-violet-200 hover:bg-violet-50/10 bg-transparent text-slate-300">
-                  <Home className="w-8 h-8 text-violet-400" />
+                <Button variant="outline" size="lg" onClick={() => playDemoAudio('realestate')} className="w-full h-auto py-6 flex flex-col items-center gap-3 border-cyan-200 hover:bg-cyan-50/10 bg-transparent text-slate-300">
+                  <Home className="w-8 h-8 text-cyan-400" />
                   <span className="font-medium">For Real Estate Agencies</span>
                   <span className="text-sm opacity-80">Find more tenants</span>
                 </Button>
 
-                <Button variant="outline" size="lg" onClick={() => playDemoAudio('hotels')} className="w-full h-auto py-6 flex flex-col items-center gap-3 border-violet-200 hover:bg-violet-50/10 bg-transparent text-slate-300">
-                  <Hotel className="w-8 h-8 text-violet-400" />
+                <Button variant="outline" size="lg" onClick={() => playDemoAudio('hotels')} className="w-full h-auto py-6 flex flex-col items-center gap-3 border-cyan-200 hover:bg-cyan-50/10 bg-transparent text-slate-300">
+                  <Hotel className="w-8 h-8 text-cyan-400" />
                   <span className="font-medium">For Hotels</span>
                   <span className="text-sm opacity-80">Maximize occupancy rates</span>
                 </Button>
 
-                <Button variant="outline" size="lg" onClick={() => playDemoAudio('carrepair')} className="w-full h-auto py-6 flex flex-col items-center gap-3 border-violet-200 hover:bg-violet-50/10 bg-transparent text-slate-300">
-                  <Car className="w-8 h-8 text-violet-400" />
+                <Button variant="outline" size="lg" onClick={() => playDemoAudio('carrepair')} className="w-full h-auto py-6 flex flex-col items-center gap-3 border-cyan-200 hover:bg-cyan-50/10 bg-transparent text-slate-300">
+                  <Car className="w-8 h-8 text-cyan-400" />
                   <span className="font-medium">For Car Repair Shops</span>
                   <span className="text-sm opacity-80">Book more service appointments</span>
                 </Button>
 
-                <Button variant="outline" size="lg" onClick={() => playDemoAudio('trades')} className="w-full h-auto py-6 flex flex-col items-center gap-3 border-violet-200 hover:bg-violet-50/10 bg-transparent text-slate-300">
-                  <Wrench className="w-8 h-8 text-violet-400" />
+                <Button variant="outline" size="lg" onClick={() => playDemoAudio('trades')} className="w-full h-auto py-6 flex flex-col items-center gap-3 border-cyan-200 hover:bg-cyan-50/10 bg-transparent text-slate-300">
+                  <Wrench className="w-8 h-8 text-cyan-400" />
                   <span className="font-medium">For Tradespeople</span>
                   <span className="text-sm opacity-80">Book more jobs</span>
                 </Button>
