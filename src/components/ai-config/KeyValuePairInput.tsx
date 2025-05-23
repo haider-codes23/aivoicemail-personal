@@ -32,6 +32,9 @@ export function KeyValuePairInput({
           <span className="block text-xs text-gray-500 mt-1">
             (Best for Facts e.g. "What are your business hours?: We are open Monday to Friday, 9 AM to 5 PM")
           </span>
+          <span className="block text-xs text-blue-600 mt-1 font-medium">
+            💡 The AI will draw from this information when answering caller questions
+          </span>
         </label>
         <Button
           type="button"
