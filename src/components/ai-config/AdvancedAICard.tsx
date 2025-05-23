@@ -1,24 +1,30 @@
-
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
 import PathwayViewer from "./PathwayViewer";
+import { CustomerSupportForm } from "./CustomerSupportForm";
 import { supabase } from "@/integrations/supabase/client";
+import { QueryObserverResult, RefetchOptions } from "@tanstack/react-query";
+import { UserSettings } from "@/types/ai-config";
 
 interface AdvancedAICardProps {
   isActive?: boolean;
   onActivate?: () => void;
   disabled?: boolean;
   hasPhoneNumber?: boolean;
+  userSettings?: UserSettings;
+  refetchSettings?: (options?: RefetchOptions | undefined) => Promise<QueryObserverResult<UserSettings, Error>>;
 }
 
 export function AdvancedAICard({
   isActive = false,
   onActivate,
   disabled = false,
-  hasPhoneNumber = true
+  hasPhoneNumber = true,
+  userSettings,
+  refetchSettings
 }: AdvancedAICardProps) {
   const { user } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
@@ -61,7 +67,19 @@ export function AdvancedAICard({
     }
   };
 
-  return <Card>
+  // Create a wrapper function for refetchSettings that returns Promise<void>
+  const handleRefetchSettings = async (): Promise<void> => {
+    if (refetchSettings) {
+      try {
+        await refetchSettings();
+      } catch (error) {
+        console.error("Error refetching settings:", error);
+      }
+    }
+  };
+
+  return (
+    <Card>
       <CardHeader className="p-4 md:p-6">
         <CardTitle className="text-lg md:text-xl">Advanced AI Agent</CardTitle>
         <CardDescription className="text-xs md:text-sm">
@@ -84,6 +102,19 @@ export function AdvancedAICard({
                     This diagram shows how your AI assistant navigates conversations with your callers. 
                     Click on nodes to see more details.
                   </p>
+                  
+                  {/* Customer Support Form */}
+                  {userSettings && refetchSettings && (
+                    <div className="mt-6">
+                      <CustomerSupportForm
+                        keyValuePairs={userSettings.key_value_pairs}
+                        filesPaths={userSettings.files_paths}
+                        userId={user?.id || ""}
+                        onUpdate={handleRefetchSettings}
+                        disabled={disabled}
+                      />
+                    </div>
+                  )}
                 </div>
               ) : (
                 <Button 
@@ -140,5 +171,6 @@ export function AdvancedAICard({
           )}
         </div>
       </CardContent>
-    </Card>;
+    </Card>
+  );
 }

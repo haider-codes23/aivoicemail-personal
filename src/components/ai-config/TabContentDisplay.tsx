@@ -1,26 +1,24 @@
 
-import React from 'react';
-import { StandardAICard } from './StandardAICard';
-import { NormalVoicemailCard } from './NormalVoicemailCard';
-import { AdvancedAICard } from './AdvancedAICard';
-import { UserSettings } from '@/types/ai-config';
-import { NotificationsCard } from './NotificationsCard';
-import { useAuth } from '@/contexts/AuthContext';
+import { StandardAICard } from "./StandardAICard";
+import { NormalVoicemailCard } from "./NormalVoicemailCard";
+import { AdvancedAICard } from "./AdvancedAICard";
+import { UserSettings } from "@/types/ai-config";
+import { QueryObserverResult, RefetchOptions } from "@tanstack/react-query";
 
 interface TabContentDisplayProps {
   selectedTab: string;
   activeSystem: "standard" | "normal" | "advanced" | null;
   hasPhoneNumber: boolean;
-  userSettings: UserSettings;
+  userSettings: UserSettings | null;
   userId: string;
   handleStandardActivation: () => Promise<void>;
   handleNormalActivation: () => void;
   handleAdvancedActivation: () => Promise<void>;
-  refetchSettings: () => Promise<void>;
+  refetchSettings: (options?: RefetchOptions | undefined) => Promise<QueryObserverResult<UserSettings, Error>>;
   isAdvancedAI: boolean;
 }
 
-export const TabContentDisplay: React.FC<TabContentDisplayProps> = ({
+export function TabContentDisplay({
   selectedTab,
   activeSystem,
   hasPhoneNumber,
@@ -31,76 +29,48 @@ export const TabContentDisplay: React.FC<TabContentDisplayProps> = ({
   handleAdvancedActivation,
   refetchSettings,
   isAdvancedAI
-}) => {
-  const { user } = useAuth();
-  
-  const renderStandardTab = () => (
-    <StandardAICard 
-      isActive={activeSystem === "standard"}
-      userSettings={userSettings}
-      userId={userId}
-      onActivate={handleStandardActivation}
-      onUpdateSettings={refetchSettings as any} // Cast to match expected type
-      disabled={!hasPhoneNumber}
-      isAdvancedAI={isAdvancedAI}
-      hasPhoneNumber={hasPhoneNumber}
-      refetchSettings={refetchSettings}
-    />
-  );
-
-  const renderNormalTab = () => (
-    <NormalVoicemailCard 
-      isActive={activeSystem === "normal"}
-      onActivate={handleNormalActivation}
-      disabled={!hasPhoneNumber}
-      isAdvancedAI={isAdvancedAI}
-      hasPhoneNumber={hasPhoneNumber}
-    />
-  );
-
-  const renderAdvancedTab = () => (
-    <div className="space-y-6">
-      <AdvancedAICard 
-        isActive={activeSystem === "advanced"}
-        onActivate={handleAdvancedActivation}
-        disabled={!hasPhoneNumber}
-        hasPhoneNumber={hasPhoneNumber}
-      />
-    </div>
-  );
-
-  const renderContent = () => {
+}: TabContentDisplayProps) {
+  const renderTabContent = () => {
     switch (selectedTab) {
       case "standard":
-        return renderStandardTab();
+        return (
+          <StandardAICard
+            isActive={activeSystem === "standard"}
+            onActivate={handleStandardActivation}
+            disabled={!hasPhoneNumber || isAdvancedAI}
+            hasPhoneNumber={hasPhoneNumber}
+            userSettings={userSettings}
+            userId={userId}
+            refetchSettings={refetchSettings}
+          />
+        );
+
       case "normal":
-        return renderNormalTab();
+        return (
+          <NormalVoicemailCard
+            isActive={activeSystem === "normal"}
+            onActivate={handleNormalActivation}
+            disabled={!hasPhoneNumber || isAdvancedAI}
+            hasPhoneNumber={hasPhoneNumber}
+          />
+        );
+
       case "advanced":
-        return renderAdvancedTab();
+        return (
+          <AdvancedAICard
+            isActive={activeSystem === "advanced"}
+            onActivate={handleAdvancedActivation}
+            disabled={!hasPhoneNumber}
+            hasPhoneNumber={hasPhoneNumber}
+            userSettings={userSettings}
+            refetchSettings={refetchSettings}
+          />
+        );
+
       default:
-        return <div>Select a tab to view content</div>;
+        return null;
     }
   };
 
-  return (
-    <div className="mt-6 space-y-8">
-      {/* Tab Content */}
-      <div>
-        {renderContent()}
-      </div>
-      
-      {/* Notification Settings - Now placed below all tab content */}
-      {hasPhoneNumber && userSettings && (
-        <NotificationsCard 
-          userId={user?.id || ""}
-          currentPhoneNumber={userSettings.sms_notification_phone_number}
-          enableSmsNotifications={userSettings.enable_sms_notifications}
-          currentEmail={userSettings.notification_email}
-          enableEmailNotifications={userSettings.enable_email_notifications}
-          onUpdateSettings={refetchSettings}
-          disabled={!hasPhoneNumber}
-        />
-      )}
-    </div>
-  );
+  return <div className="mt-4">{renderTabContent()}</div>;
 }
