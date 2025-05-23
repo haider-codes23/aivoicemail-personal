@@ -1,4 +1,3 @@
-
 import { useAuth } from "@/contexts/AuthContext";
 import { useState, useEffect } from "react";
 import { RevenueCard } from "@/components/dashboard/RevenueCard";
@@ -88,7 +87,7 @@ export default function MainDashboard() {
             <AlertDescription>
               This is example data. To start receiving real calls,{" "}
               <Link to="/dashboard/account" className="font-medium underline decoration-violet-500 underline-offset-4 hover:text-violet-800">
-                set up your Cheslin voicemail number
+                set up your ääni voicemail number
               </Link>
               .
             </AlertDescription>
