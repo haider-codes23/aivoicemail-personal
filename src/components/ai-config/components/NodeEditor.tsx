@@ -1,3 +1,4 @@
+
 import React, { useEffect } from 'react';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
@@ -8,8 +9,10 @@ import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Globe, Play, AlertCircle, Save } from "lucide-react";
+import { Globe, Play, AlertCircle, Save, FileText, MessageSquare, Info } from "lucide-react";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { NodeFormData } from '../hooks/types';
+
 interface NodeEditorProps {
   showNodeEditor: boolean;
   setShowNodeEditor: (show: boolean) => void;
@@ -18,6 +21,7 @@ interface NodeEditorProps {
   isEditing: boolean;
   handleSaveNodeChanges: () => void;
 }
+
 const NodeEditor: React.FC<NodeEditorProps> = ({
   showNodeEditor,
   setShowNodeEditor,
@@ -34,6 +38,7 @@ const NodeEditor: React.FC<NodeEditorProps> = ({
   const [errors, setErrors] = React.useState<{
     name?: string;
     globalLabel?: string;
+    contentMode?: string;
   }>({});
 
   // Validate form on submit
@@ -41,6 +46,7 @@ const NodeEditor: React.FC<NodeEditorProps> = ({
     const newErrors: {
       name?: string;
       globalLabel?: string;
+      contentMode?: string;
     } = {};
 
     // Name is required
@@ -52,14 +58,33 @@ const NodeEditor: React.FC<NodeEditorProps> = ({
     if (isGlobal && (!nodeFormData.globalLabel || nodeFormData.globalLabel.trim() === '')) {
       newErrors.globalLabel = 'Global label is required for global nodes';
     }
+    
+    // Validate content based on node type and selected mode
+    if (!isEndCall && nodeFormData.contentMode === 'text' && (!nodeFormData.text || nodeFormData.text.trim() === '')) {
+      newErrors.contentMode = 'Text content is required when text mode is selected';
+    }
+    
+    if (!isStart && !isEndCall && nodeFormData.contentMode === 'prompt' && (!nodeFormData.prompt || nodeFormData.prompt.trim() === '')) {
+      newErrors.contentMode = 'AI prompt is required when prompt mode is selected';
+    }
+    
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
+  
   const handleSubmit = () => {
     if (validateForm()) {
+      // Clear the non-selected content type before saving
+      if (nodeFormData.contentMode === 'text') {
+        setNodeFormData(prev => ({ ...prev, prompt: '' }));
+      } else if (nodeFormData.contentMode === 'prompt') {
+        setNodeFormData(prev => ({ ...prev, text: '' }));
+      }
+      
       handleSaveNodeChanges();
     }
   };
+  
   const updateFormData = (field: keyof NodeFormData, value: any) => {
     setNodeFormData(prev => ({
       ...prev,
@@ -74,11 +99,27 @@ const NodeEditor: React.FC<NodeEditorProps> = ({
       }));
     }
   };
+  
+  // Helper to get node type description
+  const getNodeTypeDescription = () => {
+    switch (nodeFormData.type) {
+      case 'Start':
+        return 'This node represents the beginning of the conversation. It's the first message the AI will say to the caller.';
+      case 'End Call':
+        return 'This node ends the call. The AI will politely conclude the conversation when this node is reached.';
+      case 'Vector DB Knowledge Base':
+        return 'This node accesses your knowledge base to answer questions based on your stored data.';
+      case 'Default':
+      default:
+        return 'A standard conversation node for handling regular dialogue and decision making.';
+    }
+  };
 
   // Reset errors when dialog opens or closes
   useEffect(() => {
     setErrors({});
   }, [showNodeEditor]);
+  
   return <Dialog open={showNodeEditor} onOpenChange={setShowNodeEditor}>
       <DialogContent className="sm:max-w-[650px] max-h-[85vh] flex flex-col overflow-hidden">
         <DialogHeader className="flex-shrink-0">
@@ -129,7 +170,10 @@ const NodeEditor: React.FC<NodeEditorProps> = ({
                       <option value="End Call">End Call</option>
                       {!isEditing && <option value="Start">Start</option>}
                     </select>
-                    <p className="text-xs text-slate-500 mt-1">The type determines the node's behavior in the pathway</p>
+                    <div className="flex items-center mt-2 p-2 bg-blue-50 border border-blue-100 rounded text-xs text-blue-700">
+                      <Info className="h-3 w-3 mr-1.5 flex-shrink-0" />
+                      <p>{getNodeTypeDescription()}</p>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -171,29 +215,98 @@ const NodeEditor: React.FC<NodeEditorProps> = ({
             <div>
               <h3 className="text-sm font-medium text-slate-700 mb-2">Content</h3>
               <div className="space-y-4 bg-slate-50 p-4 rounded-md">
-                <div>
-                  <Label htmlFor="text" className="text-slate-600">
-                    Text {isStart ? "(Spoken to caller)" : ""}
-                  </Label>
-                  <div className="mt-1">
-                    <Textarea id="text" value={nodeFormData.text || ""} onChange={e => updateFormData('text', e.target.value)} placeholder={isStart ? "Text spoken to the caller at the start of the call" : "Node text content"} rows={4} className="resize-y" />
-                    <p className="text-xs text-slate-500 mt-1">
-                      {isStart ? "This text will be spoken to the caller when the call begins" : "Text content associated with this node"}
-                    </p>
-                  </div>
-                </div>
-                
-                {!isStart && !isEndCall && <div className="pt-2">
-                    <Label htmlFor="prompt" className="text-slate-600">
-                      AI Prompt
-                    </Label>
-                    <div className="mt-1">
-                      <Textarea id="prompt" value={nodeFormData.prompt || ""} onChange={e => updateFormData('prompt', e.target.value)} placeholder="Instructions for the AI agent" rows={6} className="resize-y font-mono text-xs" />
-                      <p className="text-xs text-slate-500 mt-1">
-                        Specific instructions for the AI when handling this node
+                {!isEndCall && (
+                  <>
+                    <div>
+                      <Label className="text-slate-600 mb-2 block">Content Type</Label>
+                      <RadioGroup 
+                        value={nodeFormData.contentMode} 
+                        onValueChange={value => updateFormData('contentMode', value)}
+                        className="flex flex-col space-y-2"
+                      >
+                        <div className="flex items-center space-x-2">
+                          <RadioGroupItem value="text" id="content-text" />
+                          <Label htmlFor="content-text" className="flex items-center cursor-pointer">
+                            <FileText className="h-4 w-4 mr-1.5 text-slate-500" />
+                            Text Content
+                          </Label>
+                        </div>
+                        
+                        {!isStart && (
+                          <div className="flex items-center space-x-2">
+                            <RadioGroupItem value="prompt" id="content-prompt" />
+                            <Label htmlFor="content-prompt" className="flex items-center cursor-pointer">
+                              <MessageSquare className="h-4 w-4 mr-1.5 text-slate-500" />
+                              AI Prompt
+                            </Label>
+                          </div>
+                        )}
+                      </RadioGroup>
+                      
+                      {errors.contentMode && (
+                        <p className="text-xs text-red-500 mt-1">{errors.contentMode}</p>
+                      )}
+                      
+                      <p className="text-xs text-slate-500 mt-2 border-t border-slate-200 pt-2">
+                        Choose one content type for this node. You cannot use both text and AI prompt.
                       </p>
                     </div>
-                  </div>}
+                    
+                    {nodeFormData.contentMode === 'text' && (
+                      <div>
+                        <Label htmlFor="text" className="text-slate-600">
+                          Text {isStart ? "(Spoken to caller)" : ""}
+                        </Label>
+                        <div className="mt-1">
+                          <Textarea 
+                            id="text" 
+                            value={nodeFormData.text || ""} 
+                            onChange={e => updateFormData('text', e.target.value)} 
+                            placeholder={isStart ? "Text spoken to the caller at the start of the call" : "Node text content"} 
+                            rows={4} 
+                            className={`resize-y ${errors.contentMode && nodeFormData.contentMode === 'text' ? "border-red-500" : ""}`}
+                          />
+                          <p className="text-xs text-slate-500 mt-1">
+                            {isStart 
+                              ? "This text will be spoken to the caller when the call begins" 
+                              : "Text content that will be spoken to the caller when this node is activated"
+                            }
+                          </p>
+                        </div>
+                      </div>
+                    )}
+                    
+                    {!isStart && nodeFormData.contentMode === 'prompt' && (
+                      <div>
+                        <Label htmlFor="prompt" className="text-slate-600">
+                          AI Prompt
+                        </Label>
+                        <div className="mt-1">
+                          <Textarea 
+                            id="prompt" 
+                            value={nodeFormData.prompt || ""} 
+                            onChange={e => updateFormData('prompt', e.target.value)} 
+                            placeholder="Instructions for the AI agent" 
+                            rows={6} 
+                            className={`resize-y font-mono text-xs ${errors.contentMode && nodeFormData.contentMode === 'prompt' ? "border-red-500" : ""}`}
+                          />
+                          <p className="text-xs text-slate-500 mt-1">
+                            Specific instructions for the AI when handling this node. These are not spoken to the caller.
+                          </p>
+                        </div>
+                      </div>
+                    )}
+                  </>
+                )}
+                
+                {isEndCall && (
+                  <div className="flex items-center p-2 bg-amber-50 border border-amber-100 rounded">
+                    <AlertCircle className="h-4 w-4 mr-2 text-amber-500" />
+                    <p className="text-xs text-amber-700">
+                      End Call nodes don't require content. The AI will politely end the conversation when this node is reached.
+                    </p>
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -218,4 +331,5 @@ const NodeEditor: React.FC<NodeEditorProps> = ({
       </DialogContent>
     </Dialog>;
 };
+
 export default NodeEditor;

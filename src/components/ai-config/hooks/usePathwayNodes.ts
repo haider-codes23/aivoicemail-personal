@@ -1,3 +1,4 @@
+
 import { useState, useCallback } from 'react';
 import { Node, NodeChange } from 'reactflow';
 import { v4 as uuidv4 } from 'uuid';
@@ -20,6 +21,7 @@ export function usePathwayNodes(
     type: 'Default',
     isGlobal: false,
     globalLabel: '',
+    contentMode: 'text', // Default to text mode
   });
   const [isEditing, setIsEditing] = useState(false);
   const [showNodeEditor, setShowNodeEditor] = useState(false);
@@ -285,7 +287,12 @@ export function usePathwayNodes(
   // Handle editing node
   const handleEditNode = useCallback(() => {
     if (selectedNode) {
-      // Populate the form with selected node data, including global properties
+      // Determine the content mode based on existing data
+      const hasText = !!selectedNode.data.text && selectedNode.data.text.trim() !== '';
+      const hasPrompt = !!selectedNode.data.prompt && selectedNode.data.prompt.trim() !== '';
+      const contentMode = hasPrompt ? 'prompt' : 'text';
+      
+      // Populate the form with selected node data, including content mode
       setNodeFormData({
         name: selectedNode.data.name || '',
         text: selectedNode.data.text || '',
@@ -293,6 +300,7 @@ export function usePathwayNodes(
         type: selectedNode.type || 'Default',
         isGlobal: selectedNode.data.isGlobal || false,
         globalLabel: selectedNode.data.globalLabel || '',
+        contentMode: contentMode,
       });
       setIsEditing(true);
       setShowNodeEditor(true);
@@ -321,6 +329,7 @@ export function usePathwayNodes(
       type: 'Default',
       isGlobal: false,
       globalLabel: '',
+      contentMode: 'text', // Default to text mode for new nodes
     });
     setIsEditing(false);
     setShowNodeEditor(true);
@@ -370,6 +379,30 @@ export function usePathwayNodes(
       return;
     }
     
+    // Validate content based on content mode
+    const isEndCall = nodeFormData.type === 'End Call';
+    const isStart = nodeFormData.type === 'Start';
+    
+    if (!isEndCall) {
+      if (nodeFormData.contentMode === 'text' && (!nodeFormData.text || nodeFormData.text.trim() === '')) {
+        toast.error("Text content is required when using text mode");
+        return;
+      }
+      
+      if (!isStart && nodeFormData.contentMode === 'prompt' && (!nodeFormData.prompt || nodeFormData.prompt.trim() === '')) {
+        toast.error("AI prompt is required when using prompt mode");
+        return;
+      }
+    }
+    
+    // Clear the non-active content field
+    const updatedNodeFormData = { ...nodeFormData };
+    if (nodeFormData.contentMode === 'text') {
+      updatedNodeFormData.prompt = '';
+    } else if (nodeFormData.contentMode === 'prompt') {
+      updatedNodeFormData.text = '';
+    }
+    
     if (isEditing && selectedNode) {
       // Update existing node
       setNodes((nds) =>
@@ -378,30 +411,34 @@ export function usePathwayNodes(
             // Update the node data
             const updatedData = {
               ...node.data,
-              label: nodeFormData.name,
-              name: nodeFormData.name,
-              nodeType: nodeFormData.type,
+              label: updatedNodeFormData.name,
+              name: updatedNodeFormData.name,
+              nodeType: updatedNodeFormData.type,
               // Include global properties
-              isGlobal: nodeFormData.isGlobal || false,
-              globalLabel: nodeFormData.globalLabel || '',
+              isGlobal: updatedNodeFormData.isGlobal || false,
+              globalLabel: updatedNodeFormData.globalLabel || '',
             };
             
             // Add text or prompt if provided
-            if (nodeFormData.text) {
-              updatedData.text = nodeFormData.text;
-              updatedData.tooltip = nodeFormData.text;
+            if (updatedNodeFormData.contentMode === 'text' && updatedNodeFormData.text) {
+              updatedData.text = updatedNodeFormData.text;
+              updatedData.tooltip = updatedNodeFormData.text;
+              updatedData.prompt = ''; // Clear prompt
+              updatedData.promptPreview = undefined;
             }
             
-            if (nodeFormData.prompt) {
-              updatedData.prompt = nodeFormData.prompt;
-              updatedData.promptPreview = nodeFormData.prompt.substring(0, 100) + 
-                (nodeFormData.prompt.length > 100 ? '...' : '');
+            if (updatedNodeFormData.contentMode === 'prompt' && updatedNodeFormData.prompt) {
+              updatedData.prompt = updatedNodeFormData.prompt;
+              updatedData.promptPreview = updatedNodeFormData.prompt.substring(0, 100) + 
+                (updatedNodeFormData.prompt.length > 100 ? '...' : '');
+              updatedData.text = ''; // Clear text
+              updatedData.tooltip = 'AI prompt: ' + updatedData.promptPreview;
             }
             
             return {
               ...node,
               data: updatedData,
-              type: nodeFormData.type !== 'Global Config' ? 'custom' : node.type,
+              type: updatedNodeFormData.type !== 'Global Config' ? 'custom' : node.type,
             };
           }
           return node;
@@ -416,15 +453,15 @@ export function usePathwayNodes(
             if (node.id === selectedNode.id) {
               return {
                 ...node,
-                type: nodeFormData.type,
+                type: updatedNodeFormData.type,
                 data: {
                   ...node.data,
-                  name: nodeFormData.name,
-                  text: nodeFormData.text || node.data.text,
-                  prompt: nodeFormData.prompt || node.data.prompt,
+                  name: updatedNodeFormData.name,
+                  text: updatedNodeFormData.contentMode === 'text' ? updatedNodeFormData.text : '',
+                  prompt: updatedNodeFormData.contentMode === 'prompt' ? updatedNodeFormData.prompt : '',
                   // Include global properties
-                  isGlobal: nodeFormData.isGlobal || false,
-                  globalLabel: nodeFormData.globalLabel || '',
+                  isGlobal: updatedNodeFormData.isGlobal || false,
+                  globalLabel: updatedNodeFormData.globalLabel || '',
                 }
               };
             }
@@ -439,30 +476,35 @@ export function usePathwayNodes(
       const newNodeId = `node-${uuidv4()}`;
       
       // Determine if this is a start node
-      const isStart = nodeFormData.type === 'Start';
+      const isStart = updatedNodeFormData.type === 'Start';
       
-      // Create the new node
+      // Create the new node with content based on the selected mode
       const newNode: Node = {
         id: newNodeId,
         position: newNodePosition,
         type: 'custom',
         data: {
-          label: nodeFormData.name,
-          name: nodeFormData.name,
-          nodeType: nodeFormData.type,
-          text: nodeFormData.text || undefined,
-          tooltip: nodeFormData.text || '',
-          prompt: nodeFormData.prompt || undefined,
-          promptPreview: nodeFormData.prompt ? 
-            nodeFormData.prompt.substring(0, 100) + (nodeFormData.prompt.length > 100 ? '...' : '') : 
-            undefined,
+          label: updatedNodeFormData.name,
+          name: updatedNodeFormData.name,
+          nodeType: updatedNodeFormData.type,
           isStart: isStart,
-          isGlobalConfig: nodeFormData.type === 'Global Config',
-          // Include global properties
-          isGlobal: nodeFormData.isGlobal || false,
-          globalLabel: nodeFormData.globalLabel || '',
+          isGlobalConfig: updatedNodeFormData.type === 'Global Config',
+          isGlobal: updatedNodeFormData.isGlobal || false,
+          globalLabel: updatedNodeFormData.globalLabel || '',
         }
       };
+      
+      // Set the appropriate content based on mode
+      if (updatedNodeFormData.contentMode === 'text') {
+        newNode.data.text = updatedNodeFormData.text;
+        newNode.data.tooltip = updatedNodeFormData.text;
+      } else if (updatedNodeFormData.contentMode === 'prompt') {
+        newNode.data.prompt = updatedNodeFormData.prompt;
+        newNode.data.promptPreview = updatedNodeFormData.prompt 
+          ? updatedNodeFormData.prompt.substring(0, 100) + (updatedNodeFormData.prompt.length > 100 ? '...' : '') 
+          : undefined;
+        newNode.data.tooltip = 'AI prompt: ' + newNode.data.promptPreview;
+      }
       
       // Add the node to the flow
       setNodes((nds) => [...nds, newNode]);
@@ -471,15 +513,15 @@ export function usePathwayNodes(
       if (debugInfo) {
         const newDebugNode: NodeData = {
           id: newNodeId,
-          type: nodeFormData.type,
+          type: updatedNodeFormData.type,
           data: {
-            name: nodeFormData.name,
-            text: nodeFormData.text || undefined,
-            prompt: nodeFormData.prompt || undefined,
+            name: updatedNodeFormData.name,
+            text: updatedNodeFormData.contentMode === 'text' ? updatedNodeFormData.text : undefined,
+            prompt: updatedNodeFormData.contentMode === 'prompt' ? updatedNodeFormData.prompt : undefined,
             isStart: isStart,
             // Include global properties
-            isGlobal: nodeFormData.isGlobal || false,
-            globalLabel: nodeFormData.globalLabel || '',
+            isGlobal: updatedNodeFormData.isGlobal || false,
+            globalLabel: updatedNodeFormData.globalLabel || '',
           },
           position: newNodePosition
         };
