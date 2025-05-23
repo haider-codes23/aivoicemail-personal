@@ -1,4 +1,3 @@
-
 import { useNavigate, useLocation } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -90,7 +89,7 @@ export function AppSidebar() {
           state === "collapsed" && "justify-center opacity-0"
         )}>
           <img
-            src="/lovable-uploads/f8169f81-5efb-4871-b9d8-de2aef806a20.png"
+            src="/lovable-uploads/c22a243e-ae92-4a82-a4bc-80e0d9712cea.png"
             alt="Logo"
             className="h-6 w-auto"
           />
