@@ -31,4 +31,6 @@ export interface UserSettings {
   stripe_subscription_id?: string | null;
   subscription_status?: string | null;
   voicemail_greeting?: string | null;
+  key_value_pairs?: KeyValuePair[] | null; // Adding this for backward compatibility
+  files_paths?: string[] | null; // Adding this for backward compatibility
 }

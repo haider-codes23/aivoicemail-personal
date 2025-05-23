@@ -21,11 +21,11 @@ interface StandardAICardProps {
   userSettings: UserSettings | null;
   userId: string;
   onActivate: () => Promise<void>;
-  onUpdateSettings: (options?: RefetchOptions | undefined) => Promise<QueryObserverResult<UserSettings, Error>>;
+  onUpdateSettings?: (options?: RefetchOptions | undefined) => Promise<QueryObserverResult<UserSettings, Error>>;
   disabled?: boolean;
-  isAdvancedAI?: boolean; // Add this prop
-  hasPhoneNumber?: boolean; // Add this prop
-  refetchSettings?: () => Promise<void>; // Add this prop for backward compatibility
+  isAdvancedAI?: boolean;
+  hasPhoneNumber?: boolean;
+  refetchSettings?: (options?: RefetchOptions | undefined) => Promise<QueryObserverResult<UserSettings, Error>>;
 }
 
 export function StandardAICard({ 
@@ -35,9 +35,21 @@ export function StandardAICard({
   onActivate, 
   onUpdateSettings, 
   disabled,
-  isAdvancedAI 
+  isAdvancedAI,
+  refetchSettings
 }: StandardAICardProps) {
   const [isUpdating, setIsUpdating] = useState(false);
+  
+  // Use refetchSettings if provided, otherwise fall back to onUpdateSettings
+  const handleRefetch = async (options?: RefetchOptions | undefined) => {
+    if (refetchSettings) {
+      return await refetchSettings(options);
+    }
+    if (onUpdateSettings) {
+      return await onUpdateSettings(options);
+    }
+    throw new Error("Neither refetchSettings nor onUpdateSettings is provided");
+  };
 
   // Check if each section has been updated
   const hasBasicCapabilitiesData = !!(
@@ -95,7 +107,7 @@ export function StandardAICard({
                   prompt={userSettings?.basic_capabilities_prompt || ""}
                   simplePrompt={userSettings?.simple_ai_prompt || ""}
                   userId={userId}
-                  onUpdate={onUpdateSettings}
+                  onUpdate={handleRefetch}
                   disabled={disabled}
                 />
               </AccordionContent>
@@ -115,7 +127,7 @@ export function StandardAICard({
                   requiredInfo={userSettings?.booking_required_info || ""}
                   openingHours={userSettings?.booking_opening_hours || ""}
                   userId={userId}
-                  onUpdate={onUpdateSettings}
+                  onUpdate={handleRefetch}
                   disabled={disabled}
                 />
               </AccordionContent>
@@ -134,7 +146,7 @@ export function StandardAICard({
                   keyValuePairs={userSettings?.support_key_value_pairs || null}
                   filesPaths={userSettings?.support_files_paths || null}
                   userId={userId}
-                  onUpdate={onUpdateSettings}
+                  onUpdate={handleRefetch}
                   disabled={disabled}
                 />
               </AccordionContent>

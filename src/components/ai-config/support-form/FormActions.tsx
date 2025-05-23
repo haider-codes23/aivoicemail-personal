@@ -14,13 +14,14 @@ import {
   updateBlandAIKnowledgebase
 } from "../services/knowledgeBaseService";
 import { supabase } from "@/integrations/supabase/client";
+import { UserSettings } from "@/types/ai-config";
 
 interface FormActionsProps {
   keyValuePairs: KeyValuePair[];
   files: File[];
   existingFiles: string[];
   userId: string;
-  onUpdate: (options?: RefetchOptions | undefined) => Promise<QueryObserverResult<any, Error>>;
+  onUpdate: (options?: RefetchOptions | undefined) => Promise<QueryObserverResult<UserSettings, Error>>;
   disabled?: boolean;
   setFiles: React.Dispatch<React.SetStateAction<File[]>>;
 }

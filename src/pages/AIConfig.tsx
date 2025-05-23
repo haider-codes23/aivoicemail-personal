@@ -29,15 +29,6 @@ export default function AIConfig() {
     }
   }, [user?.id, refetchSettings]);
 
-  // Define a wrapper function that returns Promise<void> for refetchSettings
-  const handleRefetchSettings = async (): Promise<void> => {
-    try {
-      await refetchSettings();
-    } catch (error) {
-      console.error("Error refetching settings:", error);
-    }
-  };
-
   // Wait for both settings to load before determining the active system
   useEffect(() => {
     if (!isSettingsLoading && userSettings) {
@@ -160,7 +151,7 @@ export default function AIConfig() {
             handleStandardActivation={handleStandardActivation}
             handleNormalActivation={handleNormalActivation}
             handleAdvancedActivation={handleAdvancedActivation}
-            refetchSettings={handleRefetchSettings}
+            refetchSettings={refetchSettings}
             isAdvancedAI={isAdvancedAI}
           />
         </div>

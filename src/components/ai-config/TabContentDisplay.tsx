@@ -41,6 +41,7 @@ export function TabContentDisplay({
             hasPhoneNumber={hasPhoneNumber}
             userSettings={userSettings}
             userId={userId}
+            onUpdateSettings={refetchSettings}
             refetchSettings={refetchSettings}
           />
         );

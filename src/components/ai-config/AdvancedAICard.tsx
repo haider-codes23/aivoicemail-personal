@@ -1,3 +1,4 @@
+
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
@@ -68,14 +69,16 @@ export function AdvancedAICard({
   };
 
   // Create a wrapper function for refetchSettings that returns Promise<void>
-  const handleRefetchSettings = async (): Promise<void> => {
+  const handleRefetchSettings = async (options?: RefetchOptions | undefined): Promise<QueryObserverResult<UserSettings, Error>> => {
     if (refetchSettings) {
       try {
-        await refetchSettings();
+        return await refetchSettings(options);
       } catch (error) {
         console.error("Error refetching settings:", error);
+        throw error;
       }
     }
+    throw new Error("refetchSettings function is not defined");
   };
 
   return (
@@ -107,8 +110,8 @@ export function AdvancedAICard({
                   {userSettings && refetchSettings && (
                     <div className="mt-6">
                       <CustomerSupportForm
-                        keyValuePairs={userSettings.key_value_pairs}
-                        filesPaths={userSettings.files_paths}
+                        keyValuePairs={userSettings.support_key_value_pairs}
+                        filesPaths={userSettings.support_files_paths}
                         userId={user?.id || ""}
                         onUpdate={handleRefetchSettings}
                         disabled={disabled}
