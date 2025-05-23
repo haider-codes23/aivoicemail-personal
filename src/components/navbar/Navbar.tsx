@@ -1,4 +1,3 @@
-
 import { Menu } from "lucide-react";
 import { Accordion } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
@@ -8,12 +7,9 @@ import { menuItems } from "./menuItems";
 import DesktopMenuItem from "./DesktopMenuItem";
 import MobileMenuItem from "./MobileMenuItem";
 import { useNavigate } from "react-router-dom";
-
 const Navbar = () => {
   const navigate = useNavigate();
-
-  return (
-    <section className="py-4 fixed top-0 left-0 right-0 bg-white z-50 border-b">
+  return <section className="py-4 fixed top-0 left-0 right-0 bg-white z-50 border-b">
       <div className="container">
         <nav className="hidden justify-between lg:flex">
           <div className="flex items-center gap-6">
@@ -38,7 +34,7 @@ const Navbar = () => {
         <div className="block lg:hidden">
           <div className="flex items-center justify-between">
             <a href="/" className="flex items-center">
-              <img src="/lovable-uploads/c22a243e-ae92-4a82-a4bc-80e0d9712cea.png" alt="ääni Logo" className="h-8 w-auto" />
+              <img src="/lovable-uploads/c22a243e-ae92-4a82-a4bc-80e0d9712cea.png" alt="ääni Logo" className="h-10 w-auto" />
             </a>
             <Sheet>
               <SheetTrigger asChild>
@@ -65,8 +61,6 @@ const Navbar = () => {
           </div>
         </div>
       </div>
-    </section>
-  );
+    </section>;
 };
-
 export default Navbar;
