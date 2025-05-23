@@ -104,14 +104,14 @@ const NodeEditor: React.FC<NodeEditorProps> = ({
   const getNodeTypeDescription = () => {
     switch (nodeFormData.type) {
       case 'Start':
-        return 'This node represents the beginning of the conversation. It's the first message the AI will say to the caller.';
+        return "This node represents the beginning of the conversation. It's the first message the AI will say to the caller.";
       case 'End Call':
-        return 'This node ends the call. The AI will politely conclude the conversation when this node is reached.';
+        return "This node ends the call. The AI will politely conclude the conversation when this node is reached.";
       case 'Vector DB Knowledge Base':
-        return 'This node accesses your knowledge base to answer questions based on your stored data.';
+        return "This node accesses your knowledge base to answer questions based on your stored data.";
       case 'Default':
       default:
-        return 'A standard conversation node for handling regular dialogue and decision making.';
+        return "A standard conversation node for handling regular dialogue and decision making.";
     }
   };
 
@@ -120,22 +120,29 @@ const NodeEditor: React.FC<NodeEditorProps> = ({
     setErrors({});
   }, [showNodeEditor]);
   
-  return <Dialog open={showNodeEditor} onOpenChange={setShowNodeEditor}>
+  return (
+    <Dialog open={showNodeEditor} onOpenChange={setShowNodeEditor}>
       <DialogContent className="sm:max-w-[650px] max-h-[85vh] flex flex-col overflow-hidden">
         <DialogHeader className="flex-shrink-0">
           <DialogTitle className="flex items-center">
             {isEditing ? "Edit Node" : "Add New Node"}
-            {isStart && <Badge className="ml-2 bg-blue-100 hover:bg-blue-200 text-blue-800 border border-blue-300">
+            {isStart && (
+              <Badge className="ml-2 bg-blue-100 hover:bg-blue-200 text-blue-800 border border-blue-300">
                 <Play className="mr-1 h-3 w-3" />
                 Start
-              </Badge>}
-            {isEndCall && <Badge className="ml-2 bg-amber-100 hover:bg-amber-200 text-amber-800 border border-amber-300">
+              </Badge>
+            )}
+            {isEndCall && (
+              <Badge className="ml-2 bg-amber-100 hover:bg-amber-200 text-amber-800 border border-amber-300">
                 End Call
-              </Badge>}
-            {isGlobal && <Badge className="ml-2 bg-green-100 hover:bg-green-200 text-green-800 border border-green-300">
+              </Badge>
+            )}
+            {isGlobal && (
+              <Badge className="ml-2 bg-green-100 hover:bg-green-200 text-green-800 border border-green-300">
                 <Globe className="mr-1 h-3 w-3" />
                 Global
-              </Badge>}
+              </Badge>
+            )}
           </DialogTitle>
           <DialogDescription>
             Configure this node's properties and behavior in the pathway
@@ -153,7 +160,13 @@ const NodeEditor: React.FC<NodeEditorProps> = ({
                     Name
                   </Label>
                   <div className="mt-1">
-                    <Input id="name" value={nodeFormData.name} onChange={e => updateFormData('name', e.target.value)} placeholder="Node name" className={errors.name ? "border-red-500" : ""} />
+                    <Input 
+                      id="name" 
+                      value={nodeFormData.name} 
+                      onChange={e => updateFormData('name', e.target.value)} 
+                      placeholder="Node name" 
+                      className={errors.name ? "border-red-500" : ""} 
+                    />
                     {errors.name && <p className="text-xs text-red-500 mt-1">{errors.name}</p>}
                     <p className="text-xs text-slate-500 mt-1">The name displayed on this node in the pathway</p>
                   </div>
@@ -164,7 +177,13 @@ const NodeEditor: React.FC<NodeEditorProps> = ({
                     Type
                   </Label>
                   <div className="mt-1">
-                    <select id="type" value={nodeFormData.type} onChange={e => updateFormData('type', e.target.value)} className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50" disabled={isStart || isEditing}>
+                    <select 
+                      id="type" 
+                      value={nodeFormData.type} 
+                      onChange={e => updateFormData('type', e.target.value)} 
+                      className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50" 
+                      disabled={isStart || isEditing}
+                    >
                       <option value="Default">Default</option>
                       <option value="Vector DB Knowledge Base">Knowledge Base</option>
                       <option value="End Call">End Call</option>
@@ -182,7 +201,8 @@ const NodeEditor: React.FC<NodeEditorProps> = ({
             <Separator />
             
             {/* Global Node Settings */}
-            {!isStart && <div>
+            {!isStart && (
+              <div>
                 <h3 className="text-sm font-medium text-slate-700 mb-2">Global Node Settings</h3>
                 <div className="space-y-4 bg-slate-50 p-4 rounded-md">
                   <div className="flex items-center justify-between">
@@ -196,18 +216,27 @@ const NodeEditor: React.FC<NodeEditorProps> = ({
                     <Switch checked={isGlobal} onCheckedChange={checked => updateFormData('isGlobal', checked)} />
                   </div>
                   
-                  {isGlobal && <div className="pt-2 mt-2 border-t border-slate-200">
+                  {isGlobal && (
+                    <div className="pt-2 mt-2 border-t border-slate-200">
                       <Label htmlFor="globalLabel" className="text-slate-600">
                         Reference Label
                       </Label>
                       <div className="mt-1">
-                        <Input id="globalLabel" value={nodeFormData.globalLabel || ''} onChange={e => updateFormData('globalLabel', e.target.value)} placeholder="Global reference label" className={errors.globalLabel ? "border-red-500" : ""} />
+                        <Input 
+                          id="globalLabel" 
+                          value={nodeFormData.globalLabel || ''} 
+                          onChange={e => updateFormData('globalLabel', e.target.value)} 
+                          placeholder="Global reference label" 
+                          className={errors.globalLabel ? "border-red-500" : ""} 
+                        />
                         {errors.globalLabel && <p className="text-xs text-red-500 mt-1">{errors.globalLabel}</p>}
                         <p className="text-xs text-slate-500 mt-1">Label used to identify this node when referenced in other pathways</p>
                       </div>
-                    </div>}
+                    </div>
+                  )}
                 </div>
-              </div>}
+              </div>
+            )}
             
             <Separator />
             
@@ -329,7 +358,8 @@ const NodeEditor: React.FC<NodeEditorProps> = ({
           </div>
         </DialogFooter>
       </DialogContent>
-    </Dialog>;
+    </Dialog>
+  );
 };
 
 export default NodeEditor;
