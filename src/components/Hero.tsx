@@ -1,3 +1,4 @@
+
 import React from "react";
 import { Button } from "@/components/ui/button";
 import { ArrowRightIcon, Calendar, Briefcase, Shield, ChevronDown } from "lucide-react";
@@ -24,8 +25,8 @@ export default function Hero() {
         <div className="flex flex-col items-center space-y-6 md:space-y-8 max-w-6xl mx-auto mt-20 md:mt-8">
           <div className="space-y-4 md:space-y-6 text-center animate-fade-in [--animation-delay:200ms]">
             <h1 className="text-2xl font-bold tracking-tighter sm:text-3xl md:text-5xl lg:text-6xl/none leading-tight">
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-violet-500 to-fuchsia-500">Stop Losing Customers</span> to Missed Calls.<br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-violet-500 to-fuchsia-500">Take Bookings 24/7</span> with a Virtual AI Receptionist.
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-500 to-blue-600">Stop Losing Customers</span> to Missed Calls.<br />
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-500 to-blue-600">Take Bookings 24/7</span> with a Virtual AI Receptionist.
             </h1>
             <p className="mx-auto max-w-[700px] text-slate-900 text-sm md:text-lg lg:text-xl">
               Redirect missed calls to an AI that speaks to the caller, takes bookings and handles the call just like you would. Fully Configurable and Observable.
@@ -35,7 +36,7 @@ export default function Hero() {
           <div className="animate-fade-in [--animation-delay:400ms] relative z-20">
             <Button 
               size="lg" 
-              className="bg-violet-600 hover:bg-violet-700 text-white relative z-20 cursor-pointer px-6 md:px-8 py-5 md:py-6 text-base md:text-lg"
+              className="bg-blue-500 hover:bg-blue-600 text-white relative z-20 cursor-pointer px-6 md:px-8 py-5 md:py-6 text-base md:text-lg"
               onClick={() => navigate('/auth')}
             >
               Get Started
@@ -49,10 +50,10 @@ export default function Hero() {
                 key={index} 
                 className={`relative group ${index === 2 ? 'col-span-2 md:col-span-1' : ''}`}
               >
-                <div className="absolute inset-0 bg-gradient-to-b from-violet-500/5 to-fuchsia-500/5 rounded-xl blur-xl transition-all group-hover:scale-105" />
-                <div className="relative p-3 md:p-6 rounded-xl bg-white shadow-lg border border-violet-100 flex flex-col items-center text-center space-y-2 md:space-y-4 transition-transform group-hover:scale-105 h-full">
-                  <div className="p-2 md:p-3 rounded-full bg-violet-50">
-                    <feature.icon className="w-4 h-4 md:w-6 md:h-6 text-violet-600" />
+                <div className="absolute inset-0 bg-gradient-to-b from-blue-500/5 to-blue-600/5 rounded-xl blur-xl transition-all group-hover:scale-105" />
+                <div className="relative p-3 md:p-6 rounded-xl bg-white shadow-lg border border-blue-100 flex flex-col items-center text-center space-y-2 md:space-y-4 transition-transform group-hover:scale-105 h-full">
+                  <div className="p-2 md:p-3 rounded-full bg-blue-50">
+                    <feature.icon className="w-4 h-4 md:w-6 md:h-6 text-blue-500" />
                   </div>
                   <h3 className="font-semibold text-slate-900 text-sm md:text-base">{feature.title}</h3>
                   <p className="text-xs md:text-sm text-slate-700 line-clamp-3 md:line-clamp-none">{feature.description}</p>
@@ -64,7 +65,7 @@ export default function Hero() {
           <div className="relative w-full max-w-5xl z-10 -mx-3 md:mx-0">
             <MockupFrame className="animate-appear opacity-0 delay-700">
               <Mockup type="responsive">
-                <div className="aspect-video bg-gradient-to-br from-violet-50 to-fuchsia-50 rounded-md" />
+                <div className="aspect-video bg-gradient-to-br from-blue-50 to-blue-100 rounded-md" />
               </Mockup>
             </MockupFrame>
             <Glow variant="top" className="animate-appear-zoom opacity-0 delay-1000" />
@@ -73,7 +74,7 @@ export default function Hero() {
           <div className="pb-8 md:pb-12">
             <button 
               onClick={scrollToInterview} 
-              className="group flex flex-col items-center space-y-2 text-slate-600 hover:text-violet-600 transition-colors duration-200 animate-fade-in [--animation-delay:800ms] cursor-pointer py-2 md:py-4"
+              className="group flex flex-col items-center space-y-2 text-slate-600 hover:text-blue-500 transition-colors duration-200 animate-fade-in [--animation-delay:800ms] cursor-pointer py-2 md:py-4"
             >
               <span className="text-xs md:text-sm font-medium">Learn More</span>
               <ChevronDown className="w-4 h-4 md:w-5 md:h-5 animate-bounce" />
