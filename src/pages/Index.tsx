@@ -110,7 +110,7 @@ const Index = () => {
           </motion.div>
           
           <div className="w-full md:aspect-[4/3] aspect-[3/4] max-w-5xl mx-auto rounded-xl overflow-hidden shadow-lg border">
-            <iframe src="https://cal.com/aani-demo/30min" width="100%" height="100%" frameBorder="0" className="w-full h-full" />
+            <iframe src="https://cal.com/senna-coirconsulting.com/aani-demo" width="100%" height="100%" frameBorder="0" className="w-full h-full" />
           </div>
         </div>
       </section>
