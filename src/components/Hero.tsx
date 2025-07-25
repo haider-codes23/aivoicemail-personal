@@ -24,8 +24,8 @@ export default function Hero() {
         <div className="flex flex-col items-center space-y-6 md:space-y-8 max-w-6xl mx-auto mt-20 md:mt-8">
           <div className="space-y-4 md:space-y-6 text-center animate-fade-in [--animation-delay:200ms]">
             <h1 className="text-2xl font-bold tracking-tighter sm:text-3xl md:text-5xl lg:text-6xl/none leading-tight">
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-cyan-500">Stop Losing Customers</span> to Missed Calls.<br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-cyan-500">Take Bookings 24/7</span> with a Virtual AI Receptionist.
+              <span className="text-primary bg-clip-text bg-gradient-to-r">Stop Losing Customers</span> to Missed Calls.<br />
+              <span className="text-primary bg-clip-text bg-gradient-to-r">Take Bookings 24/7</span> with a Virtual AI Receptionist.
             </h1>
             <p className="mx-auto max-w-[700px] text-slate-900 text-sm md:text-lg lg:text-xl">
               Redirect missed calls to an AI that speaks to the caller, takes bookings and handles the call just like you would. Fully Configurable and Observable.
@@ -35,7 +35,7 @@ export default function Hero() {
           <div className="animate-fade-in [--animation-delay:400ms] relative z-20">
             <Button 
               size="lg" 
-              className="bg-cyan-500 hover:bg-cyan-600 text-white relative z-20 cursor-pointer px-6 md:px-8 py-5 md:py-6 text-base md:text-lg"
+              className="bg-[#0089dc] text-white hover:bg-[#007cc7] relative z-20 cursor-pointer px-6 md:px-8 py-5 md:py-6 text-base md:text-lg"
               onClick={() => navigate('/auth')}
             >
               Get Started
@@ -51,8 +51,8 @@ export default function Hero() {
               >
                 <div className="absolute inset-0 bg-gradient-to-b from-cyan-500/5 to-blue-500/5 rounded-xl blur-xl transition-all group-hover:scale-105" />
                 <div className="relative p-3 md:p-6 rounded-xl bg-white shadow-lg border border-cyan-100 flex flex-col items-center text-center space-y-2 md:space-y-4 transition-transform group-hover:scale-105 h-full">
-                  <div className="p-2 md:p-3 rounded-full bg-cyan-50">
-                    <feature.icon className="w-4 h-4 md:w-6 md:h-6 text-cyan-600" />
+                  <div className="p-2 md:p-3 rounded-full bg-[#e6f3fc]">
+                    <feature.icon className="w-4 h-4 md:w-6 md:h-6 text-[#007cc7]" />
                   </div>
                   <h3 className="font-semibold text-slate-900 text-sm md:text-base">{feature.title}</h3>
                   <p className="text-xs md:text-sm text-slate-700 line-clamp-3 md:line-clamp-none">{feature.description}</p>
