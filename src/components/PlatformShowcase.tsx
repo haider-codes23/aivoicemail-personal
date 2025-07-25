@@ -42,11 +42,12 @@ export default function PlatformShowcase() {
           duration: 0.8,
           delay: 0.2
         }} className="flex flex-col gap-6">
-            <img src="/lovable-uploads/40b48f1a-4623-47e4-ade6-82e747b82cb4.png" alt="Call transcripts and notifications" className="w-full h-auto rounded-2xl shadow-xl" />
-            <h3 className="text-xl font-semibold text-slate-900 text-center">
+            <img src="/images/image1.png" alt="Call transcripts and notifications" className="rounded-2xl shadow-xl w-[75%]"/>
+            <img src="/images/Screenshot_2.png" alt="Call transcripts and notifications" className="rounded-2xl shadow-xl w-[75%]"/>
+          </motion.div>
+          <h3 className="text-xl font-semibold text-slate-900 text-center">
               Stay in the loop with call transcripts and notifications
             </h3>
-          </motion.div>
         </div>
 
         <motion.div initial={{

@@ -86,7 +86,7 @@ export default function Auth() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-violet-50 to-fuchsia-50">
+<div className="min-h-screen flex items-center justify-center bg-[#e6f3fc]">
       <Toaster />
       <div className="w-full max-w-md p-8 space-y-6 bg-white rounded-xl shadow-lg">
         <h2 className="text-3xl font-bold text-center text-slate-900">
@@ -220,7 +220,7 @@ export default function Auth() {
 
           <Button 
             type="submit" 
-            className="w-full bg-violet-600 hover:bg-violet-700" 
+            className="w-full bg-primary text-white hover:bg-[#007cc7]" 
             disabled={loading}
           >
             {loading ? 'Loading...' : isLogin ? 'Sign In' : 'Sign Up'}
@@ -230,7 +230,7 @@ export default function Auth() {
         <div className="text-center">
           <button 
             onClick={() => setIsLogin(!isLogin)} 
-            className="text-sm text-violet-600 hover:text-violet-700"
+            className="text-sm text-[#007cc7] hover:text-[#007cc7]"
           >
             {isLogin ? "Don't have an account? Sign Up" : 'Already have an account? Sign In'}
           </button>
