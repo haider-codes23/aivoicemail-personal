@@ -11,7 +11,7 @@ export default function BookingPage() {
             Book your free discovery and implementation call
           </h1>
           <p className="text-lg text-slate-600">
-            See how Cheslin drives additional revenue for businesses like yours
+            See how Aani drives additional revenue for businesses like yours
           </p>
         </div>
         

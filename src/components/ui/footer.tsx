@@ -3,8 +3,8 @@ import { Link } from "react-router-dom";
 
 export function Footer() {
   return (
-    <footer className="bg-slate-900 text-slate-300">
-      <div className="container mx-auto px-4 py-12">
+    <footer className="bg-slate-900 text-slate-300 px-4 py-12">
+      {/* <div className="container mx-auto px-4 py-12"> */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
           <div className="space-y-4">
             <h3 className="text-lg font-semibold text-white">Company</h3>
@@ -60,7 +60,7 @@ export function Footer() {
             © {new Date().getFullYear()} ääni. All rights reserved.
           </p>
         </div>
-      </div>
+      {/* </div> */}
     </footer>
   );
 }

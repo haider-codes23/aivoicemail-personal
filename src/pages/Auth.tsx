@@ -207,11 +207,11 @@ export default function Auth() {
                 className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
               >
                 I accept the{" "}
-                <Link to="/terms" className="text-violet-600 hover:underline" target="_blank">
+                <Link to="/terms" className="text-primary hover:underline" target="_blank">
                   Terms of Service
                 </Link>{" "}
                 and{" "}
-                <Link to="/privacy" className="text-violet-600 hover:underline" target="_blank">
+                <Link to="/privacy" className="text-primary hover:underline" target="_blank">
                   Privacy Policy
                 </Link>
               </label>

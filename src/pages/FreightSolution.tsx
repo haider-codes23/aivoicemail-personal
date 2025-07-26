@@ -21,20 +21,20 @@ const FreightSolution = () => {
           <div className="bg-white/10 backdrop-blur-sm rounded-lg p-6 w-full space-y-6 text-slate-300">
             <h2 className="text-2xl font-semibold mb-4">Example Conversation Script</h2>
             <div className="space-y-4">
-              <div className="pl-4 border-l-2 border-violet-400">
-                <p className="font-medium text-violet-400">Caller:</p>
+              <div className="pl-4 border-l-2 border-primary">
+                <p className="font-medium text-primary">Caller:</p>
                 <p>"I need a quote for shipping some machinery from LA to Chicago."</p>
               </div>
               <div className="pl-4 border-l-2 border-green-400">
-                <p className="font-medium text-green-400">Cheslin:</p>
+                <p className="font-medium text-green-400">Aani:</p>
                 <p>"I can help you with that quote. What's the approximate weight and dimensions of the machinery?"</p>
               </div>
-              <div className="pl-4 border-l-2 border-violet-400">
-                <p className="font-medium text-violet-400">Caller:</p>
+              <div className="pl-4 border-l-2 border-primary">
+                <p className="font-medium text-primary">Caller:</p>
                 <p>"It's about 2000 lbs, and roughly 8x6x6 feet."</p>
               </div>
               <div className="pl-4 border-l-2 border-green-400">
-                <p className="font-medium text-green-400">Cheslin:</p>
+                <p className="font-medium text-green-400">Aani:</p>
                 <p>"Got it. When do you need this shipped? I'll also need your contact information to send you a detailed quote."</p>
               </div>
             </div>
