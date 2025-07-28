@@ -1,5 +1,6 @@
 
 import Navbar from "@/components/navbar/Navbar";
+import { Footer } from "@/components/ui/footer";
 
 export default function BookingPage() {
   return (
@@ -25,6 +26,8 @@ export default function BookingPage() {
           />
         </div>
       </main>
+
+      <Footer />
     </div>
   );
 }

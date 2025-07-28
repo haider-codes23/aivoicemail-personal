@@ -1,6 +1,6 @@
 
 import Navbar from "@/components/navbar/Navbar";
-import Footer from "@/components/Footer";
+import { Footer } from "@/components/ui/footer";
 
 export default function Privacy() {
   return (

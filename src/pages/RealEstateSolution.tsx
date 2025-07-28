@@ -2,12 +2,13 @@
 import { LampContainer } from "@/components/ui/lamp";
 import { motion } from "framer-motion";
 import Navbar from "@/components/navbar/Navbar";
+import { Footer } from "@/components/ui/footer";
 
 const RealEstateSolution = () => {
   return (
     <main className="min-h-screen">
       <Navbar />
-      <LampContainer className="pt-32">
+      <LampContainer className="pt-32 pb-12">
         <motion.div 
           initial={{ opacity: 0.5, y: 100 }}
           animate={{ opacity: 1, y: 0 }}
@@ -59,6 +60,7 @@ const RealEstateSolution = () => {
           </div>
         </motion.div>
       </LampContainer>
+      <Footer />
     </main>
   );
 };

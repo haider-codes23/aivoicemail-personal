@@ -1,6 +1,8 @@
 import Navbar from "@/components/navbar/Navbar";
 import { motion } from "framer-motion";
 import { PhoneCall, Settings, UserCheck } from "lucide-react";
+import { Footer } from "@/components/ui/footer";
+
 export default function Features() {
   const features = [{
     id: "integrations",
@@ -135,5 +137,6 @@ export default function Features() {
         </div>
       </div>
     </div>
+    <Footer />
   </div>;
 }

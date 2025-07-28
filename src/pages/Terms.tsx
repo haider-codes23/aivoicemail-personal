@@ -1,5 +1,5 @@
 import Navbar from "@/components/navbar/Navbar";
-import Footer from "@/components/Footer";
+import { Footer } from "@/components/ui/footer";
 import { Link } from "react-router-dom";
 
 export default function Terms() {
