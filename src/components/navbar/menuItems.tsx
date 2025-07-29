@@ -61,6 +61,6 @@ export const menuItems: MenuItem[] = [{
   }]
 }, {
   title: "Contact",
-  url: "https://cal.com/senna-coirconsulting.com/aani-demo",
+  url: "/booking",
   target: "_blank"
 }];

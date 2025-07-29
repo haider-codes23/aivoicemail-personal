@@ -13,6 +13,7 @@ import { useLocation } from 'react-router-dom';
 const DesktopMenuItem = ({ item }: MenuItemProps) => {
   const navigate = useNavigate();
   const location = useLocation();
+  const isActive = location.pathname === item.url;
 
   if (item.items) {
     return (
@@ -82,8 +83,12 @@ const DesktopMenuItem = ({ item }: MenuItemProps) => {
   return (
     <NavigationMenuItem key={item.title}>
       <button
-        onClick={() => navigate('/booking')}
-        className="group inline-flex h-10 w-max items-center justify-center rounded-md bg-background px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-accent-foreground"
+        onClick={() => navigate(item.url)}
+        className={`group inline-flex h-10 w-max items-center justify-center rounded-md px-4 py-2 text-sm font-medium transition-colors
+          ${isActive
+            ? 'border-b-2 border-[#0089dc] font-semibold text-[#0089dc] mr-2'
+            : 'bg-background text-muted-foreground hover:bg-muted hover:text-accent-foreground'}
+        `}
       >
         {item.title}
       </button>
