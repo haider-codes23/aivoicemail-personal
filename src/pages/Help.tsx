@@ -209,7 +209,7 @@ export default function Help() {
                   <Button 
                     variant="outline" 
                     className="text-xs md:text-sm"
-                    onClick={() => window.open("https://cal.com/aani-demo/30min", "_blank")}
+                    onClick={() => window.open("https://cal.com/senna-coirconsulting.com/aani-demo", "_blank")}
                   >
                     Request a Live Demo Instead
                   </Button>
@@ -233,7 +233,7 @@ export default function Help() {
             <CardContent className="p-4 md:p-6 pt-0">
               <Button
                 className="w-full flex items-center justify-center gap-2 text-xs md:text-sm h-9 md:h-10"
-                onClick={() => window.open("https://cal.com/aani-demo/30min", "_blank")}
+                onClick={() => window.open("https://cal.com/senna-coirconsulting.com/aani-demo", "_blank")}
               >
                 Book a Call with an Expert
                 <ArrowRight className="h-4 w-4" />

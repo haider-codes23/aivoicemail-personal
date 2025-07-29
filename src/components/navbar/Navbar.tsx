@@ -14,7 +14,7 @@ const Navbar = () => {
         <nav className="hidden justify-between lg:flex">
           <div className="flex items-center gap-6">
             <a href="/" className="flex items-center">
-              <img src="/lovable-uploads/c22a243e-ae92-4a82-a4bc-80e0d9712cea.png" alt="ääni Logo" className="h-10 w-auto" />
+              <img src="/images/logo.png" alt="ääni Logo" className="h-10 w-auto" />
             </a>
             <div className="flex items-center">
               <NavigationMenu>
@@ -24,11 +24,11 @@ const Navbar = () => {
               </NavigationMenu>
             </div>
           </div>
-          <div className="flex gap-2">
+          <div className="flex gap-2 justify-center items-center">
             <Button variant="outline" size="sm" onClick={() => navigate('/auth')}>
               Log in
             </Button>
-            <Button size="sm" onClick={() => navigate('/auth')}>Create an Account</Button>
+            <Button className="bg-[#0089dc] text-white hover:bg-[#007cc7]" size="sm" onClick={() => navigate('/auth')}>Create an Account</Button>
           </div>
         </nav>
         <div className="block lg:hidden">
