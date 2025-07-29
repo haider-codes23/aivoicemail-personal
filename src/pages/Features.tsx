@@ -32,11 +32,13 @@ export default function Features() {
           <img src="/images/cargowise.png" alt="CargoWise Logo" className="w-auto object-contain" />
         </motion.div>
       </a>
-      <motion.div whileHover={{
-        scale: 1.05
-      }} className="glass flex items-center justify-center p-4 rounded-xl bg-slate-50">
-        <span className="text-sm text-slate-600">and many more...</span>
-      </motion.div>
+      <a href="https://sevenrooms.com/" target="_blank" rel="noopener noreferrer">
+        <motion.div whileHover={{
+          scale: 1.05
+        }} className="glass flex items-center justify-center p-6 rounded-xl bg-slate-50">
+          <img src="/images/SevenRooms.png" alt="Notion Logo" className="w-auto object-contain" />
+        </motion.div>
+      </a>
     </div>
   }, {
     id: "availability",

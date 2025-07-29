@@ -9,7 +9,7 @@ import MobileMenuItem from "./MobileMenuItem";
 import { useNavigate } from "react-router-dom";
 const Navbar = () => {
   const navigate = useNavigate();
-  return <section className="py-4 top-0 left-0 right-0 bg-white fixed z-50">
+  return <section className="py-4 top-0 left-0 right-0 bg-white sticky z-50">
     <div className="container">
       <nav className="hidden justify-between lg:flex">
         <div className="flex items-center gap-6">
