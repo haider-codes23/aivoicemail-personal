@@ -83,7 +83,7 @@ export default function MainDashboard() {
 
         {/* Only show the alert when data is loaded AND we know there's no phone number */}
         {!isLoading && !hasPhoneNumber && (
-          <Alert className="bg-violet-50 border-violet-200 text-violet-900 animate-appear">
+          <Alert className="bg-[#e6f3fc] border border-[#0089dc] text-[#0089dc] animate-appear">
             <AlertDescription>
               This is example data. To start receiving real calls,{" "}
               <Link to="/dashboard/account" className="font-medium underline decoration-violet-500 underline-offset-4 hover:text-violet-800">

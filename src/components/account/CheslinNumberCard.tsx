@@ -122,7 +122,7 @@ export default function CheslinNumberCard() {
             </p>
             <Button 
               onClick={() => window.open('/booking', '_blank')}
-              className="w-full md:w-auto text-xs md:text-sm h-8 md:h-10"
+              className="w-full md:w-auto text-xs md:text-sm h-8 md:h-10 bg-primary text-white"
             >
               Get your number set up by an expert
               <ExternalLink className="ml-2 h-3 w-3 md:h-4 md:w-4" />

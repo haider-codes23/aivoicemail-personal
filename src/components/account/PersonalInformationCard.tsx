@@ -44,7 +44,7 @@ export default function PersonalInformationCard() {
               />
             </div>
           </div>
-          
+
           <div className="space-y-2">
             <label className="text-xs md:text-sm font-medium" htmlFor="email">
               Email
@@ -58,15 +58,16 @@ export default function PersonalInformationCard() {
           </div>
 
           <div className="flex flex-col md:flex-row justify-between items-stretch md:items-center gap-2 md:gap-4">
-            <Button 
+            <Button
               type="submit"
-              className="text-xs md:text-sm h-8 md:h-10 w-full md:w-auto"
+              className="text-xs md:text-sm h-8 md:h-10 w-full md:w-auto bg-primary text-white hover:bg-[#007cc7]"
             >
               Save Changes
             </Button>
-            
-            <Button 
-              variant="outline" 
+
+
+            <Button
+              variant="outline"
               type="button"
               onClick={signOut}
               className="text-xs md:text-sm h-8 md:h-10 w-full md:w-auto text-red-600 hover:text-red-700 hover:bg-red-50"

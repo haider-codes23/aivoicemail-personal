@@ -105,7 +105,7 @@ const Index = () => {
               Have any questions? Book a demo call below
             </h2>
             <p className="text-lg text-slate-600">
-              Our experts are here to show you how Cheslin can help your business
+              Our experts are here to show you how Aani can help your business
             </p>
           </motion.div>
           

@@ -2,12 +2,13 @@
 import { LampContainer } from "@/components/ui/lamp";
 import { motion } from "framer-motion";
 import Navbar from "@/components/navbar/Navbar";
+import { Footer } from "@/components/ui/footer";
 
 const HotelSolution = () => {
   return (
     <main className="min-h-screen">
       <Navbar />
-      <LampContainer className="pt-32">
+      <LampContainer className="pt-32 pb-12">
         <motion.div 
           initial={{ opacity: 0.5, y: 100 }}
           animate={{ opacity: 1, y: 0 }}
@@ -21,20 +22,20 @@ const HotelSolution = () => {
           <div className="bg-white/10 backdrop-blur-sm rounded-lg p-6 w-full space-y-6 text-slate-300">
             <h2 className="text-2xl font-semibold mb-4">Example Conversation Script</h2>
             <div className="space-y-4">
-              <div className="pl-4 border-l-2 border-violet-400">
-                <p className="font-medium text-violet-400">Caller:</p>
+              <div className="pl-4 border-l-2 border-primary">
+                <p className="font-medium text-primary">Caller:</p>
                 <p>"Hi, I'd like to book a room for next weekend."</p>
               </div>
               <div className="pl-4 border-l-2 border-green-400">
-                <p className="font-medium text-green-400">Cheslin:</p>
+                <p className="font-medium text-green-400">Aani:</p>
                 <p>"I'd be happy to help you with a room reservation. How many guests will be staying with us?"</p>
               </div>
-              <div className="pl-4 border-l-2 border-violet-400">
-                <p className="font-medium text-violet-400">Caller:</p>
+              <div className="pl-4 border-l-2 border-primary">
+                <p className="font-medium text-primary">Caller:</p>
                 <p>"Two adults, for Friday and Saturday night."</p>
               </div>
               <div className="pl-4 border-l-2 border-green-400">
-                <p className="font-medium text-green-400">Cheslin:</p>
+                <p className="font-medium text-green-400">Aani:</p>
                 <p>"Perfect! I can help you book a room for two adults. Would you prefer a king bed or two queens?"</p>
               </div>
             </div>
@@ -59,6 +60,7 @@ const HotelSolution = () => {
           </div>
         </motion.div>
       </LampContainer>
+      <Footer />
     </main>
   );
 };

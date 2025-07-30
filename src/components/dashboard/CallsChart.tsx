@@ -23,11 +23,11 @@ export function CallsChart({ chartData, timeRange, onTimeRangeChange }: CallsCha
   const getChartTitle = () => {
     switch (timeRange) {
       case 'day':
-        return 'Calls Today (By Hour)';
+        return 'Calls Today (By Day)';
       case 'month':
-        return 'Calls This Month (By Day)';
+        return 'Calls This Month (By Month)';
       case 'year':
-        return 'Calls This Year (By Month)';
+        return 'Calls This Year (By Year)';
     }
   };
 
@@ -47,7 +47,7 @@ export function CallsChart({ chartData, timeRange, onTimeRangeChange }: CallsCha
       return (
         <div className="bg-white p-3 shadow-md border rounded-md">
           <p className="font-medium text-sm">{`${label}`}</p>
-          <p className="text-sm text-violet-600">{`${payload[0].value} calls`}</p>
+          <p className="text-sm text-[#0089dc]">{`${payload[0].value} calls`}</p>
         </div>
       );
     }
@@ -84,8 +84,8 @@ export function CallsChart({ chartData, timeRange, onTimeRangeChange }: CallsCha
             <AreaChart data={chartData}>
               <defs>
                 <linearGradient id="colorCalls" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#9b87f5" stopOpacity={0.4} />
-                  <stop offset="95%" stopColor="#9b87f5" stopOpacity={0} />
+                  <stop offset="5%" stopColor="#0089dc" stopOpacity={0.4} />
+                  <stop offset="95%" stopColor="#0089dc" stopOpacity={0} />
                 </linearGradient>
               </defs>
               <CartesianGrid strokeDasharray="3 3" vertical={false} opacity={0.3} />
@@ -104,7 +104,7 @@ export function CallsChart({ chartData, timeRange, onTimeRangeChange }: CallsCha
               <Area 
                 type="monotone" 
                 dataKey="calls" 
-                stroke="#9b87f5" 
+                stroke="#0089dc" 
                 strokeWidth={2}
                 fillOpacity={1} 
                 fill="url(#colorCalls)" 

@@ -36,7 +36,7 @@ function formatCallTime(call: DatabaseCall): string {
       console.error("Error parsing call time:", e);
     }
   }
-  
+
   // Fallback to created_at if variables.now doesn't exist or is invalid
   try {
     const timestamp = new Date(call.created_at);
@@ -52,10 +52,10 @@ function CallRow({
   const [isOpen, setIsOpen] = useState(false);
   const callTime = formatCallTime(call);
   const isMobile = useIsMobile();
-  
+
   return (
-    <Collapsible 
-      open={isOpen} 
+    <Collapsible
+      open={isOpen}
       onOpenChange={setIsOpen}
       className="transition-all duration-200 ease-in-out"
     >
@@ -63,9 +63,10 @@ function CallRow({
         <div className="border rounded-lg p-3 md:p-4 hover:bg-slate-50 transition-colors duration-150">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 md:gap-4">
-              <div className="h-8 w-8 md:h-9 md:w-9 bg-violet-50 rounded-full flex items-center justify-center flex-shrink-0">
-                <Phone className="h-4 w-4 md:h-5 md:w-5 text-violet-600" />
+              <div className="h-8 w-8 md:h-9 md:w-9 bg-[#e6f3fc] rounded-full flex items-center justify-center flex-shrink-0">
+                <Phone className="h-4 w-4 md:h-5 md:w-5 text-[#0089dc]" />
               </div>
+
               <div className="text-left">
                 <div className="text-xs md:text-base font-medium">{call.from_number}</div>
                 <div className="flex flex-col md:flex-row md:items-center gap-0 md:gap-2">
@@ -81,18 +82,18 @@ function CallRow({
               </div>
             </div>
             <div className="flex items-center gap-2 md:gap-4">
-              <Badge 
+              <Badge
                 className={cn(
-                  "px-2 md:px-3 py-0.5 md:py-1 rounded-full text-[10px] md:text-xs font-medium", 
-                  call.reservation_success 
-                    ? "bg-green-100 hover:bg-green-200 text-green-800 border-green-200" 
+                  "px-2 md:px-3 py-0.5 md:py-1 rounded-full text-[10px] md:text-xs font-medium",
+                  call.reservation_success
+                    ? "bg-green-100 hover:bg-green-200 text-green-800 border-green-200"
                     : "bg-slate-100 hover:bg-slate-200 text-slate-800 border-slate-200"
                 )}
               >
                 {call.reservation_success ? 'Booking' : 'No Booking'}
               </Badge>
               {isOpen ? (
-                <ChevronUp className="h-4 w-4 md:h-5 md:w-5 text-slate-400" /> 
+                <ChevronUp className="h-4 w-4 md:h-5 md:w-5 text-slate-400" />
               ) : (
                 <ChevronDown className="h-4 w-4 md:h-5 md:w-5 text-slate-400" />
               )}
@@ -130,7 +131,7 @@ export function CallsList({
   calls
 }: CallsListProps) {
   const isMobile = useIsMobile();
-  
+
   return (
     <Card>
       <CardHeader className="p-4 md:p-6">

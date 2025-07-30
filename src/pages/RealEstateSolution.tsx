@@ -2,12 +2,13 @@
 import { LampContainer } from "@/components/ui/lamp";
 import { motion } from "framer-motion";
 import Navbar from "@/components/navbar/Navbar";
+import { Footer } from "@/components/ui/footer";
 
 const RealEstateSolution = () => {
   return (
     <main className="min-h-screen">
       <Navbar />
-      <LampContainer className="pt-32">
+      <LampContainer className="pt-32 pb-12">
         <motion.div 
           initial={{ opacity: 0.5, y: 100 }}
           animate={{ opacity: 1, y: 0 }}
@@ -21,20 +22,20 @@ const RealEstateSolution = () => {
           <div className="bg-white/10 backdrop-blur-sm rounded-lg p-6 w-full space-y-6 text-slate-300">
             <h2 className="text-2xl font-semibold mb-4">Example Conversation Script</h2>
             <div className="space-y-4">
-              <div className="pl-4 border-l-2 border-violet-400">
-                <p className="font-medium text-violet-400">Caller:</p>
+              <div className="pl-4 border-l-2 border-primary">
+                <p className="font-medium text-primary">Caller:</p>
                 <p>"Hi, I saw your listing for the apartment on Oak Street. Is it still available?"</p>
               </div>
               <div className="pl-4 border-l-2 border-green-400">
-                <p className="font-medium text-green-400">Cheslin:</p>
+                <p className="font-medium text-green-400">Aani:</p>
                 <p>"Yes, the Oak Street apartment is available! Would you like to schedule a viewing? I can check the available time slots for you."</p>
               </div>
-              <div className="pl-4 border-l-2 border-violet-400">
-                <p className="font-medium text-violet-400">Caller:</p>
+              <div className="pl-4 border-l-2 border-primary">
+                <p className="font-medium text-primary">Caller:</p>
                 <p>"Yes, I'd love to see it. What times do you have tomorrow?"</p>
               </div>
               <div className="pl-4 border-l-2 border-green-400">
-                <p className="font-medium text-green-400">Cheslin:</p>
+                <p className="font-medium text-green-400">Aani:</p>
                 <p>"I can schedule a viewing for tomorrow. What time works best for you? We have slots available in the morning and afternoon."</p>
               </div>
             </div>
@@ -59,6 +60,7 @@ const RealEstateSolution = () => {
           </div>
         </motion.div>
       </LampContainer>
+      <Footer />
     </main>
   );
 };
