@@ -55,7 +55,7 @@ export default function AIConfig() {
   
   const handleTabChange = (value: string) => {
     if (!hasPhoneNumber) {
-      toast.error("Please set up your Cheslin voicemail number first to access these settings");
+      toast.error("Please set up your Aani voicemail number first to access these settings");
       return;
     }
     
@@ -69,7 +69,7 @@ export default function AIConfig() {
 
   const handleStandardActivation = async () => {
     if (!hasPhoneNumber) {
-      toast.error("Please set up your Cheslin voicemail number first to access these settings");
+      toast.error("Please set up your Aani voicemail number first to access these settings");
       return;
     }
     
@@ -83,7 +83,7 @@ export default function AIConfig() {
 
   const handleNormalActivation = () => {
     if (!hasPhoneNumber) {
-      toast.error("Please set up your Cheslin voicemail number first to access these settings");
+      toast.error("Please set up your Aani voicemail number first to access these settings");
       return;
     }
     

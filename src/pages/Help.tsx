@@ -232,7 +232,7 @@ export default function Help() {
             </CardHeader>
             <CardContent className="p-4 md:p-6 pt-0">
               <Button
-                className="w-full flex items-center justify-center gap-2 text-xs md:text-sm h-9 md:h-10"
+                className="w-full flex items-center text-white justify-center gap-2 text-xs md:text-sm h-9 md:h-10"
                 onClick={() => window.open("https://cal.com/senna-coirconsulting.com/aani-demo", "_blank")}
               >
                 Book a Call with an Expert

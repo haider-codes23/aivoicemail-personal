@@ -151,26 +151,39 @@ export default function Integration() {
             </p>
 
             <div className="grid grid-cols-2 gap-8">
-              <motion.div whileHover={{
-                scale: 1.05
-              }} className="glass flex items-center justify-center p-6 rounded-xl">
-                <img src="/lovable-uploads/3a5059f9-7718-4187-a506-dd90a21f8730.png" alt="OpenTable Logo" className="h-12 w-auto object-contain" />
-              </motion.div>
-              <motion.div whileHover={{
-                scale: 1.05
-              }} className="glass flex items-center justify-center p-6 rounded-xl">
-                <img src="/lovable-uploads/015e66ef-02d5-4482-9f52-07936b88f0e6.png" alt="HubSpot Logo" className="h-12 w-auto object-contain" />
-              </motion.div>
-              <motion.div whileHover={{
-                scale: 1.05
-              }} className="glass flex items-center justify-center p-6 rounded-xl">
-                <img src="/lovable-uploads/cae02891-984b-4cb9-b369-63f2fd26cadf.png" alt="CargoWise Logo" className="h-20 w-auto object-contain" />
-              </motion.div>
-              <motion.div whileHover={{
-                scale: 1.05
-              }} className="glass flex items-center justify-center p-6 rounded-xl bg-slate-50">
-                <span className="text-sm text-slate-600">and many more...</span>
-              </motion.div>
+              <a href="https://www.opentable.com/" target="_blank" rel="noopener noreferrer">
+                <motion.div
+                  whileHover={{ scale: 1.05 }}
+                  className="glass flex items-center justify-center p-3 rounded-xl"
+                >
+                  <img
+                    src="/lovable-uploads/3a5059f9-7718-4187-a506-dd90a21f8730.png"
+                    alt="OpenTable Logo"
+                    className="w-auto object-contain"
+                  />
+                </motion.div>
+              </a>
+              <a href="https://www.hubspot.com/" target="_blank" rel="noopener noreferrer">
+                <motion.div whileHover={{
+                  scale: 1.05
+                }} className="glass flex items-center justify-center p-3 rounded-xl">
+                  <img src="/lovable-uploads/015e66ef-02d5-4482-9f52-07936b88f0e6.png" alt="HubSpot Logo" className="w-auto object-contain" />
+                </motion.div>
+              </a>
+              <a href="https://www.cargowise.com/" target="_blank" rel="noopener noreferrer">
+                <motion.div whileHover={{
+                  scale: 1.05
+                }} className="glass flex items-center justify-center p-3 rounded-xl">
+                  <img src="/images/cargowise.png" alt="CargoWise Logo" className="w-auto object-contain" />
+                </motion.div>
+              </a>
+              <a href="https://sevenrooms.com/" target="_blank" rel="noopener noreferrer">
+                <motion.div whileHover={{
+                  scale: 1.05
+                }} className="glass flex items-center justify-center p-6 rounded-xl bg-slate-50">
+                  <img src="/images/SevenRooms.png" alt="Notion Logo" className="w-auto object-contain" />
+                </motion.div>
+              </a>
             </div>
 
             <p className="text-sm text-slate-500 text-center mt-8">Have an internal system? We'll build a custom integration.</p>
