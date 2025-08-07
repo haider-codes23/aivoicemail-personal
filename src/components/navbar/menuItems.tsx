@@ -61,6 +61,5 @@ export const menuItems: MenuItem[] = [{
   }]
 }, {
   title: "Contact",
-  url: "/booking",
-  target: "_blank"
+  url: "/booking"
 }];

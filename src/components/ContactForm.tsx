@@ -124,7 +124,7 @@ export default function ContactForm() {
         </div>
         <Button 
           type="submit" 
-          className="w-full bg-primary hover:bg-primary/90"
+          className="w-full bg-primary hover:bg-teal-600 text-white"
           disabled={isLoading}
         >
           <Phone className="mr-2 h-4 w-4" />

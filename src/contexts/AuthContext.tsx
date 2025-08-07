@@ -36,9 +36,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setUser(session?.user ?? null);
       
       // If the user signs in, redirect to dashboard
-      if (_event === 'SIGNED_IN' && session) {
-        navigate('/dashboard');
-      }
+      // if (_event === 'SIGNED_IN' && session) {
+      //   navigate('/dashboard');
+      // }
     });
 
     // Clean up subscription on unmount

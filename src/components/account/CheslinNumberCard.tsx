@@ -10,9 +10,11 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { createBlandAIKnowledgebase } from "@/components/ai-config/services/knowledgeBaseService";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useNavigate } from 'react-router-dom';
 
 export default function CheslinNumberCard() {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [isUpdating, setIsUpdating] = useState(false);
 
   const { data: userSettings, refetch: refetchSettings, isLoading } = useQuery({
@@ -121,7 +123,7 @@ export default function CheslinNumberCard() {
               You haven't set up your ääni voicemail number yet. Get help from an expert to set it up.
             </p>
             <Button 
-              onClick={() => window.open('/booking', '_blank')}
+              onClick={() => navigate('/booking')}
               className="w-full md:w-auto text-xs md:text-sm h-8 md:h-10 bg-primary text-white"
             >
               Get your number set up by an expert

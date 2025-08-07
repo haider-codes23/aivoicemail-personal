@@ -59,7 +59,9 @@ export function AppSidebar() {
   return <Sidebar>
       <SidebarHeader>
         <div className={cn("flex h-14 items-center px-4 transition-opacity", state === "collapsed" && "justify-center opacity-0")}>
-          <img src="/images/logo.png" alt="Logo" className="h-10 w-auto" />
+          <a href="/" className="flex items-center">
+            <img src="/images/logo.png" alt="Logo" className="h-10 w-auto" />
+          </a>
         </div>
       </SidebarHeader>
       
