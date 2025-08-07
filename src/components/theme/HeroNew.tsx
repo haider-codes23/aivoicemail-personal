@@ -73,7 +73,7 @@ export default function HeroNew() {
                 Take Bookings 24/7 with a Virtual AI
               </div>
               <div className="text-[#0089DC] mt-5 tracking-normal">
-                Receptionist.
+                AI Concierge.
               </div>
             </h1>
 

@@ -43,7 +43,7 @@ const Index = () => {
                 className="w-[80px] h-[52px] md:w-[129px] md:h-[83px] object-contain mx-auto md:mx-0"
               />
               <h1 className="text-4xl md:text-5xl lg:text-[64px] font-bold bg-gradient-to-r from-[#A347DD] via-[#EC407A] to-[#FF9800] text-transparent bg-clip-text">
-                Ai Concierge Please
+                Ai Concierge
               </h1>
             </div>
 

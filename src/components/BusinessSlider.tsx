@@ -3,36 +3,42 @@ import { useState } from 'react';
 const businessCategories = [
   {
     image: "https://api.builder.io/api/v1/image/assets/TEMP/b344ec948baca7292142fe24f1085d052777d13e?width=538",
+    url: '/restaurant-solution',
     title: "Restaurants",
     description: "Never miss a booking opportunity",
     alt: "Restaurant"
   },
   {
     image: "https://api.builder.io/api/v1/image/assets/TEMP/74fa1fa90d89ce5ae5933d6bdf8fefbd20717d7b?width=538",
+    url: '/freight-solution',
     title: "Freight Brokers",
     description: "Receive more carrier quotes",
     alt: "Freight Brokers"
   },
   {
     image: "https://api.builder.io/api/v1/image/assets/TEMP/22de3d8dd4ea869fd39585097db6318921e4b324?width=538",
+    url: '/real-estate-solution',
     title: "Real Estate Agencies",
     description: "Find more tenants",
     alt: "Real Estate"
   },
   {
     image: "https://api.builder.io/api/v1/image/assets/TEMP/c0d8e7cf55165e7af23f1d8fa0b21d5567f67ee9?width=538",
+    url: '/restaurant-solution',
     title: "Hotels",
     description: "Maximize occupancy rates",
     alt: "Hotels"
   },
   {
     image: "https://api.builder.io/api/v1/image/assets/TEMP/409cac3223ed13f716a0ceec78350c1973f90269?width=538",
+    url: '/freight-solution',
     title: "Car Repair Shops",
     description: "Book more service appointments",
     alt: "Car Repair"
   },
   {
     image: "https://api.builder.io/api/v1/image/assets/TEMP/22de3d8dd4ea869fd39585097db6318921e4b324?width=538",
+    url: '/rreal-estate-solution',
     title: "Tradespeople",
     description: "Book more jobs",
     alt: "Tradespeople"
@@ -111,21 +117,23 @@ export default function BusinessSlider() {
           >
             {businessCategories.map((category, index) => (
               <div key={index} className="flex-shrink-0 w-[269px]">
-                <div className="relative w-[269px] h-[370px] rounded-[18px] overflow-hidden hover:scale-105 transition-transform duration-300 cursor-pointer">
-                  <img
-                    src={category.image}
-                    alt={category.alt}
-                    className="w-full h-full object-cover"
-                  />
-                  <div className="absolute bottom-4 left-4 right-4 bg-white rounded-[14px] p-6 shadow-lg">
-                    <h3 className="text-[#0089DC] font-poppins text-[20px] font-[700] leading-[130%] mb-[6px]">
-                      {category.title}
-                    </h3>
-                    <p className="text-[#5C5C5C] font-poppins text-[14px] font-[600] leading-[140%]">
-                      {category.description}
-                    </p>
+                <a href={category.url} className="block">
+                  <div className="relative w-[269px] h-[370px] rounded-[18px] overflow-hidden hover:scale-105 transition-transform duration-300 cursor-pointer">
+                    <img
+                      src={category.image}
+                      alt={category.alt}
+                      className="w-full h-full object-cover"
+                    />
+                    <div className="absolute bottom-4 left-4 right-4 bg-white rounded-[14px] p-6 shadow-lg">
+                      <h3 className="text-[#0089DC] font-poppins text-[20px] font-[700] leading-[130%] mb-[6px]">
+                        {category.title}
+                      </h3>
+                      <p className="text-[#5C5C5C] font-poppins text-[14px] font-[600] leading-[140%]">
+                        {category.description}
+                      </p>
+                    </div>
                   </div>
-                </div>
+                </a>
               </div>
             ))}
           </div>
