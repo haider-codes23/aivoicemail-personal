@@ -5,6 +5,13 @@ import { Mockup, MockupFrame } from "@/components/ui/mockup";
 import { Glow } from "@/components/ui/glow";
 import Navbar from "@/components/navbar/Navbar";
 import { useNavigate } from "react-router-dom";
+import BusinessSlider from "./BusinessSlider";
+import HeroNew from "./theme/HeroNew";
+import Points from "./theme/Points";
+import Interview from "./theme/Interview";
+import Mobile from "./theme/Mobile";
+import AutoRecording from "./theme/AutoRecording";
+import Communication from "./theme/Communication";
 
 export default function Hero() {
   const navigate = useNavigate();
@@ -15,72 +22,105 @@ export default function Hero() {
   };
 
   return (
-    <div className="relative w-full">
-      <div className="absolute inset-0 bg-gradient-to-br from-white via-white to-slate-50 pointer-events-none" />
-      
+    <div className="min-h-screen">
       <Navbar />
-      
-      <div className="container px-3 md:px-6 relative z-10 py-6 md:py-12 lg:py-20">
-        <div className="flex flex-col items-center space-y-6 md:space-y-8 max-w-6xl mx-auto mt-20 md:mt-8">
-          <div className="space-y-4 md:space-y-6 text-center animate-fade-in [--animation-delay:200ms]">
-            <h1 className="text-2xl font-bold tracking-tighter sm:text-3xl md:text-5xl lg:text-6xl/none leading-tight">
-              <span className="text-primary bg-clip-text bg-gradient-to-r">Stop Losing Customers</span> to Missed Calls.<br />
-              <span className="text-primary bg-clip-text bg-gradient-to-r">Take Bookings 24/7</span> with a Virtual AI Receptionist.
-            </h1>
-            <p className="mx-auto max-w-[700px] text-slate-900 text-sm md:text-lg lg:text-xl">
-              Redirect missed calls to an AI that speaks to the caller, takes bookings and handles the call just like you would. Fully Configurable and Observable.
-            </p>
-          </div>
-          
-          <div className="animate-fade-in [--animation-delay:400ms] relative z-20">
-            <Button 
-              size="lg" 
-              className="bg-[#0089dc] text-white hover:bg-[#007cc7] relative z-20 cursor-pointer px-6 md:px-8 py-5 md:py-6 text-base md:text-lg"
-              onClick={() => navigate('/auth')}
-            >
-              Get Started
-              <ArrowRightIcon className="ml-2 h-4 w-4 md:h-5 md:w-5" />
-            </Button>
-          </div>
+      <HeroNew />
 
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-8 w-full animate-fade-in [--animation-delay:600ms] relative z-30">
-            {features.map((feature, index) => (
-              <div 
-                key={index} 
-                className={`relative group ${index === 2 ? 'col-span-2 md:col-span-1' : ''}`}
-              >
-                <div className="absolute inset-0 bg-gradient-to-b from-cyan-500/5 to-blue-500/5 rounded-xl blur-xl transition-all group-hover:scale-105" />
-                <div className="relative p-3 md:p-6 rounded-xl bg-white shadow-lg border border-cyan-100 flex flex-col items-center text-center space-y-2 md:space-y-4 transition-transform group-hover:scale-105 h-full">
-                  <div className="p-2 md:p-3 rounded-full bg-[#e6f3fc]">
-                    <feature.icon className="w-4 h-4 md:w-6 md:h-6 text-[#007cc7]" />
-                  </div>
-                  <h3 className="font-semibold text-slate-900 text-sm md:text-base">{feature.title}</h3>
-                  <p className="text-xs md:text-sm text-slate-700 line-clamp-3 md:line-clamp-none">{feature.description}</p>
-                </div>
-              </div>
-            ))}
-          </div>
+      <section>
+        <div className="flex justify-center" >
+          <img src="/images/sound_waves.png" alt="Decorative frame" />
+        </div>
+      </section>
 
-          <div className="relative w-full max-w-5xl z-10 -mx-3 md:mx-0">
-            <MockupFrame className="animate-appear opacity-0 delay-700">
-              <Mockup type="responsive">
-                <div className="aspect-video bg-gradient-to-br from-cyan-50 to-blue-50 rounded-md" />
-              </Mockup>
-            </MockupFrame>
-            <Glow variant="top" className="animate-appear-zoom opacity-0 delay-1000" />
-          </div>
+      <Points />
 
-          <div className="pb-8 md:pb-12">
-            <button 
-              onClick={scrollToInterview} 
-              className="group flex flex-col items-center space-y-2 text-slate-600 hover:text-cyan-600 transition-colors duration-200 animate-fade-in [--animation-delay:800ms] cursor-pointer py-2 md:py-4"
-            >
-              <span className="text-xs md:text-sm font-medium">Learn More</span>
-              <ChevronDown className="w-4 h-4 md:w-5 md:h-5 animate-bounce" />
-            </button>
+      {/* Interview Aani Yourself Section */}
+      <Interview />
+
+      {/* Business Categories Slider Section */}
+      <BusinessSlider />
+
+      {/* Aani Receptionist Section */}
+      <section className="py-20 px-4 bg-white">
+        <div className="max-w-5xl mx-auto">
+          <div className="flex flex-col gap-4 md:gap-6">
+            {/* First Line: ääni + receptionist with gradient */}
+            <div className="flex items-center gap-4 md:gap-6 ml-[65px]">
+              <img
+                src="https://api.builder.io/api/v1/image/assets/TEMP/4a348075281d233ce4c106c0a561938c16a8158a?width=258"
+                alt="Aani Logo"
+                className="w-[80px] h-[52px] md:w-[129px] md:h-[83px] object-contain"
+              />
+              <h1 className="text-4xl md:text-5xl lg:text-[64px] font-bold bg-gradient-to-r from-[#A347DD] via-[#EC407A] to-[#FF9800] text-transparent bg-clip-text">
+                receptionist
+              </h1>
+            </div>
+
+            {/* Second Line: "will get you" */}
+            <h2 className="text-4xl md:text-5xl lg:text-[64px] font-poppins font-bold leading-[130%] text-[#171918] text-center">
+              will get you
+            </h2>
+
+            {/* Third Line: "more customers" */}
+            <h2 className="text-4xl md:text-5xl lg:text-[64px] font-poppins font-bold leading-[130%] text-[#171918] text-end mr-6">
+              more customers
+            </h2>
           </div>
         </div>
-      </div>
+      </section>
+
+
+      {/* Language/Mobile Section */}
+      <Mobile />
+
+      {/* Audio Recording Section */}
+      <AutoRecording />
+
+      {/* Seamless Communication Section */}
+      <Communication />
+
+      {/* Features Preview */}
+      {/* <section className="py-16 px-4 bg-white/50">
+        <div className="max-w-7xl mx-auto">
+          <div className="grid md:grid-cols-3 gap-8">
+            <div className="text-center p-8 bg-white rounded-xl shadow-sm border border-gray-100 hover:shadow-lg transition-shadow">
+              <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                <svg className="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+                </svg>
+              </div>
+              <h3 className="text-xl font-semibold text-gray-900 mb-4">Powerful Solutions</h3>
+              <p className="text-gray-600">
+                Access cutting-edge solutions designed to meet your specific needs and drive results.
+              </p>
+            </div>
+
+            <div className="text-center p-8 bg-white rounded-xl shadow-sm border border-gray-100 hover:shadow-lg transition-shadow">
+              <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                <svg className="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+              <h3 className="text-xl font-semibold text-gray-900 mb-4">Advanced Features</h3>
+              <p className="text-gray-600">
+                Explore innovative features that enhance productivity and streamline your workflow.
+              </p>
+            </div>
+
+            <div className="text-center p-8 bg-white rounded-xl shadow-sm border border-gray-100 hover:shadow-lg transition-shadow">
+              <div className="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                <svg className="w-8 h-8 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192L5.636 18.364M12 2.25a9.75 9.75 0 109.75 9.75A9.75 9.75 0 0012 2.25z" />
+                </svg>
+              </div>
+              <h3 className="text-xl font-semibold text-gray-900 mb-4">24/7 Support</h3>
+              <p className="text-gray-600">
+                Get assistance whenever you need it with our dedicated support team always ready to help.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section> */}
     </div>
   );
 }
