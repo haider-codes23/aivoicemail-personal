@@ -31,35 +31,6 @@ const Index = () => {
       {/* Business Categories Slider Section */}
       <BusinessSlider />
 
-      {/* Aani Receptionist Section */}
-      <section className="py-20 px-4 bg-white">
-        <div className="max-w-5xl mx-auto">
-          <div className="flex flex-col gap-4 md:gap-6 text-center">
-            {/* First Line: ääni + receptionist with gradient */}
-            <div className="flex flex-col md:flex-row items-center gap-4 md:gap-6 md:ml-[65px]">
-              <img
-                src="https://api.builder.io/api/v1/image/assets/TEMP/4a348075281d233ce4c106c0a561938c16a8158a?width=258"
-                alt="Aani Logo"
-                className="w-[80px] h-[52px] md:w-[129px] md:h-[83px] object-contain mx-auto md:mx-0"
-              />
-              <h1 className="text-4xl md:text-5xl lg:text-[64px] font-bold bg-gradient-to-r from-[#A347DD] via-[#EC407A] to-[#FF9800] text-transparent bg-clip-text">
-                Ai Concierge
-              </h1>
-            </div>
-
-            {/* Second Line: "will get you" */}
-            <h2 className="text-4xl md:text-5xl lg:text-[64px] font-poppins font-bold leading-[130%] text-[#171918]">
-              will get you
-            </h2>
-
-            {/* Third Line: "more customers" */}
-            <h2 className="text-4xl md:text-5xl lg:text-[64px] font-poppins font-bold leading-[130%] text-[#171918] md:text-end md:mr-6">
-              more customers
-            </h2>
-          </div>
-        </div>
-      </section>
-
       {/* Language/Mobile Section */}
       <Mobile />
 

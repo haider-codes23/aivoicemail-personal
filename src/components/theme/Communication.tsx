@@ -38,7 +38,7 @@ export default function Communication() {
                             Never Miss a Call
                         </h3>
                         <p className="text-[#5C5C5C] font-poppins text-[14px] font-[500] leading-[140%]">
-                            Sophiie ensures every customer's enquiry is handled, even during peak hours.
+                            ääni ensures every customer's enquiry is handled, even during peak hours.
                         </p>
                     </div>
                 </div>
@@ -57,7 +57,7 @@ export default function Communication() {
                             Save Time
                         </h3>
                         <p className="text-[#5C5C5C] font-poppins text-[14px] font-[500] leading-[140%]">
-                            Automate routine tasks like appointment scheduling and FAQs, freeing your staff to focus on care.
+                            Automate routine tasks like appointment scheduling and FAQs, freeing your staff to focus on customer.
                         </p>
                     </div>
                 </div>

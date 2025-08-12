@@ -15,7 +15,7 @@ const DesktopMenuItem = ({ item }: MenuItemProps) => {
   if (item.items) {
     return (
       <NavigationMenuItem key={item.title}>
-        <NavigationMenuTrigger className="text-[#171918] font-poppins text-[14px] font-[600] leading-normal hover:opacity-80 transition-opacity">
+        <NavigationMenuTrigger className="text-[#171918] font-poppins bg-transperant text-[14px] font-[600] leading-normal hover:opacity-80 transition-opacity">
           {item.title}
         </NavigationMenuTrigger>
 

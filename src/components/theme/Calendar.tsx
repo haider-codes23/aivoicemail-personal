@@ -8,7 +8,7 @@ export default function Calendar() {
                     Have any questions? Book a demo call below
                 </h1>
                 <p className="text-lg text-slate-600">
-                    Our experts are here to show you how Aani can help your business                </p>
+                    Our experts are here to show you how ääni can help your business                </p>
             </div>
 
             <div className="w-full md:aspect-[4/3] aspect-[3/4] max-w-5xl mx-auto rounded-xl overflow-hidden shadow-lg border">

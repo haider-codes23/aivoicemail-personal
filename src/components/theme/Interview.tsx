@@ -57,7 +57,7 @@ export default function Interview() {
 
                 {/* CTA Button */}
                 <button className="w-full h-12 bg-[#0089DC] rounded-full text-white font-poppins text-[16px] font-[600] hover:bg-[#0089DC]/90 transition-colors">
-                    Get a Demo Call
+                    Book a Demo Call
                 </button>
 
                 {/* Description Text */}
