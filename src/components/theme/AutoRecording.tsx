@@ -24,32 +24,32 @@ export default function AutoRecording() {
             {/* Audio Cards Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 <AudioPlayer
-                    businessName="Taj Skyline"
+                    businessName="Ocean View Hotel"
                     businessType="Hotel"
                     initials="TS"
                     waveformImage="https://api.builder.io/api/v1/image/assets/TEMP/8708312fa1f5428d3af098fb2c3d5b9f3c49cbe9?width=442"
-                    audioSrc="/audio/demo-music.mp3"
+                    audioSrc="/audio/hotel.wav"
                 />
                 <AudioPlayer
-                    businessName="DTDC"
+                    businessName="SwiftLine"
                     businessType="Freight Brokers"
                     initials="DT"
                     waveformImage="https://api.builder.io/api/v1/image/assets/TEMP/e32260b5a2c4862e548e724a33a73c18c258d633?width=442"
-                    audioSrc="/audio/demo-music.mp3"
+                    audioSrc="/audio/broker.wav"
                 />
                 <AudioPlayer
-                    businessName="HN Safal"
+                    businessName="Horizon"
                     businessType="Real Estate Agencies"
                     initials="HN"
                     waveformImage="https://api.builder.io/api/v1/image/assets/TEMP/e32260b5a2c4862e548e724a33a73c18c258d633?width=442"
-                    audioSrc="/audio/demo-music.mp3"
+                    audioSrc="/audio/real-estate.wav"
                 />
                 <AudioPlayer
-                    businessName="ITC Narmada"
-                    businessType="Hotels"
-                    initials="IT"
+                    businessName="AutoCare Garage"
+                    businessType="Car Repair Shops"
+                    initials="CR"
                     waveformImage="https://api.builder.io/api/v1/image/assets/TEMP/e32260b5a2c4862e548e724a33a73c18c258d633?width=442"
-                    audioSrc="/audio/demo-music.mp3"
+                    audioSrc="/audio/car-repair.wav"
                 />
             </div>
         </div>
