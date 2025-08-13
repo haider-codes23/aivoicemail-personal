@@ -73,7 +73,7 @@ export default function HeroNew() {
                 Take Bookings 24/7 with a Virtual AI
               </div>
               <div className="text-[#0089DC] mt-5 tracking-normal">
-                AI Concierge.
+                Concierge.
               </div>
             </h1>
 
@@ -83,9 +83,9 @@ export default function HeroNew() {
             </p>
 
             {/* CTA Button */}
-            <button className="px-8 py-3 bg-[#0089DC] rounded-[33px] text-white font-poppins text-[16px] font-[600] hover:bg-[#0089DC]/90 transition-colors">
+            <a href="/booking" className="px-8 py-3 bg-[#0089DC] rounded-[33px] text-white font-poppins text-[16px] font-[600] hover:bg-[#0089DC]/90 transition-colors">
               Get Started
-            </button>
+            </a>
           </div>
         </div>
       </section>
