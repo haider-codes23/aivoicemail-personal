@@ -23,19 +23,19 @@ export function usePathwayData({ pathwayId, userId }: UsePathwayFlowProps) {
       toast.error("Missing user ID");
       return;
     }
-    
+
     if (!pathwayId) {
       toast.error("Missing pathway ID");
       return;
     }
-    
+
     setIsSaving(true);
     console.log("=== Starting savePathwayChanges ===");
     console.log("User ID:", userId);
     console.log("Pathway ID:", pathwayId);
     console.log("Nodes count:", nodes.length);
     console.log("Edges count:", edges.length);
-    
+
     try {
       // Prepare data for saving - ensure it's compatible with the database schema
       const pathwayData: {
@@ -46,7 +46,7 @@ export function usePathwayData({ pathwayId, userId }: UsePathwayFlowProps) {
         nodes: nodes.map(node => {
           // Find the original node in debugInfo to preserve all data
           const originalNode = debugInfo?.nodes?.find((n: any) => n.id === node.id);
-          
+
           // For standard nodes
           if (originalNode) {
             return {
@@ -63,7 +63,7 @@ export function usePathwayData({ pathwayId, userId }: UsePathwayFlowProps) {
               type: node.data.nodeType || originalNode.type
             };
           }
-          
+
           // For new nodes that don't exist in originalNode
           return {
             id: node.id,
@@ -83,47 +83,48 @@ export function usePathwayData({ pathwayId, userId }: UsePathwayFlowProps) {
           id: edge.id,
           source: edge.source,
           target: edge.target,
-          label: typeof edge.label === 'string' ? edge.label : ''
+          data: {
+            label: typeof edge.label === 'string' ? edge.label : ''
+          }
         }))
       };
-      
+
       // Preserve global config if it exists
       if (debugInfo && debugInfo.globalConfig) {
         pathwayData.globalConfig = debugInfo.globalConfig;
       }
-      
+
       console.log("Saving pathway data to Supabase...");
-      
+
       // Save to Supabase - cast the pathway_data to Json type to satisfy TypeScript
       const { error: updateError } = await supabase
         .from('user_settings')
         .update({ pathway_data: pathwayData as any })
         .eq('user_id', userId);
-        
+
       if (updateError) {
         console.error("Error saving pathway data to Supabase:", updateError);
         throw new Error(`Failed to save to Supabase: ${updateError.message}`);
       }
-      
+
       console.log("Successfully saved pathway data to Supabase");
       console.log("Now calling edge function to update Bland AI pathway...");
-      
+      console.log("working fine till here", pathwayData);
       // Call the edge function to update the pathway in Bland AI
-      const { data: functionResponse, error: functionError } = await supabase.functions.invoke('update-pathway-changes', {
+      const { data, error } = await supabase.functions.invoke('update-pathway-changes', {
         body: {
           userId,
           pathwayId,
           pathwayData
         }
       });
-      
-      if (functionError) {
-        console.error("Error calling update-pathway-changes function:", functionError);
-        throw new Error(`Failed to update pathway in Bland AI: ${functionError.message}`);
+
+      if (error) {
+        throw new Error(`Failed to update pathway in Bland AI: ${error.message}`);
       }
-      
-      console.log("Edge function response:", functionResponse);
-      
+
+      console.log("Edge function response:", data);
+
       toast.success("Pathway changes saved successfully");
     } catch (err) {
       console.error("Error saving pathway:", err);
@@ -139,15 +140,15 @@ export function usePathwayData({ pathwayId, userId }: UsePathwayFlowProps) {
       setError("Missing pathway ID or user ID");
       return;
     }
-    
+
     setLoading(true);
     setError(null);
     setDebugInfo(null);
-    
+
     try {
       console.log("Fetching pathway with ID:", pathwayId);
       console.log("User ID:", userId);
-      
+
       // Use the Supabase client to invoke the edge function
       const { data, error: invokeError } = await supabase.functions.invoke('get-bland-pathway', {
         body: {
@@ -155,21 +156,21 @@ export function usePathwayData({ pathwayId, userId }: UsePathwayFlowProps) {
           userId
         },
       });
-      
+
       if (invokeError) {
         console.error("Error invoking function:", invokeError);
         throw new Error(`Failed to fetch pathway: ${invokeError.message}`);
       }
-      
+
       if (!data) {
         console.error("No data returned from edge function");
         throw new Error("No data returned from edge function");
       }
-      
+
       console.log("Pathway data received:", data);
       setDebugInfo(data);
       return processPathwayData(data);
-      
+
     } catch (err) {
       console.error("Error fetching pathway:", err);
       setError(err instanceof Error ? err.message : "Unknown error occurred");
