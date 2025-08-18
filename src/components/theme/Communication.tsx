@@ -9,7 +9,7 @@ export default function Communication() {
                     Seamless Communication & Smart <br></br>Workflow Automation for Businesses
                 </h2>
                 <p className="text-[#5C5C5C] font-poppins text-[16px] font-[500] leading-[150%] max-w-[635px] mx-auto">
-                    Streamline communication, automate tasks, and stay organised with ääni. ensuring efficiency, professionalism, and seamless workflow management.
+                    Streamline communication, automate tasks, and stay organised with ääni. Ensuring efficiency, professionalism, and seamless workflow management.
                 </p>
             </div>
 

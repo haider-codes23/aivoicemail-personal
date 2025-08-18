@@ -24,21 +24,21 @@ const businessCategories = [
   },
   {
     image: "https://api.builder.io/api/v1/image/assets/TEMP/c0d8e7cf55165e7af23f1d8fa0b21d5567f67ee9?width=538",
-    url: '/restaurant-solution',
+    url: '/hotel-solution',
     title: "Hotels",
-    description: "Maximize occupancy rates",
+    description: "Maximise occupancy rates",
     alt: "Hotels"
   },
   {
     image: "https://api.builder.io/api/v1/image/assets/TEMP/409cac3223ed13f716a0ceec78350c1973f90269?width=538",
-    url: '/freight-solution',
+    url: '/car-repair-solution',
     title: "Car Repair Shops",
     description: "Book more service appointments",
     alt: "Car Repair"
   },
   {
     image: "https://api.builder.io/api/v1/image/assets/TEMP/22de3d8dd4ea869fd39585097db6318921e4b324?width=538",
-    url: '/rreal-estate-solution',
+    url: '/trades-solution',
     title: "Tradespeople",
     description: "Book more jobs",
     alt: "Tradespeople"

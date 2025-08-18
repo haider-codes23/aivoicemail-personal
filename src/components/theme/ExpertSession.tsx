@@ -25,7 +25,7 @@ export default function ExpertSession() {
                         <div className="space-y-4">
                             <div className="flex items-start gap-3">
                                 <img src="/images/checkbox.png" alt="Checkbox" className="w-5 h-5" />
-                                <span className="text-slate-700">Customized conversation flows</span>
+                                <span className="text-slate-700">Customised conversation flows</span>
                             </div>
                             <div className="flex items-start gap-3">
                                 <img src="/images/checkbox.png" alt="Checkbox" className="w-5 h-5" />
@@ -54,7 +54,7 @@ export default function ExpertSession() {
                             </div>
                             <div className="flex items-start gap-3">
                                 <img src="/images/checkbox.png" alt="Checkbox" className="w-5 h-5" />
-                                <span className="text-slate-700">Ongoing optimization</span>
+                                <span className="text-slate-700">Ongoing optimisation</span>
                             </div>
                         </div>
                     </div>

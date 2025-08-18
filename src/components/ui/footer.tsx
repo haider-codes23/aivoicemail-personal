@@ -4,6 +4,7 @@ import EditText from '@/components/ui/EditText';
 import { Input } from "@/components/ui/input"; // Assuming you have this
 import { useNavigate } from "react-router-dom";
 import { useAuth } from '@/contexts/AuthContext';
+import { menuItems } from "../navbar/menuItems";
 
 export function Footer() {
   const navigate = useNavigate();
@@ -83,11 +84,13 @@ export function Footer() {
             <div className="flex flex-col lg:flex-row justify-between items-start gap-8 lg:gap-[68px]">
               {/* Logo */}
               <div className="w-[100px] md:w-[132px] flex-shrink-0">
-                <img 
-                  src="/images/logo.png" 
-                  alt="Aani Logo" 
-                  className="w-full h-auto"
-                />
+                <Link to="/">
+                  <img
+                    src="/images/logo.png"
+                    alt="Aani Logo"
+                    className="w-full h-auto"
+                  />
+                </Link>
               </div>
 
               {/* Footer Content */}
@@ -109,6 +112,7 @@ export function Footer() {
                     />
                     <Button
                       className="w-full px-[34px] py-2.5 text-xs font-semibold leading-[18px] rounded-[20px] text-white"
+                      onClick={() => navigate('/auth?mode=signup')}
                     >
                       Sign Up
                     </Button>
@@ -121,15 +125,15 @@ export function Footer() {
                     Solutions
                   </h3>
                   <div className="flex flex-col gap-2.5">
-                    <p className="text-sm font-medium leading-[21px] text-global-4">
-                      For Resaurant
-                    </p>
-                    <p className="text-sm font-medium leading-[21px] text-global-4">
-                      For Real Estate
-                    </p>
-                    <p className="text-sm font-medium leading-[21px] text-global-4">
-                      For Trades
-                    </p>
+                    {menuItems.flatMap((item) => item.items || []).slice(0, 4).map((subItem) => (
+                      <a
+                        key={subItem.title}
+                        href={subItem.url}
+                        className="text-sm font-medium leading-[21px] text-global-4 hover:text-global-2"
+                      >
+                        {subItem.title}
+                      </a>
+                    ))}
                   </div>
                 </div>
 
@@ -140,12 +144,12 @@ export function Footer() {
                   </h3>
                   <ul className="flex flex-col gap-2.5">
                     <li>
-                      <a href="#" className="text-sm font-medium leading-[21px] text-global-4 hover:text-global-1 transition-colors">
+                      <a href="/terms" className="text-sm font-medium leading-[21px] text-global-4 hover:text-global-1 transition-colors">
                         Terms of Service
                       </a>
                     </li>
                     <li>
-                      <a href="#" className="text-sm font-medium leading-[21px] text-global-4 hover:text-global-1 transition-colors">
+                      <a href="/privacy" className="text-sm font-medium leading-[21px] text-global-4 hover:text-global-1 transition-colors">
                         Privacy Policy
                       </a>
                     </li>
