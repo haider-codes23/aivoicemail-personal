@@ -26,30 +26,34 @@ const Index = () => {
       <Points />
 
       <section className="flex items-center justify-center w-full py-10 px-4">
-        <div className="flex flex-col md:flex-row items-center md:items-start gap-6 border border-[#0089dc] bg-[#F1F9FF] rounded-[100px] px-6 md:px-8 py-6 max-w-4xl shadow-sm w-full">
+        <div className="flex flex-col md:flex-row items-center md:items-center gap-6 border border-[#0089dc] bg-[#F1F9FF] rounded-[150px] px-8 py-10 md:px-12 md:py-12 max-w-4xl shadow-sm w-full">
+
           {/* Left Icon */}
-          <img
-            src="/images/hipaa-logo.png" // replace with your actual badge path
-            alt="HIPAA Compliance Badge"
-            className="w-20 h-20 md:w-28 md:h-28 object-contain"
-          />
+          <div className="flex-shrink-0 flex items-center justify-center">
+            <img
+              src="/images/hipaa-logo.png"
+              alt="HIPAA Compliance Badge"
+              className="object-contain"
+            />
+          </div>
 
           {/* Right Content */}
-          <div className="text-center md:text-left">
+          <div className="flex flex-col justify-center text-center md:text-left">
             <h2 className="flex items-center justify-center md:justify-start gap-2 text-gray-900 font-bold">
-              <span className="text-[20px] sm:text-[24px] md:text-[30px]">HIPAA-compliant</span>
+              <span className="text-[22px] sm:text-[26px] md:text-[34px]">HIPAA-compliant</span>
               <img
                 src="https://api.builder.io/api/v1/image/assets/TEMP/53799644e6603841bc60baaefa6482466855a828?width=208"
                 alt="Aani Logo"
-                className="w-[40px] h-[40px] md:w-[85px] md:h-[50px] object-contain"
+                className="w-[45px] h-[45px] md:w-[90px] md:h-[55px] object-contain"
               />
             </h2>
-            <p className="mt-2 max-w-lg font-semibold text-sm md:text-base">
+            <p className="mt-1 max-w-lg font-medium text-base md:text-lg">
               keeps every patient conversation and record secure so you can focus on care with total peace of mind.
             </p>
           </div>
         </div>
       </section>
+
 
       {/* Interview Aani Yourself Section */}
       <Interview />
