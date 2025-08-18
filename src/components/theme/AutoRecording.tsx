@@ -35,7 +35,7 @@ export default function AutoRecording() {
                     businessType="Freight Brokers"
                     initials="DT"
                     waveformImage="https://api.builder.io/api/v1/image/assets/TEMP/e32260b5a2c4862e548e724a33a73c18c258d633?width=442"
-                    audioSrc="/audio/broker.wav"
+                    audioSrc="/audio/freight-broker.wav"
                 />
                 <AudioPlayer
                     businessName="Horizon"
@@ -49,7 +49,7 @@ export default function AutoRecording() {
                     businessType="Car Repair Shops"
                     initials="CR"
                     waveformImage="https://api.builder.io/api/v1/image/assets/TEMP/e32260b5a2c4862e548e724a33a73c18c258d633?width=442"
-                    audioSrc="/audio/car-repair.wav"
+                    audioSrc="/audio/garage.wav"
                 />
             </div>
         </div>

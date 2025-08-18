@@ -53,7 +53,7 @@ export default function Interview() {
 
                 {/* Description Text */}
                 <p className="text-center text-[#5C5C5C] font-poppins text-[14px] font-[500] leading-[150%] max-w-[356px] mt-2">
-                    Don't send your customers to voicemail. Send them to your AI booking agent instead.
+                    Don't send your customers to voicemail. Send them to your AI concierge instead.
                 </p>
             </div>
         </div>
