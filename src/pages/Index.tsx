@@ -25,6 +25,36 @@ const Index = () => {
 
       <Points />
 
+      <section className="flex items-center justify-center w-full py-10 px-4">
+        <div className="flex flex-col md:flex-row items-center md:items-center gap-6 border border-[#0089dc] bg-[#F1F9FF] rounded-[150px] px-8 py-10 md:px-12 md:py-12 max-w-4xl shadow-sm w-full">
+
+          {/* Left Icon */}
+          <div className="flex-shrink-0 flex items-center justify-center">
+            <img
+              src="/images/hipaa-logo.png"
+              alt="HIPAA Compliance Badge"
+              className="object-contain"
+            />
+          </div>
+
+          {/* Right Content */}
+          <div className="flex flex-col justify-center text-center md:text-left">
+            <h2 className="flex items-center justify-center md:justify-start gap-2 text-gray-900 font-bold">
+              <span className="text-[22px] sm:text-[26px] md:text-[34px]">HIPAA-compliant</span>
+              <img
+                src="https://api.builder.io/api/v1/image/assets/TEMP/53799644e6603841bc60baaefa6482466855a828?width=208"
+                alt="Aani Logo"
+                className="w-[45px] h-[45px] md:w-[90px] md:h-[55px] object-contain"
+              />
+            </h2>
+            <p className="mt-1 max-w-lg font-medium text-base md:text-lg">
+              keeps every patient conversation and record secure so you can focus on care with total peace of mind.
+            </p>
+          </div>
+        </div>
+      </section>
+
+
       {/* Interview Aani Yourself Section */}
       <Interview />
 
