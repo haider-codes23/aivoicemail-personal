@@ -27,7 +27,7 @@ const CarRepairSolution = () => {
                 <p>"My car's making a weird noise. I need to get it checked out."</p>
               </div>
               <div className="pl-4 border-l-2 border-green-400">
-                <p className="font-medium text-green-400">Aani:</p>
+                <p className="font-medium text-green-400">ääni:</p>
                 <p>"I can help you schedule a diagnostic appointment. Can you tell me more about the noise and when it occurs?"</p>
               </div>
               <div className="pl-4 border-l-2 border-primary">
@@ -35,7 +35,7 @@ const CarRepairSolution = () => {
                 <p>"It's a squealing sound when I brake. Getting worse lately."</p>
               </div>
               <div className="pl-4 border-l-2 border-green-400">
-                <p className="font-medium text-green-400">Aani:</p>
+                <p className="font-medium text-green-400">ääni:</p>
                 <p>"I understand. That could be related to your brake pads. When would you like to bring your car in?"</p>
               </div>
             </div>

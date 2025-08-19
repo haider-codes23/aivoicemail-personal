@@ -27,7 +27,7 @@ const RealEstateSolution = () => {
                 <p>"Hi, I saw your listing for the apartment on Oak Street. Is it still available?"</p>
               </div>
               <div className="pl-4 border-l-2 border-green-400">
-                <p className="font-medium text-green-400">Aani:</p>
+                <p className="font-medium text-green-400">ääni:</p>
                 <p>"Yes, the Oak Street apartment is available! Would you like to schedule a viewing? I can check the available time slots for you."</p>
               </div>
               <div className="pl-4 border-l-2 border-primary">
@@ -35,7 +35,7 @@ const RealEstateSolution = () => {
                 <p>"Yes, I'd love to see it. What times do you have tomorrow?"</p>
               </div>
               <div className="pl-4 border-l-2 border-green-400">
-                <p className="font-medium text-green-400">Aani:</p>
+                <p className="font-medium text-green-400">ääni:</p>
                 <p>"I can schedule a viewing for tomorrow. What time works best for you? We have slots available in the morning and afternoon."</p>
               </div>
             </div>

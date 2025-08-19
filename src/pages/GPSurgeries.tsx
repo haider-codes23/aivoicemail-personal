@@ -16,7 +16,7 @@ const GPSurgeries = () => {
           className="flex flex-col items-center space-y-8 max-w-4xl mx-auto px-4"
         >
           <h1 className="text-4xl md:text-6xl font-bold text-center text-white">
-            Streamline Freight Quote Requests
+            Appointments Made Easy
           </h1>
           
           <div className="bg-white/10 backdrop-blur-sm rounded-lg p-6 w-full space-y-6 text-slate-300">

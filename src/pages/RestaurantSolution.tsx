@@ -27,7 +27,7 @@ const RestaurantSolution = () => {
                 <p>"Hi, I'd like to make a reservation for dinner tonight."</p>
               </div>
               <div className="pl-4 border-l-2 border-green-400">
-                <p className="font-medium text-green-400">Aani:</p>
+                <p className="font-medium text-green-400">ääni:</p>
                 <p>"I'd be happy to help you with a dinner reservation. How many people will be dining with us tonight?"</p>
               </div>
               <div className="pl-4 border-l-2 border-primary">
@@ -35,7 +35,7 @@ const RestaurantSolution = () => {
                 <p>"Table for 4, around 7:30 PM if possible."</p>
               </div>
               <div className="pl-4 border-l-2 border-green-400">
-                <p className="font-medium text-green-400">Aani:</p>
+                <p className="font-medium text-green-400">ääni:</p>
                 <p>"Perfect! I can confirm a table for 4 at 7:30 PM. May I have your name and contact number for the reservation?"</p>
               </div>
             </div>

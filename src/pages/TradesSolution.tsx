@@ -27,7 +27,7 @@ const TradesSolution = () => {
                 <p>"Hi, I need an electrician to look at my fuse box."</p>
               </div>
               <div className="pl-4 border-l-2 border-green-400">
-                <p className="font-medium text-green-400">Aani:</p>
+                <p className="font-medium text-green-400">ääni:</p>
                 <p>"I can help schedule an electrician. Is this an emergency or a general inspection?"</p>
               </div>
               <div className="pl-4 border-l-2 border-primary">
@@ -35,7 +35,7 @@ const TradesSolution = () => {
                 <p>"Not an emergency, but I keep having circuit breakers trip."</p>
               </div>
               <div className="pl-4 border-l-2 border-green-400">
-                <p className="font-medium text-green-400">Aani:</p>
+                <p className="font-medium text-green-400">ääni:</p>
                 <p>"I understand. When would be a convenient time for the electrician to come by?"</p>
               </div>
             </div>
