@@ -46,19 +46,27 @@ const GPSurgeries = () => {
           </div>
 
           <div className="bg-white/10 backdrop-blur-sm rounded-lg p-6 w-full">
-            <h2 className="text-2xl font-semibold mb-4 text-white">Increase revenue:</h2>
+            <h2 className="text-2xl font-semibold mb-4 text-white">
+              Improve patient experience:
+            </h2>
             <p className="text-xl text-slate-300">
-              More Quote Requests Captured, Higher Conversion
+              Reduce bottlenecks, free up staff, and provide inclusive care
             </p>
             <ul className="mt-4 space-y-2 text-slate-300">
               <li className="flex items-center gap-2">
-                • Capture every quote request, even after hours
+                • End the 8am call queue with 24/7 support
               </li>
               <li className="flex items-center gap-2">
-                • Collect all necessary details the first time
+                • Free up reception by automating routine queries
               </li>
               <li className="flex items-center gap-2">
-                • Faster response times to customer inquiries
+                • Handle FAQs (repeat prescriptions, clinics, opening times) so staff focus on urgent, in-person care
+              </li>
+              <li className="flex items-center gap-2">
+                • Improve access & inclusion with natural conversations in 100+ languages
+              </li>
+              <li className="flex items-center gap-2">
+                • Keep data safe with HIPAA-level security and UK GDPR/DSPT-aligned controls
               </li>
             </ul>
           </div>
