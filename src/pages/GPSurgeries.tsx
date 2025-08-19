@@ -9,16 +9,16 @@ const GPSurgeries = () => {
     <main className="min-h-screen">
       <Navbar />
       <LampContainer className="pt-32 pb-12">
-        <motion.div 
+        <motion.div
           initial={{ opacity: 0.5, y: 100 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.3, duration: 0.8, ease: "easeInOut" }}
           className="flex flex-col items-center space-y-8 max-w-4xl mx-auto px-4"
         >
           <h1 className="text-4xl md:text-6xl font-bold text-center text-white">
-            Appointments Made Easy
+            GP Surgeries Appointments Made Easy
           </h1>
-          
+
           <div className="bg-white/10 backdrop-blur-sm rounded-lg p-6 w-full space-y-6 text-slate-300">
             <h2 className="text-2xl font-semibold mb-4">Example Conversation Script</h2>
             <div className="space-y-4">
