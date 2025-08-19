@@ -9,11 +9,11 @@ const businessCategories = [
     alt: "Restaurant"
   },
   {
-    image: "https://api.builder.io/api/v1/image/assets/TEMP/74fa1fa90d89ce5ae5933d6bdf8fefbd20717d7b?width=538",
-    url: '/freight-solution',
-    title: "Freight Brokers",
-    description: "Receive more carrier quotes",
-    alt: "Freight Brokers"
+    image: "/images/gp-surgeries.png",
+    url: '/gp-surgeries',
+    title: "GP Surgeries",
+    description: "Appointments Made Easy 24/7 Patient Support",
+    alt: "GP Surgeries"
   },
   {
     image: "https://api.builder.io/api/v1/image/assets/TEMP/22de3d8dd4ea869fd39585097db6318921e4b324?width=538",
