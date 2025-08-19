@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import Navbar from "@/components/navbar/Navbar";
 import { Footer } from "@/components/ui/footer";
 
-const FreightSolution = () => {
+const GPSurgeries = () => {
   return (
     <main className="min-h-screen">
       <Navbar />
@@ -22,21 +22,25 @@ const FreightSolution = () => {
           <div className="bg-white/10 backdrop-blur-sm rounded-lg p-6 w-full space-y-6 text-slate-300">
             <h2 className="text-2xl font-semibold mb-4">Example Conversation Script</h2>
             <div className="space-y-4">
-              <div className="pl-4 border-l-2 border-primary">
-                <p className="font-medium text-primary">Caller:</p>
-                <p>"I need a quote for shipping some machinery from LA to Chicago."</p>
-              </div>
               <div className="pl-4 border-l-2 border-green-400">
-                <p className="font-medium text-green-400">Aani:</p>
-                <p>"I can help you with that quote. What's the approximate weight and dimensions of the machinery?"</p>
+                <p className="font-medium text-green-400">ääni:</p>
+                <p>"This is ääni at Coir Practice—how may I help?"</p>
               </div>
               <div className="pl-4 border-l-2 border-primary">
-                <p className="font-medium text-primary">Caller:</p>
-                <p>"It's about 2000 lbs, and roughly 8x6x6 feet."</p>
+                <p className="font-medium text-primary">Patient:</p>
+                <p>"I’d like to book a follow-up appointment to discuss my blood test results with a GP."</p>
               </div>
               <div className="pl-4 border-l-2 border-green-400">
-                <p className="font-medium text-green-400">Aani:</p>
-                <p>"Got it. When do you need this shipped? I'll also need your contact information to send you a detailed quote."</p>
+                <p className="font-medium text-green-400">ääni:</p>
+                <p>"Of course—do you have a preferred GP, and would you like phone appointment or in-person?"</p>
+              </div>
+              <div className="pl-4 border-l-2 border-primary">
+                <p className="font-medium text-primary">Patient:</p>
+                <p>"Dr Khan, phone please , late morning today or tomorrow."</p>
+              </div>
+              <div className="pl-4 border-l-2 border-green-400">
+                <p className="font-medium text-green-400">ääni:</p>
+                <p>"Perfect—I’ll book the first suitable slot; may I confirm your full name, date of birth, and mobile/email for the confirmation?"</p>
               </div>
             </div>
           </div>
@@ -65,4 +69,4 @@ const FreightSolution = () => {
   );
 };
 
-export default FreightSolution;
+export default GPSurgeries;

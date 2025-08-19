@@ -77,7 +77,7 @@ export function Footer() {
 
 
 
-    <footer className="w-full bg-[#F1F9FF] border-t border-[#a7deff] mt-[70px] md:mt-[140px]">
+    <footer className="w-full bg-[#F1F9FF] border-t border-[#a7deff]">
       <div className="w-full">
         <div className="pt-[17px] md:pt-[34px]">
           <div className="w-full  mx-auto px-4 sm:px-6 lg:px-8">

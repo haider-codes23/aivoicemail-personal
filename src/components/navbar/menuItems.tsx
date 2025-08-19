@@ -1,5 +1,5 @@
 import { MenuItem } from "./types";
-import { MessageSquare, Phone, Globe, Plug, PhoneCall, Settings, UserCheck, Hotel, Car, Wrench } from "lucide-react";
+import { MessageSquare, Stethoscope, Globe, Plug, PhoneCall, Settings, UserCheck, Hotel, Car, Wrench } from "lucide-react";
 
 export const menuItems: MenuItem[] = [{
   title: "Solutions",
@@ -10,10 +10,10 @@ export const menuItems: MenuItem[] = [{
     icon: <MessageSquare className="size-5 shrink-0" />,
     url: "/restaurant-solution"
   }, {
-    title: "For Freight Brokers",
-    description: "Capture and qualify freight quote requests 24/7",
-    icon: <Phone className="size-5 shrink-0" />,
-    url: "/freight-solution"
+    title: "For GP surgeries",
+    description: "Provide patients with 24/7 support for appointments, prescriptions, and health queries",
+    icon: <Stethoscope className="size-5 shrink-0" />,
+    url: "/gp-surgeries"
   }, {
     title: "For Real Estate Agencies",
     description: "Schedule property viewings automatically and never miss a lead",

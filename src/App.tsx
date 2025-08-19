@@ -10,7 +10,7 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import BookingPage from "./pages/BookingPage";
 import Features from "./pages/Features";
 import RestaurantSolution from "./pages/RestaurantSolution";
-import FreightSolution from "./pages/FreightSolution";
+import GPSurgeries from "./pages/GPSurgeries";
 import RealEstateSolution from "./pages/RealEstateSolution";
 import HotelSolution from "./pages/HotelSolution";
 import CarRepairSolution from "./pages/CarRepairSolution";
@@ -40,7 +40,7 @@ function App() {
             <Route path="/booking" element={<BookingPage />} />
             <Route path="/features" element={<Features />} />
             <Route path="/restaurant-solution" element={<RestaurantSolution />} />
-            <Route path="/freight-solution" element={<FreightSolution />} />
+            <Route path="/gp-surgeries" element={<GPSurgeries />} />
             <Route path="/real-estate-solution" element={<RealEstateSolution />} />
             <Route path="/hotel-solution" element={<HotelSolution />} />
             <Route path="/car-repair-solution" element={<CarRepairSolution />} />
