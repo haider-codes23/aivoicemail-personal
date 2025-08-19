@@ -27,7 +27,7 @@ const HotelSolution = () => {
                 <p>"Hi, I'd like to book a room for next weekend."</p>
               </div>
               <div className="pl-4 border-l-2 border-green-400">
-                <p className="font-medium text-green-400">Aani:</p>
+                <p className="font-medium text-green-400">ääni:</p>
                 <p>"I'd be happy to help you with a room reservation. How many guests will be staying with us?"</p>
               </div>
               <div className="pl-4 border-l-2 border-primary">
@@ -35,7 +35,7 @@ const HotelSolution = () => {
                 <p>"Two adults, for Friday and Saturday night."</p>
               </div>
               <div className="pl-4 border-l-2 border-green-400">
-                <p className="font-medium text-green-400">Aani:</p>
+                <p className="font-medium text-green-400">ääni:</p>
                 <p>"Perfect! I can help you book a room for two adults. Would you prefer a king bed or two queens?"</p>
               </div>
             </div>
