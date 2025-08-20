@@ -84,7 +84,7 @@ export default function HeroNew() {
 
             {/* CTA Button */}
             <a href="/booking" className="px-8 py-3 bg-[#0089DC] rounded-[33px] text-white font-poppins text-[16px] font-[600] hover:bg-[#0089DC]/90 transition-colors">
-              Get Started
+              Get a Demo Call
             </a>
           </div>
         </div>
