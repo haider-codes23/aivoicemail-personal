@@ -129,10 +129,6 @@ export default function Interview() {
             <a href="/booking" className="px-8 py-3 bg-[#0089DC] rounded-[33px] text-white font-poppins text-[16px] font-[600] hover:bg-[#0089DC]/90 transition-colors">
                 Book A Demo
             </a>
-            {/* Description Text */}
-            <p className="text-center text-[#5C5C5C] font-poppins text-[14px] font-[500] leading-[150%] max-w-[356px] mt-2">
-                Don't send your customers to voicemail. Send them to your AI concierge instead.
-            </p>
         </div>
     </section>
 }
