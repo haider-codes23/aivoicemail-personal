@@ -35,7 +35,7 @@ serve(async (req) => {
       body: JSON.stringify({
         phone_number: phoneNumber,
         pathway_id: 'b3c7c66d-7888-4882-8889-7b842eaa2aaf',
-        voice: "e1289219-0ea2-4f22-a994-c542c2a48a0f",
+        voice: "478d1775-2418-467e-b802-182163a9f657",
         reduce_latency: true,
         temperature: 0.7,
         end_of_speech_timeout: 2,
