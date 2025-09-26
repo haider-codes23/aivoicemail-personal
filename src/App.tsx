@@ -17,6 +17,7 @@ import CarRepairSolution from "./pages/CarRepairSolution";
 import TradesSolution from "./pages/TradesSolution";
 import Terms from "./pages/Terms";
 import Privacy from "./pages/Privacy";
+import UpdatePassword from "./pages/UpdatePassword"; // Import the new component
 import "./App.css";
 
 // Create a client
@@ -47,6 +48,7 @@ function App() {
             <Route path="/trades-solution" element={<TradesSolution />} />
             <Route path="/terms" element={<Terms />} />
             <Route path="/privacy" element={<Privacy />} />
+            <Route path="/update-password" element={<UpdatePassword />} /> {/* New route for password reset */}
             <Route
               path="/dashboard/*"
               element={
